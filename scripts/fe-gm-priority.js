@@ -1,4 +1,5 @@
 import { feFormat } from "./fe-i18n.js";
+import { FE_FONT_SETTING_KEYS } from "./fe-settings-data.js";
 import { MODULE_ID, S, FE_DEFAULTS, FE_GM_PRIORITY_OVERRIDES_KEY, FE_GM_PRIORITY_BACKUP_KEY, FE_WORLD_SETTINGS_KEY, FE_GM_PRIORITY_EXCLUDED_KEYS, FE_CORE_PRIORITY_OVERRIDES_KEY, FE_CORE_PRIORITY_BACKUP_KEY } from "./fe-constants.js";
 import { feHasOwn, feValuesEqual } from "./fe-util.js";
 
@@ -279,7 +280,7 @@ async function feSeedGmPriorityOverridesFromLocal({ force = false } = {}) {
 // forced while the feature is disabled. Before overwriting a key for the first
 // time, the client's own pre-force value is recorded in the backup store so it can
 // be restored verbatim when enforcement is later turned off.
-async function feSyncLocalGmPrioritySettings({ keys = null } = {}) {
+async function feSyncLocalGmPrioritySettings({ keys = null, ownGmUpdate = false } = {}) {
   try {
     if (!feIsGmPriorityEnabled()) return false;
     const overrides = feGetGmPriorityOverrides();
@@ -295,6 +296,9 @@ async function feSyncLocalGmPrioritySettings({ keys = null } = {}) {
     let changed = false;
     try {
       for (const key of wanted) {
+        // The GM publishes these values together from the font form. An echo
+        // from an earlier general-priority write must not undo that selection.
+        if (ownGmUpdate && FE_FONT_SETTING_KEYS.has(key)) continue;
         const target = overrides[key];
         let current;
         try {
@@ -579,6 +583,10 @@ function feSetting(key) {
     // the PRE-update override value — making the GM's own saves take visible
     // effect one save late. Reading game.settings directly (already written
     // before onChange) keeps the GM's effects in sync with the saved value.
+    if (!game.user?.isGM && FE_FONT_SETTING_KEYS.has(key)) {
+      const fonts = game.settings.get(MODULE_ID, S.GM_FONT_SETTINGS);
+      if (fonts?.enabled && feHasOwn(fonts, key)) return fonts[key];
+    }
     if (!game.user?.isGM && feIsGmPriorityEnabled()) {
       const override = feGetGmPriorityOverrideValue(key);
       if (override !== undefined) return override;

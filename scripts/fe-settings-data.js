@@ -71,6 +71,7 @@ const S = {
   CHAT_PASTE_PLAIN_TEXT: "ceChatPastePlainText",
   EDIT_ENABLED: "ceEditEnabled",
   GM_PRIORITY_ENABLED: "ceGmPriorityEnabled",
+  GM_FONT_SETTINGS: "ceGmFontSettings",
   GM_SPEAK_AS_SELF: "ceGmSpeakAsSelf",
   // Forces Foundry's OWN client-scope settings (the 환경 설정 / client settings panel) from the GM
   // onto every player. Separate from GM_PRIORITY_ENABLED and default OFF: that
@@ -153,6 +154,12 @@ const FE_EXPORT_PRINT_IMAGE_MODE_CHOICES = Object.freeze({
 
 const FE_GM_PRIORITY_OVERRIDES_KEY = "feGmPriorityOverrides";
 
+// Published together so players always see one complete GM font selection.
+const FE_FONT_SETTING_KEYS = new Set([
+  S.UI_ENABLE_FONTS, S.CHAT_FONT_CHOICE, S.UI_USE_GEURIMILGI, S.UI_USE_USER_FONT,
+  S.USER_FONT_FAMILY, S.CANVAS_TEXT_FONT, S.CANVAS_DRAWING_FONT,
+]);
+
 // Per-client pre-force values, restored when GM priority turns off.
 const FE_GM_PRIORITY_BACKUP_KEY = "feGmPriorityBackup";
 
@@ -178,10 +185,8 @@ const FE_GM_PRIORITY_EXCLUDED_KEYS = new Set([
   S.EXPORT_EXCLUDE_WHISPERS,
   S.EXPORT_PRINT_IMAGE_MODE,
   S.EXPORT_DESKTOP_EXTERNAL_MODE,
-  // Custom fonts on/off — players opt in individually.
+  // These three are controlled only by the separate GM font policy.
   S.UI_ENABLE_FONTS,
-  // User fonts (local install or module folder) depend on what each client actually
-  // has, so forcing them would break players who lack the font. Always personal.
   S.UI_USE_USER_FONT,
   S.USER_FONT_FAMILY,
   // Toolbar collapse — personal toolbar preference.
@@ -262,6 +267,7 @@ const FE_DEFAULTS = {
   "ceChatPastePlainText": true,
   "ceEditEnabled": true,
   "ceGmPriorityEnabled": true,
+  "ceGmFontSettings": { enabled: false },
   "ceCorePriorityEnabled": false,
   "ceGmSpeakAsSelf": false,
   "chatImagesEnabled": true,
@@ -567,6 +573,7 @@ const FE_MENU_DEFAULTS = Object.freeze(Object.fromEntries(
   "ceChatPastePlainText",
   "ceEditEnabled",
   "ceGmPriorityEnabled",
+  "ceGmFontSettings",
   "ceGmSpeakAsSelf",
   "ceCorePriorityEnabled",
   "ceDx3rdRuiEnabled",
@@ -1191,6 +1198,14 @@ const FE_SETTING_DEFINITIONS = {
     config: false,
     restricted: true,
     type: Boolean,
+  },
+  "ceGmFontSettings": {
+    name: "FE.SettingsData.ceGmFontSettings.name",
+    hint: "FE.SettingsData.ceGmFontSettings.hint",
+    scope: "world",
+    config: false,
+    restricted: true,
+    type: Object,
   },
   "ceCorePriorityEnabled": {
     name: "FE.SettingsData.ceCorePriorityEnabled.name",
@@ -2172,4 +2187,4 @@ function feRegisterSetting(key, onChange) {
 }
 
 export { FE_GM_PRIORITY_OVERRIDES_KEY, FE_GM_PRIORITY_BACKUP_KEY, FE_WORLD_SETTINGS_KEY, FE_CORE_PRIORITY_OVERRIDES_KEY, FE_CORE_PRIORITY_BACKUP_KEY, FE_CORE_PRIORITY_EXCLUDED_KEYS, FE_GM_PRIORITY_EXCLUDED_KEYS, S, LEGACY_UI_FONT_KEY, FE_EXPORT_PRINT_IMAGE_MODE_CHOICES, FE_DEFAULTS,
-  CP, FE_MENU_RANGES, FE_MENU_DEFAULTS, FE_RELOAD_REQUIRED_KEYS, CHOICES, FE_SETTING_DEFINITIONS, feRegisterSetting };
+  CP, FE_FONT_SETTING_KEYS, FE_MENU_RANGES, FE_MENU_DEFAULTS, FE_RELOAD_REQUIRED_KEYS, CHOICES, FE_SETTING_DEFINITIONS, feRegisterSetting };

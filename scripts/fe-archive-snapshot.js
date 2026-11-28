@@ -728,13 +728,7 @@ async function feBuildArchiveHTMLSnapshotBlob(win, titleText = "Chat Log", { met
   // Preserve runtime stylesheet toggles in the saved HTML snapshot.
   // (HTMLLinkElement.disabled does not serialize.)
   try {
-    const enableFonts = (() => {
-      try {
-        return !!game.settings.get(MODULE_ID, S.UI_ENABLE_FONTS);
-      } catch {
-        return true;
-      }
-    })();
+    const enableFonts = !!feSetting(S.UI_ENABLE_FONTS);
 
     if (!enableFonts) {
       const needleAbs = `/modules/${MODULE_ID}/styles/ui-font.css`;

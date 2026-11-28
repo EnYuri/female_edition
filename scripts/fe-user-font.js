@@ -19,7 +19,7 @@ import { feLocalize, feFormat } from "./fe-i18n.js";
 // Self-contained: imports only constants + the apply helper. Settings are
 // registered in fe-chat-enhance.js alongside the other font settings.
 
-import { MODULE_ID } from "./fe-constants.js";
+import { MODULE_ID, S } from "./fe-constants.js";
 import { feSetUserFontMode, feAddEditorFontFamilies } from "./fe-style.js";
 
 const FONT_DIR = `modules/${MODULE_ID}/font`;
@@ -82,10 +82,9 @@ function feFamilyFromFile(fileName) {
 // The JS FontFace registration is kept alongside this — `await face.load()` is what
 // gives a definite per-file success/failure for the picker list. The browser dedupes
 // the duplicate declaration by URL.
-function feInjectFolderFontFaceCSS(entries) {
+function feInjectFolderFontFaceCSS(entries, id = "fe-user-folder-fonts") {
   try {
     if (!entries?.length || !document?.head) return;
-    const ID = "fe-user-folder-fonts";
     const rules = entries
       .map(({ family, url }) => {
         let abs = url;
@@ -97,15 +96,28 @@ function feInjectFolderFontFaceCSS(entries) {
       })
       .join("\n");
     if (!rules) return;
-    let styleEl = document.getElementById(ID);
+    let styleEl = document.getElementById(id);
     if (!styleEl) {
       styleEl = document.createElement("style");
-      styleEl.id = ID;
+      styleEl.id = id;
       document.head.appendChild(styleEl);
     }
     styleEl.textContent = `/* female_edition: font/ folder fonts (export-visible) */\n${rules}`;
   } catch (e) {
     console.warn(feLocalize("FE.Diagnostics.UserFont.feInjectFolderFontFaceCSS"), e);
+  }
+}
+
+// The GM already resolved the selected file. Players can load that static asset
+// even when their role cannot browse the module's font directory.
+function feApplyGmFolderFont(profile) {
+  const id = "fe-gm-folder-font";
+  const url = profile?.folderFontUrl;
+  if (!game.user?.isGM && profile?.enabled && profile[S.UI_USE_USER_FONT]
+      && url?.startsWith(`${FONT_DIR}/`) && FONT_EXT_RE.test(url)) {
+    feInjectFolderFontFaceCSS([{ family: profile[S.USER_FONT_FAMILY], url }], id);
+  } else {
+    document.getElementById(id)?.remove();
   }
 }
 
@@ -199,6 +211,7 @@ Hooks.once("ready", async () => {
 });
 
 export {
+  feApplyGmFolderFont,
   feRegisterModuleFolderFonts,
   feQueryLocalFonts,
   feLocalFontsSupported,

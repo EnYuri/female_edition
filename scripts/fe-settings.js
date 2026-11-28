@@ -1,8 +1,9 @@
 import { feLocalize, feFormat, feLocalizeHTML } from "./fe-i18n.js";
 // Unified settings window and initialization. Static data lives separately to avoid cycles.
-import { S, CP, FE_MENU_DEFAULTS, FE_MENU_RANGES, CHOICES, FE_RELOAD_REQUIRED_KEYS } from "./fe-settings-data.js";
+import { S, CP, FE_FONT_SETTING_KEYS, FE_MENU_DEFAULTS, FE_MENU_RANGES, CHOICES, FE_RELOAD_REQUIRED_KEYS } from "./fe-settings-data.js";
 import { MODULE_ID, feIsDx3rdSystemId, feIsDx3rdFvttSystemId, feIsLancerSystemId } from "./fe-constants.js";
 import { feSetting, feCaptureWorldSettings } from "./fe-gm-priority.js";
+import { feValuesEqual } from "./fe-util.js";
 import { feRegisterModuleFolderFonts, feQueryLocalFonts, feLocalFontsSupported } from "./fe-user-font.js";
 import { feListCorePriorityKeys } from "./fe-core-priority.js";
 
@@ -129,6 +130,7 @@ function feRegisterSettingsMenu({
         [S.EXPORT_PRINT_IMAGE_MODE]:      feRead(S.EXPORT_PRINT_IMAGE_MODE),
 
         // Fonts
+        [S.GM_FONT_SETTINGS]:         feRead(S.GM_FONT_SETTINGS)?.enabled === true,
         [S.CHAT_FONT_CHOICE]:         feRead(S.CHAT_FONT_CHOICE),
         [S.UI_USE_GEURIMILGI]:        feRead(S.UI_USE_GEURIMILGI),
         [S.UI_USE_USER_FONT]:         feRead(S.UI_USE_USER_FONT),
@@ -430,16 +432,22 @@ function feRegisterSettingsMenu({
       const preview   = root.querySelector(".fe-user-font-preview");
 
       const applyVisibility = () => {
+        const locked = !game.user?.isGM && feRead(S.GM_FONT_SETTINGS)?.enabled === true;
         const fontsEnabled = !!enableToggle?.checked;
         const userFontEnabled = !!useToggle?.checked;
         if (moduleRow) moduleRow.hidden = !fontsEnabled || userFontEnabled;
         if (userRow) userRow.hidden = !fontsEnabled || !userFontEnabled;
-        if (useToggle) useToggle.disabled = !fontsEnabled;
+        if (enableToggle) enableToggle.disabled = locked;
+        if (useToggle) useToggle.disabled = locked || !fontsEnabled;
+        for (const key of [S.CANVAS_TEXT_FONT, S.CANVAS_DRAWING_FONT]) {
+          const field = root.querySelector(`[name="${key}"]`);
+          if (field) field.disabled = locked;
+        }
         for (const field of moduleRow?.querySelectorAll("input, select, button, textarea") ?? []) {
-          field.disabled = !fontsEnabled;
+          field.disabled = locked || !fontsEnabled;
         }
         for (const field of userRow?.querySelectorAll("input, select, button, textarea") ?? []) {
-          field.disabled = !fontsEnabled;
+          field.disabled = locked || !fontsEnabled;
         }
       };
       const updatePreview = () => {
@@ -484,6 +492,22 @@ function feRegisterSettingsMenu({
 
       applyVisibility();
       updatePreview();
+    }
+
+    // Refresh only the font fields in an open player menu, preserving edits in other tabs.
+    syncGmFontSettings() {
+      if (game.user?.isGM) return;
+      const form = this.element?.querySelector("form");
+      if (!form) return;
+      form.elements[S.GM_FONT_SETTINGS].checked = !!feRead(S.GM_FONT_SETTINGS)?.enabled;
+      for (const key of FE_FONT_SETTING_KEYS) {
+        const field = form.elements[key];
+        if (!field) continue;
+        if (field.type === "checkbox") field.checked = !!feRead(key);
+        else field.value = feRead(key);
+      }
+      form.elements[S.UI_ENABLE_FONTS].dispatchEvent(new Event("change"));
+      form.elements[S.USER_FONT_FAMILY].dispatchEvent(new Event("input"));
     }
 
     // Keep a small, explicit list of settings whose subordinate value has no
@@ -613,15 +637,12 @@ function feRegisterSettingsMenu({
       const num  = (key) => { const n = Number(d[key]); return setOne(key, Number.isFinite(n) ? n : ALL_DEFAULTS[key]); };
       const str  = (key) => setOne(key, d[key] == null ? ALL_DEFAULTS[key] : String(d[key]));
       const supplied = (key) => Object.prototype.hasOwnProperty.call(d, key);
-      const fontsEnabled = !!d[S.UI_ENABLE_FONTS];
-      const saveFontDependents = fontsEnabled || [
-        S.CHAT_FONT_CHOICE, S.UI_USE_USER_FONT, S.USER_FONT_FAMILY, S.CANVAS_TEXT_FONT,
-        S.CANVAS_DRAWING_FONT,
-      ].some(supplied);
+      const saveFonts = game.user?.isGM || (!feRead(S.GM_FONT_SETTINGS)?.enabled && supplied(S.UI_ENABLE_FONTS));
       const saveAttrSource = !!d[S.ATTR_PATH_HELPER] || supplied(S.ATTR_PATH_HELPER_SOURCE);
       const saveDecayTime = !!d.stageAutoDecay || supplied("stageDecayTime");
       const savePlacedTokenNameSync = !!d[S.TOKEN_SYNC_NAME] || supplied(S.TOKEN_SYNC_PLACED_NAME);
       const nextChatFontChoice = String(d[S.CHAT_FONT_CHOICE] ?? ALL_DEFAULTS[S.CHAT_FONT_CHOICE]);
+      const submittedFontKeys = [...FE_FONT_SETTING_KEYS].filter(key => key !== S.UI_USE_GEURIMILGI && supplied(key));
 
       try {
         // Save in parallel so the dialog closes in one round-trip instead of
@@ -633,7 +654,7 @@ function feRegisterSettingsMenu({
           bool(S.TYPING_ENABLED),
           // World-scoped (GM-only) typing visibility — non-GMs lack write permission
           ...(game.user?.isGM ? [bool(S.TYPING_SHOW_TO_PLAYERS)] : []),
-          bool(S.UI_ENABLE_FONTS), bool(S.UI_HIDE_PORTRAITS), bool(S.UI_STRIP_TEXTURES), bool(S.CHAT_CARD_ICON_CROP),
+          bool(S.UI_HIDE_PORTRAITS), bool(S.UI_STRIP_TEXTURES), bool(S.CHAT_CARD_ICON_CROP),
           bool(S.SC_COLLAPSE_ENABLED),
           bool(S.CORE_UI_TOKEN_PREVIEW), bool(S.CORE_UI_FILEPICKER_ENHANCEMENTS),
           ...(game.user?.isGM ? [
@@ -675,11 +696,9 @@ function feRegisterSettingsMenu({
           ...(resetDefaults ? [str(S.EXPORT_DESKTOP_EXTERNAL_MODE)] : []),
 
           // Fonts
-          ...(saveFontDependents ? [
-            str(S.CHAT_FONT_CHOICE),
-            setOne(S.UI_USE_GEURIMILGI, nextChatFontChoice === "cookie"),
-            bool(S.UI_USE_USER_FONT), str(S.USER_FONT_FAMILY),
-            bool(S.CANVAS_TEXT_FONT), bool(S.CANVAS_DRAWING_FONT),
+          ...(saveFonts ? [
+            ...submittedFontKeys.map(key => setOne(key, d[key])),
+            ...(supplied(S.CHAT_FONT_CHOICE) ? [setOne(S.UI_USE_GEURIMILGI, nextChatFontChoice === "cookie")] : []),
           ] : []),
 
           // Style
@@ -808,6 +827,18 @@ function feRegisterSettingsMenu({
           bool(CP.SHOW_IC), bool(CP.SHOW_OOC), bool(CP.SHOW_EMOTE),
           bool(CP.SHOW_WHISPER), bool(CP.SHOW_ROLL), bool(CP.SHOW_OTHER),
         ]);
+        if (game.user?.isGM) {
+          const fonts = { enabled: d[S.GM_FONT_SETTINGS] === true };
+          if (fonts.enabled) {
+            for (const key of FE_FONT_SETTING_KEYS) fonts[key] = game.settings.get(MODULE_ID, key);
+            if (fonts[S.UI_USE_USER_FONT]) {
+              const folderFonts = await feRegisterModuleFolderFonts();
+              const selected = folderFonts.find(font => font.family === fonts[S.USER_FONT_FAMILY]);
+              if (selected) fonts.folderFontUrl = selected.url;
+            }
+          }
+          if (!feValuesEqual(feRead(S.GM_FONT_SETTINGS), fonts)) await setOne(S.GM_FONT_SETTINGS, fonts);
+        }
       } catch (err) {
         // setOne swallows per-key errors, so reaching here is unexpected — but never
         // let it skip the capture below.
@@ -867,5 +898,9 @@ function feRegisterSettingsMenu({
 }
 
 Hooks.once("init", () => feRegisterSettingsMenu());
+
+Hooks.on(`${MODULE_ID}.gmFontSettingsChanged`, () => {
+  foundry.applications.instances?.get("fe-settings-menu")?.syncGmFontSettings();
+});
 
 export { feRegisterSettingsMenu };

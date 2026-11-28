@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  S, CP, FE_DEFAULTS, FE_MENU_DEFAULTS, FE_MENU_RANGES,
+  S, CP, FE_FONT_SETTING_KEYS, FE_DEFAULTS, FE_MENU_DEFAULTS, FE_MENU_RANGES,
   FE_SETTING_DEFINITIONS, FE_RELOAD_REQUIRED_KEYS, feRegisterSetting,
 } from "../scripts/fe-settings-data.js";
 import * as constants from "../scripts/fe-constants.js";
@@ -29,7 +29,10 @@ test("settings entry and its transitive imports exist and have no circular depen
 });
 
 test("every setting key and menu reset value has a central registration definition", () => {
-  assert.equal(Object.keys(FE_SETTING_DEFINITIONS).length, 189);
+  assert.equal(Object.keys(FE_SETTING_DEFINITIONS).length, 190);
+  assert.equal(FE_MENU_DEFAULTS[S.GM_FONT_SETTINGS].enabled, false);
+  assert.equal(FE_SETTING_DEFINITIONS[S.GM_FONT_SETTINGS].scope, "world");
+  assert.equal(FE_SETTING_DEFINITIONS[S.GM_FONT_SETTINGS].restricted, true);
   assert.deepEqual(Object.keys(FE_DEFAULTS).sort(), Object.keys(FE_SETTING_DEFINITIONS).sort());
   for (const key of [...Object.values(S), ...Object.values(CP), ...FE_RELOAD_REQUIRED_KEYS]) {
     assert.ok(FE_SETTING_DEFINITIONS[key], key);
@@ -64,7 +67,7 @@ test("centralized settings window registers synchronously and supplies shared de
   const previousUi = globalThis.ui;
   const previousFDE = globalThis.FormDataExtended;
   const hooks = [];
-  globalThis.Hooks = { once: (name, callback) => hooks.push({ name, callback }) };
+  globalThis.Hooks = { once: (name, callback) => hooks.push({ name, callback }), on() {} };
   let registered;
   globalThis.game = {
     user: { isGM: true }, system: { id: "dnd5e" },
@@ -130,7 +133,8 @@ test("centralized settings window registers synchronously and supplies shared de
       MODULE_ID: "female_edition", feIsDx3rdSystemId: id => id === "dx3rd-emanim",
       feIsLancerSystemId: id => id === "lancer",
       feSetting: key => stored.get(key), feCaptureWorldSettings: async () => { captures++; },
-      feRegisterModuleFolderFonts: async () => [], feQueryLocalFonts: async () => [],
+      feRegisterModuleFolderFonts: async () => [{ family: "FEU My Font", url: "modules/female_edition/font/My-Font.woff2" }],
+      feQueryLocalFonts: async () => [],
       feLocalFontsSupported: () => false, feListCorePriorityKeys: () => [],
     });
     const menu = new SaveMenu();
@@ -159,6 +163,15 @@ test("centralized settings window registers synchronously and supplies shared de
     game.system.id = "lancer";
     await SaveMenu.DEFAULT_OPTIONS.actions.feSave.call(menu, { preventDefault() {} });
     assert.equal(captures, 3);
+    prepared.values[S.GM_FONT_SETTINGS] = true;
+    prepared.values[S.UI_USE_USER_FONT] = true;
+    prepared.values[S.USER_FONT_FAMILY] = "FEU My Font";
+    prepared.values[S.CANVAS_TEXT_FONT] = false;
+    await SaveMenu.DEFAULT_OPTIONS.actions.feSave.call(menu, { preventDefault() {} });
+    const profile = stored.get(S.GM_FONT_SETTINGS);
+    assert.equal(profile.enabled, true);
+    for (const key of FE_FONT_SETTING_KEYS) assert.equal(profile[key], prepared.values[key], key);
+    assert.equal(profile.folderFontUrl, "modules/female_edition/font/My-Font.woff2");
     for (const key of inputNames.filter(key => !key.includes("{{"))) {
       assert.ok(writes.includes(key), `template save: ${key}`);
     }
@@ -170,7 +183,8 @@ test("centralized settings window registers synchronously and supplies shared de
     }
     writes.length = 0;
     await SaveMenu.DEFAULT_OPTIONS.actions.feSave.call(menu, { preventDefault() {} });
-    assert.equal(captures, 4);
+    assert.equal(captures, 5);
+    assert.ok(writes.every(key => !FE_FONT_SETTING_KEYS.has(key)), "a stale player form must preserve personal fonts");
     assert.ok(writes.length > 0);
     assert.ok(writes.every(key => FE_SETTING_DEFINITIONS[key].scope === "client"));
   } finally {

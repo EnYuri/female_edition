@@ -31,6 +31,23 @@ test("a single korean language file holds every translation without duplicate ke
   for (const value of Object.values(translations)) assert.equal(typeof value, "string");
 });
 
+test("English and Japanese cover the module's Korean keys and format arguments", () => {
+  const keys = Object.keys(translations).sort();
+  const argumentsOf = value => [...new Set(value.match(/\{\w+\}/g) ?? [])].sort();
+  for (const lang of ["en", "ja"]) {
+    const entry = manifest.languages.find(item => item.lang === lang && item.path.startsWith("lang/"));
+    assert.ok(entry, `Missing module language: ${lang}`);
+    const catalog = JSON.parse(readFileSync(new URL(entry.path, root), "utf8"));
+    assert.deepEqual(Object.keys(catalog).sort(), keys, lang);
+    for (const key of keys) {
+      assert.equal(typeof catalog[key], "string", `${lang}: ${key}`);
+      // The turn notice supplies the combatant's name. English and Japanese use it.
+      const expected = key === "FE.TurnNotice.Yours" ? ["{name}"] : argumentsOf(translations[key]);
+      assert.deepEqual(argumentsOf(catalog[key]), expected, `${lang}: ${key}`);
+    }
+  }
+});
+
 test("UI translation keys used by scripts, templates and settings exist", () => {
   for (const directory of ["scripts", "templates"]) {
     for (const file of readdirSync(new URL(`${directory}/`, root))) {

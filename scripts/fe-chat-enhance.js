@@ -1,4 +1,5 @@
 import { feRegisterSetting } from "./fe-settings-data.js";
+import { feApplyGmFolderFont } from "./fe-user-font.js";
 /* female_edition: Chat Enhancements for Foundry VTT v13
  *
  * Features:
@@ -225,6 +226,7 @@ function feApplyVisualSettingsToDocument(doc = document) {
  * the whole function exists to prevent.
  */
 function feApplyStyleClassesToDocument(doc = document) {
+  try { doc.body.classList.toggle("fe-fonts-enabled", !!feSetting(S.UI_ENABLE_FONTS)); } catch { /* no-op */ }
   try { feApplyStyleVarsFromSettings(doc); } catch { /* no-op */ }
   try { feSetChatCardIconCropClass(doc); } catch { /* no-op */ }
   try { feSetChatCardFontClass(doc); } catch { /* no-op */ }
@@ -275,9 +277,9 @@ Hooks.once("init", () => {
   feInstallChatImageWaitGuard();
   feInstallFutureTimestampClamp();
 
-  feRegisterSetting(FE_GM_PRIORITY_OVERRIDES_KEY, () => {
+  feRegisterSetting(FE_GM_PRIORITY_OVERRIDES_KEY, (_value, _options, userId) => {
       feApplyGmPriorityUiRefresh(document);
-      void feSyncLocalGmPrioritySettings();
+      void feSyncLocalGmPrioritySettings({ ownGmUpdate: game.user?.isGM && userId === game.user.id });
     });
 
   // Per-world settings store (client-scope blob, keyed by world id). See
@@ -288,6 +290,17 @@ Hooks.once("init", () => {
   // overwrite of each key and consumed when enforcement is turned OFF (restore).
   // See fe-gm-priority.js (feSyncLocalGmPrioritySettings / feRestoreLocalGmPrioritySettings).
   feRegisterSetting(FE_GM_PRIORITY_BACKUP_KEY);
+
+  feRegisterSetting(S.GM_FONT_SETTINGS, profile => {
+    const restoreStickyScroll = feSnapshotAndRestoreStickyScroll();
+    try {
+      feApplyGmFolderFont(profile);
+      feApplyVisualSettingsToDocument(document);
+      Hooks.callAll(`${MODULE_ID}.gmFontSettingsChanged`);
+    } finally {
+      restoreStickyScroll();
+    }
+  });
 
   // Core-setting enforcement stores. Same shape as the pair above but for
   // Foundry's own "core" namespace — see fe-core-priority.js.
@@ -704,6 +717,7 @@ function feInstallChatPlainTextPaste() {
 Hooks.once("setup", () => {
   feInstallChatMenuTypingFastPath();
   feInstallChatPlainTextPaste();
+  feApplyGmFolderFont(feSetting(S.GM_FONT_SETTINGS));
   try { feApplyVisualSettingsToDocument(document); } catch { /* no-op */ }
 });
 

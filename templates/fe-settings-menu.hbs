@@ -103,6 +103,14 @@
     <h3 class="fe-settings__section-title">{{localize "FE.SettingsMenu.general.Text"}}</h3>
 
     <div class="form-group">
+      <label for="fe-gm-font-settings">{{localize "FE.SettingsData.ceGmFontSettings.name"}}</label>
+      <div class="form-fields">
+        <input id="fe-gm-font-settings" type="checkbox" name="ceGmFontSettings" data-dtype="Boolean" {{checked values.ceGmFontSettings}} {{#unless isGM}}disabled{{/unless}} />
+      </div>
+      <p class="notes">{{localize "FE.SettingsData.ceGmFontSettings.hint"}}</p>
+    </div>
+
+    <div class="form-group">
       <label>{{localize "FE.SettingsMenu.enableFonts.Text"}}</label>
       <div class="form-fields">
         <input type="checkbox" name="enableFonts" data-dtype="Boolean" {{checked values.enableFonts}} />

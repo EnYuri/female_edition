@@ -190,7 +190,7 @@ function feInstallChatContextMenuSurfaceSync() {
 Hooks.once("init", () => {
   feInstallChatContextMenuSurfaceSync();
 
-  feRegisterSetting(SETTINGS.ENABLE_FONTS, value => applyFontSetting(value));
+  feRegisterSetting(SETTINGS.ENABLE_FONTS, () => applyFontSetting(feSetting(SETTINGS.ENABLE_FONTS)));
 
   feRegisterSetting(SETTINGS.HIDE_PORTRAITS, value => applyPortraitSetting(value));
 
@@ -227,15 +227,4 @@ Hooks.once("ready", () => {
   restoreAllExisting();
   feInstallChatContextMenuSurfaceSync();
 
-  // Re-assert local font preference after every GM priority sync.
-  // enableFonts is excluded from GM priority (players control it personally),
-  // but feApplyStyleVarsFromSettings is called during sync and may reset font-related
-  // inline styles. Re-applying here ensures the player's choice always wins.
-  Hooks.on(`${MODULE_ID}.chatUiUpdated`, (payload) => {
-    try {
-      if (payload?.reason !== "gm-priority-overrides") return;
-      const localFontsEnabled = safeGetSetting(SETTINGS.ENABLE_FONTS, FE_DEFAULTS[S.UI_ENABLE_FONTS]);
-      applyFontSetting(localFontsEnabled);
-    } catch { /* no-op */ }
-  });
 });

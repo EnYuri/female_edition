@@ -202,13 +202,7 @@ export function feApplyModuleStylesheetSettingsToDocument(doc) {
   try {
     if (!doc?.querySelectorAll) return;
 
-    // chat-bg-stripper.js controls the ui-font.css <link> using HTMLLinkElement.disabled.
-    let enableFonts = true;
-    try {
-      enableFonts = !!game.settings.get(MODULE_ID, S.UI_ENABLE_FONTS);
-    } catch {
-      enableFonts = true;
-    }
+    const enableFonts = !!feSetting(S.UI_ENABLE_FONTS);
 
     const needleAbs = `/modules/${MODULE_ID}/styles/ui-font.css`;
     const needleRel = `modules/${MODULE_ID}/styles/ui-font.css`;
@@ -322,12 +316,7 @@ export async function feEnsureArchiveEmbeddedFonts(win) {
     const doc = win.document;
     if (!doc?.head) return;
 
-    let enableFonts = true;
-    try {
-      enableFonts = !!game.settings.get(MODULE_ID, S.UI_ENABLE_FONTS);
-    } catch {
-      enableFonts = true;
-    }
+    const enableFonts = !!feSetting(S.UI_ENABLE_FONTS);
     if (!enableFonts) return;
     if (doc.getElementById("fe-export-embedded-fonts-live")) return;
 

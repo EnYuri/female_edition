@@ -231,3 +231,24 @@ test("feSetting: falls back to FE_DEFAULTS when the setting is unreadable", () =
     assert.equal(feSetting(S.PRUNE_MAX_MESSAGES), FE_DEFAULTS[S.PRUNE_MAX_MESSAGES]);
   });
 });
+
+test("world font policy overrides fonts independently and immediately releases personal preferences", () => {
+  const values = {
+    [S.GM_PRIORITY_ENABLED]: false,
+    [S.UI_ENABLE_FONTS]: true, [S.USER_FONT_FAMILY]: "Personal", [S.MERGE_ENABLED]: false,
+    [S.GM_FONT_SETTINGS]: {
+      enabled: true, [S.UI_ENABLE_FONTS]: false, [S.USER_FONT_FAMILY]: "Shared", [S.MERGE_ENABLED]: true,
+    },
+  };
+  withGame({ values }, () => {
+    assert.equal(feSetting(S.UI_ENABLE_FONTS), false);
+    assert.equal(feSetting(S.USER_FONT_FAMILY), "Shared");
+    assert.equal(feSetting(S.MERGE_ENABLED), false);
+    game.user.isGM = true;
+    assert.equal(feSetting(S.USER_FONT_FAMILY), "Personal");
+    game.user.isGM = false;
+    values[S.GM_FONT_SETTINGS] = { enabled: false };
+    assert.equal(feSetting(S.UI_ENABLE_FONTS), true);
+    assert.equal(feSetting(S.USER_FONT_FAMILY), "Personal");
+  });
+});

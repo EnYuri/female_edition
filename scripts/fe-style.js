@@ -795,7 +795,7 @@ function feResolveFontConfig() {
 function feCollectEditorFontFamilies() {
   const out = [...FE_EDITOR_FONT_FAMILIES, ..._feExtraEditorFamilies];
   try {
-    const chosen = String(game.settings.get(MODULE_ID, S.USER_FONT_FAMILY) ?? FE_DEFAULTS[S.USER_FONT_FAMILY]).trim();
+    const chosen = String(feSetting(S.USER_FONT_FAMILY) ?? FE_DEFAULTS[S.USER_FONT_FAMILY]).trim();
     if (chosen) out.push(chosen);
   } catch { /* pre-init */ }
   return out;
@@ -854,13 +854,9 @@ function feAddEditorFontFamilies(families = []) {
   if (added) feApplyCanvasTextFont(document);
 }
 
-// UI_ENABLE_FONTS is GM-priority EXCLUDED, so read it directly (same reasoning as
-// feApplyStyleVarsFromSettings): going through feSetting would let a GM override
-// force fonts onto a client that opted out.
 function feApplyCanvasTextFont(doc = document) {
   try {
-    let fontsOn = true;
-    try { fontsOn = !!game.settings.get(MODULE_ID, S.UI_ENABLE_FONTS); } catch { /* pre-init */ }
+    const fontsOn = !!feSetting(S.UI_ENABLE_FONTS);
 
     const style = globalThis.CONFIG?.canvasTextStyle;
     if (style) {
