@@ -19275,13 +19275,37 @@ class Activities {
   static isConfigurable(activity) {
     return activity.canConfigure;
   }
-  static getVisibleActivities(item, activities, forItemSheet = false) {
+  /** Classic rows and extensions can read or replace the list for this render. */
+  static prepareItemContext(context, item) {
+    const activities = item.system.activities;
+    if (Hooks.events["tidy5e-sheet.getActivitiesForPlay"]?.length) {
+      context.activities = Activities.getVisibleActivities(item, activities)?.map(Activities.getActivityItemContext);
+      return;
+    }
+    let cached;
+    Object.defineProperty(context, "activities", {
+      configurable: true,
+      enumerable: true,
+      get() {
+        return cached ??= Activities.getVisibleActivities(item, activities, true).map(Activities.getActivityItemContext);
+      },
+      set(value) {
+        Object.defineProperty(this, "activities", {
+          configurable: true,
+          enumerable: true,
+          writable: true,
+          value
+        });
+      }
+    });
+  }
+  static getVisibleActivities(item, activities, skipPlayHook = false) {
     const visibleActivities = {
       activities: activities?.filter(
         (a) => !item.getFlag("dnd5e", "riders.activity")?.includes(a.id) && Activities.isActivityVisible(a)
       ) ?? []
     };
-    if (!forItemSheet) {
+    if (!skipPlayHook) {
       TidyHooks.tidy5eSheetsGetActivitiesForPlay(item, visibleActivities);
     }
     return visibleActivities.activities;
@@ -99526,10 +99550,7 @@ class Container {
           context
         );
       }
-      ctx.activities = Activities.getVisibleActivities(
-        item,
-        item.system.activities
-      )?.map(Activities.getActivityItemContext);
+      Activities.prepareItemContext(ctx, item);
       ctx.includeInCharacterSheetTab = inclusionMode !== void 0 && sheetTabOrganization !== void 0 && container.actor.sheet.shouldIncludeItemInSheetTab?.(
         item,
         inclusionMode,
@@ -116893,7 +116914,7 @@ class Tidy5eCharacterSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET
     }
     context.save = ItemContext.getItemSaveContext(item);
     context.toHit = ItemContext.getToHit(item);
-    context.activities = Activities.getVisibleActivities(item, item.system.activities)?.map(Activities.getActivityItemContext);
+    Activities.prepareItemContext(context, item);
     context.linkedUses = Activities.getLinkedUses(item);
   }
   async setExpandedItemData() {
@@ -119477,7 +119498,7 @@ class Tidy5eNpcSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET_TYPE_
       (features2, item) => {
         const { quantity, uses } = item.system;
         const ctx = context.itemContext[item.id] ??= {};
-        ctx.activities = Activities.getVisibleActivities(item, item.system.activities)?.map(Activities.getActivityItemContext);
+        Activities.prepareItemContext(ctx, item);
         ctx.linkedUses = Activities.getLinkedUses(item);
         ctx.attunement = FoundryAdapter.getAttunementContext(item);
         ctx.isStack = Number.isNumeric(quantity) && quantity !== 1;
@@ -120580,7 +120601,7 @@ class Tidy5eVehicleSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET_T
     ctx.hasUses = uses && uses.max > 0;
     ctx.save = ItemContext.getItemSaveContext(item);
     ctx.toHit = ItemContext.getToHit(item);
-    ctx.activities = Activities.getVisibleActivities(item, item.system.activities)?.map(Activities.getActivityItemContext);
+    Activities.prepareItemContext(ctx, item);
     if (item.isMountable) {
       this._prepareCrewedItem(item, ctx);
     }
@@ -123643,16 +123664,16 @@ class Tidy5eGroupSheetClassic extends Tidy5eActorSheetBaseMixin(TidyExtensibleDo
     }
   }
   async _prepareItem(item, context) {
-    return {
-      activities: Activities.getVisibleActivities(item, item.system.activities)?.map(Activities.getActivityItemContext),
-      canToggle: false,
-      containerContents: void 0,
-      hasUses: item.hasLimitedUses,
-      isStack: item.system.quantity > 1,
-      save: ItemContext.getItemSaveContext(item),
-      toHit: ItemContext.getToHit(item),
-      totalWeight: (await item.system.totalWeight)?.toNearest(0.1) ?? 0
-    };
+    const itemContext = {};
+    Activities.prepareItemContext(itemContext, item);
+    itemContext.canToggle = false;
+    itemContext.containerContents = void 0;
+    itemContext.hasUses = item.hasLimitedUses;
+    itemContext.isStack = item.system.quantity > 1;
+    itemContext.save = ItemContext.getItemSaveContext(item);
+    itemContext.toHit = ItemContext.getToHit(item);
+    itemContext.totalWeight = (await item.system.totalWeight)?.toNearest(0.1) ?? 0;
+    return itemContext;
   }
   async _renderHTML(context, options2) {
     game.user.apps[this.id] = this;
@@ -125038,16 +125059,16 @@ class Tidy5eEncounterSheetClassic extends Tidy5eActorSheetBaseMixin(TidyExtensib
     }
   }
   async _prepareItem(item, context) {
-    return {
-      activities: Activities.getVisibleActivities(item, item.system.activities)?.map(Activities.getActivityItemContext),
-      canToggle: false,
-      containerContents: void 0,
-      hasUses: item.hasLimitedUses,
-      isStack: item.system.quantity > 1,
-      save: ItemContext.getItemSaveContext(item),
-      toHit: ItemContext.getToHit(item),
-      totalWeight: (await item.system.totalWeight)?.toNearest(0.1) ?? 0
-    };
+    const itemContext = {};
+    Activities.prepareItemContext(itemContext, item);
+    itemContext.canToggle = false;
+    itemContext.containerContents = void 0;
+    itemContext.hasUses = item.hasLimitedUses;
+    itemContext.isStack = item.system.quantity > 1;
+    itemContext.save = ItemContext.getItemSaveContext(item);
+    itemContext.toHit = ItemContext.getToHit(item);
+    itemContext.totalWeight = (await item.system.totalWeight)?.toNearest(0.1) ?? 0;
+    return itemContext;
   }
   async _renderHTML(context, options2) {
     game.user.apps[this.id] = this;

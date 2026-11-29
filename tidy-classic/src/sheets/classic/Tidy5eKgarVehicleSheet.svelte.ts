@@ -465,10 +465,7 @@ export class Tidy5eVehicleSheet
     ctx.toHit = ItemContext.getToHit(item);
 
     // Activities
-    ctx.activities = Activities.getVisibleActivities(
-      item,
-      item.system.activities
-    )?.map(Activities.getActivityItemContext);
+    Activities.prepareItemContext(ctx, item);
 
     if (item.isMountable) {
       this._prepareCrewedItem(item, ctx);

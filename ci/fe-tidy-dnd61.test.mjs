@@ -5,6 +5,77 @@ import { isAntimagicItem } from '../tidy-classic/src/features/item/antimagic.js'
 
 const bundle = readFileSync(new URL('../tidy-classic/dist/tidy-classic.js', import.meta.url), 'utf8');
 
+function loadActivities(hooks, tidyHooks) {
+  const definition = bundle.match(/^class Activities \{[\s\S]*?^\}/m)[0];
+  return Function('Hooks', 'TidyHooks', `return ${definition}`)(hooks, tidyHooks);
+}
+
+test('Classic prepares item activities once per consuming render and honors preparation hooks', () => {
+  const hooks = { events: {} };
+  const Activities = loadActivities(hooks);
+  let reads = 0;
+  Activities.getVisibleActivities = item => { reads++; return item.system.activities; };
+  Activities.getActivityItemContext = activity => ({ activity });
+  const item = { system: { activities: ['first'] } };
+  const context = {};
+  Activities.prepareItemContext(context, item);
+  assert.equal(reads, 0);
+  const first = context.activities;
+  assert.deepEqual(first, [{ activity: 'first' }]);
+  assert.equal(context.activities, first);
+  assert.equal(reads, 1);
+
+  const replaced = {};
+  Activities.prepareItemContext(replaced, item);
+  replaced.activities = undefined;
+  assert.equal(replaced.activities, undefined);
+  assert.equal(reads, 1);
+
+  hooks.events['tidy5e-sheet.getActivitiesForPlay'] = [{}];
+  item.system.activities = ['second'];
+  const next = {};
+  Activities.prepareItemContext(next, item);
+  assert.equal(reads, 2);
+  assert.deepEqual(next.activities, [{ activity: 'second' }]);
+});
+
+test('a late activity hook only affects newly prepared rows, even if an older row is first read later', () => {
+  const event = 'tidy5e-sheet.getActivitiesForPlay';
+  const hooks = { events: { [event]: [] } };
+  const Activities = loadActivities(hooks, {
+    tidy5eSheetsGetActivitiesForPlay(item, data) {
+      for (const listener of hooks.events[event]) listener(data);
+    },
+  });
+  Activities.getActivityItemContext = activity => activity.id;
+  const item = { getFlag() {}, system: { activities: [{ id: 'visible', isHidden: false }] } };
+  const older = {};
+  Activities.prepareItemContext(older, item);
+  item.system.activities = [];
+  let calls = 0;
+  hooks.events[event].push(data => { calls++; data.activities = null; });
+  assert.deepEqual(older.activities, ['visible']);
+  assert.equal(calls, 0);
+  const next = {};
+  Activities.prepareItemContext(next, item);
+  assert.equal(calls, 1);
+  assert.equal(next.activities, undefined);
+});
+
+test('reading a frozen Classic row can still resolve its activities', () => {
+  const Activities = loadActivities({ events: {} });
+  let reads = 0;
+  Activities.getVisibleActivities = () => { reads++; return []; };
+  const row = {};
+  Activities.prepareItemContext(row, { system: {} });
+  Object.freeze(row);
+  const first = row.activities;
+  assert.deepEqual(first, []);
+  assert.equal(row.activities, first);
+  assert.throws(() => { row.activities = []; }, TypeError);
+  assert.equal(reads, 1);
+});
+
 test('both Classic drop paths deliver full documents and can veto a move before any writes', async () => {
   const handlers = [...bundle.matchAll(/^ {4}async _onDropItemCreate\([^\n]+\n[\s\S]*?^ {4}\}/gm)]
     .map(match => match[0]).filter(body => body.includes('TidyHooks.dnd5eDropCreateItems'));

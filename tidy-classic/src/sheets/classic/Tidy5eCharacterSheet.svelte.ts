@@ -1554,10 +1554,7 @@ export class Tidy5eCharacterSheet
     context.toHit = ItemContext.getToHit(item);
 
     // Activities
-    context.activities = Activities.getVisibleActivities(
-      item,
-      item.system.activities
-    )?.map(Activities.getActivityItemContext);
+    Activities.prepareItemContext(context, item);
 
     context.linkedUses = Activities.getLinkedUses(item);
   }

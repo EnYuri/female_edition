@@ -968,10 +968,7 @@ export class Tidy5eNpcSheet
         const ctx = (context.itemContext[item.id] ??= {});
 
         // Activities
-        ctx.activities = Activities.getVisibleActivities(
-          item,
-          item.system.activities
-        )?.map(Activities.getActivityItemContext);
+        Activities.prepareItemContext(ctx, item);
 
         ctx.linkedUses = Activities.getLinkedUses(item);
 

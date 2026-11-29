@@ -801,19 +801,16 @@ export class Tidy5eEncounterSheetClassic extends Tidy5eActorSheetBaseMixin(
     item: Item5e,
     context: EncounterSheetClassicContext
   ): Promise<GroupItemContext> {
-    return {
-      activities: Activities.getVisibleActivities(
-        item,
-        item.system.activities
-      )?.map(Activities.getActivityItemContext),
-      canToggle: false,
-      containerContents: undefined,
-      hasUses: item.hasLimitedUses,
-      isStack: item.system.quantity > 1,
-      save: ItemContext.getItemSaveContext(item),
-      toHit: ItemContext.getToHit(item),
-      totalWeight: (await item.system.totalWeight)?.toNearest(0.1) ?? 0,
-    };
+    const itemContext: GroupItemContext = {};
+    Activities.prepareItemContext(itemContext, item);
+    itemContext.canToggle = false;
+    itemContext.containerContents = undefined;
+    itemContext.hasUses = item.hasLimitedUses;
+    itemContext.isStack = item.system.quantity > 1;
+    itemContext.save = ItemContext.getItemSaveContext(item);
+    itemContext.toHit = ItemContext.getToHit(item);
+    itemContext.totalWeight = (await item.system.totalWeight)?.toNearest(0.1) ?? 0;
+    return itemContext;
   }
 
   async _renderHTML(

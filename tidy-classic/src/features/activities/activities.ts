@@ -32,10 +32,38 @@ export class Activities {
     return activity.canConfigure;
   }
 
+  /** Classic rows and extensions can read or replace the list for this render. */
+  static prepareItemContext(context: { activities?: ActivityItemContext[] }, item: Item5e) {
+    const activities = item.system.activities;
+    // Preserve the preparation hook's timing for modules that subscribe to it.
+    if (Hooks.events['tidy5e-sheet.getActivitiesForPlay']?.length) {
+      context.activities = Activities.getVisibleActivities(item, activities)
+        ?.map(Activities.getActivityItemContext);
+      return;
+    }
+
+    // On dnd5e 6, checking visibility builds roll data for each activity. Most
+    // Classic rows never read this list. Cache it only within this render.
+    let cached: ActivityItemContext[];
+    Object.defineProperty(context, 'activities', {
+      configurable: true,
+      enumerable: true,
+      get() {
+        return cached ??= Activities.getVisibleActivities(item, activities, true)
+          .map(Activities.getActivityItemContext);
+      },
+      set(value) {
+        Object.defineProperty(this, 'activities', {
+          configurable: true, enumerable: true, writable: true, value,
+        });
+      },
+    });
+  }
+
   static getVisibleActivities(
     item: Item5e,
     activities: Activity5e[],
-    forItemSheet: boolean = false
+    skipPlayHook: boolean = false
   ): Activity5e[] {
     // To allow the array to be completely swapped during hook calls, contain within an object.
     const visibleActivities = {
@@ -47,7 +75,7 @@ export class Activities {
         ) ?? [],
     };
 
-    if (!forItemSheet) {
+    if (!skipPlayHook) {
       TidyHooks.tidy5eSheetsGetActivitiesForPlay(item, visibleActivities);
     }
 
