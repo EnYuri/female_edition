@@ -114193,25 +114193,25 @@ const mouseCursorCardGapRem = 1.5;
 function getStaticCardPosition({ sheetEl, dimensions }) {
   return sheetEl.offsetLeft > dimensions.cardWidthAbsolute + mouseCursorCardGapRem * dimensions.rootFontSize ? "left" : "right";
 }
-function getInfoCardFloatingPosition(params) {
-  const { clientX: x, clientY: y } = params.event;
-  const { rootFontSize, cardWidthAbsolute, cardHeightAbsolute } = params.dimensions;
-  const sheetEl = params.sheet.element;
-  const cardHalfHeightPx = cardHeightAbsolute / 2;
-  const mouseCursorCardGapPx = rootFontSize * mouseCursorCardGapRem;
-  const relativeY = y - params.sheet.position.top;
-  const relativeX = x - params.sheet.position.left;
-  const putCardOnLeftSide = x + mouseCursorCardGapPx + cardWidthAbsolute > window.innerWidth;
-  const minTop = sheetEl.offsetTop * -1 + mouseCursorCardGapPx;
-  const verticallyCenteredCardTop = relativeY - cardHalfHeightPx;
-  const maxTop = window.innerHeight - sheetEl.offsetTop - cardHeightAbsolute - mouseCursorCardGapPx;
-  let top = clamp(verticallyCenteredCardTop, minTop, maxTop);
-  let left = putCardOnLeftSide ? relativeX - mouseCursorCardGapPx - cardWidthAbsolute : relativeX + mouseCursorCardGapPx;
-  if (relativeY + cardHalfHeightPx > params.sheet.position.bottom) {
-    let diff = window.innerHeight - (relativeY + cardHalfHeightPx);
-    top = relativeY - cardHalfHeightPx + diff;
-  }
-  return { top: `${top}px`, left: `${left}px` };
+function getInfoCardFloatingPosition({ event: event2, dimensions, card }) {
+  const parent2 = card.offsetParent;
+  if (!parent2?.offsetWidth) return;
+  const bounds = parent2.getBoundingClientRect();
+  const scale2 = bounds.width / parent2.offsetWidth;
+  if (!scale2) return;
+  const viewport = card.ownerDocument.defaultView;
+  const { clientX: x, clientY: y } = event2;
+  const gap = dimensions.rootFontSize * mouseCursorCardGapRem * scale2;
+  const width = card.offsetWidth * scale2;
+  const height = card.offsetHeight * scale2;
+  const roomOnRight = viewport.innerWidth - x;
+  const left = roomOnRight >= width + gap || roomOnRight >= x ? x + gap : x - gap - width;
+  const margin = Math.min(gap, Math.max(0, (viewport.innerHeight - height) / 2));
+  const top = clamp(y - height / 2, margin, Math.max(margin, viewport.innerHeight - height - margin));
+  return {
+    left: `${(left - bounds.left) / scale2 - parent2.clientLeft + parent2.scrollLeft}px`,
+    top: `${(top - bounds.top) / scale2 - parent2.clientTop + parent2.scrollTop}px`
+  };
 }
 function getRootFontSizePx() {
   return document.documentElement.style.fontSize !== "" ? parseFloat(document.documentElement.style.fontSize) : parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -114980,15 +114980,18 @@ function AttachedInfoCard($$anchor, $$props) {
     return getStaticCardPosition({ dimensions, sheetEl: get(sheetEl) });
   });
   let show = /* @__PURE__ */ state(false);
+  let cardElement;
   user_effect(() => {
     const controller = new AbortController();
     if (get(floating)) {
       get(sheetEl).addEventListener(
         "mousemove",
         (event2) => {
-          let { top, left } = getInfoCardFloatingPosition({ event: event2, sheet: $$props.sheet, dimensions });
-          set(floatingLeft, left, true);
-          set(floatingTop, top, true);
+          const position = getInfoCardFloatingPosition({ event: event2, card: cardElement, dimensions });
+          if (position) {
+            set(floatingLeft, position.left, true);
+            set(floatingTop, position.top, true);
+          }
         },
         { signal: controller.signal }
       );
@@ -115146,6 +115149,7 @@ function AttachedInfoCard($$anchor, $$props) {
     });
   }
   reset(section);
+  bind_this(section, ($$value) => cardElement = $$value, () => cardElement);
   action(section, ($$node, $$action_arg) => infoCardEventWatcher?.($$node, $$action_arg), () => ({
     hoverOn,
     hoverOff,

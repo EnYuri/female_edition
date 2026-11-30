@@ -1035,7 +1035,7 @@ body #context-menu.fe-tidy-sheet.classic .item-buttons>.button:first-child{borde
 .fe-tidy-sheet.application:where(.classic) .ability-score-container .ability-save{border-radius:0 .3125rem .3125rem 0}
 .fe-tidy-sheet.application:where(.classic) .ability-score-container .ability-mod, .fe-tidy-sheet.application:where(.classic) .ability-score-container .ability-save{flex:1;text-align:center;font-size:.75rem;opacity:.4;transition:opacity .3s ease}
 .fe-tidy-sheet.application:where(.classic) .ability-score-container .ability-mod:hover, .fe-tidy-sheet.application:where(.classic) .ability-score-container .ability-save:hover{background:var(--t5e-primary-accent-color);color:var(--t5e-ability-mod-save-text-hover-color)}
-.fe-tidy-sheet.application:where(.classic) .ability-score-container .mod-label{position:absolute;top:2.9375rem;display:none;background:var(--t5e-ability-modifiers-hover-label-background);color:var(--t5e-ability-modifiers-label-text-color);font-size:.625rem;height:1.0625rem;padding:.1875rem .25rem .125rem;white-space:nowrap;z-index:1}
+.fe-tidy-sheet.application:where(.classic) .ability-score-container .mod-label{position:absolute;top:2.9375rem;display:none;pointer-events:none;background:var(--t5e-ability-modifiers-hover-label-background);color:var(--t5e-ability-modifiers-label-text-color);font-size:.625rem;height:1.0625rem;padding:.1875rem .25rem .125rem;white-space:nowrap;z-index:1}
 .fe-tidy-sheet.application:where(.classic) .ability-score-container .mod-label.ability-mod-label{right:1.5625rem;transform:translate(-1.625rem);border-radius:.3125rem 0 0 .3125rem}
 .fe-tidy-sheet.application:where(.classic) .ability-score-container .mod-label.save-mod-label{left:1.5625rem;transform:translate(1.625rem);border-radius:0 .3125rem .3125rem 0}
 .fe-tidy-sheet.application:where(.classic) .ability-score-container .proficiency-toggle, .fe-tidy-sheet.application:where(.classic) .ability-score-container .proficiency-toggle-readonly{position:absolute;font-size:.625rem;left:calc(50% - .75rem);bottom:-.875rem;line-height:.625rem}
@@ -1099,9 +1099,10 @@ body #context-menu.fe-tidy-sheet.classic .item-buttons>.button:first-child{borde
 .fe-tidy-sheet.application:where(.classic) .unidentified-glyph.conceal:not(.hidden){opacity:1}
 .fe-tidy-sheet.application:where(.classic) .unidentified-glyph.no-transition{transition:none}
 .fe-tidy-sheet.application:where(.classic) .unidentified-glyph i{color:var(--t5e-unidentified-glyph-color);text-shadow:black 0 0 .25rem,black 0 0 .25rem,black 0 0 .25rem,black 0 0 .5rem,black 0 0 .5rem}
-.fe-tidy-sheet.application:where(.classic) .unidentified-notice{position:absolute;inset:0;display:grid;place-content:start center}
-.fe-tidy-sheet.application:where(.classic) .unidentified-notice div{margin-block-start:4rem;margin-inline:auto;padding:2rem;border:.0625rem solid var(--t5e-separator-color);border-radius:.25rem;box-shadow:0 0 .75rem #00000073;background:var(--t5e-background);text-align:center}
-.fe-tidy-sheet.application:where(.classic) .unidentified-notice div strong{font-size:1.5rem}
+/* Item summaries and container lists also use .unidentified-notice for an in-flow message. */
+.fe-tidy-sheet.application:where(.classic) .concealing-parent > .unidentified-notice{position:absolute;inset:0;display:grid;place-content:start center}
+.fe-tidy-sheet.application:where(.classic) .concealing-parent > .unidentified-notice div{margin-block-start:4rem;margin-inline:auto;padding:2rem;border:.0625rem solid var(--t5e-separator-color);border-radius:.25rem;box-shadow:0 0 .75rem #00000073;background:var(--t5e-background);text-align:center}
+.fe-tidy-sheet.application:where(.classic) .concealing-parent > .unidentified-notice div strong{font-size:1.5rem}
 .fe-tidy-sheet.application:where(.classic) .italic{font-style:italic}
 .fe-tidy-sheet.application:where(.classic) .no-pointer-events{pointer-events:none}
 .fe-tidy-sheet.application:where(.classic) .prosemirror.editing-source .editor-container{display:none}

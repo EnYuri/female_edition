@@ -1304,7 +1304,7 @@ body.fe-retro-theme form:is(.fe-tidy-sheet, .tidy5e-sheet).application.classic.a
   :where(.window-content)
   .actor-stats
   .ability-score-container
-  > :is(button.transparent-button, .block-score, .ability-modifiers, .mod-label) {
+  > :is(button.transparent-button, .block-score, .ability-modifiers) {
   border-color: transparent !important;
   margin-inline: auto !important;
   min-height: 1rem !important;

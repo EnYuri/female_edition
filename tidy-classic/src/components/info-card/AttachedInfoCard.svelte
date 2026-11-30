@@ -43,6 +43,7 @@
   });
 
   let show = $state(false);
+  let cardElement: HTMLElement;
 
   // When floating, reposition the card whenever shown and mousing over the sheet.
   $effect(() => {
@@ -52,13 +53,15 @@
       sheetEl.addEventListener(
         'mousemove',
         (event) => {
-          let { top, left } = getInfoCardFloatingPosition({
+          const position = getInfoCardFloatingPosition({
             event,
-            sheet,
+            card: cardElement,
             dimensions,
           });
-          floatingLeft = left;
-          floatingTop = top;
+          if (position) {
+            floatingLeft = position.left;
+            floatingTop = position.top;
+          }
         },
         { signal: controller.signal },
       );
@@ -205,6 +208,7 @@
 </script>
 
 <section
+  bind:this={cardElement}
   class="tidy-info-card attached {!floating ? staticCardPosition : ''}"
   class:show
   class:floating

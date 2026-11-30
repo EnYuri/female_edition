@@ -48,7 +48,7 @@ export function getInfoCardDimensions(): InfoCardDimensions {
 type FloatingPositionParams = {
   event: MouseEvent;
   dimensions: InfoCardDimensions;
-  sheet: any;
+  card: HTMLElement;
 };
 
 type StaticCardPositionParams = {
@@ -69,40 +69,30 @@ export function getStaticCardPosition({
     : 'right';
 }
 
-export function getInfoCardFloatingPosition(params: FloatingPositionParams) {
-  const { clientX: x, clientY: y } = params.event;
-  const { rootFontSize, cardWidthAbsolute, cardHeightAbsolute } =
-    params.dimensions;
-  const sheetEl = params.sheet.element;
+export function getInfoCardFloatingPosition({ event, dimensions, card }: FloatingPositionParams) {
+  const parent = card.offsetParent as HTMLElement | null;
+  if (!parent?.offsetWidth) return;
+  const bounds = parent.getBoundingClientRect();
+  const scale = bounds.width / parent.offsetWidth;
+  if (!scale) return;
+  const viewport = card.ownerDocument.defaultView!;
+  const { clientX: x, clientY: y } = event;
+  const gap = dimensions.rootFontSize * mouseCursorCardGapRem * scale;
+  const width = card.offsetWidth * scale;
+  const height = card.offsetHeight * scale;
+  const roomOnRight = viewport.innerWidth - x;
+  const left = roomOnRight >= width + gap || roomOnRight >= x
+    ? x + gap
+    : x - gap - width;
+  const margin = Math.min(gap, Math.max(0, (viewport.innerHeight - height) / 2));
+  const top = clamp(y - height / 2, margin, Math.max(margin, viewport.innerHeight - height - margin));
 
-  const cardHalfHeightPx = cardHeightAbsolute / 2;
-  const mouseCursorCardGapPx = rootFontSize * mouseCursorCardGapRem;
-
-  const relativeY = y - params.sheet.position.top;
-  const relativeX = x - params.sheet.position.left;
-
-  const putCardOnLeftSide =
-    x + mouseCursorCardGapPx + cardWidthAbsolute > window.innerWidth;
-
-  const minTop = sheetEl.offsetTop * -1 + mouseCursorCardGapPx;
-  const verticallyCenteredCardTop = relativeY - cardHalfHeightPx;
-  const maxTop =
-    window.innerHeight -
-    sheetEl.offsetTop -
-    cardHeightAbsolute -
-    mouseCursorCardGapPx;
-
-  let top = clamp(verticallyCenteredCardTop, minTop, maxTop);
-  let left = putCardOnLeftSide
-    ? relativeX - mouseCursorCardGapPx - cardWidthAbsolute
-    : relativeX + mouseCursorCardGapPx;
-
-  if (relativeY + cardHalfHeightPx > params.sheet.position.bottom) {
-    let diff = window.innerHeight - (relativeY + cardHalfHeightPx);
-    top = relativeY - cardHalfHeightPx + diff;
-  }
-
-  return { top: `${top}px`, left: `${left}px` };
+  // The mouse and viewport bounds are in screen pixels. CSS offsets start at
+  // the containing block's padding edge, before Foundry scales the sheet.
+  return {
+    left: `${(left - bounds.left) / scale - parent.clientLeft + parent.scrollLeft}px`,
+    top: `${(top - bounds.top) / scale - parent.clientTop + parent.scrollTop}px`,
+  };
 }
 
 function getRootFontSizePx(): number {
