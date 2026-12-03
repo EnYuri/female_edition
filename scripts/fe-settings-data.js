@@ -1873,7 +1873,7 @@ const FE_SETTING_DEFINITIONS = {
     name: "FE.SettingsData.stageInsetBoxLeft.name",
     scope: "client",
     config: false,
-    range: {"min":0,"max":1200,"step":4},
+    range: {"min":0,"max":1200,"step":1},
     type: Number,
   },
   "stageInsetTextSize": {

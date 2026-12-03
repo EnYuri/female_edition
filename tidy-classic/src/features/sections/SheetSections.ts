@@ -925,6 +925,7 @@ export class SheetSections {
   }
 
   static showInFeatures(item: Item5e) {
+    if (item.type === 'renown') return false;
     return (
       !item.type.includes([
         CONSTANTS.ITEM_TYPE_CONTAINER,

@@ -291,6 +291,7 @@ export type ItemDescription = {
 };
 
 export type Item5e = any;
+export type ItemMove = { source: Item5e; transferred: boolean };
 export type Advancement5e = any;
 
 export type ItemChatData = {

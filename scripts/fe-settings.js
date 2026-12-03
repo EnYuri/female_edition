@@ -65,6 +65,14 @@ function feRegisterSettingsMenu({
   const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
   class FemaleEditionSettingsMenu extends HandlebarsApplicationMixin(ApplicationV2) {
+    #initialFields = {};
+    #saving = false;
+
+    #readForm(form, options) {
+      const FDE = foundry.applications.ux?.FormDataExtended ?? FormDataExtended;
+      return foundry.utils.expandObject(new FDE(form, options).object);
+    }
+
     static DEFAULT_OPTIONS = {
       id: "fe-settings-menu",
       classes: ["fe-settings-menu"],
@@ -351,16 +359,9 @@ function feRegisterSettingsMenu({
         const form = this.element?.querySelector?.("form");
         if (form) {
           form.setAttribute("autocomplete", "off");
-          form.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            // Prefer the namespaced class (avoids v14's once-per-session deprecation
-            // warning on the bare global); fall back to the bare global so any v13.x
-            // without the ux namespace still works. Same pattern as FilePicker resolution.
-            const FDE = foundry.applications.ux?.FormDataExtended ?? FormDataExtended;
-            const formData = new FDE(form);
-            await FemaleEditionSettingsMenu.#onSubmit.call(this, e, form, formData);
-            await this.close();
-          });
+          // Both submission paths validate changed fields, including fields on other tabs.
+          form.noValidate = true;
+          form.addEventListener("submit", e => FemaleEditionSettingsMenu.#onSaveAction.call(this, e));
         }
       } catch { /* no-op */ }
 
@@ -382,10 +383,11 @@ function feRegisterSettingsMenu({
       // preview, and on-demand system-font enumeration.
       try { this.#wireUserFontControls(); } catch { /* no-op */ }
 
-      // A disabled dependent control is omitted from FormData. Keep the UI and
-      // the targeted save-preservation rules below in sync.
+      // Remember disabled values as well, in case the user enables their controls.
       try { this.#wireDependentControls(); } catch { /* no-op */ }
       try { this.#wireStagePortraitControls(); } catch { /* no-op */ }
+      const form = this.element?.querySelector?.("form");
+      if (form) this.#initialFields = this.#readForm(form, { disabled: true });
     }
 
     #wireStagePortraitControls() {
@@ -508,6 +510,11 @@ function feRegisterSettingsMenu({
       }
       form.elements[S.UI_ENABLE_FONTS].dispatchEvent(new Event("change"));
       form.elements[S.USER_FONT_FAMILY].dispatchEvent(new Event("input"));
+      const fields = this.#readForm(form, { disabled: true });
+      for (const key of FE_FONT_SETTING_KEYS) {
+        if (Object.hasOwn(fields, key)) this.#initialFields[key] = fields[key];
+        else delete this.#initialFields[key];
+      }
     }
 
     // Keep a small, explicit list of settings whose subordinate value has no
@@ -577,17 +584,26 @@ function feRegisterSettingsMenu({
     static async #onSaveAction(event, _target) {
       event.preventDefault();
       const form = this.element?.querySelector?.("form");
-      if (!form) return;
-      const FDE = foundry.applications.ux?.FormDataExtended ?? FormDataExtended;
-      const formData = new FDE(form);
-      await FemaleEditionSettingsMenu.#onSubmit.call(this, event, form, formData);
-      await this.close();
-    }
-
-    // formData is a FormDataExtended; .object is the flat field map (data-dtype coerced).
-    static async #onSubmit(_event, _form, formData) {
-      const d = foundry.utils.expandObject(formData.object);
-      await FemaleEditionSettingsMenu.#applyValues(d);
+      if (!form || this.#saving) return;
+      const fields = this.#readForm(form);
+      const edits = Object.fromEntries(Object.entries(fields).filter(([key, value]) =>
+        !Object.hasOwn(this.#initialFields, key) || !feValuesEqual(this.#initialFields[key], value)));
+      for (const field of form.querySelectorAll?.("input:invalid, select:invalid, textarea:invalid") ?? []) {
+        if (!field.validity.badInput && !Object.hasOwn(edits, field.name)) continue;
+        const tab = field.closest("[data-fe-settings-tab]")?.dataset.feSettingsTab;
+        if (tab) form.querySelector(`[data-fe-settings-tab-button="${tab}"]`)?.click();
+        const row = field.closest(".form-group");
+        if (row?.hidden) row.hidden = false;
+        field.reportValidity();
+        return;
+      }
+      this.#saving = true;
+      try {
+        // If a partial write fails, retry every edited key, even one the user
+        // subsequently puts back to its opening value.
+        for (const key of Object.keys(edits)) delete this.#initialFields[key];
+        if (await FemaleEditionSettingsMenu.#applyValues(edits)) await this.close();
+      } finally { this.#saving = false; }
     }
 
     // Reset every setting to the module's own defaults (ALL_DEFAULTS), reusing the exact
@@ -595,6 +611,7 @@ function feRegisterSettingsMenu({
     // keys; world/GM keys are left untouched). Then re-render so the fields show defaults.
     static async #onResetDefaults(event, _target) {
       event.preventDefault();
+      if (this.#saving) return;
       const DialogV2 = foundry.applications.api.DialogV2;
       const ok = await DialogV2.confirm({
         window: { title: feLocalize("FE.Settings.Reset.Title") },
@@ -602,14 +619,17 @@ function feRegisterSettingsMenu({
           + `<p class="notes">${feLocalizeHTML("FE.Settings.content.Text12")}</p>`,
         modal: true,
       }).catch(() => false);
-      if (!ok) return;
-      await FemaleEditionSettingsMenu.#applyValues({ ...ALL_DEFAULTS }, { resetDefaults: true });
-      ui.notifications?.info(feLocalize("FE.Settings.Reset.Done"));
-      try { await this.render(); } catch { /* no-op */ }
+      if (!ok || this.#saving) return;
+      this.#saving = true;
+      try {
+        const complete = await FemaleEditionSettingsMenu.#applyValues({ ...ALL_DEFAULTS }, { resetDefaults: true });
+        if (complete) ui.notifications?.info(feLocalize("FE.Settings.Reset.Done"));
+        await this.render();
+      } finally { this.#saving = false; }
     }
 
     // Writes a flat key→value map into game.settings with full scope/permission gating.
-    // Shared by #onSubmit (form values) and #onResetDefaults (ALL_DEFAULTS).
+    // Shared by the save action (edited form values) and reset (ALL_DEFAULTS).
     static async #applyValues(d, { resetDefaults = false } = {}) {
       // Fault-isolated writes. Each setter NEVER rejects: a single failing key
       // (unregistered on this core/version/system, validation error, permission)
@@ -620,27 +640,29 @@ function feRegisterSettingsMenu({
       // skipped (some settings are conditionally registered per system/version, but
       // are still listed unconditionally below), failures are collected and surfaced.
       const failed = [];
+      let complete = true;
       const has = (key) => { try { return game.settings.settings.has(`${MODULE_ID}.${key}`); } catch { return false; } };
       const setOne = async (key, value) => {
         if (!has(key)) return;
         try { await game.settings.set(MODULE_ID, key, value); }
         catch (err) { failed.push(key); console.warn(feFormat("FE.Diagnostics.Settings.feRegisterSettingsMenu", { MODULE_ID: MODULE_ID, key: key }), err); }
       };
-      const bool = (key) => setOne(key, !!d[key]);
+      const supplied = (key) => Object.hasOwn(d, key);
+      const bool = (key) => supplied(key) && setOne(key, !!d[key]);
       // Snapshot before the batch so we can tell whether a reload-only key actually
       // changed — prompting on every save would be noise.
       const reloadKeyBefore = new Map();
       for (const key of FE_RELOAD_REQUIRED_KEYS) {
-        if (!has(key)) continue;
+        if (!supplied(key) || !has(key)) continue;
         try { reloadKeyBefore.set(key, game.settings.get(MODULE_ID, key)); } catch { /* no-op */ }
       }
-      const num  = (key) => { const n = Number(d[key]); return setOne(key, Number.isFinite(n) ? n : ALL_DEFAULTS[key]); };
-      const str  = (key) => setOne(key, d[key] == null ? ALL_DEFAULTS[key] : String(d[key]));
-      const supplied = (key) => Object.prototype.hasOwnProperty.call(d, key);
-      const saveFonts = game.user?.isGM || (!feRead(S.GM_FONT_SETTINGS)?.enabled && supplied(S.UI_ENABLE_FONTS));
-      const saveAttrSource = !!d[S.ATTR_PATH_HELPER] || supplied(S.ATTR_PATH_HELPER_SOURCE);
-      const saveDecayTime = !!d.stageAutoDecay || supplied("stageDecayTime");
-      const savePlacedTokenNameSync = !!d[S.TOKEN_SYNC_NAME] || supplied(S.TOKEN_SYNC_PLACED_NAME);
+      const num = (key) => {
+        if (d[key] == null || d[key] === "") return;
+        const value = Number(d[key]);
+        if (Number.isFinite(value)) return setOne(key, value);
+      };
+      const str = (key) => supplied(key) && setOne(key, d[key] == null ? ALL_DEFAULTS[key] : String(d[key]));
+      const saveFonts = game.user?.isGM || !feRead(S.GM_FONT_SETTINGS)?.enabled;
       const nextChatFontChoice = String(d[S.CHAT_FONT_CHOICE] ?? ALL_DEFAULTS[S.CHAT_FONT_CHOICE]);
       const submittedFontKeys = [...FE_FONT_SETTING_KEYS].filter(key => key !== S.UI_USE_GEURIMILGI && supplied(key));
 
@@ -667,8 +689,7 @@ function feRegisterSettingsMenu({
           ...(feIsLancerSystem() ? [bool(S.LANCER_CHAT_HEADER_USER_COLOR)] : []),
           bool(S.TOKEN_CONFIG_TWO_COLUMN),
           ...(game.user?.isGM ? [
-            bool(S.TOKEN_SYNC_NAME),
-            ...(savePlacedTokenNameSync ? [bool(S.TOKEN_SYNC_PLACED_NAME)] : []),
+            bool(S.TOKEN_SYNC_NAME), bool(S.TOKEN_SYNC_PLACED_NAME),
           ] : []),
 
           // Merge
@@ -766,7 +787,7 @@ function feRegisterSettingsMenu({
             bool("stageEnabled"),
             bool("stageExcludeSystemMessages"),
             bool("stageRecallIncludeNonActor"),
-            bool("stageAutoDecay"), ...(saveDecayTime ? [num("stageDecayTime")] : []),
+            bool("stageAutoDecay"), num("stageDecayTime"),
           ] : []),
           bool("stageNameUserColor"),
           str("stagePortraitLayout"), num("stagePortraitHeight"), num("stagePortraitWidth"), num("stageBoxWidth"), num("stageBoxHeight"),
@@ -779,7 +800,7 @@ function feRegisterSettingsMenu({
           // Screen Panel grid-snap — client-scoped (always saved for every user)
           bool(S.SCREEN_PANEL_GRID_SNAP),
           // Attribute name helper — client-scoped (always saved for every user)
-          bool(S.ATTR_PATH_HELPER), ...(saveAttrSource ? [bool(S.ATTR_PATH_HELPER_SOURCE)] : []),
+          bool(S.ATTR_PATH_HELPER), bool(S.ATTR_PATH_HELPER_SOURCE),
 
           // Combat Tracker — world/GM (enabled[FE_RELOAD_REQUIRED_KEYS] + hide-defeated) gated;
           // client display prefs always saved (GM-priority forces them automatically).
@@ -827,8 +848,10 @@ function feRegisterSettingsMenu({
           bool(CP.SHOW_IC), bool(CP.SHOW_OOC), bool(CP.SHOW_EMOTE),
           bool(CP.SHOW_WHISPER), bool(CP.SHOW_ROLL), bool(CP.SHOW_OTHER),
         ]);
-        if (game.user?.isGM) {
-          const fonts = { enabled: d[S.GM_FONT_SETTINGS] === true };
+        if (game.user?.isGM && (supplied(S.GM_FONT_SETTINGS) || submittedFontKeys.length)
+          && !failed.some(key => FE_FONT_SETTING_KEYS.has(key))) {
+          const enabled = supplied(S.GM_FONT_SETTINGS) ? d[S.GM_FONT_SETTINGS] === true : feRead(S.GM_FONT_SETTINGS)?.enabled === true;
+          const fonts = { enabled };
           if (fonts.enabled) {
             for (const key of FE_FONT_SETTING_KEYS) fonts[key] = game.settings.get(MODULE_ID, key);
             if (fonts[S.UI_USE_USER_FONT]) {
@@ -843,6 +866,8 @@ function feRegisterSettingsMenu({
         // setOne swallows per-key errors, so reaching here is unexpected — but never
         // let it skip the capture below.
         console.error(feFormat("FE.Diagnostics.Settings.feRegisterSettingsMenu2", { MODULE_ID: MODULE_ID }), err);
+        complete = false;
+        ui.notifications?.error(err);
       } finally {
         // ALWAYS persist the just-saved values into this world's per-world slice,
         // even if some individual keys failed. If this is skipped, feHydrateWorldSettings
@@ -850,8 +875,12 @@ function feRegisterSettingsMenu({
         // DID save. The failure is logged loudly (not silently swallowed) so a future
         // recurrence names the offending key instead of vanishing.
         try {
-          await feCaptureWorldSettings();
+          if (await feCaptureWorldSettings() === false) {
+            complete = false;
+            ui.notifications?.error(feLocalize("FE.Settings.feRegisterSettingsMenu2"));
+          }
         } catch (err) {
+          complete = false;
           console.error(feFormat("FE.Diagnostics.Settings.feRegisterSettingsMenu3", { MODULE_ID: MODULE_ID }), err);
           ui.notifications?.error(feLocalize("FE.Settings.feRegisterSettingsMenu2"));
         }
@@ -883,6 +912,7 @@ function feRegisterSettingsMenu({
         foundry.applications.settings.SettingsConfig.reloadConfirm({ world })
           .catch((err) => console.warn(feFormat("FE.Diagnostics.Settings.feRegisterSettingsMenu5", { MODULE_ID: MODULE_ID }), err));
       }
+      return complete && !failed.length;
     }
   }
 

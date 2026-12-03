@@ -2,6 +2,7 @@ import { createLootTurns } from '../tidy-classic/src/integration/plutonium-loot-
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handlePlutoniumSheetDrop, isPlutoniumSheetDrop } from '../tidy-classic/src/integration/plutonium-drop.js';
+import { createMoveDocuments, createMovedItems, preparePlutoniumMoveData } from '../tidy-classic/src/utils/move-items.js';
 
 function setup(api = {}) {
   const modules = new Map([
@@ -14,6 +15,73 @@ function setup(api = {}) {
 }
 
 const hover = { type: 'Item', subType: 'srd5e.Hover', page: 'spells.html', source: 'PHB', hash: 'spell_phb' };
+
+test('a Classic move never submits Plutonium currency to the actor credit hook', async () => {
+  const target = setup().actor;
+  const coin = { _id: 'coin', flags: { plutonium: { type: 'currency', currency: { gp: 5 } } } };
+  const bag = { _id: 'bag', type: 'container', system: { allContainedItems: new Set([coin]) } };
+  let warnings = 0;
+  globalThis.ui = { notifications: { warn() { warnings++; } } };
+  globalThis.dnd5e = { documents: { Item5e: {
+    createDocuments: async data => data.map(item => ({ id: item._id })),
+  } } };
+  for (const [source, data] of [[coin, [coin]], [bag, [bag, coin]]]) {
+    assert.deepEqual(await createMovedItems([source], async item => ({
+      documents: await createMoveDocuments(item, data, { parent: target }),
+    }), () => assert.fail('source deleted')), []);
+  }
+  assert.equal(warnings, 2);
+  assert.deepEqual(await createMoveDocuments(coin, [coin], {}), [{ id: 'coin' }]);
+  game.modules.get('plutonium').active = false;
+  assert.deepEqual(await createMoveDocuments(coin, [coin], { parent: target }), [{ id: 'coin' }]);
+});
+
+test('moving tagged items or nested contents makes one transfer and preserves their importer metadata', async () => {
+  const target = setup().actor;
+  const flags = Object.freeze({ plutonium: Object.freeze({ propDroppable: 'item', hash: 'shield_phb' }) });
+  const stored = new Map();
+  globalThis.dnd5e = { documents: { Item5e: {
+    async createDocuments(batch) {
+      for (const item of batch) {
+        const plutonium = item.flags?.plutonium;
+        if (plutonium?.propDroppable) {
+          assert.equal(plutonium.isStandardDragDrop, true, 'Plutonium would schedule a separate import');
+          assert.equal(plutonium.hash, 'shield_phb');
+        }
+        assert.ok(!stored.has(item._id));
+        stored.set(item._id, item);
+      }
+      return batch.map(item => ({ id: item._id }));
+    },
+  } } };
+  const single = { type: 'equipment' };
+  const bag = { type: 'container', system: { allContainedItems: new Set(['inner', 'child']) } };
+  const batches = new Map([
+    [single, [{ _id: 'single', flags }]],
+    [bag, [{ _id: 'bag' }, { _id: 'inner', system: { container: 'bag' } },
+      { _id: 'child', system: { container: 'inner' }, flags }]],
+  ]);
+  const removed = [];
+  await createMovedItems([single, bag], async source => ({
+    documents: await createMoveDocuments(source, batches.get(source), { parent: target }),
+  }), source => removed.push(source));
+  assert.deepEqual(removed, [single, bag]);
+  assert.deepEqual([...stored.keys()], ['single', 'bag', 'inner', 'child']);
+  assert.equal(stored.get('child').system.container, 'inner');
+  assert.equal(flags.plutonium.isStandardDragDrop, undefined);
+});
+
+test('move preparation preserves direct imports, ordinary items and inactive Plutonium data', () => {
+  setup();
+  for (const flags of [{}, { plutonium: { propDroppable: 'feat', isDirectImport: true } },
+    { plutonium: { propDroppable: 'item', isStandardDragDrop: true } }]) {
+    const data = { flags };
+    assert.equal(preparePlutoniumMoveData(data), data);
+  }
+  game.modules.get('plutonium').active = false;
+  const data = { flags: { plutonium: { propDroppable: 'item' } } };
+  assert.equal(preparePlutoniumMoveData(data), data);
+});
 
 test('only recognizes Plutonium item, loot and flagged journal drops in coexistence mode', () => {
   setup();

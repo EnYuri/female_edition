@@ -22,6 +22,7 @@ import {
   feWaitForFonts,
   feWaitForImages,
   fePrepareArchiveImagesForOutput,
+  fePinArchivePictureSources,
 } from "./fe-archive-output.js";
 import { feUpgradePortraitsForExport } from "./fe-archive-assets.js";
 import {
@@ -263,17 +264,17 @@ export function fePrepareImagesForPageBreaks(doc, logEl) {
 // Print Orchestration  (background freeze, image downscale, window.print())
 // ===========================================================================
 
-export async function feArchivePrint(win) {
+export async function feArchivePrint(win, options = {}) {
   if (!win || win.closed) return;
   const restoreStickyScroll = feSnapshotAndRestoreStickyScroll();
   try {
-    return await feArchivePrintPrepared(win);
+    return await feArchivePrintPrepared(win, options);
   } finally {
     restoreStickyScroll();
   }
 }
 
-async function feArchivePrintPrepared(win) {
+async function feArchivePrintPrepared(win, { inline = false, cancelled = () => false } = {}) {
   const doc = win.document;
   const metaEl = doc.getElementById("fe-chat-export-meta");
   const logEl =
@@ -395,6 +396,7 @@ async function feArchivePrintPrepared(win) {
 
   // Memory guard: if images are supposed to be hidden, also blank their src so Chromium won't decode them.
   let restoreImages = () => {};
+  const restorePictures = fePinArchivePictureSources(logEl, img => mode === "hideAll" || (mode === "hideAvatars" && isAvatarImage(img)));
   if (mode === "hideAll") restoreImages = tempDisableImages(() => true);
   else if (mode === "hideAvatars") restoreImages = tempDisableImages((img) => isAvatarImage(img));
 
@@ -445,6 +447,7 @@ async function feArchivePrintPrepared(win) {
     try {
       restoreImages();
     } catch {}
+    try { restorePictures(); } catch {}
     try {
       restoreBg();
     } catch {}
@@ -453,10 +456,6 @@ async function feArchivePrintPrepared(win) {
     } catch {}
     setMeta(originalMeta);
   };
-
-  try {
-    win.addEventListener("afterprint", restoreOnce, { once: true });
-  } catch {}
 
   try {
     // Portraits get an EXPORT-resolution bitmap before anything else touches them.
@@ -588,7 +587,7 @@ async function feArchivePrintPrepared(win) {
       // the embedded Geurimilgi face (mixed preset works), and Font Awesome is re-asserted in the
       // embedded CSS so icons never fall back to □. So by the time we reach print, the popup
       // already carries self-contained faces; we only wait for them to finish loading.
-      await feEnsureArchiveEmbeddedFonts(win);
+      if (!inline) await feEnsureArchiveEmbeddedFonts(win);
       await feWaitForFonts(doc, FE_EXPORT_WAIT_FONTS_TIMEOUT);
     } catch {}
 
@@ -643,7 +642,10 @@ async function feArchivePrintPrepared(win) {
 
     // The page header must describe the archive, not the last preparation step.
     setMeta(originalMeta);
-    win.print();
+    if (!cancelled()) {
+      try { win.addEventListener("afterprint", restoreOnce, { once: true }); } catch {}
+      win.print();
+    }
   } finally {
     // Also handles a thrown print() or a missing afterprint. Remove the listener
     // before another print can begin, and never replay an old restore twice.

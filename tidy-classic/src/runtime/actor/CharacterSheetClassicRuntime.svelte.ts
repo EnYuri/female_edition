@@ -1,5 +1,7 @@
 import type { CharacterSheetContext } from 'src/types/types';
 import { ActorSheetRuntime } from '../ActorSheetRuntime.svelte';
+import ActorRenownTab from 'src/sheets/classic/actor/tabs/ActorRenownTab.svelte';
+import { hasRenownTab } from 'src/features/renown';
 import CharacterAttributesTab from 'src/sheets/classic/character/tabs/CharacterAttributesTab.svelte';
 import CharacterBastionTab from 'src/sheets/classic/character/tabs/CharacterBastionTab.svelte';
 import ActorInventoryTab from 'src/sheets/classic/actor/tabs/ActorInventoryTab.svelte';
@@ -83,6 +85,17 @@ const defaultClassicCharacterTabs: RegisteredTab<CharacterSheetContext>[] = [
       component: CharacterEffectsTab,
       type: 'svelte',
     },
+    layout: 'classic',
+  },
+  {
+    id: CONSTANTS.TAB_RENOWN,
+    title: 'TIDY5E.ClassicRenown',
+    content: {
+      component: ActorRenownTab,
+      type: 'svelte',
+    },
+    enabled: ({ actor }) => hasRenownTab(actor),
+    iconClass: 'fa-solid fa-wreath-laurel',
     layout: 'classic',
   },
   {

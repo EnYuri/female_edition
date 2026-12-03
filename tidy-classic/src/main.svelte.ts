@@ -1,4 +1,5 @@
 import { lootTurns } from './integration/plutonium-loot-turns.js';
+import { protectQuadronePlutoniumMove } from './integration/quadrone-drops.js';
 import { registerClassicQuickInsert } from './integration/quick-insert.js';
 import { FoundryAdapter } from './foundry/foundry-adapter';
 import { Tidy5eCharacterSheet } from './sheets/classic/Tidy5eCharacterSheet.svelte';
@@ -156,6 +157,9 @@ Hooks.once('ready', async () => {
   // The official Tidy module owns its API and ready hook when active. As a sole
   // provider, Classic keeps the established hook for integrations that use it.
   const upstreamTidy = FoundryAdapter.getModule(CONSTANTS.MODULE_ID);
+  if (upstreamTidy?.active && upstreamTidy.version === '15.0.1' && game.modules.get('plutonium')?.active) {
+    Hooks.on('dnd5e.dropCreateItems', protectQuadronePlutoniumMove);
+  }
   if (!upstreamTidy?.active) {
     // In this mode no upstream script can overwrite the compatibility alias.
     // Direct API readers such as Quick Insert can still find the sole provider.

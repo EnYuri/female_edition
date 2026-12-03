@@ -6533,6 +6533,48 @@ function createLootTurns(currentUser = () => game.user, select = authority, reso
 }
 const lootTurns = createLootTurns();
 const lootRevisionPath = "flags.female_edition." + REVISION;
+const importerProps = /* @__PURE__ */ new Set([
+  "background",
+  "charoption",
+  "class",
+  "classFeature",
+  "feat",
+  "item",
+  "optionalfeature",
+  "psionic",
+  "race",
+  "reward",
+  "subclass",
+  "subclassFeature",
+  "vehicleUpgrade"
+]);
+function plutoniumCanRedirect(item) {
+  const flags2 = item.flags?.plutonium;
+  return !!flags2 && (importerProps.has(flags2.propDroppable) && !flags2.isDirectImport && !flags2.isStandardDragDrop || flags2.type === "currency" && !!flags2.currency);
+}
+function needsMoveProtection(item, seen) {
+  if (seen.has(item)) return false;
+  seen.add(item);
+  if (plutoniumCanRedirect(item)) return true;
+  if (item.type !== "container") return false;
+  if (item.pack && !item.isEmbedded) return true;
+  for (const child2 of item.system.contents) {
+    if (needsMoveProtection(child2, seen)) return true;
+  }
+  return false;
+}
+function protectQuadronePlutoniumMove(sheet, items, options2) {
+  const classes = sheet.options?.classes;
+  if (options2?.behavior !== "move" || !classes?.includes?.("quadrone") || !classes.includes("tidy5e-sheet")) return;
+  const seen = /* @__PURE__ */ new Set();
+  if (!items.some((item) => needsMoveProtection(item, seen))) return;
+  if (items.length !== 1 || items[0].type === "container") {
+    ui.notifications.warn("TIDY5E.QuadronePlutoniumBatchMove", { localize: true });
+    return false;
+  }
+  options2.behavior = "copy";
+  ui.notifications.info("TIDY5E.QuadronePlutoniumMoveAsCopy", { localize: true });
+}
 function registerClassicQuickInsert(api) {
   if (!game.modules.get("quick-insert")?.active || game.modules.has("tidy5e-sheet") || game.modules.get("tidy5e-sheet-kgar")?.api) return;
   api.config.actorItem.registerSectionCommands([{
@@ -6772,6 +6814,7 @@ const CONSTANTS = {
   TAB_ACTOR_SPELLBOOK: "spellbook",
   TAB_CHARACTER_ATTRIBUTES: "attributes",
   TAB_CHARACTER_BASTION: "bastion",
+  TAB_RENOWN: "renown",
   TAB_CHARACTER_FAVORITES: "favorites",
   TAB_CHARACTER_FEATURES: "features",
   TAB_CHARACTER_JOURNAL: "journal",
@@ -12646,12 +12689,17 @@ function SvelteApplicationMixin(BaseApplication) {
       });
       this.applyTidyTheming(element2);
       this.#trackApplicationWindowDrag(element2);
-      if (game.modules.get("cat")?.active && this.document?.documentName === "Actor" && element2.classList.contains("classic")) {
-        for (const name of ["createSetting", "updateSetting", "deleteSetting"]) {
+      if (this.document?.documentName === "Actor" && element2.classList.contains("classic")) {
+        const watched = /* @__PURE__ */ new Set();
+        if (game.modules.get("cat")?.active) watched.add("cat.hideActivitiesOnActorSheet");
+        if (["character", "group"].includes(this.document.type) && CONFIG.Item.dataModels.renown) {
+          watched.add("dnd5e.renownScore");
+        }
+        for (const name of watched.size ? ["createSetting", "updateSetting", "deleteSetting"] : []) {
           this._hookSubscriptions.push({
             name,
             id: Hooks.on(name, (setting) => {
-              if (setting.key === "cat.hideActivitiesOnActorSheet") this.#debouncedRerenderForSettings();
+              if (watched.has(setting.key)) this.#debouncedRerenderForSettings();
             })
           });
         }
@@ -13122,10 +13170,10 @@ class SvelteMap extends Map {
   }
 }
 var root_1$4C = /* @__PURE__ */ from_html(`<div class="classic-antimagic-notice" role="status"><i class="fa-solid fa-ban" aria-hidden="true"></i> </div>`);
-var root_4$24 = /* @__PURE__ */ from_html(`<i></i>`);
+var root_4$25 = /* @__PURE__ */ from_html(`<i></i>`);
 var root_5$1y = /* @__PURE__ */ from_html(`<span class="tab-title-count font-label-medium theme-dark"> </span>`);
-var root_3$2t = /* @__PURE__ */ from_html(`<a role="tab"><!> <span class="tab-title"> </span> <!></a>`);
-var root$7m = /* @__PURE__ */ from_html(`<!> <div role="tablist"><!> <!></div>`, 1);
+var root_3$2u = /* @__PURE__ */ from_html(`<a role="tab"><!> <span class="tab-title"> </span> <!></a>`);
+var root$7n = /* @__PURE__ */ from_html(`<!> <div role="tablist"><!> <!></div>`, 1);
 function Tabs($$anchor, $$props) {
   push($$props, true);
   let magicSuppressed = prop($$props, "magicSuppressed", 3, false), selectedTabId = prop($$props, "selectedTabId", 15), orientation = prop($$props, "orientation", 3, "horizontal"), sheet = prop($$props, "sheet", 7), tabContext = prop($$props, "tabContext", 19, () => ({}));
@@ -13191,7 +13239,7 @@ function Tabs($$anchor, $$props) {
     }
   });
   let itemCountContext = /* @__PURE__ */ user_derived(() => ({ ...tabContext(), document: sheet().document }));
-  var fragment = root$7m();
+  var fragment = root$7n();
   var node = first_child(fragment);
   {
     var consequent = ($$anchor2) => {
@@ -13222,11 +13270,11 @@ function Tabs($$anchor, $$props) {
         const tabIsSelected = /* @__PURE__ */ user_derived(() => get(tab).id === selectedTabId() || $$props.extraTabs?.has(get(tab).id));
         const tabindex = /* @__PURE__ */ user_derived(() => get(tabIsSelected) ? 0 : -1);
         const itemCount = /* @__PURE__ */ user_derived(() => get(tab).itemCount?.(get(itemCountContext)) ?? 0);
-        var a = root_3$2t();
+        var a = root_3$2u();
         var node_3 = child(a);
         {
           var consequent_1 = ($$anchor4) => {
-            var i_1 = root_4$24();
+            var i_1 = root_4$25();
             template_effect(() => set_class(i_1, 1, clsx(["tab-icon", get(tab).iconClass])));
             append($$anchor4, i_1);
           };
@@ -13348,7 +13396,7 @@ function getContainerOrItemSheetContextQuadrone() {
 function getItemSheetContextQuadrone() {
   return getSheetContext();
 }
-var root$7l = /* @__PURE__ */ from_html(`<div></div>`);
+var root$7m = /* @__PURE__ */ from_html(`<div></div>`);
 function TabContent($$anchor, $$props) {
   push($$props, true);
   let cssClass = prop($$props, "cssClass", 3, "");
@@ -13373,7 +13421,7 @@ function TabContent($$anchor, $$props) {
       error("Failed to render svelte tab", false, e);
     }
   });
-  var div = root$7l();
+  var div = root$7m();
   attribute_effect(div, () => ({
     class: [
       "tidy-tab",
@@ -13426,13 +13474,13 @@ function TabContents($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root$7k = /* @__PURE__ */ from_html(`<article class="setting"><input type="checkbox"/> <div class="description"><label> </label> <p class="tidy5e-notes"> </p></div></article>`);
+var root$7l = /* @__PURE__ */ from_html(`<article class="setting"><input type="checkbox"/> <div class="description"><label> </label> <p class="tidy5e-notes"> </p></div></article>`);
 function CheckboxSetting($$anchor, $$props) {
   push($$props, true);
   let value = prop($$props, "value", 15);
   const appId = getContext(CONSTANTS.SVELTE_CONTEXT.APP_ID);
   const localize = FoundryAdapter.localize;
-  var article = root$7k();
+  var article = root$7l();
   var input2 = child(article);
   remove_input_defaults(input2);
   var div = sibling(input2, 2);
@@ -13457,12 +13505,12 @@ function CheckboxSetting($$anchor, $$props) {
   append($$anchor, article);
   pop();
 }
-var root$7j = /* @__PURE__ */ from_html(`<h2> </h2> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <h3> </h3> <!> <!> <!> <!> <!> <h3> </h3> <!>`, 1);
+var root$7k = /* @__PURE__ */ from_html(`<h2> </h2> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <h3> </h3> <!> <!> <!> <!> <!> <h3> </h3> <!>`, 1);
 function PlayerSettingsTab($$anchor, $$props) {
   push($$props, true);
   let context = getContext(CONSTANTS.SVELTE_CONTEXT.CONTEXT);
   const localize = FoundryAdapter.localize;
-  var fragment = root$7j();
+  var fragment = root$7k();
   var h2 = first_child(fragment);
   var text2 = child(h2, true);
   reset(h2);
@@ -13775,12 +13823,12 @@ function PlayerSettingsTab($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root$7i = /* @__PURE__ */ from_html(`<h2> </h2> <!> <!> <!> <!> <!> <!>`, 1);
+var root$7j = /* @__PURE__ */ from_html(`<h2> </h2> <!> <!> <!> <!> <!> <!>`, 1);
 function NpcSettingsTab($$anchor, $$props) {
   push($$props, true);
   let context = getContext(CONSTANTS.SVELTE_CONTEXT.CONTEXT);
   const localize = FoundryAdapter.localize;
-  var fragment = root$7i();
+  var fragment = root$7j();
   var h2 = first_child(fragment);
   var text2 = child(h2, true);
   reset(h2);
@@ -13884,12 +13932,12 @@ function NpcSettingsTab($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root$7h = /* @__PURE__ */ from_html(`<h2> </h2> <!> <!> <!>`, 1);
+var root$7i = /* @__PURE__ */ from_html(`<h2> </h2> <!> <!> <!>`, 1);
 function VehicleSettingsTab($$anchor, $$props) {
   push($$props, true);
   let context = getContext(CONSTANTS.SVELTE_CONTEXT.CONTEXT);
   const localize = FoundryAdapter.localize;
-  var fragment = root$7h();
+  var fragment = root$7i();
   var h2 = first_child(fragment);
   var text2 = child(h2, true);
   reset(h2);
@@ -13945,12 +13993,12 @@ function VehicleSettingsTab($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root$7g = /* @__PURE__ */ from_html(`<h2> </h2> <!> <!> <!> <!>`, 1);
+var root$7h = /* @__PURE__ */ from_html(`<h2> </h2> <!> <!> <!> <!>`, 1);
 function ActionsListSettingsTab($$anchor, $$props) {
   push($$props, true);
   let context = getContext(CONSTANTS.SVELTE_CONTEXT.CONTEXT);
   const localize = FoundryAdapter.localize;
-  var fragment = root$7g();
+  var fragment = root$7h();
   var h2 = first_child(fragment);
   var text2 = child(h2, true);
   reset(h2);
@@ -14027,7 +14075,7 @@ var root_2$3G = /* @__PURE__ */ from_html(`<option> </option>`);
 var root_6$1q = /* @__PURE__ */ from_html(`<hr/>`);
 var optgroup_content$1 = /* @__PURE__ */ from_html(`<!>`, 1);
 var root_8$12 = /* @__PURE__ */ from_html(`<optgroup><!></optgroup>`);
-var root$7f = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root$7g = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 function SelectOptions($$anchor, $$props) {
   push($$props, true);
   const optionElement = ($$anchor2, key2 = noop, value = noop) => {
@@ -14066,7 +14114,7 @@ function SelectOptions($$anchor, $$props) {
   }
   let groups = /* @__PURE__ */ user_derived(() => FoundryAdapter.groupSelectOptions(get(entries)));
   const localize = FoundryAdapter.localize;
-  var fragment = root$7f();
+  var fragment = root$7g();
   var node = first_child(fragment);
   {
     var consequent = ($$anchor2) => {
@@ -14153,13 +14201,13 @@ function SelectOptions($$anchor, $$props) {
   pop();
 }
 var select_content$4 = /* @__PURE__ */ from_html(`<!>`, 1);
-var root$7e = /* @__PURE__ */ from_html(`<article class="setting group"><section><div class="description"><label> </label> <p class="tidy5e-notes"> </p></div> <div class="settings-group"><select><!></select> <!></div></section></article>`);
+var root$7f = /* @__PURE__ */ from_html(`<article class="setting group"><section><div class="description"><label> </label> <p class="tidy5e-notes"> </p></div> <div class="settings-group"><select><!></select> <!></div></section></article>`);
 function SelectSetting($$anchor, $$props) {
   push($$props, true);
   let value = prop($$props, "value", 15);
   const appId = getContext(CONSTANTS.SVELTE_CONTEXT.APP_ID);
   const localize = FoundryAdapter.localize;
-  var article = root$7e();
+  var article = root$7f();
   var section = child(article);
   var div = child(section);
   var label = child(div);
@@ -14223,7 +14271,7 @@ function ActivitiesSettingsTabs($$anchor, $$props) {
   });
   pop();
 }
-var root$7d = /* @__PURE__ */ from_html(`<div class="settings-form svelte-jprgyz"><div role="presentation" class="vertical-tab-container flex-column no-gap svelte-jprgyz"><!> <div role="presentation" class="remaining-vertical-space svelte-jprgyz"></div></div> <!> <div class="button-bar svelte-jprgyz"><button type="button" class="save-changes-btn svelte-jprgyz"><i class="fas fa-save"></i> </button> <button type="button" class="apply-changes-btn svelte-jprgyz"><i class="fas fa-check"></i> </button></div></div>`);
+var root$7e = /* @__PURE__ */ from_html(`<div class="settings-form svelte-jprgyz"><div role="presentation" class="vertical-tab-container flex-column no-gap svelte-jprgyz"><!> <div role="presentation" class="remaining-vertical-space svelte-jprgyz"></div></div> <!> <div class="button-bar svelte-jprgyz"><button type="button" class="save-changes-btn svelte-jprgyz"><i class="fas fa-save"></i> </button> <button type="button" class="apply-changes-btn svelte-jprgyz"><i class="fas fa-check"></i> </button></div></div>`);
 function UserSettings($$anchor, $$props) {
   push($$props, true);
   let context = getContext(CONSTANTS.SVELTE_CONTEXT.CONTEXT);
@@ -14280,7 +14328,7 @@ function UserSettings($$anchor, $$props) {
     }
   }
   const localize = FoundryAdapter.localize;
-  var div = root$7d();
+  var div = root$7e();
   var div_1 = child(div);
   var node = child(div_1);
   Tabs(node, {
@@ -14465,14 +14513,14 @@ class UserSettingsFormApplication extends SvelteApplicationMixin(foundry.applica
     applyThemeToApplication(this.element);
   }
 }
-var root$7c = /* @__PURE__ */ from_html(`<article class="setting group"><div><div class="description"><label> </label> <p class="tidy5e-notes"> </p></div> <div class="settings-group"><article><input type="text"/></article> <!></div></div></article>`);
+var root$7d = /* @__PURE__ */ from_html(`<article class="setting group"><div><div class="description"><label> </label> <p class="tidy5e-notes"> </p></div> <div class="settings-group"><article><input type="text"/></article> <!></div></div></article>`);
 function TextInputSetting($$anchor, $$props) {
   push($$props, true);
   let value = prop($$props, "value", 15);
   const appId = getContext(CONSTANTS.SVELTE_CONTEXT.APP_ID);
   let calculatedId = /* @__PURE__ */ user_derived(() => `${$$props.id}-${appId}`);
   const localize = FoundryAdapter.localize;
-  var article = root$7c();
+  var article = root$7d();
   var div = child(article);
   var div_1 = child(div);
   var label = child(div_1);
@@ -14505,11 +14553,11 @@ function TextInputSetting($$anchor, $$props) {
   append($$anchor, article);
   pop();
 }
-var root$7b = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!> <!> <!> <!> <!>`, 1);
+var root$7c = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!> <!> <!> <!> <!>`, 1);
 function MiscWorldSettingsTab($$anchor, $$props) {
   push($$props, true);
   const context = getContext(CONSTANTS.SVELTE_CONTEXT.CONTEXT);
-  var fragment = root$7b();
+  var fragment = root$7c();
   var node = first_child(fragment);
   CheckboxSetting(node, {
     name: "TIDY5E.Settings.HideDeathSavesFromPlayers.name",
@@ -14794,7 +14842,7 @@ function crossfade({ fallback: fallback2, ...defaults }) {
 }
 var root_2$3F = /* @__PURE__ */ from_html(`<i class="drag-grip fa-solid fa-grip-lines fa-fw"></i>`);
 var root_1$4A = /* @__PURE__ */ from_html(`<li role="option"><!> <!></li>`);
-var root$7a = /* @__PURE__ */ from_html(`<ul role="listbox" tabindex="0"></ul>`);
+var root$7b = /* @__PURE__ */ from_html(`<ul role="listbox" tabindex="0"></ul>`);
 function Listbox($$anchor, $$props) {
   push($$props, true);
   const [send, receive] = crossfade({});
@@ -14826,7 +14874,7 @@ function Listbox($$anchor, $$props) {
     selectedItemIndex(index2);
     $$props.onselect?.(index2);
   }
-  var ul = root$7a();
+  var ul = root$7b();
   each$1(ul, 31, items, (item) => item[$$props.valueProp], ($$anchor2, item, i) => {
     const isSelected = /* @__PURE__ */ user_derived(() => selectedItemIndex() === get(i));
     var li = root_1$4A();
@@ -14899,11 +14947,11 @@ function Listbox($$anchor, $$props) {
   pop();
 }
 delegate(["keydown", "click", "dblclick"]);
-var root$79 = /* @__PURE__ */ from_html(`<div><button type="button" class="button button-secondary button-icon-only"><i class="fas fa-angle-up"></i></button> <button type="button" class="button button-secondary button-icon-only"><i class="fas fa-angle-down"></i></button> <button type="button" class="button button-secondary button-icon-only"><i class="fas fa-angle-left"></i></button> <button type="button" class="button button-secondary button-icon-only"><i class="fas fa-angle-right"></i></button> <button type="button" class="button button-secondary button-icon-only"><i class="fas fa-angles-left"></i></button> <button type="button" class="button button-secondary button-icon-only"><i class="fas fa-angles-right"></i></button></div>`);
+var root$7a = /* @__PURE__ */ from_html(`<div><button type="button" class="button button-secondary button-icon-only"><i class="fas fa-angle-up"></i></button> <button type="button" class="button button-secondary button-icon-only"><i class="fas fa-angle-down"></i></button> <button type="button" class="button button-secondary button-icon-only"><i class="fas fa-angle-left"></i></button> <button type="button" class="button button-secondary button-icon-only"><i class="fas fa-angle-right"></i></button> <button type="button" class="button button-secondary button-icon-only"><i class="fas fa-angles-left"></i></button> <button type="button" class="button button-secondary button-icon-only"><i class="fas fa-angles-right"></i></button></div>`);
 function SelectionListboxToolbar($$anchor, $$props) {
   push($$props, true);
   const localize = FoundryAdapter.localize;
-  var div = root$79();
+  var div = root$7a();
   var button = child(div);
   var button_1 = sibling(button, 2);
   var button_2 = sibling(button_1, 2);
@@ -14991,9 +15039,9 @@ function* iterateReversed(arr) {
     yield arr[i];
   }
 }
-var root_4$23 = /* @__PURE__ */ from_html(`<i class="fa-solid fa-square-check"></i> `, 1);
+var root_4$24 = /* @__PURE__ */ from_html(`<i class="fa-solid fa-square-check"></i> `, 1);
 var root_8$11 = /* @__PURE__ */ from_html(`<i class="fa-regular fa-square"></i> `, 1);
-var root$78 = /* @__PURE__ */ from_html(`<div><div class="flexcol"><!> <!></div> <!> <div class="flexcol"><!> <!></div></div>`);
+var root$79 = /* @__PURE__ */ from_html(`<div><div class="flexcol"><!> <!></div> <!> <div class="flexcol"><!> <!></div></div>`);
 function SelectionListbox($$anchor, $$props) {
   push($$props, true);
   let leftItems = prop($$props, "leftItems", 15), selectedLeftItemIndex = prop($$props, "selectedLeftItemIndex", 15, null), rightItems = prop($$props, "rightItems", 15), selectedRightItemIndex = prop($$props, "selectedRightItemIndex", 15, null), listboxCssClass = prop($$props, "listboxCssClass", 3, "");
@@ -15129,7 +15177,7 @@ function SelectionListbox($$anchor, $$props) {
       set(dragSource, void 0);
     }
   }
-  var div = root$78();
+  var div = root$79();
   var div_1 = child(div);
   var node = child(div_1);
   {
@@ -15157,7 +15205,7 @@ function SelectionListbox($$anchor, $$props) {
           append($$anchor3, fragment_2);
         };
         var alternate = ($$anchor3) => {
-          var fragment_3 = root_4$23();
+          var fragment_3 = root_4$24();
           var text2 = sibling(first_child(fragment_3));
           template_effect(() => set_text(text2, ` ${item()[$$props.labelProp] ?? ""}`));
           append($$anchor3, fragment_3);
@@ -15326,12 +15374,12 @@ function SelectionListbox($$anchor, $$props) {
 }
 var root_1$4z = /* @__PURE__ */ from_html(`<h3> </h3>`);
 var root_2$3E = /* @__PURE__ */ from_html(`<h3> </h3>`);
-var root$77 = /* @__PURE__ */ from_html(`<article class="setting group"><div class="description flex-1"><b> </b> <p> </p> <div class="flex-column small-gap"><!> <!></div></div></article>`);
+var root$78 = /* @__PURE__ */ from_html(`<article class="setting group"><div class="description flex-1"><b> </b> <p> </p> <div class="flex-column small-gap"><!> <!></div></div></article>`);
 function ListboxSetting($$anchor, $$props) {
   push($$props, true);
   let leftHeaderText = prop($$props, "leftHeaderText", 3, ""), leftItems = prop($$props, "leftItems", 15), rightHeaderText = prop($$props, "rightHeaderText", 3, ""), rightItems = prop($$props, "rightItems", 15);
   const localize = FoundryAdapter.localize;
-  var article = root$77();
+  var article = root$78();
   var div = child(article);
   var b = child(div);
   var text2 = child(b, true);
@@ -15396,13 +15444,13 @@ function ListboxSetting($$anchor, $$props) {
   pop();
 }
 var root_1$4y = /* @__PURE__ */ from_html(`<div><button type="button"><i class="fas fa-rotate-right"></i> </button></div>`);
-var root$76 = /* @__PURE__ */ from_html(`<div class="settings-form"><!> <!> <!> <!> <!> <!></div>`);
+var root$77 = /* @__PURE__ */ from_html(`<div class="settings-form"><!> <!> <!> <!> <!> <!></div>`);
 function CharacterWorldSettingsTab($$anchor, $$props) {
   push($$props, true);
   const context = getContext(CONSTANTS.SVELTE_CONTEXT.CONTEXT);
   let functions = getContext(CONSTANTS.SVELTE_CONTEXT.FUNCTIONS);
   const localize = FoundryAdapter.localize;
-  var div = root$76();
+  var div = root$77();
   var node = child(div);
   {
     let $0 = /* @__PURE__ */ user_derived(() => SettingsProvider.settings.initialCharacterSheetTab.options.choices());
@@ -15522,13 +15570,13 @@ function CharacterWorldSettingsTab($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$4x = /* @__PURE__ */ from_html(`<div><button type="button"><i class="fas fa-rotate-right"></i> </button></div>`);
-var root$75 = /* @__PURE__ */ from_html(`<div class="settings-form"><!> <!> <!> <!> <!></div>`);
+var root$76 = /* @__PURE__ */ from_html(`<div class="settings-form"><!> <!> <!> <!> <!></div>`);
 function NpcWorldSettingsTab($$anchor, $$props) {
   push($$props, true);
   const context = getContext(CONSTANTS.SVELTE_CONTEXT.CONTEXT);
   let functions = getContext(CONSTANTS.SVELTE_CONTEXT.FUNCTIONS);
   const localize = FoundryAdapter.localize;
-  var div = root$75();
+  var div = root$76();
   var node = child(div);
   {
     let $0 = /* @__PURE__ */ user_derived(() => SettingsProvider.settings.initialNpcSheetTab.options.choices());
@@ -15641,13 +15689,13 @@ function NpcWorldSettingsTab($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$4w = /* @__PURE__ */ from_html(`<div><button type="button"><i class="fas fa-rotate-right"></i> </button></div>`);
-var root$74 = /* @__PURE__ */ from_html(`<div class="settings-form"><!> <!> <!> <!></div>`);
+var root$75 = /* @__PURE__ */ from_html(`<div class="settings-form"><!> <!> <!> <!></div>`);
 function VehicleWorldSettingsTab($$anchor, $$props) {
   push($$props, true);
   const context = getContext(CONSTANTS.SVELTE_CONTEXT.CONTEXT);
   let functions = getContext(CONSTANTS.SVELTE_CONTEXT.FUNCTIONS);
   const localize = FoundryAdapter.localize;
-  var div = root$74();
+  var div = root$75();
   var node = child(div);
   {
     let $0 = /* @__PURE__ */ user_derived(() => SettingsProvider.settings.initialVehicleSheetTab.options.choices());
@@ -15742,11 +15790,11 @@ function VehicleWorldSettingsTab($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root$73 = /* @__PURE__ */ from_html(`<div class="settings-form"><!> <!></div>`);
+var root$74 = /* @__PURE__ */ from_html(`<div class="settings-form"><!> <!></div>`);
 function ItemWorldSettingsTab($$anchor, $$props) {
   push($$props, true);
   const context = getContext(CONSTANTS.SVELTE_CONTEXT.CONTEXT);
-  var div = root$73();
+  var div = root$74();
   var node = child(div);
   SelectSetting(node, {
     get options() {
@@ -15788,16 +15836,16 @@ function ItemWorldSettingsTab($$anchor, $$props) {
 }
 var select_content$3 = /* @__PURE__ */ from_html(`<!>`, 1);
 var root_1$4v = /* @__PURE__ */ from_html(`<p class="tidy5e-notes"> </p>`);
-var root_4$22 = /* @__PURE__ */ from_html(`<article class="setting group"><section><div class="description"><label class="flex-row small-gap align-items-center"> <i class="fas fa-info-circle"></i></label> <p class="tidy5e-notes"> </p></div> <div class="settings-group"><input type="text"/></div></section></article>`);
+var root_4$23 = /* @__PURE__ */ from_html(`<article class="setting group"><section><div class="description"><label class="flex-row small-gap align-items-center"> <i class="fas fa-info-circle"></i></label> <p class="tidy5e-notes"> </p></div> <div class="settings-group"><input type="text"/></div></section></article>`);
 var root_2$3D = /* @__PURE__ */ from_html(`<article class="setting group"><section><div class="description"><label> </label> <p class="tidy5e-notes"> </p></div> <div class="settings-group"><input type="number" min="1"/></div></section></article> <!>`, 1);
-var root$72 = /* @__PURE__ */ from_html(`<article class="setting group"><section><div class="description"><label> </label> <p class="tidy5e-notes"> </p></div> <div class="settings-group"><select><!></select> <!></div></section></article> <!>`, 1);
+var root$73 = /* @__PURE__ */ from_html(`<article class="setting group"><section><div class="description"><label> </label> <p class="tidy5e-notes"> </p></div> <div class="settings-group"><select><!></select> <!></div></section></article> <!>`, 1);
 function ExhaustionSetting($$anchor, $$props) {
   push($$props, true);
   let config = prop($$props, "config", 15);
   let appId = getContext(CONSTANTS.SVELTE_CONTEXT.APP_ID);
   let levelsIterator = /* @__PURE__ */ user_derived(() => config().type === "specific" ? Array(config().levels + 1).fill(0) : []);
   const localize = FoundryAdapter.localize;
-  var fragment = root$72();
+  var fragment = root$73();
   var article = first_child(fragment);
   var section = child(article);
   var div = child(section);
@@ -15867,7 +15915,7 @@ function ExhaustionSetting($$anchor, $$props) {
           var node_4 = first_child(fragment_3);
           each$1(node_4, 17, () => get(levelsIterator), index$1, ($$anchor4, _, i, $$array) => {
             const hint = /* @__PURE__ */ user_derived(() => localize(coalesce(config().hints[i], "TIDY5E.ExhaustionLevelTooltip"), { level: i }));
-            var article_2 = root_4$22();
+            var article_2 = root_4$23();
             var section_2 = child(article_2);
             var div_4 = child(section_2);
             var label_2 = child(div_4);
@@ -15983,12 +16031,12 @@ function getExhaustionIconsWithSeverity(levels) {
     lastIconWithSeverity
   ];
 }
-var root$71 = /* @__PURE__ */ from_html(`<div class="settings-form"><!> <h2> </h2> <article class="setting buttons"><button type="button"> </button></article> <!> <h2> </h2> <article class="setting buttons"><button type="button"> </button></article> <!></div>`);
+var root$72 = /* @__PURE__ */ from_html(`<div class="settings-form"><!> <h2> </h2> <article class="setting buttons"><button type="button"> </button></article> <!> <h2> </h2> <article class="setting buttons"><button type="button"> </button></article> <!></div>`);
 function ExhaustionWorldSettingsTab($$anchor, $$props) {
   push($$props, true);
   const context = getContext(CONSTANTS.SVELTE_CONTEXT.CONTEXT);
   const localize = FoundryAdapter.localize;
-  var div = root$71();
+  var div = root$72();
   var node = child(div);
   CheckboxSetting(node, {
     name: "TIDY5E.Settings.UseExhaustion.name",
@@ -16060,12 +16108,12 @@ function ExhaustionWorldSettingsTab($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root$70 = /* @__PURE__ */ from_html(`<div class="settings-form"><h2> </h2> <p class="tab-notes"> </p> <p class="tab-notes"> </p> <!> <h3> </h3> <!> <!> <h3> </h3> <!> <h3> </h3> <!> <!></div>`);
+var root$71 = /* @__PURE__ */ from_html(`<div class="settings-form"><h2> </h2> <p class="tab-notes"> </p> <p class="tab-notes"> </p> <!> <h3> </h3> <!> <!> <h3> </h3> <!> <h3> </h3> <!> <!></div>`);
 function SheetLockWorldSettingsTab($$anchor, $$props) {
   push($$props, true);
   const context = getContext(CONSTANTS.SVELTE_CONTEXT.CONTEXT);
   const localize = FoundryAdapter.localize;
-  var div = root$70();
+  var div = root$71();
   var h2 = child(div);
   var text2 = child(h2, true);
   reset(h2);
@@ -16178,11 +16226,11 @@ function SheetLockWorldSettingsTab($$anchor, $$props) {
   append($$anchor, div);
   pop();
 }
-var root$6$ = /* @__PURE__ */ from_html(`<div class="settings-form"><!></div>`);
+var root$70 = /* @__PURE__ */ from_html(`<div class="settings-form"><!></div>`);
 function IconsWorldSettingsTab($$anchor, $$props) {
   push($$props, true);
   const context = getContext(CONSTANTS.SVELTE_CONTEXT.CONTEXT);
-  var div = root$6$();
+  var div = root$70();
   var node = child(div);
   CheckboxSetting(node, {
     get name() {
@@ -16664,602 +16712,811 @@ class ActorSheetRuntime {
     }
   }
 }
-function clickOutside(node, { callback }) {
-  user_effect(() => {
-    const controller = new AbortController();
-    setTimeout(() => {
-      window.addEventListener(
-        "click",
-        (e) => {
-          if (e.target instanceof Node && !node.contains(e.target)) {
-            callback?.(e, node);
-          }
-        },
-        { signal: controller.signal }
-      );
-    });
-    return () => {
-      controller.abort();
-    };
+var root_1$4u = /* @__PURE__ */ from_html(`<dnd5e-icon></dnd5e-icon>`, 2);
+function Dnd5eIcon($$anchor, $$props) {
+  let props = /* @__PURE__ */ rest_props($$props, ["$$slots", "$$events", "$$legacy", "src"]);
+  var fragment = comment();
+  var node = first_child(fragment);
+  key(node, () => $$props.src, ($$anchor2) => {
+    var dnd5e_icon = root_1$4u();
+    attribute_effect(dnd5e_icon, () => ({ src: $$props.src, ...props }));
+    append($$anchor2, dnd5e_icon);
   });
+  append($$anchor, fragment);
 }
-function getPositionStyles(openerEl, menuEl, position, anchor, gap) {
-  let styleObj = position === "bottom" ? getBottomPositionStyles(openerEl, menuEl) : position === "left" ? getLeftPositionStyles(openerEl, menuEl) : position === "top" ? getTopPositionStyles(openerEl, menuEl) : position === "right" ? getRightPositionStyles(openerEl, menuEl) : null;
-  if (!styleObj) {
-    return "";
-  }
-  if (anchor !== "center") {
-    styleObj = anchorMenu(styleObj, anchor, openerEl, menuEl);
-  }
-  let styleString = Object.entries({ ...styleObj }).map((x) => `${x[0]}: ${x[1]}px`).join("; ");
-  const gapTransform = getGapTransform(position, gap);
-  if (gapTransform) {
-    styleString += `; transform: ${gapTransform}`;
-  }
-  return styleString;
-}
-function getBottomPositionStyles(openerEl, menuEl) {
-  const openerCenterX = Math.ceil(
-    openerEl.offsetLeft + Math.max(openerEl.offsetWidth, 1) / 2
-  );
-  return {
-    left: Math.ceil(openerCenterX - menuEl.offsetWidth / 2),
-    top: Math.ceil(openerEl.offsetTop + openerEl.offsetHeight)
-  };
-}
-function getLeftPositionStyles(openerEl, menuEl) {
-  const openerCenterY = Math.ceil(
-    openerEl.offsetTop + Math.max(openerEl.offsetHeight, 1) / 2
-  );
-  return {
-    left: Math.ceil(openerEl.offsetLeft - menuEl.offsetWidth),
-    top: Math.ceil(openerCenterY - menuEl.offsetHeight / 2)
-  };
-}
-function getRightPositionStyles(openerEl, menuEl) {
-  const openerCenterY = Math.ceil(
-    openerEl.offsetTop + Math.max(openerEl.offsetHeight, 1) / 2
-  );
-  return {
-    left: Math.ceil(openerEl.offsetLeft + openerEl.offsetWidth),
-    top: Math.ceil(openerCenterY - menuEl.offsetHeight / 2)
-  };
-}
-function getTopPositionStyles(openerEl, menuEl) {
-  const openerCenterX = Math.ceil(
-    openerEl.offsetLeft + Math.max(openerEl.offsetWidth, 1) / 2
-  );
-  return {
-    left: Math.ceil(openerCenterX - menuEl.offsetWidth / 2),
-    top: Math.ceil(openerEl.offsetTop - menuEl.offsetHeight)
-  };
-}
-function anchorMenu(styleObj, anchor, openerEl, menuEl) {
-  switch (anchor) {
-    case "top":
-      styleObj.top = openerEl.offsetTop;
-      break;
-    case "right":
-      const anchoredMenuLeftPixels = openerEl.offsetLeft + openerEl.offsetWidth - menuEl.offsetWidth;
-      styleObj.left = anchoredMenuLeftPixels;
-      break;
-    case "bottom":
-      const anchoredMenuTopPixels = openerEl.offsetTop + openerEl.offsetHeight - menuEl.offsetHeight;
-      styleObj.top = anchoredMenuTopPixels;
-      break;
-    case "left":
-      styleObj.left = openerEl.offsetLeft;
-      break;
-  }
-  return styleObj;
-}
-function getGapTransform(position, gap) {
-  const translation = position === "top" ? `translateY(-${gap})` : position === "right" ? `translateX(${gap})` : position === "bottom" ? `translateY(${gap})` : position === "left" ? `translateX(-${gap})` : null;
-  if (translation && gap) {
-    return translation;
-  }
-  return null;
-}
-var root_1$4u = /* @__PURE__ */ from_html(`<i></i>`);
-var root$6_ = /* @__PURE__ */ from_html(`<div><button type="button"><!> </button> <!></div>`);
-function ButtonMenu($$anchor, $$props) {
+var root_1$4t = /* @__PURE__ */ from_html(`<i></i>`);
+var root$6$ = /* @__PURE__ */ from_html(`<button type="button"><!> <!></button>`);
+function ItemControl($$anchor, $$props) {
   push($$props, true);
-  let open = prop($$props, "open", 15, false), buttonText = prop($$props, "buttonText", 3, ""), iconClass = prop($$props, "iconClass", 3, null), wrapperClass = prop($$props, "wrapperClass", 3, null), listClass = prop($$props, "listClass", 3, null), buttonClass = prop($$props, "buttonClass", 3, null), openerPadding = prop($$props, "openerPadding", 3, null), ariaLabel = prop($$props, "ariaLabel", 3, null), title = prop($$props, "title", 3, null), gap = prop($$props, "gap", 3, "0.25rem"), position = prop($$props, "position", 3, "bottom"), anchor = prop($$props, "anchor", 3, "center"), menuElement = prop($$props, "menuElement", 3, "ul"), buttonStyle = prop($$props, "buttonStyle", 3, "solid");
-  let openerEl;
-  let menuStyles = /* @__PURE__ */ state("");
-  setContext(CONSTANTS.SVELTE_CONTEXT.BUTTON_MENU_CONTEXT, { close });
-  function close() {
-    open(false);
-  }
-  function positionMenu(menuEl) {
-    set(menuStyles, getPositionStyles(openerEl, menuEl, position(), anchor(), gap()), true);
-  }
-  let actualIconClass = /* @__PURE__ */ user_derived(() => {
-    if (iconClass() !== null) {
-      if (typeof iconClass() === "string") {
-        return iconClass();
-      } else {
-        let potentialClass = open() ? iconClass().opened : iconClass().closed;
-        potentialClass ??= iconClass().opened ?? iconClass().closed;
-        return potentialClass;
-      }
-    }
-    return null;
-  });
-  var div = root$6_();
-  var button = child(div);
-  let styles;
+  let iconCssClass = prop($$props, "iconCssClass", 19, () => void 0), iconSrc = prop($$props, "iconSrc", 19, () => void 0), title = prop($$props, "title", 19, () => void 0), active = prop($$props, "active", 3, true), onclick = prop($$props, "onclick", 19, () => void 0);
+  const localize = FoundryAdapter.localize;
+  var button = root$6$();
   var node = child(button);
   {
     var consequent = ($$anchor2) => {
-      var i = root_1$4u();
-      template_effect(() => set_class(i, 1, clsx(get(actualIconClass))));
+      var i = root_1$4t();
+      template_effect(() => set_class(i, 1, clsx(iconCssClass()), "svelte-1b5swpi"));
       append($$anchor2, i);
     };
     if_block(node, ($$render) => {
-      if (iconClass()) $$render(consequent);
+      if (iconCssClass()) $$render(consequent);
+    });
+  }
+  var node_1 = sibling(node, 2);
+  {
+    var consequent_1 = ($$anchor2) => {
+      Dnd5eIcon($$anchor2, {
+        get src() {
+          return iconSrc();
+        }
+      });
+    };
+    if_block(node_1, ($$render) => {
+      if (iconSrc()) $$render(consequent_1);
+    });
+  }
+  reset(button);
+  template_effect(
+    ($0) => {
+      set_class(button, 1, clsx(["item-list-button", $$props.class, { inactive: !active() }]), "svelte-1b5swpi");
+      set_attribute(button, "title", $0);
+      set_attribute(button, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
+    },
+    [() => title() !== void 0 ? localize(title()) : ""]
+  );
+  delegated("click", button, function(...$$args) {
+    onclick()?.apply(this, $$args);
+  });
+  append($$anchor, button);
+  pop();
+}
+delegate(["click"]);
+function ItemDeleteControl($$anchor, $$props) {
+  push($$props, true);
+  let onDelete = prop($$props, "onDelete", 3, () => true), deleteFn = prop($$props, "deleteFn", 3, () => FoundryAdapter.onActorItemDelete($$props.item.actor, $$props.item));
+  const localize = FoundryAdapter.localize;
+  {
+    let $0 = /* @__PURE__ */ user_derived(() => $$props.class ?? "");
+    let $1 = /* @__PURE__ */ user_derived(() => localize("DND5E.ItemDelete"));
+    ItemControl($$anchor, {
+      iconCssClass: "fas fa-trash fa-fw",
+      get class() {
+        return get($0);
+      },
+      onclick: () => onDelete()() && deleteFn()(),
+      get title() {
+        return get($1);
+      }
+    });
+  }
+  pop();
+}
+var root_1$4s = /* @__PURE__ */ from_html(`<div role="presentation" class="expandable-child-animation-wrapper"><!></div>`);
+var root$6_ = /* @__PURE__ */ from_html(`<div><!></div>`);
+function ExpandableContainer($$anchor, $$props) {
+  push($$props, true);
+  let expanded = prop($$props, "expanded", 3, true), rest = /* @__PURE__ */ rest_props($$props, [
+    "$$slots",
+    "$$events",
+    "$$legacy",
+    "expanded",
+    "children",
+    "class",
+    "deferRendering"
+  ]);
+  let previousExpanded = untrack(() => expanded());
+  let overflowYHidden = /* @__PURE__ */ state(!previousExpanded);
+  let expandableContainer;
+  let renderContents = /* @__PURE__ */ state(proxy(previousExpanded));
+  user_effect(() => {
+    const open = expanded();
+    if (open === previousExpanded) return;
+    previousExpanded = open;
+    if (open) set(renderContents, true);
+    set(overflowYHidden, true);
+    let current = true;
+    const settle = () => {
+      if (!current) return;
+      set(overflowYHidden, !open);
+      set(renderContents, open, true);
+    };
+    const frame = requestAnimationFrame(() => {
+      const transition2 = expandableContainer.getAnimations().find((animation2) => "transitionProperty" in animation2 && animation2.transitionProperty === "grid-template-rows");
+      if (transition2) transition2.finished.then(settle, settle);
+      else settle();
+    });
+    return () => {
+      current = false;
+      cancelAnimationFrame(frame);
+    };
+  });
+  var div = root$6_();
+  attribute_effect(div, () => ({
+    class: [
+      "expandable",
+      $$props.class,
+      {
+        expanded: expanded(),
+        "overflow-y-hidden": get(overflowYHidden)
+      }
+    ],
+    role: "presentation",
+    ...rest
+  }));
+  var node = child(div);
+  {
+    var consequent = ($$anchor2) => {
+      var div_1 = root_1$4s();
+      var node_1 = child(div_1);
+      snippet(node_1, () => $$props.children ?? noop);
+      reset(div_1);
+      attach(div_1, () => () => {
+        untrack(() => {
+          if ($$props.deferRendering && expandableContainer) {
+            EventHelper.triggerDynamicContentRenderedEvent(expandableContainer);
+          }
+        });
+      });
+      append($$anchor2, div_1);
+    };
+    if_block(node, ($$render) => {
+      if (!$$props.deferRendering || get(renderContents)) $$render(consequent);
+    });
+  }
+  reset(div);
+  bind_this(div, ($$value) => expandableContainer = $$value, () => expandableContainer);
+  append($$anchor, div);
+  pop();
+}
+class ExpansionTracker {
+  #tabs = /* @__PURE__ */ state(proxy({}));
+  #initialState;
+  #locationSegment;
+  document;
+  #tabStats = /* @__PURE__ */ user_derived(() => {
+    return this.getTabStats();
+  });
+  get tabStats() {
+    return get(this.#tabStats);
+  }
+  set tabStats(value) {
+    set(this.#tabStats, value);
+  }
+  debouncedPersistState = FoundryAdapter.debounce(
+    () => {
+      if (!this.document.uuid) {
+        return;
+      }
+      const state2 = SettingsProvider.settings.sectionExpansionState.get();
+      state2[this.clientStateKey] = get(this.#tabs);
+      FoundryAdapter.setTidySetting("sectionExpansionState", state2);
+    },
+    250
+  );
+  get clientStateKey() {
+    return `${this.document?.uuid}-${this.#locationSegment}`;
+  }
+  constructor(initialState, document2, locationSegment = "") {
+    this.#initialState = initialState;
+    this.#locationSegment = locationSegment;
+    this.document = document2;
+    if (this.document?.uuid) {
+      const state2 = SettingsProvider.settings.sectionExpansionState.get()?.[this.clientStateKey];
+      if (state2) {
+        Object.assign(this.#tabs.v, state2);
+      }
+    }
+  }
+  toggle(entityId, tabId, location, value) {
+    const expansionState = this.getOrCreateExpansionState(tabId, location, entityId);
+    expansionState.expanded = value ?? !expansionState.expanded;
+    this.debouncedPersistState();
+  }
+  getContextKeys() {
+    const tabId = getContext(CONSTANTS.SVELTE_CONTEXT.TAB_ID) ?? "DefaultTab";
+    const location = getContext(CONSTANTS.SVELTE_CONTEXT.LOCATION) ?? "DefaultLocation";
+    return { tabId, location };
+  }
+  register(entityId, tabId, location, expanded) {
+    const expansionState = this.getOrCreateExpansionState(tabId, location, entityId);
+    if (expanded !== void 0) {
+      expansionState.expanded = expanded;
+    }
+  }
+  getOrCreateExpansionState(tabId, location, entityId) {
+    let tabMap = get(this.#tabs)[tabId];
+    if (!tabMap) {
+      get(this.#tabs)[tabId] = {};
+      tabMap = get(this.#tabs)[tabId];
+    }
+    let locationMap = tabMap[location];
+    if (!locationMap) {
+      tabMap[location] = {};
+      locationMap = tabMap[location];
+    }
+    let expansionState = locationMap[entityId];
+    if (!expansionState) {
+      locationMap[entityId] = { expanded: this.#initialState };
+      expansionState = locationMap[entityId];
+    }
+    return expansionState;
+  }
+  unregister(entityId, tabId, location) {
+    delete get(this.#tabs)[tabId]?.[location]?.[entityId];
+  }
+  isExpanded(entityId, tabId, location) {
+    return get(this.#tabs)[tabId]?.[location]?.[entityId]?.expanded ?? this.#initialState;
+  }
+  setAll(tabId, value, mode = "shallow") {
+    let locationSegmentFilter = void 0;
+    if (mode === "shallow") {
+      locationSegmentFilter = this.tabStats[tabId]?.topLevelLocation;
+    }
+    const tabMap = get(this.#tabs)[tabId] ?? {};
+    for (let [location, entities] of Object.entries(tabMap)) {
+      for (let state2 of Object.values(entities)) {
+        if (locationSegmentFilter !== void 0 && !this.locationSegmentsMatch(location, locationSegmentFilter)) {
+          continue;
+        }
+        state2.expanded = value;
+      }
+    }
+    this.debouncedPersistState();
+  }
+  locationSegmentsMatch(left, right) {
+    return this.getLocationSegment(left) === this.getLocationSegment(right);
+  }
+  getLocationSegment(value) {
+    return value !== void 0 ? value.slice(0, value.lastIndexOf(this.#locationSegment)) : value;
+  }
+  getTabStats() {
+    let tabStats = {};
+    for (let [tabId, locations] of Object.entries(get(this.#tabs))) {
+      let expansionStatesAtIndex = [];
+      for (let [location, expansions2] of Object.entries(locations)) {
+        const lastTargetLocationSegmentIndex = location.lastIndexOf(this.#locationSegment);
+        let targetLocationSegment = lastTargetLocationSegmentIndex >= 0 ? location.slice(0, lastTargetLocationSegmentIndex) : null;
+        if (targetLocationSegment === null) {
+          continue;
+        }
+        for (let [_, expansion] of Object.entries(expansions2)) {
+          expansionStatesAtIndex[targetLocationSegment.length] ??= { collapsed: 0, expanded: 0, location };
+          if (expansion.expanded) {
+            expansionStatesAtIndex[targetLocationSegment.length].expanded++;
+          } else {
+            expansionStatesAtIndex[targetLocationSegment.length].collapsed++;
+          }
+        }
+      }
+      let expansions = expansionStatesAtIndex.filter((x) => x !== void 0);
+      tabStats[tabId] = {
+        hasExpansion: expansions.some((x) => x),
+        topAllExpanded: expansions[0]?.collapsed === 0,
+        topHasExpansion: !!expansions[0],
+        allExpanded: expansions.every((e) => e.collapsed === 0),
+        topLevelLocation: expansions[0]?.location
+      };
+    }
+    return tabStats;
+  }
+  /**
+   * Initializes to or gets existing Expansion Tracker from Context.
+   * **Important**: Use this only within component initialization.
+   * @param contextKey the context key for getting this tracker
+   * @param initialState denotes whether it should initially be expanded (true) or collapsed (false)
+   * @returns
+   */
+  static getOrInit(contextKey, initialState = true, locationSegment = "", document2 = void 0) {
+    let tracker = getContext(contextKey);
+    if (!tracker) {
+      tracker = new ExpansionTracker(initialState, document2, locationSegment);
+      setContext(contextKey, tracker);
+    }
+    return tracker;
+  }
+}
+var root_1$4r = /* @__PURE__ */ from_html(`<div class="item-table-body"><!></div>`);
+var root$6Z = /* @__PURE__ */ from_html(`<section><!> <!></section>`);
+function ItemTable($$anchor, $$props) {
+  push($$props, true);
+  let toggleable = prop($$props, "toggleable", 3, true), expandedOverride = prop($$props, "expandedOverride", 19, () => void 0), rest = /* @__PURE__ */ rest_props($$props, [
+    "$$slots",
+    "$$events",
+    "$$legacy",
+    "key",
+    "toggleable",
+    "expandedOverride",
+    "header",
+    "body"
+  ]);
+  let { class: cssClass, ...attributes } = rest;
+  declareLocation(CONSTANTS.LOCATION_SECTION, $$props.key);
+  const sectionExpansionTracker = ExpansionTracker.getOrInit(CONSTANTS.SVELTE_CONTEXT.SECTION_EXPANSION_TRACKER);
+  const { tabId, location } = sectionExpansionTracker.getContextKeys();
+  if (toggleable()) {
+    sectionExpansionTracker.register($$props.key, tabId, location);
+    setContext(CONSTANTS.SVELTE_CONTEXT.SECTION_EXPANSION_TOGGLE_PROVIDER, () => {
+      return {
+        expanded: get(expanded),
+        toggle: () => sectionExpansionTracker.toggle($$props.key, tabId, location)
+      };
+    });
+  }
+  let expanded = /* @__PURE__ */ user_derived(() => !toggleable() || (expandedOverride() ?? sectionExpansionTracker.isExpanded($$props.key, tabId, location)));
+  var section = root$6Z();
+  attribute_effect(section, () => ({
+    class: `item-table ${cssClass ?? "" ?? ""}`,
+    "data-tidy-sheet-part": CONSTANTS.SHEET_PARTS.ITEM_TABLE,
+    "data-tidy-section-key": $$props.key,
+    ...attributes
+  }));
+  var node = child(section);
+  snippet(node, () => $$props.header ?? noop);
+  var node_1 = sibling(node, 2);
+  ExpandableContainer(node_1, {
+    get expanded() {
+      return get(expanded);
+    },
+    children: ($$anchor2, $$slotProps) => {
+      var div = root_1$4r();
+      var node_2 = child(div);
+      snippet(node_2, () => $$props.body ?? noop);
+      reset(div);
+      append($$anchor2, div);
+    },
+    $$slots: { default: true }
+  });
+  reset(section);
+  append($$anchor, section);
+  pop();
+}
+var root$6Y = /* @__PURE__ */ from_html(`<div><!></div>`);
+function ItemTableCell($$anchor, $$props) {
+  push($$props, true);
+  let baseWidth = prop($$props, "baseWidth", 19, () => void 0), primary = prop($$props, "primary", 3, false), cssClass = prop($$props, "cssClass", 3, ""), title = prop($$props, "title", 19, () => void 0);
+  var div = root$6Y();
+  attribute_effect(div, () => ({
+    class: `item-table-cell ${cssClass() ?? ""}`,
+    title: title(),
+    ...$$props.attributes,
+    [CLASS]: { primary: primary() },
+    [STYLE]: { "flex-basis": baseWidth() }
+  }));
+  var node = child(div);
+  snippet(node, () => $$props.children ?? noop);
+  reset(div);
+  append($$anchor, div);
+  pop();
+}
+var root$6X = /* @__PURE__ */ from_html(`<div><!></div>`);
+function ItemTableColumn($$anchor, $$props) {
+  let primary = prop($$props, "primary", 3, false), baseWidth = prop($$props, "baseWidth", 3, null), title = prop($$props, "title", 3, null), cssClass = prop($$props, "cssClass", 3, "");
+  var div = root$6X();
+  let classes;
+  let styles;
+  var node = child(div);
+  snippet(node, () => $$props.children ?? noop);
+  reset(div);
+  template_effect(() => {
+    classes = set_class(div, 1, `item-table-column ${cssClass() ?? ""}`, "svelte-167kvce", classes, { primary: primary() });
+    set_attribute(div, "title", title());
+    styles = set_style(div, "", styles, { "flex-basis": baseWidth() });
+  });
+  append($$anchor, div);
+}
+const inputTagNames = /* @__PURE__ */ new Set([
+  "INPUT",
+  "BUTTON",
+  "SELECT",
+  "COLOR",
+  "DATE",
+  "DATETIME-LOCAL",
+  "EMAIL",
+  "FILE",
+  "HIDDEN",
+  "A"
+]);
+const inputTabNamesSelector = Array.from(inputTagNames).map((i) => i.toLowerCase()).join(", ");
+function isUserInteractable(el) {
+  return (
+    // Is it one of the known interactables?
+    inputTagNames.has(el.tagName) || // Is it contained within an interactable?
+    el.closest(inputTabNamesSelector)
+  );
+}
+function getTabIdFromElement(element2) {
+  const tabDataEl = element2?.closest(
+    "[data-tab-contents-for], [data-tab-id]"
+  );
+  return tabDataEl?.getAttribute("data-tab-contents-for") ?? tabDataEl?.getAttribute("data-tab-id") ?? null;
+}
+function getTabIdFromEvent(event2) {
+  return getTabIdFromElement(
+    event2.target
+  );
+}
+var root_1$4q = /* @__PURE__ */ from_html(`<i></i>`);
+var root$6W = /* @__PURE__ */ from_html(`<header><!> <!></header>`);
+function ItemTableHeaderRow($$anchor, $$props) {
+  push($$props, true);
+  let toggleable = getContext(CONSTANTS.SVELTE_CONTEXT.SECTION_EXPANSION_TOGGLE_PROVIDER);
+  function handleHeaderRowClick(ev) {
+    if (!toggleable) {
+      return;
+    }
+    if (ev.target instanceof HTMLElement && isUserInteractable(ev.target) && ev.target.getAttribute(CONSTANTS.SHEET_PART_ATTRIBUTE) !== CONSTANTS.SHEET_PARTS.EXPANSION_TOGGLE) {
+      return;
+    }
+    ev.stopPropagation();
+    toggleable().toggle();
+  }
+  var header = root$6W();
+  let classes;
+  var node = child(header);
+  {
+    var consequent = ($$anchor2) => {
+      var i = root_1$4q();
+      let classes_1;
+      template_effect(
+        ($0) => {
+          classes_1 = set_class(i, 1, "expand-indicator fas fa-angle-right svelte-12qooc7", null, classes_1, $0);
+          set_attribute(i, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.EXPANSION_TOGGLE);
+        },
+        [() => ({ expanded: toggleable().expanded })]
+      );
+      append($$anchor2, i);
+    };
+    if_block(node, ($$render) => {
+      if (!!toggleable) $$render(consequent);
+    });
+  }
+  var node_1 = sibling(node, 2);
+  snippet(node_1, () => $$props.children ?? noop);
+  reset(header);
+  template_effect(() => {
+    classes = set_class(header, 1, "item-table-header-row svelte-12qooc7", null, classes, { toggleable: !!toggleable });
+    set_attribute(header, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.ITEM_TABLE_HEADER_ROW);
+  });
+  delegated("click", header, handleHeaderRowClick);
+  append($$anchor, header);
+  pop();
+}
+delegate(["click"]);
+function isAntimagicItem(item) {
+  if (!item) return false;
+  const { system, type: type2 } = item;
+  return type2 === "spell" || type2 === "consumable" && system.type?.value === "scroll" || !!system.properties?.has?.("mgc") || !!system.activities?.some?.((activity) => activity.visibility?.requireMagic);
+}
+class ItemSummaryRuntime {
+  static _itemSummaryCommands = [
+    {
+      execute: (params) => params.item.displayCard(),
+      label: "DND5E.DisplayCard",
+      iconClass: "fa-solid fa-message-arrow-up-right"
+    },
+    {
+      execute: (params) => params.item.sheet?.render({
+        force: true,
+        mode: CONSTANTS.SHEET_MODE_PLAY
+      }),
+      label: "TIDY5E.ContextMenuActionView",
+      iconClass: "fa-solid fa-eye"
+    }
+  ];
+  static registerItemSummaryCommands(commands) {
+    ItemSummaryRuntime._itemSummaryCommands.push(...commands);
+  }
+  static getItemSummaryCommands(item) {
+    return [...ItemSummaryRuntime._itemSummaryCommands].filter(
+      (c) => item && (c.enabled?.({ item }) ?? true)
+    );
+  }
+}
+var root_1$4p = /* @__PURE__ */ from_html(`<i></i>`);
+var root$6V = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless"><!> </button>`);
+function ItemSummaryCommandButton($$anchor, $$props) {
+  push($$props, true);
+  var button = root$6V();
+  var node = child(button);
+  {
+    var consequent = ($$anchor2) => {
+      var i = root_1$4p();
+      template_effect(() => set_class(i, 1, clsx($$props.command.iconClass)));
+      append($$anchor2, i);
+    };
+    if_block(node, ($$render) => {
+      if ($$props.command.iconClass) $$render(consequent);
     });
   }
   var text2 = sibling(node);
   reset(button);
-  bind_this(button, ($$value) => openerEl = $$value, () => openerEl);
-  var node_1 = sibling(button, 2);
+  template_effect(
+    ($0, $1) => {
+      set_attribute(button, "title", $0);
+      set_attribute(button, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
+      set_text(text2, ` ${$1 ?? ""}`);
+    },
+    [
+      () => FoundryAdapter.localize($$props.command.tooltip ?? ""),
+      () => FoundryAdapter.localize($$props.command.label ?? "")
+    ]
+  );
+  delegated("click", button, (event2) => $$props.command.execute?.({ event: event2, item: $$props.item }));
+  append($$anchor, button);
+  pop();
+}
+delegate(["click"]);
+function ItemSummaryCommandButtonList($$anchor, $$props) {
+  push($$props, true);
+  let itemSummaryCommands = /* @__PURE__ */ user_derived(() => ItemSummaryRuntime.getItemSummaryCommands($$props.item));
+  var fragment = comment();
+  var node = first_child(fragment);
+  each$1(node, 17, () => get(itemSummaryCommands), index$1, ($$anchor2, command) => {
+    ItemSummaryCommandButton($$anchor2, {
+      get item() {
+        return $$props.item;
+      },
+      get command() {
+        return get(command);
+      }
+    });
+  });
+  append($$anchor, fragment);
+  pop();
+}
+var root$6U = /* @__PURE__ */ from_html(`<div aria-hidden="true" role="presentation"></div>`);
+function HorizontalLineSeparator($$anchor, $$props) {
+  push($$props, true);
+  let borderColor = prop($$props, "borderColor", 3, "faint");
+  var div = root$6U();
+  template_effect(() => set_class(div, 1, `horizontal-line-separator ${borderColor() ?? ""} ${$$props.class ?? "" ?? ""}`, "svelte-vgdas"));
+  append($$anchor, div);
+  pop();
+}
+class Enrichers {
+  static reference(uuid, text2) {
+    return `@UUID[${uuid}]{${text2}}`;
+  }
+}
+function isCatHiddenActivity(activity) {
+  return Boolean(activity?.flags?.cat?.hidden && game.modules.get("cat")?.active);
+}
+function hideCatActivityOnActor(activity) {
+  return isCatHiddenActivity(activity) && game.settings.get("cat", "hideActivitiesOnActorSheet");
+}
+function updateCatKitStatus(document2, element2) {
+  if (!game.modules.get("cat")?.active || !element2?.classList.contains("classic")) return;
+  const item = document2.documentName === "Item";
+  if (!item && !(document2.documentName === "Actor" && document2.type === "character")) return;
+  const button = element2.querySelector(item ? ".window-header .cat-medkit-item" : ".window-header .cat-medkit-actor");
+  const cat = globalThis.cat;
+  const codes = cat?.lib?.constants?.automationStatus;
+  const colors = cat?.lib?.constants?.MEDKIT_STATUSES;
+  if (!button || !codes || !colors || !cat.utils?.automationUtils?.getAutomationStatus) return;
+  const code = cat.utils.automationUtils.getAutomationStatus(document2);
+  let status;
+  switch (code) {
+    case codes.UNAVAILABLE:
+      if (!item || (cat.utils.documentUtils.getSource(document2) ?? "none") !== "none") status = colors.UNKNOWN;
+      break;
+    case codes.AVAILABLE:
+      status = colors.AVAILABLE;
+      break;
+    case codes.OUTDATED:
+      status = colors.OUTDATED;
+      break;
+    case codes.UP_TO_DATE:
+      status = colors.UP_TO_DATE;
+      break;
+    case codes.CONFIGURABLE:
+    case codes.GENERIC:
+      status = colors.CONFIGURABLE;
+      break;
+  }
+  if (status) button.dataset.medkitStatus = status;
+  else delete button.dataset.medkitStatus;
+}
+var root_1$4o = /* @__PURE__ */ from_html(`<i class="fa-solid fa-shield-cat cat-activity-badge svelte-stzz25" role="img" data-tooltip="CAT.MEDKIT.Activity.Hidden.Badge"></i>`);
+function CatHiddenActivityBadge($$anchor, $$props) {
+  push($$props, true);
+  var fragment = comment();
+  var node = first_child(fragment);
   {
-    var consequent_1 = ($$anchor2) => {
-      var fragment = comment();
-      var node_2 = first_child(fragment);
-      element(node_2, menuElement, false, ($$element, $$anchor3) => {
-        action($$element, ($$node, $$action_arg) => clickOutside?.($$node, $$action_arg), () => ({ callback: () => close() }));
-        action($$element, ($$node) => positionMenu?.($$node));
-        attribute_effect($$element, () => ({
-          class: `button-menu-list ${listClass() ?? "" ?? ""}`,
-          style: get(menuStyles)
-        }));
-        var fragment_1 = comment();
-        var node_3 = first_child(fragment_1);
-        snippet(node_3, () => $$props.children ?? noop);
-        append($$anchor3, fragment_1);
-      });
-      append($$anchor2, fragment);
+    var consequent = ($$anchor2) => {
+      var i = root_1$4o();
+      set_attribute(i, "aria-label", game.i18n.localize("CAT.MEDKIT.Activity.Hidden.Badge"));
+      append($$anchor2, i);
     };
-    if_block(node_1, ($$render) => {
-      if (open()) $$render(consequent_1);
+    var d = /* @__PURE__ */ user_derived(() => game.user.isGM && isCatHiddenActivity($$props.activity));
+    if_block(node, ($$render) => {
+      if (get(d)) $$render(consequent);
     });
   }
+  append($$anchor, fragment);
+  pop();
+}
+var root_1$4n = /* @__PURE__ */ from_html(`<div class="item-table-body"><!></div>`);
+var root$6T = /* @__PURE__ */ from_html(`<section><!> <!></section>`);
+function TidyTable$1($$anchor, $$props) {
+  push($$props, true);
+  let toggleable = prop($$props, "toggleable", 3, true), gridTemplateColumns = prop($$props, "gridTemplateColumns", 19, () => []), expandedOverride = prop($$props, "expandedOverride", 19, () => void 0), rest = /* @__PURE__ */ rest_props($$props, [
+    "$$slots",
+    "$$events",
+    "$$legacy",
+    "key",
+    "toggleable",
+    "gridTemplateColumns",
+    "expandedOverride",
+    "header",
+    "body"
+  ]);
+  let templateColumnsValue = /* @__PURE__ */ user_derived(() => gridTemplateColumns().map((c) => `/* ${c.name} */ ${c.width}`).join(" "));
+  let { class: cssClass, ...attributes } = rest;
+  declareLocation(CONSTANTS.LOCATION_SECTION, $$props.key);
+  const sectionExpansionTracker = ExpansionTracker.getOrInit(CONSTANTS.SVELTE_CONTEXT.SECTION_EXPANSION_TRACKER);
+  const { tabId, location } = sectionExpansionTracker.getContextKeys();
+  if (toggleable()) {
+    sectionExpansionTracker.register($$props.key, tabId, location);
+    setContext(CONSTANTS.SVELTE_CONTEXT.SECTION_EXPANSION_TOGGLE_PROVIDER, () => {
+      return {
+        expanded: get(expanded),
+        toggle: () => sectionExpansionTracker.toggle($$props.key, tabId, location)
+      };
+    });
+  }
+  let expanded = /* @__PURE__ */ user_derived(() => !toggleable() || (expandedOverride() ?? sectionExpansionTracker.isExpanded($$props.key, tabId, location)));
+  var section = root$6T();
+  attribute_effect(section, () => ({
+    class: `tidy-table ${cssClass ?? "" ?? ""}`,
+    "data-tidy-sheet-part": CONSTANTS.SHEET_PARTS.ITEM_TABLE,
+    "data-tidy-section-key": $$props.key,
+    ...attributes,
+    style: `--grid-template-columns: ${get(templateColumnsValue) ?? ""}`
+  }));
+  var node = child(section);
+  snippet(node, () => $$props.header ?? noop);
+  var node_1 = sibling(node, 2);
+  ExpandableContainer(node_1, {
+    get expanded() {
+      return get(expanded);
+    },
+    children: ($$anchor2, $$slotProps) => {
+      var div = root_1$4n();
+      var node_2 = child(div);
+      snippet(node_2, () => $$props.body ?? noop);
+      reset(div);
+      append($$anchor2, div);
+    },
+    $$slots: { default: true }
+  });
+  reset(section);
+  append($$anchor, section);
+  pop();
+}
+var root$6S = /* @__PURE__ */ from_html(`<div><div><!></div> <!></div>`);
+function TidyTableRow$1($$anchor, $$props) {
+  push($$props, true);
+  let hidden = prop($$props, "hidden", 3, false), rowContainerClass = prop($$props, "rowContainerClass", 3, ""), rowClass = prop($$props, "rowClass", 3, ""), rowContainerAttributes = prop($$props, "rowContainerAttributes", 19, () => ({})), rowAttributes = prop($$props, "rowAttributes", 19, () => ({}));
+  var div = root$6S();
+  attribute_effect(div, () => ({
+    class: `tidy-table-row-container ${rowContainerClass() ?? "" ?? ""}`,
+    "aria-hidden": hidden(),
+    ...rowContainerAttributes(),
+    [CLASS]: { hidden: hidden() }
+  }));
+  var div_1 = child(div);
+  attribute_effect(div_1, () => ({
+    class: `tidy-table-row ${rowClass() ?? "" ?? ""}`,
+    "data-tidy-table-row": true,
+    "data-tidy-sheet-part": CONSTANTS.SHEET_PARTS.TABLE_ROW,
+    ...rowAttributes(),
+    onmousedown: $$props.onmousedown,
+    onmouseenter: $$props.onmouseenter,
+    onmouseleave: $$props.onmouseleave,
+    ondragstart: $$props.ondragstart
+  }));
+  var node = child(div_1);
+  snippet(node, () => $$props.children ?? noop);
+  reset(div_1);
+  var node_1 = sibling(div_1, 2);
+  snippet(node_1, () => $$props.afterRow ?? noop);
+  reset(div);
+  append($$anchor, div);
+  pop();
+}
+var root$6R = /* @__PURE__ */ from_html(`<div><!></div>`);
+function TidyTableCell$1($$anchor, $$props) {
+  push($$props, true);
+  let primary = prop($$props, "primary", 3, false), title = prop($$props, "title", 19, () => void 0), baseWidth = prop($$props, "baseWidth", 3, null);
+  let isHovering = /* @__PURE__ */ state(false);
+  function mouseEnter(ev) {
+    set(isHovering, true);
+  }
+  function mouseLeave(ev) {
+    set(isHovering, false);
+  }
+  var div = root$6R();
+  attribute_effect(div, () => ({
+    class: `tidy-table-cell ${$$props.class ?? "" ?? ""}`,
+    title: title(),
+    "data-tidy-sheet-part": CONSTANTS.SHEET_PARTS.TABLE_CELL,
+    onmouseenter: mouseEnter,
+    onmouseleave: mouseLeave,
+    ...$$props.attributes,
+    [CLASS]: { primary: primary() },
+    [STYLE]: { "flex-basis": baseWidth() }
+  }));
+  var node = child(div);
+  snippet(node, () => $$props.children ?? noop, () => ({ isHovering: get(isHovering) }));
+  reset(div);
+  append($$anchor, div);
+  pop();
+}
+const selectOnFocus = (element2) => {
+  const controller = new AbortController();
+  element2.addEventListener(
+    "focus",
+    (ev) => {
+      if (ev.currentTarget instanceof HTMLInputElement) {
+        ev.currentTarget.select();
+      }
+    },
+    { signal: controller.signal }
+  );
+  return () => {
+    controller.abort();
+  };
+};
+const InputAttachments = { selectOnFocus };
+var root$6Q = /* @__PURE__ */ from_html(`<div class="activity-uses svelte-seiqg2"><input class="uses-value svelte-seiqg2" type="text" data-tidy-field="uses.value"/> / <input class="uses-max svelte-seiqg2" type="text" data-tidy-field="uses.max"/></div>`);
+function ActivityUses($$anchor, $$props) {
+  push($$props, true);
+  function onUsesMaxChanged(event2, activity2) {
+    let uses = parseInt(event2.currentTarget.value ?? activity2.uses.max ?? 0);
+    if (isNaN(uses)) {
+      uses = 0;
+    }
+    return activity2.update({ "uses.max": uses });
+  }
+  var div = root$6Q();
+  var input2 = child(div);
+  remove_input_defaults(input2);
+  attach(input2, () => InputAttachments.selectOnFocus);
+  var input_1 = sibling(input2, 2);
+  remove_input_defaults(input_1);
+  attach(input_1, () => InputAttachments.selectOnFocus);
   reset(div);
   template_effect(() => {
-    set_class(div, 1, `button-menu-wrapper ${wrapperClass() ?? "" ?? ""}`);
-    set_attribute(button, "aria-label", ariaLabel());
-    set_attribute(button, "title", title());
-    set_class(button, 1, `button-menu-opener ${buttonClass() ?? "" ?? ""} ${buttonStyle() ?? ""}`);
-    set_attribute(button, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
-    styles = set_style(button, "", styles, { padding: openerPadding() });
-    set_text(text2, ` ${buttonText() ?? ""}`);
+    set_value(input2, $$props.activity.uses.value);
+    input2.disabled = !$$props.activity.item.isOwner;
+    set_value(input_1, $$props.activity.uses.max);
+    input_1.disabled = !$$props.activity.item.isOwner;
   });
-  delegated("click", button, () => open(!open()));
+  delegated("change", input2, (event2) => {
+    event2.preventDefault();
+    event2.stopPropagation();
+    FoundryAdapter.handleActivityUsesChanged(event2, $$props.activity);
+  });
+  delegated("change", input_1, (event2) => {
+    event2.preventDefault();
+    event2.stopPropagation();
+    onUsesMaxChanged(event2, $$props.activity);
+  });
   append($$anchor, div);
   pop();
 }
-delegate(["click"]);
-var root$6Z = /* @__PURE__ */ from_html(`<li><!></li>`);
-function ButtonMenuItem($$anchor, $$props) {
-  let cssClass = prop($$props, "cssClass", 3, "");
-  var li = root$6Z();
-  var node = child(li);
-  snippet(node, () => $$props.children ?? noop);
-  reset(li);
-  template_effect(() => set_class(li, 1, `button-menu-item ${cssClass() ?? ""}`));
-  append($$anchor, li);
-}
-var root_3$2s = /* @__PURE__ */ from_html(`<i role="presentation"></i>`);
-var root_2$3C = /* @__PURE__ */ from_html(`<span class="icon-container"><!></span>`);
-var root_1$4t = /* @__PURE__ */ from_html(`<button type="button"><!> <span class="command-text"><!></span></button>`);
-function ButtonMenuCommand($$anchor, $$props) {
-  push($$props, true);
-  let iconClass = prop($$props, "iconClass", 3, ""), useIconColumn = prop($$props, "useIconColumn", 3, true), title = prop($$props, "title", 3, null), size = prop($$props, "size", 3, "standard"), disabled = prop($$props, "disabled", 3, false);
-  const buttonMenuContext = getContext(CONSTANTS.SVELTE_CONTEXT.BUTTON_MENU_CONTEXT);
-  function handleClick(event2) {
-    buttonMenuContext.close();
-    $$props.onMenuClick?.(event2);
-  }
-  ButtonMenuItem($$anchor, {
-    cssClass: "button-menu-command-li",
-    children: ($$anchor2, $$slotProps) => {
-      var button = root_1$4t();
-      var node = child(button);
-      {
-        var consequent_1 = ($$anchor3) => {
-          var span = root_2$3C();
-          var node_1 = child(span);
-          {
-            var consequent = ($$anchor4) => {
-              var i = root_3$2s();
-              template_effect(() => set_class(i, 1, clsx(iconClass())));
-              append($$anchor4, i);
-            };
-            if_block(node_1, ($$render) => {
-              if (iconClass()) $$render(consequent);
-            });
-          }
-          reset(span);
-          append($$anchor3, span);
-        };
-        if_block(node, ($$render) => {
-          if (useIconColumn()) $$render(consequent_1);
-        });
-      }
-      var span_1 = sibling(node, 2);
-      var node_2 = child(span_1);
-      snippet(node_2, () => $$props.children ?? noop);
-      reset(span_1);
-      reset(button);
-      template_effect(() => {
-        set_class(button, 1, `button-menu-command ${size() ?? ""}`);
-        set_attribute(button, "title", title());
-        button.disabled = disabled();
-        set_attribute(button, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
-      });
-      delegated("click", button, handleClick);
-      append($$anchor2, button);
-    },
-    $$slots: { default: true }
+delegate(["change"]);
+var root$6P = /* @__PURE__ */ from_html(`<img/>`);
+function ItemImage($$anchor, $$props) {
+  let alt = prop($$props, "alt", 3, "");
+  var img = root$6P();
+  template_effect(() => {
+    set_class(img, 1, `item-image ${$$props.classes ?? ""}`, "svelte-114c4ph");
+    set_attribute(img, "src", $$props.src);
+    set_attribute(img, "alt", alt());
   });
-  pop();
+  append($$anchor, img);
 }
-delegate(["click"]);
-function InlineTextDropdownList($$anchor, $$props) {
-  push($$props, true);
-  let isOpen = prop($$props, "isOpen", 15, false), title = prop($$props, "title", 3, null), buttonClass = prop($$props, "buttonClass", 3, "");
-  function optionClicked(selection) {
-    $$props.onOptionClicked?.({ ...selection });
-    isOpen(false);
-  }
-  ButtonMenu($$anchor, {
-    position: "bottom",
-    get ariaLabel() {
-      return title();
-    },
-    get title() {
-      return title();
-    },
-    get buttonText() {
-      return $$props.selected.text;
-    },
-    get buttonClass() {
-      return `primary ${buttonClass() ?? ""}`;
-    },
-    buttonStyle: "transparent-inline",
-    children: ($$anchor2, $$slotProps) => {
-      var fragment_1 = comment();
-      var node = first_child(fragment_1);
-      each$1(node, 17, () => $$props.options, index$1, ($$anchor3, option) => {
-        ButtonMenuCommand($$anchor3, {
-          useIconColumn: false,
-          onMenuClick: () => optionClicked(get(option)),
-          size: "compact",
-          children: ($$anchor4, $$slotProps2) => {
-            next();
-            var text$1 = text();
-            template_effect(() => set_text(text$1, get(option).text));
-            append($$anchor4, text$1);
-          },
-          $$slots: { default: true }
-        });
-      });
-      append($$anchor2, fragment_1);
-    },
-    $$slots: { default: true }
-  });
-  pop();
-}
-const EFFECT_CATEGORY_TYPE_LABEL_KEYS = {
-  temporary: "DND5E.EFFECT.Status.Temporary",
-  passive: "DND5E.EFFECT.Status.Passive",
-  inactive: "DND5E.EFFECT.Status.Inactive",
-  suppressed: "DND5E.EFFECT.Status.Unavailable"
-};
-class ActiveEffectsHelper {
-  /**
-   * Get the short-form label for an effect category, e.g. "Passive" for the
-   * "Passive Effects" category. Falls back to the category's own label for any
-   * category the system adds later.
-   */
-  static getEffectCategoryTypeLabel(category) {
-    return EFFECT_CATEGORY_TYPE_LABEL_KEYS[category.type] ?? category.label;
-  }
-  /**
-   * Map each rider effect ID on an item to the names of the enchantment effects
-   * that apply it so that we can show tooltips.
-   */
-  static getRiderEffectParentNames(item) {
-    const result = {};
-    const activities = Array.from(item.system?.activities?.values() ?? []);
-    const enchantmentEffects = activities.filter((activity) => activity.metadata?.hasRiders ?? activity.type === "enchant").flatMap((activity) => activity.effects ?? []);
-    for (const enchantmentEffect of enchantmentEffects) {
-      const parentName = item.effects.get(enchantmentEffect._id)?.name;
-      if (!parentName) {
-        continue;
-      }
-      for (const riderId of enchantmentEffect.riders?.effect ?? []) {
-        (result[riderId] ??= []).push(parentName);
-      }
-    }
-    return result;
-  }
-  static isActiveEffectAppliedToField(document2, field) {
-    try {
-      return document2?.overrides && !isNil(field) && !!foundry.utils.getProperty(document2.overrides, field);
-    } catch (e) {
-      error(
-        "An error occurred while checking if a field has an active effect applied",
-        false,
-        e
-      );
-      debug("Active effect error troubleshooting info", { document: document2, field });
-      return false;
-    }
-  }
-  static getActiveEffectPills(activeEffect) {
-    let result = [];
-    if (activeEffect.disabled) {
-      result.push("EFFECT.Disabled");
-    }
-    if (activeEffect.transfer) {
-      result.push("EFFECT.Transfer");
-    }
-    if (activeEffect.isSuppressed) {
-      result.push("DND5E.Suppressed");
-    }
-    Array.from(activeEffect.statuses).map(
-      (x) => CONFIG.statusEffects.find((y) => y.id === x)?.name ?? x
-    ).forEach((e) => {
-      result.push(e);
-    });
-    return result;
-  }
-  static findMode(change, fallback2 = "—") {
-    const label = getEffectChangeTypeLabel(change);
-    return label ? FoundryAdapter.localize(label) : fallback2;
-  }
-}
-var root_3$2r = /* @__PURE__ */ from_html(`<button type="button" class="configure-proficiency inline-icon-button svelte-1qjh9ub"><i class="fas fa-cog"></i></button> <button type="button" class="skill-proficiency-toggle inline-icon-button svelte-1qjh9ub"></button>`, 1);
-var root_4$21 = /* @__PURE__ */ from_html(`<span class="skill-proficiency svelte-1qjh9ub"></span>`);
-var root_5$1x = /* @__PURE__ */ from_html(`<button type="button" class="tidy5e-skill-name transparent-button rollable svelte-1qjh9ub"> </button>`);
-var root_6$1p = /* @__PURE__ */ from_html(`<span class="tidy5e-skill-name svelte-1qjh9ub"> </span>`);
-var root_8$10 = /* @__PURE__ */ from_html(`<span class="skill-ability"> </span>`);
-var root_2$3B = /* @__PURE__ */ from_html(`<li data-tooltip-direction="RIGHT"><!> <!> <!> <span class="skill-mod svelte-1qjh9ub"> </span> <span class="skill-passive svelte-1qjh9ub"> </span></li>`);
-var root_9$V = /* @__PURE__ */ from_html(`<div style="text-align:center;"><a class="toggle-proficient svelte-1qjh9ub"><!></a></div>`);
-var root$6Y = /* @__PURE__ */ from_html(`<div class="skills-list-container svelte-1qjh9ub"><ul class="skills-list svelte-1qjh9ub"></ul> <!></div>`);
-function SkillsList($$anchor, $$props) {
-  push($$props, true);
-  let toggleable = prop($$props, "toggleable", 3, false), expanded = prop($$props, "expanded", 3, true), toggleField = prop($$props, "toggleField", 3, null), defaultSkills = prop($$props, "defaultSkills", 19, () => /* @__PURE__ */ new Set());
-  let context = /* @__PURE__ */ user_derived(getSheetContext);
-  let skillRefs = /* @__PURE__ */ user_derived(() => Array.from(Object.entries(get(context).config.skills)).reduce(
-    (prev, [key2, configSkill]) => {
-      const skill = getSkill(key2);
-      if (!skill) {
-        warn('Unable to find skill. Ensure custom skills are added at "init" time.', false, { key: key2, configSkill });
-        return prev;
-      }
-      prev.push({ key: key2, label: configSkill.label, ability: skill.ability, skill });
-      return prev;
-    },
-    []
-  ));
-  const localize = FoundryAdapter.localize;
-  function getSkill(key2) {
-    if (key2 in get(context).actor.system.skills) {
-      return get(context).skills[key2];
-    }
-    return null;
-  }
-  function toggleShowAllSkills() {
-    if (toggleField() === null) {
-      return;
-    }
-    $$props.actor.update({ [toggleField()]: !expanded() });
-  }
-  function onSkillAbilityChange(option, skillRef) {
-    get(context).actor.update({
-      system: { skills: { [skillRef.key]: { ability: option.value } } }
-    });
-  }
-  let showAllSkills = /* @__PURE__ */ user_derived(() => !toggleable() || expanded());
-  let abilities = /* @__PURE__ */ user_derived(() => FoundryAdapter.getAbilitiesAsDropdownOptions(get(context).abilities));
-  var div = root$6Y();
-  var ul = child(div);
-  each$1(ul, 21, () => get(skillRefs), (skillRef) => skillRef.key, ($$anchor2, skillRef) => {
-    const showSkill = /* @__PURE__ */ user_derived(() => get(skillRef).skill && (defaultSkills().has(get(skillRef).key) || get(showAllSkills) || get(skillRef).skill.prof.hasProficiency > 0));
-    var fragment = comment();
-    var node = first_child(fragment);
-    {
-      var consequent_3 = ($$anchor3) => {
-        const reference = /* @__PURE__ */ user_derived(() => settings.value.referenceTooltipSkill && get(skillRef).skill ? CONFIG.DND5E.skills[get(skillRef).key]?.reference : void 0);
-        var li = root_2$3B();
-        let classes;
-        var node_1 = child(li);
-        {
-          var consequent = ($$anchor4) => {
-            const activeEffectApplied = /* @__PURE__ */ user_derived(() => ActiveEffectsHelper.isActiveEffectAppliedToField(get(context).actor, `system.skills.${get(skillRef).key}.value`));
-            var fragment_1 = root_3$2r();
-            var button = first_child(fragment_1);
-            var button_1 = sibling(button, 2);
-            html(button_1, () => get(skillRef).skill.icon, true);
-            reset(button_1);
-            template_effect(
-              ($0, $1) => {
-                set_attribute(button, "title", $0);
-                set_attribute(button, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.SKILL_CONFIGURATION_CONTROL);
-                set_attribute(button, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
-                set_attribute(button_1, "title", get(skillRef).skill.hover);
-                set_attribute(button_1, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.SKILL_PROFICIENCY_TOGGLE);
-                set_attribute(button_1, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
-                button_1.disabled = get(activeEffectApplied);
-                set_attribute(button_1, "data-tooltip", $1);
-              },
-              [
-                () => localize("DND5E.SkillConfigure"),
-                () => get(activeEffectApplied) ? localize("DND5E.ActiveEffectOverrideWarning") : null
-              ]
-            );
-            delegated("click", button, () => FoundryAdapter.renderSkillToolConfig(get(context).actor, "skills", get(skillRef).key));
-            delegated("click", button_1, () => FoundryAdapter.cycleProficiency(get(context).actor, get(skillRef).key, get(skillRef).skill?.value, "skills"));
-            delegated("contextmenu", button_1, () => FoundryAdapter.cycleProficiency(get(context).actor, get(skillRef).key, get(skillRef).skill?.value, "skills", true));
-            append($$anchor4, fragment_1);
-          };
-          var alternate = ($$anchor4) => {
-            var span = root_4$21();
-            html(span, () => get(skillRef).skill.icon, true);
-            reset(span);
-            template_effect(() => set_attribute(span, "title", get(skillRef).skill.hover));
-            append($$anchor4, span);
-          };
-          if_block(node_1, ($$render) => {
-            if (get(context).editable && get(context).unlocked) $$render(consequent);
-            else $$render(alternate, -1);
-          });
-        }
-        var node_2 = sibling(node_1, 2);
-        {
-          var consequent_1 = ($$anchor4) => {
-            var button_2 = root_5$1x();
-            var text2 = child(button_2, true);
-            reset(button_2);
-            template_effect(() => {
-              set_attribute(button_2, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.SKILL_ROLLER);
-              set_attribute(button_2, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
-              set_attribute(button_2, "title", get(skillRef).skill.label);
-              set_text(text2, get(skillRef).skill.label);
-            });
-            delegated("click", button_2, (event2) => get(context).actor.rollSkill({ skill: get(skillRef).key, event: event2 }));
-            append($$anchor4, button_2);
-          };
-          var alternate_1 = ($$anchor4) => {
-            var span_1 = root_6$1p();
-            var text_1 = child(span_1, true);
-            reset(span_1);
-            template_effect(() => {
-              set_attribute(span_1, "title", get(skillRef).skill.label);
-              set_text(text_1, get(skillRef).skill.label);
-            });
-            append($$anchor4, span_1);
-          };
-          if_block(node_2, ($$render) => {
-            if (get(context).editable) $$render(consequent_1);
-            else $$render(alternate_1, -1);
-          });
-        }
-        var node_3 = sibling(node_2, 2);
-        {
-          var consequent_2 = ($$anchor4) => {
-            {
-              let $0 = /* @__PURE__ */ user_derived(() => ({
-                text: get(skillRef).skill.abbreviation,
-                value: get(skillRef).skill.abbreviation
-              }));
-              let $1 = /* @__PURE__ */ user_derived(() => get(context).abilities?.[get(skillRef).ability]?.label);
-              InlineTextDropdownList($$anchor4, {
-                get options() {
-                  return get(abilities);
-                },
-                get selected() {
-                  return get($0);
-                },
-                buttonClass: "skill-ability",
-                get title() {
-                  return get($1);
-                },
-                onOptionClicked: (option) => onSkillAbilityChange(option, get(skillRef))
-              });
-            }
-          };
-          var alternate_2 = ($$anchor4) => {
-            var span_2 = root_8$10();
-            var text_2 = child(span_2, true);
-            reset(span_2);
-            template_effect(() => {
-              set_attribute(span_2, "data-context-menu", CONSTANTS.CONTEXT_MENU_TYPE_SKILL_ROLL);
-              set_text(text_2, get(skillRef).skill.abbreviation);
-            });
-            append($$anchor4, span_2);
-          };
-          if_block(node_3, ($$render) => {
-            if (get(context).unlocked && get(context).editable) $$render(consequent_2);
-            else $$render(alternate_2, -1);
-          });
-        }
-        var span_3 = sibling(node_3, 2);
-        var text_3 = child(span_3, true);
-        reset(span_3);
-        var span_4 = sibling(span_3, 2);
-        var text_4 = child(span_4);
-        reset(span_4);
-        reset(li);
-        template_effect(
-          ($0, $1) => {
-            classes = set_class(li, 1, "proficiency-row skill svelte-1qjh9ub", null, classes, { proficient: get(skillRef).skill.prof.hasProficiency });
-            set_attribute(li, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.SKILL_CONTAINER);
-            set_attribute(li, "data-key", get(skillRef).key);
-            set_attribute(li, "data-reference-tooltip", get(reference) ?? null);
-            set_text(text_3, $0);
-            set_attribute(span_4, "title", `${get(skillRef).skill.label ?? ""} (${$1 ?? ""})`);
-            set_text(text_4, `(${get(skillRef).skill.passive ?? ""})`);
-          },
-          [
-            () => formatAsModifier(get(skillRef).skill.total),
-            () => localize("DND5E.Passive")
-          ]
-        );
-        append($$anchor3, li);
-      };
-      if_block(node, ($$render) => {
-        if (get(showSkill)) $$render(consequent_3);
-      });
-    }
-    append($$anchor2, fragment);
-  });
-  reset(ul);
-  var node_4 = sibling(ul, 2);
-  {
-    var consequent_5 = ($$anchor2) => {
-      var div_1 = root_9$V();
-      var a = child(div_1);
-      var node_5 = child(a);
-      {
-        var consequent_4 = ($$anchor3) => {
-          var text_5 = text();
-          template_effect(($0) => set_text(text_5, $0), [() => localize("TIDY5E.HideNotProficientSkills")]);
-          append($$anchor3, text_5);
-        };
-        var alternate_3 = ($$anchor3) => {
-          var text_6 = text();
-          template_effect(($0) => set_text(text_6, $0), [() => localize("TIDY5E.ShowNotProficientSkills")]);
-          append($$anchor3, text_6);
-        };
-        if_block(node_5, ($$render) => {
-          if (get(showAllSkills)) $$render(consequent_4);
-          else $$render(alternate_3, -1);
-        });
-      }
-      reset(a);
-      reset(div_1);
-      template_effect(() => {
-        set_attribute(a, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.SKILLS_SHOW_PROFICIENT_TOGGLE);
-        set_attribute(a, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
-      });
-      delegated("click", a, toggleShowAllSkills);
-      append($$anchor2, div_1);
-    };
-    if_block(node_4, ($$render) => {
-      if (toggleable() && get(context).editable) $$render(consequent_5);
-    });
-  }
-  reset(div);
-  template_effect(() => set_attribute(ul, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.SKILLS_LIST));
-  append($$anchor, div);
-  pop();
-}
-delegate(["click", "contextmenu"]);
 function getRollBonus(actor, actionType, kind) {
   const system = actor?.system;
   if (!system) return "";
@@ -17465,10 +17722,2021 @@ async function promptSplitStack(item) {
   const amount = Math.clamp(Number(fd.right) || 0, 1, max2);
   if (amount) await item.system.split(amount);
 }
-var root_2$3A = /* @__PURE__ */ from_html(`<i></i>`);
-var root_3$2q = /* @__PURE__ */ from_html(`<span class="trait-label"> </span>`);
-var root_4$20 = /* @__PURE__ */ from_html(`<button type="button" class="trait-editor inline-icon-button flex-row align-items-flex-start justify-content-center"><i class="fas fa-pencil-alt"></i></button>`);
-var root_1$4s = /* @__PURE__ */ from_html(`<div><span class="trait-icon"><!> <!></span> <div class="trait-label-and-list"><!> <!></div> <!></div>`);
+class Activities {
+  /**
+   * Whether an activity belongs in a list at all (ported from tidy5e-sheet 14).
+   *
+   * dnd5e 6.0 separates display (`isHidden`: rider, hidden item, visibility rules for
+   * attunement / magic / identification / level) from usability (`canUse`, which is
+   * `item.canUse && !isHidden`). Filtering on `canUse` therefore also dropped activities
+   * the system itself still shows — a facility order already in progress or disabled by
+   * an attack, anything on an actor inside a compendium. Pre-6.0 activities have no
+   * `isHidden`, so they keep the old `canUse` test.
+   */
+  static isActivityVisible(activity) {
+    return "isHidden" in activity ? !activity.isHidden : activity.canUse;
+  }
+  static isConfigurable(activity) {
+    return activity.canConfigure;
+  }
+  /** Classic rows and extensions can read or replace the list for this render. */
+  static prepareItemContext(context, item) {
+    const activities = item.system.activities;
+    if (Hooks.events["tidy5e-sheet.getActivitiesForPlay"]?.length) {
+      context.activities = Activities.getVisibleActivities(item, activities)?.map(Activities.getActivityItemContext);
+      return;
+    }
+    let cached;
+    Object.defineProperty(context, "activities", {
+      configurable: true,
+      enumerable: true,
+      get() {
+        return cached ??= Activities.getVisibleActivities(item, activities, true).map(Activities.getActivityItemContext);
+      },
+      set(value) {
+        Object.defineProperty(this, "activities", {
+          configurable: true,
+          enumerable: true,
+          writable: true,
+          value
+        });
+      }
+    });
+  }
+  static getVisibleActivities(item, activities, skipPlayHook = false) {
+    const visibleActivities = {
+      activities: activities?.filter(
+        (a) => !item.getFlag("dnd5e", "riders.activity")?.includes(a.id) && Activities.isActivityVisible(a)
+      ) ?? []
+    };
+    if (!skipPlayHook) {
+      TidyHooks.tidy5eSheetsGetActivitiesForPlay(item, visibleActivities);
+    }
+    return visibleActivities.activities;
+  }
+  static activationMap = {
+    action: "DND5E.ActionAbbr",
+    bonus: "DND5E.BonusActionAbbr",
+    reaction: "DND5E.ReactionAbbr",
+    minute: "DND5E.TimeMinuteAbbr",
+    hour: "DND5E.TimeHourAbbr",
+    day: "DND5E.TimeDayAbbr"
+  };
+  static getActivityItemContext(activity) {
+    const toHit = parseInt(activity.labels.modifier);
+    const activationAbbr = Activities.activationMap[activity.activation?.type || ""];
+    const hasRecharge = activity.uses?.max && activity.uses.recovery?.[0]?.period === "recharge";
+    const isOnCooldown = hasRecharge && activity.uses.value < 1;
+    return {
+      id: activity.id,
+      activity,
+      hasRecharge,
+      hasLimitedUses: !!activity.uses?.max,
+      isOnCooldown,
+      activation: activationAbbr ? `${activity.activation.value ?? ""}${game.i18n.localize(
+        resolveLocalizationKey(activationAbbr)
+      )}` : localizedActivationTypeLabel(
+        activity.activation?.type,
+        typeof activity.activation?.value === "number" ? activity.activation.value : void 0
+      ) ?? activity.labels.activation,
+      save: activity.save ? {
+        ability: activity.save.ability?.size ? activity.save.ability.size === 1 ? CONFIG.DND5E.abilities[activity.save.ability.first()]?.abbreviation : game.i18n.localize("DND5E.AbbreviationDC") : null
+      } : null,
+      toHit: isNaN(toHit) ? null : toHit
+    };
+  }
+  static getLinkedUses(item) {
+    const linkedActivity = item.system.linkedActivity;
+    if (linkedActivity) {
+      return linkedActivity.consumption?.targets.find(
+        (t) => t.type === "activityUses"
+      ) ? {
+        ...linkedActivity.uses,
+        valueProp: "uses.value",
+        spentProp: "uses.spent",
+        maxProp: "uses.max",
+        doc: linkedActivity
+      } : linkedActivity.consumption?.targets.find(
+        (t) => t.type === "itemUses"
+      ) ? {
+        ...linkedActivity.item.system.uses,
+        valueProp: "system.uses.value",
+        spentProp: "system.uses.spent",
+        maxProp: "system.uses.max",
+        doc: linkedActivity.item
+      } : void 0;
+    }
+  }
+}
+var root$6O = /* @__PURE__ */ from_html(`<a tabindex="0"><i class="fas fa-dice-six"></i> <!></a>`);
+function RechargeControl($$anchor, $$props) {
+  push($$props, true);
+  const localize = FoundryAdapter.localize;
+  let rechargeLabel = /* @__PURE__ */ user_derived(() => localize("TIDY5E.RollRecharge.Hint", { rechargeLabel: $$props.document.labels?.recharge ?? "" }));
+  let context = /* @__PURE__ */ user_derived(getSheetContext);
+  let recovery = /* @__PURE__ */ user_derived(() => $$props.uses?.recovery[0]);
+  let disabled = /* @__PURE__ */ user_derived(() => !get(context).owner);
+  function onRechargeClicked(ev) {
+    ev.shiftKey ? $$props.document.update({ [$$props.field]: 0 }) : $$props.uses.rollRecharge({ apply: true, event: ev });
+  }
+  var a = root$6O();
+  let classes;
+  var text$1 = sibling(child(a));
+  var node = sibling(text$1);
+  {
+    var consequent = ($$anchor2) => {
+      var text_1 = text("+");
+      append($$anchor2, text_1);
+    };
+    if_block(node, ($$render) => {
+      if (get(recovery)?.value !== 6) $$render(consequent);
+    });
+  }
+  reset(a);
+  template_effect(() => {
+    classes = set_class(a, 1, "item-list-button", null, classes, { disabled: get(disabled) });
+    set_attribute(a, "title", get(rechargeLabel));
+    set_text(text$1, ` ${get(recovery)?.formula ?? ""}`);
+  });
+  delegated("click", a, (ev) => !get(disabled) && onRechargeClicked(ev));
+  append($$anchor, a);
+  pop();
+}
+delegate(["click"]);
+var root_4$22 = /* @__PURE__ */ from_html(`<span class="inline-activity-arrow"><i class="fa-solid fa-turn-up fa-fw"></i></span> <a class="inline-activity-roll-button highlight-on-hover"><!> <!> </a>`, 1);
+var root_11$G = /* @__PURE__ */ from_html(`<span> </span>`);
+var root_10$L = /* @__PURE__ */ from_html(`<!> <i class="fas fa-bolt"></i>`, 1);
+var root_13$r = /* @__PURE__ */ from_html(`<span class="text-body-tertiary">&mdash;</span>`);
+var root_3$2t = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
+var root$6N = /* @__PURE__ */ from_html(`<div class="inline-activities-container"><!></div>`);
+function InlineActivitiesList($$anchor, $$props) {
+  push($$props, true);
+  let item = prop($$props, "item", 3, null), activities = prop($$props, "activities", 19, () => []);
+  getContext(CONSTANTS.SVELTE_CONTEXT.TAB_ID);
+  const gridTemplateColumns = [
+    { name: "Name", width: "1fr" },
+    { name: "Uses", width: "2.5rem" },
+    { name: "Usage", width: "5rem" }
+  ];
+  function rollActivity(activity, event2) {
+    activity.use({ event: event2 });
+  }
+  function getActivityUsageLabel(activity) {
+    return localizedActivationTypeLabel(activity.activation?.type, typeof activity.activation?.value === "number" ? activity.activation.value : void 0) ?? CONFIG.DND5E.activityActivationTypes[activity.activation?.type]?.label ?? activity.activation?.type ?? "";
+  }
+  const localize = FoundryAdapter.localize;
+  var div = root$6N();
+  var node = child(div);
+  {
+    const body = ($$anchor2) => {
+      var fragment = comment();
+      var node_1 = first_child(fragment);
+      each$1(node_1, 17, activities, (ctx) => ctx.activity.id, ($$anchor3, ctx) => {
+        const configurable = /* @__PURE__ */ user_derived(() => Activities.isConfigurable(get(ctx).activity));
+        {
+          let $0 = /* @__PURE__ */ user_derived(() => ({
+            "data-activity-id": get(ctx).activity.id,
+            "data-configurable": get(configurable),
+            "data-info-card": "activity",
+            "data-info-card-entity-uuid": get(ctx).activity.uuid,
+            "data-context-menu": CONSTANTS.CONTEXT_MENU_TYPE_ACTIVITIES
+          }));
+          TidyTableRow$1($$anchor3, {
+            get rowAttributes() {
+              return get($0);
+            },
+            rowClass: "activity",
+            onmousedown: (event2) => FoundryAdapter.editOnMiddleClick(event2, get(ctx).activity),
+            children: ($$anchor4, $$slotProps) => {
+              var fragment_2 = root_3$2t();
+              var node_2 = first_child(fragment_2);
+              TidyTableCell$1(node_2, {
+                primary: true,
+                children: ($$anchor5, $$slotProps2) => {
+                  var fragment_3 = root_4$22();
+                  var a = sibling(first_child(fragment_3), 2);
+                  var node_3 = child(a);
+                  {
+                    var consequent = ($$anchor6) => {
+                      Dnd5eIcon($$anchor6, {
+                        get src() {
+                          return get(ctx).activity.img;
+                        }
+                      });
+                    };
+                    var d = /* @__PURE__ */ user_derived(() => get(ctx).activity.img?.endsWith(".svg"));
+                    var alternate = ($$anchor6) => {
+                      ItemImage($$anchor6, {
+                        classes: "always-visible",
+                        get src() {
+                          return get(ctx).activity.img;
+                        },
+                        get alt() {
+                          return get(ctx).activity.name;
+                        }
+                      });
+                    };
+                    if_block(node_3, ($$render) => {
+                      if (get(d)) $$render(consequent);
+                      else $$render(alternate, -1);
+                    });
+                  }
+                  var node_4 = sibling(node_3, 2);
+                  CatHiddenActivityBadge(node_4, {
+                    get activity() {
+                      return get(ctx).activity;
+                    }
+                  });
+                  var text2 = sibling(node_4);
+                  reset(a);
+                  template_effect(() => {
+                    set_attribute(a, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
+                    set_text(text2, ` ${get(ctx).activity.name ?? ""}`);
+                  });
+                  delegated("click", a, (ev) => item().isOwner && rollActivity(get(ctx).activity, ev));
+                  append($$anchor5, fragment_3);
+                },
+                $$slots: { default: true }
+              });
+              var node_5 = sibling(node_2, 2);
+              TidyTableCell$1(node_5, {
+                children: ($$anchor5, $$slotProps2) => {
+                  var fragment_6 = comment();
+                  var node_6 = first_child(fragment_6);
+                  {
+                    var consequent_5 = ($$anchor6) => {
+                      var fragment_7 = comment();
+                      var node_7 = first_child(fragment_7);
+                      {
+                        var consequent_1 = ($$anchor7) => {
+                          RechargeControl($$anchor7, {
+                            get document() {
+                              return get(ctx).activity;
+                            },
+                            field: "uses.spent",
+                            get uses() {
+                              return get(ctx).activity.uses;
+                            }
+                          });
+                        };
+                        var consequent_3 = ($$anchor7) => {
+                          const remaining = /* @__PURE__ */ user_derived(() => get(ctx).activity.uses.max - get(ctx).activity.uses.spent);
+                          var fragment_9 = root_10$L();
+                          var node_8 = first_child(fragment_9);
+                          {
+                            var consequent_2 = ($$anchor8) => {
+                              var span = root_11$G();
+                              var text_1 = child(span, true);
+                              reset(span);
+                              template_effect(() => set_text(text_1, get(remaining)));
+                              append($$anchor8, span);
+                            };
+                            if_block(node_8, ($$render) => {
+                              if (get(remaining) > 1) $$render(consequent_2);
+                            });
+                          }
+                          var i = sibling(node_8, 2);
+                          template_effect(($02) => set_attribute(i, "title", $02), [() => localize("DND5E.Charged")]);
+                          append($$anchor7, fragment_9);
+                        };
+                        var consequent_4 = ($$anchor7) => {
+                          ActivityUses($$anchor7, {
+                            get activity() {
+                              return get(ctx).activity;
+                            }
+                          });
+                        };
+                        var alternate_1 = ($$anchor7) => {
+                          var span_1 = root_13$r();
+                          append($$anchor7, span_1);
+                        };
+                        if_block(node_7, ($$render) => {
+                          if (get(ctx).isOnCooldown) $$render(consequent_1);
+                          else if (get(ctx).hasRecharge) $$render(consequent_3, 1);
+                          else if (!!get(ctx).activity.uses?.max) $$render(consequent_4, 2);
+                          else $$render(alternate_1, -1);
+                        });
+                      }
+                      append($$anchor6, fragment_7);
+                    };
+                    if_block(node_6, ($$render) => {
+                      if (get(configurable)) $$render(consequent_5);
+                    });
+                  }
+                  append($$anchor5, fragment_6);
+                },
+                $$slots: { default: true }
+              });
+              var node_9 = sibling(node_5, 2);
+              TidyTableCell$1(node_9, {
+                children: ($$anchor5, $$slotProps2) => {
+                  next();
+                  var text_2 = text();
+                  template_effect(($02) => set_text(text_2, $02), [() => getActivityUsageLabel(get(ctx).activity)]);
+                  append($$anchor5, text_2);
+                },
+                $$slots: { default: true }
+              });
+              append($$anchor4, fragment_2);
+            },
+            $$slots: { default: true }
+          });
+        }
+      });
+      append($$anchor2, fragment);
+    };
+    TidyTable$1(node, {
+      get key() {
+        return `activities-${item().name ?? ""}`;
+      },
+      toggleable: false,
+      get gridTemplateColumns() {
+        return gridTemplateColumns;
+      },
+      body,
+      $$slots: { body: true }
+    });
+  }
+  reset(div);
+  template_effect(() => set_attribute(div, "data-item-id", item().id));
+  append($$anchor, div);
+  pop();
+}
+delegate(["click"]);
+let ItemProperties$2 = class ItemProperties {
+  static getAdditionalItemProperties(item) {
+    switch (item.type) {
+      case "spell":
+        return getSpellItemProperties(item);
+    }
+    return [];
+  }
+};
+function getSpellItemProperties(item) {
+  let entries = [];
+  let labels = item.labels;
+  entries.push({
+    label: FoundryAdapter.localize("DND5E.SpellCastTime"),
+    value: localizedActivationLabel(item)
+  });
+  entries.push({
+    label: FoundryAdapter.localize("DND5E.Range"),
+    value: labels.range
+  });
+  if (labels.target) {
+    entries.push({
+      label: FoundryAdapter.localize("DND5E.Target"),
+      value: labels.target
+    });
+  }
+  entries.push({
+    label: FoundryAdapter.localize("DND5E.Duration"),
+    value: labels.concentrationDuration
+  });
+  return entries;
+}
+var root_1$4m = /* @__PURE__ */ from_html(`<span class="value"> </span>`);
+var root_3$2s = /* @__PURE__ */ from_html(`<span class="label"> </span>`);
+var root_4$21 = /* @__PURE__ */ from_html(`<span class="parenthetical"> </span>`);
+var root_2$3C = /* @__PURE__ */ from_html(`<!> <span class="value"> </span> <!>`, 1);
+var root$6M = /* @__PURE__ */ from_html(`<span><!></span>`);
+function PropertyTag($$anchor, $$props) {
+  push($$props, true);
+  let cssClass = prop($$props, "class", 3, "tag");
+  var span = root$6M();
+  var node = child(span);
+  {
+    var consequent = ($$anchor2) => {
+      var span_1 = root_1$4m();
+      var text2 = child(span_1, true);
+      reset(span_1);
+      template_effect(() => set_text(text2, $$props.prop));
+      append($$anchor2, span_1);
+    };
+    var alternate = ($$anchor2) => {
+      var fragment = root_2$3C();
+      var node_1 = first_child(fragment);
+      {
+        var consequent_1 = ($$anchor3) => {
+          var span_2 = root_3$2s();
+          var text_1 = child(span_2, true);
+          reset(span_2);
+          template_effect(() => set_text(text_1, $$props.prop.label));
+          append($$anchor3, span_2);
+        };
+        if_block(node_1, ($$render) => {
+          if ($$props.showLabel && $$props.prop.label) $$render(consequent_1);
+        });
+      }
+      var span_3 = sibling(node_1, 2);
+      var text_2 = child(span_3, true);
+      reset(span_3);
+      var node_2 = sibling(span_3, 2);
+      {
+        var consequent_2 = ($$anchor3) => {
+          var span_4 = root_4$21();
+          var text_3 = child(span_4);
+          reset(span_4);
+          template_effect(() => set_text(text_3, `(${$$props.prop.parenthetical ?? ""})`));
+          append($$anchor3, span_4);
+        };
+        if_block(node_2, ($$render) => {
+          if ($$props.showParenthetical && $$props.prop.parenthetical) $$render(consequent_2);
+        });
+      }
+      template_effect(() => set_text(text_2, $$props.prop.value));
+      append($$anchor2, fragment);
+    };
+    if_block(node, ($$render) => {
+      if (typeof $$props.prop === "string") $$render(consequent);
+      else $$render(alternate, -1);
+    });
+  }
+  reset(span);
+  template_effect(() => set_class(span, 1, clsx(cssClass())));
+  append($$anchor, span);
+  pop();
+}
+const EFFECT_CATEGORY_TYPE_LABEL_KEYS = {
+  temporary: "DND5E.EFFECT.Status.Temporary",
+  passive: "DND5E.EFFECT.Status.Passive",
+  inactive: "DND5E.EFFECT.Status.Inactive",
+  suppressed: "DND5E.EFFECT.Status.Unavailable"
+};
+class ActiveEffectsHelper {
+  /**
+   * Get the short-form label for an effect category, e.g. "Passive" for the
+   * "Passive Effects" category. Falls back to the category's own label for any
+   * category the system adds later.
+   */
+  static getEffectCategoryTypeLabel(category) {
+    return EFFECT_CATEGORY_TYPE_LABEL_KEYS[category.type] ?? category.label;
+  }
+  /**
+   * Map each rider effect ID on an item to the names of the enchantment effects
+   * that apply it so that we can show tooltips.
+   */
+  static getRiderEffectParentNames(item) {
+    const result = {};
+    const activities = Array.from(item.system?.activities?.values() ?? []);
+    const enchantmentEffects = activities.filter((activity) => activity.metadata?.hasRiders ?? activity.type === "enchant").flatMap((activity) => activity.effects ?? []);
+    for (const enchantmentEffect of enchantmentEffects) {
+      const parentName = item.effects.get(enchantmentEffect._id)?.name;
+      if (!parentName) {
+        continue;
+      }
+      for (const riderId of enchantmentEffect.riders?.effect ?? []) {
+        (result[riderId] ??= []).push(parentName);
+      }
+    }
+    return result;
+  }
+  static isActiveEffectAppliedToField(document2, field) {
+    try {
+      return document2?.overrides && !isNil(field) && !!foundry.utils.getProperty(document2.overrides, field);
+    } catch (e) {
+      error(
+        "An error occurred while checking if a field has an active effect applied",
+        false,
+        e
+      );
+      debug("Active effect error troubleshooting info", { document: document2, field });
+      return false;
+    }
+  }
+  static getActiveEffectPills(activeEffect) {
+    let result = [];
+    if (activeEffect.disabled) {
+      result.push("EFFECT.Disabled");
+    }
+    if (activeEffect.transfer) {
+      result.push("EFFECT.Transfer");
+    }
+    if (activeEffect.isSuppressed) {
+      result.push("DND5E.Suppressed");
+    }
+    Array.from(activeEffect.statuses).map(
+      (x) => CONFIG.statusEffects.find((y) => y.id === x)?.name ?? x
+    ).forEach((e) => {
+      result.push(e);
+    });
+    return result;
+  }
+  static findMode(change, fallback2 = "—") {
+    const label = getEffectChangeTypeLabel(change);
+    return label ? FoundryAdapter.localize(label) : fallback2;
+  }
+}
+var root$6L = /* @__PURE__ */ from_html(`<label><svg class="checked-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"></path></svg> <svg class="unchecked-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"></path></svg> <svg class="thumb" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512z"></path></svg> <input/></label>`);
+function FieldToggle($$anchor, $$props) {
+  let checked = prop($$props, "checked", 3, false), onchange = prop($$props, "onchange", 19, () => void 0), disabled = prop($$props, "disabled", 3, false), rest = /* @__PURE__ */ rest_props($$props, [
+    "$$slots",
+    "$$events",
+    "$$legacy",
+    "checked",
+    "onchange",
+    "disabled"
+  ]);
+  var label = root$6L();
+  let classes;
+  var input2 = sibling(child(label), 6);
+  attribute_effect(
+    input2,
+    () => ({
+      type: "checkbox",
+      onchange: onchange(),
+      checked: checked(),
+      disabled: disabled(),
+      class: "toggle hidden",
+      ...rest
+    }),
+    void 0,
+    void 0,
+    void 0,
+    void 0,
+    true
+  );
+  reset(label);
+  template_effect(() => classes = set_class(label, 1, "field-toggle", null, classes, { disabled: disabled() }));
+  append($$anchor, label);
+}
+var root_2$3B = /* @__PURE__ */ from_html(`<i class="fas fa-bolt effect-pill-image svelte-r9as1n"></i>`);
+var root_3$2r = /* @__PURE__ */ from_html(`<img class="effect-pill-image svelte-r9as1n"/>`);
+var root_1$4l = /* @__PURE__ */ from_html(`<!> <span class="truncate"> </span> <span class="effect-pill-category svelte-r9as1n"> </span>`, 1);
+var root_4$20 = /* @__PURE__ */ from_html(`<span class="tag effect-pill disabled svelte-r9as1n"><!></span>`);
+var root_5$1x = /* @__PURE__ */ from_html(`<label class="tag effect-pill effect-pill-switch interactive svelte-r9as1n"><span class="effect-pill-contents svelte-r9as1n"><!></span> <!></label>`);
+function EffectPillSwitch($$anchor, $$props) {
+  push($$props, true);
+  const contents = ($$anchor2) => {
+    var fragment = root_1$4l();
+    var node = first_child(fragment);
+    {
+      var consequent = ($$anchor3) => {
+        var i = root_2$3B();
+        append($$anchor3, i);
+      };
+      var alternate = ($$anchor3) => {
+        var img_1 = root_3$2r();
+        template_effect(() => {
+          set_attribute(img_1, "src", get(img));
+          set_attribute(img_1, "alt", $$props.effect.name ?? "");
+        });
+        event("error", img_1, () => set(failedImg, get(img), true));
+        replay_events(img_1);
+        append($$anchor3, img_1);
+      };
+      if_block(node, ($$render) => {
+        if (get(showFallbackIcon)) $$render(consequent);
+        else $$render(alternate, -1);
+      });
+    }
+    var span = sibling(node, 2);
+    var text2 = child(span, true);
+    reset(span);
+    var span_1 = sibling(span, 2);
+    var text_1 = child(span_1);
+    reset(span_1);
+    template_effect(
+      ($0) => {
+        set_text(text2, $$props.effect.name);
+        set_text(text_1, `(${$0 ?? ""})`);
+      },
+      [() => localize($$props.categoryLabel)]
+    );
+    append($$anchor2, fragment);
+  };
+  let disabled = prop($$props, "disabled", 3, false), notes = prop($$props, "notes", 19, () => []);
+  const localize = FoundryAdapter.localize;
+  let toggleTitle = /* @__PURE__ */ user_derived(() => localize($$props.enabled ? "DND5E.EFFECT.Action.DisableEffect" : "DND5E.EFFECT.Action.EnableEffect"));
+  let tooltip = /* @__PURE__ */ user_derived(() => [...notes(), ...disabled() ? [] : [get(toggleTitle)]].join("<br>"));
+  let img = /* @__PURE__ */ user_derived(() => $$props.effect.img || $$props.effect.icon);
+  let failedImg = /* @__PURE__ */ state(void 0);
+  let showFallbackIcon = /* @__PURE__ */ user_derived(() => !get(img) || get(failedImg) === get(img));
+  var fragment_1 = comment();
+  var node_1 = first_child(fragment_1);
+  {
+    var consequent_1 = ($$anchor2) => {
+      var span_2 = root_4$20();
+      var node_2 = child(span_2);
+      contents(node_2);
+      reset(span_2);
+      template_effect(() => set_attribute(span_2, "data-tooltip-html", get(tooltip)));
+      append($$anchor2, span_2);
+    };
+    var alternate_1 = ($$anchor2) => {
+      var label = root_5$1x();
+      var span_3 = child(label);
+      var node_3 = child(span_3);
+      contents(node_3);
+      reset(span_3);
+      var node_4 = sibling(span_3, 2);
+      FieldToggle(node_4, {
+        get checked() {
+          return $$props.enabled;
+        },
+        onchange: (ev) => $$props.effect.update({ disabled: !ev.currentTarget.checked })
+      });
+      reset(label);
+      template_effect(() => set_attribute(label, "data-tooltip-html", get(tooltip)));
+      append($$anchor2, label);
+    };
+    if_block(node_1, ($$render) => {
+      if (disabled()) $$render(consequent_1);
+      else $$render(alternate_1, -1);
+    });
+  }
+  append($$anchor, fragment_1);
+  pop();
+}
+var root_1$4k = /* @__PURE__ */ from_html(`<div class="inline-effects-list inline-wrapped-elements"></div>`);
+function InlineEffectsList($$anchor, $$props) {
+  push($$props, true);
+  let item = prop($$props, "item", 3, null);
+  const localize = FoundryAdapter.localize;
+  const readonly = getContext(CONSTANTS.SVELTE_CONTEXT.INLINE_EFFECTS_READONLY) ?? false;
+  function getEffectNotes(category, effect2, riderParentNames) {
+    const notes = [];
+    notes.push(...category.info ?? []);
+    const parentNames = riderParentNames[effect2.id];
+    if (parentNames?.length) {
+      notes.push(`${localize("DND5E.EFFECT.RIDER.Effect")}, ${parentNames.join(", ")}`);
+    }
+    return notes;
+  }
+  let context = /* @__PURE__ */ user_derived(getSheetContext);
+  let identified = /* @__PURE__ */ user_derived(() => item()?.system?.identified !== false);
+  let effectEntries = /* @__PURE__ */ user_derived(() => {
+    const editable = get(context).editable;
+    if (!item()) {
+      return [];
+    }
+    const categories = dnd5e.applications.components.EffectsElement.prepareCategories(item().effects, { parent: item() });
+    const riderParentNames = ActiveEffectsHelper.getRiderEffectParentNames(item());
+    return Object.values(categories).filter((category) => !category.isEnchantment && category.type !== "passive").flatMap((category) => category.effects.map((effect2) => ({
+      effect: effect2,
+      categoryLabel: ActiveEffectsHelper.getEffectCategoryTypeLabel(category),
+      enabled: !effect2.disabled,
+      // Unavailable effects are marked disabled at the category level
+      toggleDisabled: !editable || !effect2.isOwner || !!category.disabled,
+      notes: getEffectNotes(category, effect2, riderParentNames)
+    })));
+  });
+  var fragment = comment();
+  var node = first_child(fragment);
+  {
+    var consequent = ($$anchor2) => {
+      var div = root_1$4k();
+      each$1(div, 21, () => get(effectEntries), (entry) => entry.effect.id, ($$anchor3, entry) => {
+        {
+          let $0 = /* @__PURE__ */ user_derived(() => get(entry).toggleDisabled || readonly);
+          EffectPillSwitch($$anchor3, {
+            get effect() {
+              return get(entry).effect;
+            },
+            get categoryLabel() {
+              return get(entry).categoryLabel;
+            },
+            get enabled() {
+              return get(entry).enabled;
+            },
+            get disabled() {
+              return get($0);
+            },
+            get notes() {
+              return get(entry).notes;
+            }
+          });
+        }
+      });
+      reset(div);
+      template_effect(() => set_attribute(div, "data-item-id", item()?.id));
+      append($$anchor2, div);
+    };
+    if_block(node, ($$render) => {
+      if (get(identified) && get(effectEntries).length) $$render(consequent);
+    });
+  }
+  append($$anchor, fragment);
+  pop();
+}
+async function prepareCrewAssignments(item) {
+  const assigned = item.system.crew?.value ?? [];
+  const slots = Math.max(item.system.crew?.max ?? 0, assigned.length);
+  return Promise.all(
+    Array.fromRange(slots).map(async (index2) => {
+      const uuid = assigned[index2];
+      const actor = uuid ? await fromUuid(uuid) : void 0;
+      return {
+        actor: actor ?? void 0,
+        uuid,
+        brokenLink: !!uuid && !actor
+      };
+    })
+  );
+}
+async function assignCrewMember(item, actorUuid) {
+  const crew = item.system.crew;
+  if (!crew) {
+    return;
+  }
+  const assigned = [...crew.value ?? []];
+  if (assigned.includes(actorUuid) || assigned.length >= (crew.max ?? 0)) {
+    return;
+  }
+  assigned.push(actorUuid);
+  return await updateCrew(item, assigned, actorUuid);
+}
+async function replaceCrewMember(item, previousUuid, actorUuid) {
+  const assigned = [...item.system.crew?.value ?? []];
+  const index2 = assigned.indexOf(previousUuid);
+  if (index2 === -1) {
+    return await assignCrewMember(item, actorUuid);
+  }
+  if (assigned.includes(actorUuid)) {
+    assigned.splice(index2, 1);
+  } else {
+    assigned[index2] = actorUuid;
+  }
+  return await updateCrew(item, assigned, actorUuid);
+}
+async function updateCrew(item, assigned, actorUuid) {
+  const vehicle = item.actor?.type === CONSTANTS.SHEET_TYPE_VEHICLE ? item.actor : void 0;
+  if (!vehicle) {
+    return await item.update({ "system.crew.value": assigned });
+  }
+  const itemUpdates = { _id: item.id };
+  foundry.utils.setProperty(itemUpdates, "system.crew.value", assigned);
+  const actorUpdates = { items: [itemUpdates] };
+  const roster = vehicle.system.crew?.value ?? [];
+  if (!roster.includes(actorUuid)) {
+    Object.assign(
+      actorUpdates,
+      vehicle.system.getCrewUpdates("crew", actorUuid, "+1")
+    );
+  }
+  return await vehicle.update(actorUpdates);
+}
+async function unassignCrewMember(item, memberUuid) {
+  const assigned = [...item.system.crew?.value ?? []];
+  const index2 = assigned.indexOf(memberUuid);
+  if (index2 === -1) {
+    return;
+  }
+  assigned.splice(index2, 1);
+  return await item.update({ "system.crew.value": assigned });
+}
+var root_3$2q = /* @__PURE__ */ from_html(`<button type="button" class="crew-slot-button svelte-18vw5gr"><i class="fas fa-link-slash"></i></button>`);
+var root_4$1$ = /* @__PURE__ */ from_html(`<button type="button" class="crew-slot-button crew-member svelte-18vw5gr"><img class="svelte-18vw5gr"/></button>`);
+var root_5$1w = /* @__PURE__ */ from_html(`<button type="button" class="crew-slot-button empty-slot svelte-18vw5gr"><i class="fas fa-plus"></i></button>`);
+var root_6$1p = /* @__PURE__ */ from_html(`<button type="button" class="crew-slot-unassign svelte-18vw5gr"><i class="fas fa-xmark"></i></button>`);
+var root_2$3A = /* @__PURE__ */ from_html(`<li><!> <!></li>`);
+var root_1$4j = /* @__PURE__ */ from_html(`<div class="vehicle-item-crew svelte-18vw5gr" data-tidy-sheet-part="vehicle-item-crew"><span class="vehicle-item-crew-label svelte-18vw5gr"> </span> <ul class="unlist flex-row extra-small-gap flex-wrap"></ul></div>`);
+function VehicleItemCrew($$anchor, $$props) {
+  push($$props, true);
+  let context = /* @__PURE__ */ user_derived(getSheetContext);
+  const localize = FoundryAdapter.localize;
+  const crewLabel = /* @__PURE__ */ user_derived(() => localize("DND5E.VEHICLE.Crew.Label"));
+  let slots = /* @__PURE__ */ state(proxy([]));
+  user_effect(() => {
+    $$props.item.system.crew?.value;
+    $$props.item.system.crew?.max;
+    prepareCrewAssignments($$props.item).then((result) => set(slots, result, true));
+  });
+  async function browseForActor(replaceUuid) {
+    try {
+      const uuid = await dnd5e.applications.CompendiumBrowser.selectOne({
+        filters: {
+          locked: {
+            documentClass: "Actor",
+            types: /* @__PURE__ */ new Set(["npc"])
+          }
+        },
+        tab: "monsters"
+      });
+      if (!uuid) {
+        return;
+      }
+      if (replaceUuid) {
+        await replaceCrewMember($$props.item, replaceUuid, uuid);
+      } else {
+        await assignCrewMember($$props.item, uuid);
+      }
+    } catch (e) {
+      error("Failed to assign a crew member", true, e);
+    }
+  }
+  var fragment = comment();
+  var node = first_child(fragment);
+  {
+    var consequent_3 = ($$anchor2) => {
+      var div = root_1$4j();
+      var span = child(div);
+      var text2 = child(span, true);
+      reset(span);
+      var ul = sibling(span, 2);
+      each$1(ul, 23, () => get(slots), (slot2, index2) => slot2.uuid ?? `empty-${index2}`, ($$anchor3, slot2) => {
+        var li = root_2$3A();
+        var node_1 = child(li);
+        {
+          var consequent = ($$anchor4) => {
+            var button = root_3$2q();
+            template_effect(($0) => set_attribute(button, "title", $0), [() => localize("TIDY5E.BrokenLink")]);
+            delegated("click", button, () => get(context).editable && browseForActor(get(slot2).uuid));
+            append($$anchor4, button);
+          };
+          var consequent_1 = ($$anchor4) => {
+            var button_1 = root_4$1$();
+            var img = child(button_1);
+            reset(button_1);
+            template_effect(() => {
+              set_attribute(button_1, "title", get(slot2).actor.name);
+              set_attribute(img, "src", get(slot2).actor.img);
+              set_attribute(img, "alt", get(slot2).actor.name);
+            });
+            delegated("click", button_1, () => get(slot2).actor.sheet.render({ force: true }));
+            append($$anchor4, button_1);
+          };
+          var alternate = ($$anchor4) => {
+            var button_2 = root_5$1w();
+            template_effect(
+              ($0) => {
+                set_attribute(button_2, "title", $0);
+                button_2.disabled = !get(context).editable;
+              },
+              [
+                () => localize("TIDY5E.AddSpecific", { name: get(crewLabel) })
+              ]
+            );
+            delegated("click", button_2, () => browseForActor());
+            append($$anchor4, button_2);
+          };
+          if_block(node_1, ($$render) => {
+            if (get(slot2).brokenLink) $$render(consequent);
+            else if (get(slot2).actor) $$render(consequent_1, 1);
+            else $$render(alternate, -1);
+          });
+        }
+        var node_2 = sibling(node_1, 2);
+        {
+          var consequent_2 = ($$anchor4) => {
+            var button_3 = root_6$1p();
+            template_effect(($0) => set_attribute(button_3, "title", $0), [() => localize("TIDY5E.ContextMenuActionUnassign")]);
+            delegated("click", button_3, () => unassignCrewMember($$props.item, get(slot2).uuid));
+            append($$anchor4, button_3);
+          };
+          if_block(node_2, ($$render) => {
+            if (get(context).editable && (get(slot2).actor || get(slot2).brokenLink)) $$render(consequent_2);
+          });
+        }
+        reset(li);
+        template_effect(() => set_class(
+          li,
+          1,
+          clsx([
+            "crew-slot",
+            {
+              broken: get(slot2).brokenLink,
+              empty: !get(slot2).actor && !get(slot2).brokenLink
+            }
+          ]),
+          "svelte-18vw5gr"
+        ));
+        append($$anchor3, li);
+      });
+      reset(ul);
+      reset(div);
+      template_effect(() => set_text(text2, get(crewLabel)));
+      append($$anchor2, div);
+    };
+    if_block(node, ($$render) => {
+      if (get(slots).length) $$render(consequent_3);
+    });
+  }
+  append($$anchor, fragment);
+  pop();
+}
+delegate(["click"]);
+var root_1$4i = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_3$2p = /* @__PURE__ */ from_html(`<div class="item-summary-linked-source"></div>`);
+var root_2$3z = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_4$1_ = /* @__PURE__ */ from_html(`<span class="unidentified-notice svelte-bziew4"> </span>`);
+var root_5$1v = /* @__PURE__ */ from_html(`<div><!></div>`);
+var root_7$11 = /* @__PURE__ */ from_html(`<div class="gm-only svelte-bziew4"> </div>`);
+var root_9$W = /* @__PURE__ */ from_html(`<!> <div class="inline-wrapped-elements"><!></div>`, 1);
+var root_11$F = /* @__PURE__ */ from_html(`<span class="tag"><span class="value"> </span></span>`);
+var root_10$K = /* @__PURE__ */ from_html(`<!> <div><!> <!></div>`, 1);
+var root_13$q = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root$6K = /* @__PURE__ */ from_html(`<!> <div class="item-summary"><!> <div><!> <!> <div data-target="system.description.value"><!> <!></div></div> <!> <!> <!> <!></div> <!>`, 1);
+function ItemSummary($$anchor, $$props) {
+  push($$props, true);
+  let context = /* @__PURE__ */ user_derived(getSheetContext);
+  let additionalItemProps = /* @__PURE__ */ user_derived(() => ItemProperties$2.getAdditionalItemProperties($$props.item));
+  let itemSummaryCommands = /* @__PURE__ */ user_derived(() => ItemSummaryRuntime.getItemSummaryCommands($$props.item));
+  let concealDetails = /* @__PURE__ */ user_derived(() => FoundryAdapter.concealDetails($$props.item));
+  let linked = /* @__PURE__ */ user_derived(() => $$props.item?.system?.linkedActivity?.item);
+  const localize = FoundryAdapter.localize;
+  let activities = /* @__PURE__ */ user_derived(() => {
+    return $$props.item ? Activities.getVisibleActivities($$props.item, $$props.item.system.activities).map(Activities.getActivityItemContext) : [];
+  });
+  let identified = /* @__PURE__ */ user_derived(() => $$props.item.system.identified !== false);
+  let isGm = /* @__PURE__ */ user_derived(() => FoundryAdapter.userIsGm());
+  let gmEditMode = /* @__PURE__ */ user_derived(() => FoundryAdapter.isInGmEditMode(get(context).document));
+  let showGmOnlyUi = /* @__PURE__ */ user_derived(() => !get(identified) && get(gmEditMode));
+  let unidentifiedDescription = /* @__PURE__ */ user_derived(() => $$props.item.system.unidentified?.description);
+  let showGmUnidentifiedDescription = /* @__PURE__ */ user_derived(() => get(isGm) && !get(identified) && !!get(unidentifiedDescription));
+  let showGmSecretDescription = /* @__PURE__ */ user_derived(() => get(isGm) && !get(identified) && !get(gmEditMode));
+  let enrichmentOptions = /* @__PURE__ */ user_derived(() => ({
+    relativeTo: $$props.item,
+    rollData: $$props.item.getRollData(),
+    secrets: $$props.item.isOwner
+  }));
+  var fragment = root$6K();
+  var node = first_child(fragment);
+  {
+    var consequent = ($$anchor2) => {
+      var fragment_1 = root_1$4i();
+      var node_1 = first_child(fragment_1);
+      InlineActivitiesList(node_1, {
+        get item() {
+          return $$props.item;
+        },
+        get activities() {
+          return get(activities);
+        }
+      });
+      var node_2 = sibling(node_1, 2);
+      HorizontalLineSeparator(node_2, {});
+      append($$anchor2, fragment_1);
+    };
+    if_block(node, ($$render) => {
+      if (get(activities).length > 0 && settings.value.inlineActivitiesPosition === CONSTANTS.INLINE_ACTIVITIES_POSITION_TOP) $$render(consequent);
+    });
+  }
+  var div = sibling(node, 2);
+  var node_3 = child(div);
+  {
+    var consequent_1 = ($$anchor2) => {
+      var fragment_2 = root_2$3z();
+      var node_4 = first_child(fragment_2);
+      await_block(node_4, () => FoundryAdapter.enrichHtml(Enrichers.reference(get(linked).uuid, get(linked).name)), null, ($$anchor3, enriched) => {
+        var div_1 = root_3$2p();
+        html(div_1, () => localize("TIDY5E.Activities.Cast.SourceHintText", { itemName: get(enriched) }), true);
+        reset(div_1);
+        append($$anchor3, div_1);
+      });
+      var node_5 = sibling(node_4, 2);
+      HorizontalLineSeparator(node_5, {});
+      append($$anchor2, fragment_2);
+    };
+    if_block(node_3, ($$render) => {
+      if (get(linked)) $$render(consequent_1);
+    });
+  }
+  var div_2 = sibling(node_3, 2);
+  var node_6 = child(div_2);
+  {
+    var consequent_2 = ($$anchor2) => {
+      var span = root_4$1_();
+      var text2 = child(span, true);
+      reset(span);
+      template_effect(($0) => set_text(text2, $0), [() => localize("DND5E.Unidentified.Notice")]);
+      append($$anchor2, span);
+    };
+    if_block(node_6, ($$render) => {
+      if (!get(identified)) $$render(consequent_2);
+    });
+  }
+  var node_7 = sibling(node_6, 2);
+  {
+    var consequent_3 = ($$anchor2) => {
+      var div_3 = root_5$1v();
+      var node_8 = child(div_3);
+      await_block(node_8, () => FoundryAdapter.enrichHtml(get(unidentifiedDescription), get(enrichmentOptions)), null, ($$anchor3, enriched) => {
+        var fragment_3 = comment();
+        var node_9 = first_child(fragment_3);
+        html(node_9, () => get(enriched));
+        append($$anchor3, fragment_3);
+      });
+      reset(div_3);
+      template_effect(() => set_class(
+        div_3,
+        1,
+        clsx([
+          "item-summary-unidentified",
+          { "gm-view-callout": get(showGmOnlyUi) }
+        ]),
+        "svelte-bziew4"
+      ));
+      append($$anchor2, div_3);
+    };
+    if_block(node_7, ($$render) => {
+      if (get(showGmUnidentifiedDescription)) $$render(consequent_3);
+    });
+  }
+  var div_4 = sibling(node_7, 2);
+  var node_10 = child(div_4);
+  {
+    var consequent_4 = ($$anchor2) => {
+      var div_5 = root_7$11();
+      var text_1 = child(div_5, true);
+      reset(div_5);
+      template_effect(($0) => set_text(text_1, $0), [
+        () => localize("TIDY5E.WorldSettings.ItemIdentificationPermission.options.GmOnly")
+      ]);
+      append($$anchor2, div_5);
+    };
+    if_block(node_10, ($$render) => {
+      if (get(showGmSecretDescription)) $$render(consequent_4);
+    });
+  }
+  var node_11 = sibling(node_10, 2);
+  html(node_11, () => $$props.chatData.description);
+  reset(div_4);
+  reset(div_2);
+  var node_12 = sibling(div_2, 2);
+  InlineEffectsList(node_12, {
+    get item() {
+      return $$props.item;
+    }
+  });
+  var node_13 = sibling(node_12, 2);
+  {
+    var consequent_5 = ($$anchor2) => {
+      VehicleItemCrew($$anchor2, {
+        get item() {
+          return $$props.item;
+        }
+      });
+    };
+    if_block(node_13, ($$render) => {
+      if ($$props.item.system.crew?.max) $$render(consequent_5);
+    });
+  }
+  var node_14 = sibling(node_13, 2);
+  {
+    var consequent_6 = ($$anchor2) => {
+      var fragment_5 = root_9$W();
+      var node_15 = first_child(fragment_5);
+      HorizontalLineSeparator(node_15, {});
+      var div_6 = sibling(node_15, 2);
+      var node_16 = child(div_6);
+      ItemSummaryCommandButtonList(node_16, {
+        get item() {
+          return $$props.item;
+        }
+      });
+      reset(div_6);
+      append($$anchor2, fragment_5);
+    };
+    if_block(node_14, ($$render) => {
+      if (get(itemSummaryCommands).length) $$render(consequent_6);
+    });
+  }
+  var node_17 = sibling(node_14, 2);
+  {
+    var consequent_7 = ($$anchor2) => {
+      var fragment_6 = root_10$K();
+      var node_18 = first_child(fragment_6);
+      HorizontalLineSeparator(node_18, {});
+      var div_7 = sibling(node_18, 2);
+      let classes;
+      var node_19 = child(div_7);
+      each$1(node_19, 17, () => $$props.chatData.properties, index$1, ($$anchor3, prop2) => {
+        var span_1 = root_11$F();
+        var span_2 = child(span_1);
+        var text_2 = child(span_2, true);
+        reset(span_2);
+        reset(span_1);
+        template_effect(() => set_text(text_2, get(prop2)));
+        append($$anchor3, span_1);
+      });
+      var node_20 = sibling(node_19, 2);
+      each$1(node_20, 17, () => get(additionalItemProps), index$1, ($$anchor3, prop2) => {
+        PropertyTag($$anchor3, {
+          get prop() {
+            return get(prop2);
+          },
+          showParenthetical: true
+        });
+      });
+      reset(div_7);
+      template_effect(() => {
+        classes = set_class(div_7, 1, "inline-wrapped-elements", null, classes, { "conceal-content": get(concealDetails) });
+        set_attribute(div_7, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.ITEM_PROPERTY_LIST);
+      });
+      append($$anchor2, fragment_6);
+    };
+    if_block(node_17, ($$render) => {
+      if ($$props.chatData.properties) $$render(consequent_7);
+    });
+  }
+  reset(div);
+  var node_21 = sibling(div, 2);
+  {
+    var consequent_8 = ($$anchor2) => {
+      var fragment_8 = root_13$q();
+      var node_22 = first_child(fragment_8);
+      HorizontalLineSeparator(node_22, {});
+      var node_23 = sibling(node_22, 2);
+      InlineActivitiesList(node_23, {
+        get item() {
+          return $$props.item;
+        },
+        get activities() {
+          return get(activities);
+        }
+      });
+      append($$anchor2, fragment_8);
+    };
+    if_block(node_21, ($$render) => {
+      if (get(activities).length && settings.value.inlineActivitiesPosition === CONSTANTS.INLINE_ACTIVITIES_POSITION_BOTTOM) $$render(consequent_8);
+    });
+  }
+  template_effect(() => {
+    set_attribute(div, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.ITEM_SUMMARY);
+    set_class(
+      div_2,
+      1,
+      clsx([
+        "user-select-text",
+        { "gm-view-callout": get(showGmOnlyUi) }
+      ]),
+      "svelte-bziew4"
+    );
+    set_attribute(div_4, "data-uuid", $$props.item.uuid);
+    set_class(div_4, 1, clsx({ "gm-secret-block": get(showGmSecretDescription) }), "svelte-bziew4");
+  });
+  append($$anchor, fragment);
+  pop();
+}
+var root$6J = /* @__PURE__ */ from_html(`<div><div><!></div> <!></div>`);
+function ItemTableRow($$anchor, $$props) {
+  push($$props, true);
+  let item = prop($$props, "item", 3, null), favoriteId = prop($$props, "favoriteId", 3, null), contextMenu = prop($$props, "contextMenu", 3, null), cssClass = prop($$props, "cssClass", 3, ""), hidden = prop($$props, "hidden", 3, false), getDragData = prop($$props, "getDragData", 3, null);
+  let suppressed = /* @__PURE__ */ user_derived(() => tryGetSheetContext()?.antimagic && isAntimagicItem(item()));
+  const emptyChatData = { description: "", properties: [] };
+  const expandedItemData = getContext(CONSTANTS.SVELTE_CONTEXT.EXPANDED_ITEM_DATA);
+  const expandedItems = getContext(CONSTANTS.SVELTE_CONTEXT.EXPANDED_ITEMS);
+  const onItemToggled = getContext(CONSTANTS.SVELTE_CONTEXT.ON_ITEM_TOGGLED);
+  const location = getContext(CONSTANTS.SVELTE_CONTEXT.LOCATION);
+  let showSummary = /* @__PURE__ */ state(false);
+  let chatData = /* @__PURE__ */ state(void 0);
+  async function toggleSummary(actor) {
+    if (!item()) {
+      warn("Unable to show summary. No item was provided.");
+      set(showSummary, false);
+      return;
+    }
+    if (!get(showSummary)) set(chatData, await item().getChatData({ secrets: actor.isOwner }), true);
+    set(showSummary, !get(showSummary));
+    onItemToggled?.(item().id, get(showSummary), location);
+  }
+  async function onMouseEnter(event2) {
+    TidyHooks.tidy5eSheetsItemHoverOn(event2, item());
+  }
+  async function onMouseLeave(event2) {
+    TidyHooks.tidy5eSheetsItemHoverOff(event2, item());
+  }
+  function handleDragStart(event2) {
+    if (item()) {
+      onMouseLeave(event2);
+    }
+    const dragData = getDragData()?.() ?? item()?.toDragData?.();
+    if (dragData) {
+      event2.dataTransfer?.setData("text/plain", JSON.stringify(dragData));
+    }
+  }
+  function restoreItemSummaryIfExpanded() {
+    if (!item()) {
+      return;
+    }
+    const isExpandedAtThisLocation = expandedItems?.get(item().id)?.has(location);
+    if (isExpandedAtThisLocation) {
+      set(chatData, expandedItemData.get(item().id), true);
+      set(showSummary, true);
+    }
+  }
+  let first = true;
+  user_effect(() => {
+    (async function() {
+      if (first) {
+        first = false;
+        restoreItemSummaryIfExpanded();
+        return;
+      }
+      if (item() && get(showSummary)) {
+        set(chatData, await item().getChatData({ secrets: item().isOwner }), true);
+      }
+    })();
+  });
+  var div = root$6J();
+  attribute_effect(
+    div,
+    () => ({
+      class: "item-table-row-container",
+      "data-item-id": item()?.id,
+      "aria-hidden": hidden(),
+      ...$$props.containerAttributes,
+      [CLASS]: { hidden: hidden() }
+    }),
+    void 0,
+    void 0,
+    void 0,
+    "svelte-k7be0g"
+  );
+  var div_1 = child(div);
+  attribute_effect(
+    div_1,
+    () => ({
+      "data-magic-suppressed": get(suppressed) || void 0,
+      class: `item-table-row ${cssClass() ?? "" ?? ""}`,
+      "data-context-menu": contextMenu()?.type,
+      onmousedown: $$props.onMouseDown,
+      onmouseenter: onMouseEnter,
+      onmouseleave: onMouseLeave,
+      ondragstart: handleDragStart,
+      "data-tidy-table-row": true,
+      "data-tidy-draggable": true,
+      "data-tidy-sheet-part": CONSTANTS.SHEET_PARTS.ITEM_TABLE_ROW,
+      "data-tidy-item-type": item()?.type ?? "unknown",
+      "data-favorite-id": favoriteId() ?? null,
+      "data-info-card": item() ? "item" : null,
+      "data-info-card-entity-uuid": item()?.uuid ?? null,
+      ...$$props.rowAttributes
+    }),
+    void 0,
+    void 0,
+    void 0,
+    "svelte-k7be0g"
+  );
+  var node = child(div_1);
+  snippet(node, () => $$props.children ?? noop, () => ({ toggleSummary }));
+  reset(div_1);
+  var node_1 = sibling(div_1, 2);
+  {
+    var consequent = ($$anchor2) => {
+      ExpandableContainer($$anchor2, {
+        get expanded() {
+          return get(showSummary);
+        },
+        deferRendering: true,
+        children: ($$anchor3, $$slotProps) => {
+          {
+            let $0 = /* @__PURE__ */ user_derived(() => get(chatData) ?? emptyChatData);
+            ItemSummary($$anchor3, {
+              get chatData() {
+                return get($0);
+              },
+              get item() {
+                return item();
+              }
+            });
+          }
+        },
+        $$slots: { default: true }
+      });
+    };
+    if_block(node_1, ($$render) => {
+      if (item()) $$render(consequent);
+    });
+  }
+  reset(div);
+  append($$anchor, div);
+  pop();
+}
+function hasRenownTab(actor) {
+  return !!dnd5e.settings?.renownScore && !actor.inCompendium && !actor.limited;
+}
+function prepareRenownSections(items) {
+  const sections = /* @__PURE__ */ new Map();
+  for (const item of items) {
+    if (item.type !== "renown" || !item.visible) continue;
+    const scores = /* @__PURE__ */ new Map();
+    for (const { faction, value } of item.system.modifiers) {
+      if (faction && value) scores.set(faction, (scores.get(faction) ?? 0) + value);
+    }
+    if (!scores.size) scores.set("", 0);
+    for (const [faction, value] of scores) {
+      let section = sections.get(faction);
+      if (!section) {
+        const label = faction ? dnd5e.registry.renown.get(faction)?.name ?? faction : game.i18n.localize("DND5E.RENOWN.Unknown");
+        section = { faction, label, total: 0, entries: [] };
+        sections.set(faction, section);
+      }
+      section.total += value;
+      section.entries.push({ item, value });
+    }
+  }
+  return [...sections.values()].sort((a, b) => {
+    if (!a.faction) return 1;
+    if (!b.faction) return -1;
+    return a.label.localeCompare(b.label, game.i18n.lang);
+  });
+}
+var root_4$1Z = /* @__PURE__ */ from_html(`<span class="faction-name svelte-16km8p"> </span>`);
+var root_3$2o = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
+var root_10$J = /* @__PURE__ */ from_html(`<button type="button" class="transparent-button truncate"> </button>`);
+var root_9$V = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
+var root_14$s = /* @__PURE__ */ from_html(`<p> </p>`);
+var root_15$m = /* @__PURE__ */ from_html(`<button type="button" class="item-list-footer-button"><i class="fas fa-plus-circle" aria-hidden="true"></i> </button>`);
+var root$6I = /* @__PURE__ */ from_html(`<div class="scroll-container flex-column small-gap"><!> <!></div>`);
+function ActorRenownTab($$anchor, $$props) {
+  push($$props, true);
+  const context = /* @__PURE__ */ user_derived(getSheetContext);
+  const sections = /* @__PURE__ */ user_derived(() => prepareRenownSections(get(context).items));
+  const editable = /* @__PURE__ */ user_derived(() => get(context).editable && get(context).unlocked);
+  const localize = FoundryAdapter.localize;
+  const score = new Intl.NumberFormat(game.i18n.lang, { signDisplay: "exceptZero" });
+  async function addRenown() {
+    if (!get(editable)) return;
+    const items = await FoundryAdapter.createItem({ type: "renown" }, get(context).actor);
+    items?.[0]?.sheet.render({ force: true, renderContext: "createItem" });
+  }
+  var div = root$6I();
+  var node = child(div);
+  each$1(
+    node,
+    17,
+    () => get(sections),
+    (section) => section.faction,
+    ($$anchor2, section) => {
+      {
+        const header = ($$anchor3) => {
+          ItemTableHeaderRow($$anchor3, {
+            children: ($$anchor4, $$slotProps) => {
+              var fragment_2 = root_3$2o();
+              var node_1 = first_child(fragment_2);
+              ItemTableColumn(node_1, {
+                primary: true,
+                children: ($$anchor5, $$slotProps2) => {
+                  var span = root_4$1Z();
+                  var text2 = child(span, true);
+                  reset(span);
+                  template_effect(() => set_text(text2, get(section).label));
+                  append($$anchor5, span);
+                },
+                $$slots: { default: true }
+              });
+              var node_2 = sibling(node_1, 2);
+              ItemTableColumn(node_2, {
+                baseWidth: "3rem",
+                children: ($$anchor5, $$slotProps2) => {
+                  next();
+                  var text_1 = text();
+                  template_effect(($02) => set_text(text_1, $02), [
+                    () => get(section).faction ? score.format(get(section).total) : ""
+                  ]);
+                  append($$anchor5, text_1);
+                },
+                $$slots: { default: true }
+              });
+              var node_3 = sibling(node_2, 2);
+              {
+                var consequent = ($$anchor5) => {
+                  ItemTableColumn($$anchor5, { baseWidth: "1.5rem" });
+                };
+                if_block(node_3, ($$render) => {
+                  if (get(editable)) $$render(consequent);
+                });
+              }
+              append($$anchor4, fragment_2);
+            },
+            $$slots: { default: true }
+          });
+        };
+        const body = ($$anchor3) => {
+          var fragment_5 = comment();
+          var node_4 = first_child(fragment_5);
+          each$1(node_4, 17, () => get(section).entries, ({ item, value }) => item.id, ($$anchor4, $$item) => {
+            let item = () => get($$item).item;
+            let value = () => get($$item).value;
+            ItemTableRow($$anchor4, {
+              get item() {
+                return item();
+              },
+              children: ($$anchor5, $$slotProps) => {
+                var fragment_7 = root_9$V();
+                var node_5 = first_child(fragment_7);
+                ItemTableCell(node_5, {
+                  primary: true,
+                  children: ($$anchor6, $$slotProps2) => {
+                    var button = root_10$J();
+                    var text_2 = child(button, true);
+                    reset(button);
+                    template_effect(() => set_text(text_2, item().name));
+                    delegated("click", button, () => item().sheet.render({
+                      force: true,
+                      mode: get(editable) ? item().sheet.constructor.MODES?.EDIT : void 0
+                    }));
+                    append($$anchor6, button);
+                  },
+                  $$slots: { default: true }
+                });
+                var node_6 = sibling(node_5, 2);
+                ItemTableCell(node_6, {
+                  baseWidth: "3rem",
+                  children: ($$anchor6, $$slotProps2) => {
+                    next();
+                    var text_3 = text();
+                    template_effect(($02) => set_text(text_3, $02), [() => get(section).faction ? score.format(value()) : ""]);
+                    append($$anchor6, text_3);
+                  },
+                  $$slots: { default: true }
+                });
+                var node_7 = sibling(node_6, 2);
+                {
+                  var consequent_1 = ($$anchor6) => {
+                    ItemTableCell($$anchor6, {
+                      baseWidth: "1.5rem",
+                      children: ($$anchor7, $$slotProps2) => {
+                        ItemDeleteControl($$anchor7, {
+                          get item() {
+                            return item();
+                          }
+                        });
+                      },
+                      $$slots: { default: true }
+                    });
+                  };
+                  if_block(node_7, ($$render) => {
+                    if (get(editable)) $$render(consequent_1);
+                  });
+                }
+                append($$anchor5, fragment_7);
+              },
+              $$slots: { default: true }
+            });
+          });
+          append($$anchor3, fragment_5);
+        };
+        let $0 = /* @__PURE__ */ user_derived(() => "renown-" + get(section).faction);
+        ItemTable($$anchor2, {
+          get key() {
+            return get($0);
+          },
+          header,
+          body,
+          $$slots: { header: true, body: true }
+        });
+      }
+    },
+    ($$anchor2) => {
+      var p = root_14$s();
+      var text_4 = child(p, true);
+      reset(p);
+      template_effect(($0) => set_text(text_4, $0), [() => localize("TIDY5E.ClassicRenownEmpty")]);
+      append($$anchor2, p);
+    }
+  );
+  var node_8 = sibling(node, 2);
+  {
+    var consequent_2 = ($$anchor2) => {
+      var button_1 = root_15$m();
+      var text_5 = sibling(child(button_1));
+      reset(button_1);
+      template_effect(($0) => set_text(text_5, ` ${$0 ?? ""}`), [() => localize("DND5E.Add")]);
+      delegated("click", button_1, addRenown);
+      append($$anchor2, button_1);
+    };
+    if_block(node_8, ($$render) => {
+      if (get(editable)) $$render(consequent_2);
+    });
+  }
+  reset(div);
+  append($$anchor, div);
+  pop();
+}
+delegate(["click"]);
+function clickOutside(node, { callback }) {
+  user_effect(() => {
+    const controller = new AbortController();
+    setTimeout(() => {
+      window.addEventListener(
+        "click",
+        (e) => {
+          if (e.target instanceof Node && !node.contains(e.target)) {
+            callback?.(e, node);
+          }
+        },
+        { signal: controller.signal }
+      );
+    });
+    return () => {
+      controller.abort();
+    };
+  });
+}
+function getPositionStyles(openerEl, menuEl, position, anchor, gap) {
+  let styleObj = position === "bottom" ? getBottomPositionStyles(openerEl, menuEl) : position === "left" ? getLeftPositionStyles(openerEl, menuEl) : position === "top" ? getTopPositionStyles(openerEl, menuEl) : position === "right" ? getRightPositionStyles(openerEl, menuEl) : null;
+  if (!styleObj) {
+    return "";
+  }
+  if (anchor !== "center") {
+    styleObj = anchorMenu(styleObj, anchor, openerEl, menuEl);
+  }
+  let styleString = Object.entries({ ...styleObj }).map((x) => `${x[0]}: ${x[1]}px`).join("; ");
+  const gapTransform = getGapTransform(position, gap);
+  if (gapTransform) {
+    styleString += `; transform: ${gapTransform}`;
+  }
+  return styleString;
+}
+function getBottomPositionStyles(openerEl, menuEl) {
+  const openerCenterX = Math.ceil(
+    openerEl.offsetLeft + Math.max(openerEl.offsetWidth, 1) / 2
+  );
+  return {
+    left: Math.ceil(openerCenterX - menuEl.offsetWidth / 2),
+    top: Math.ceil(openerEl.offsetTop + openerEl.offsetHeight)
+  };
+}
+function getLeftPositionStyles(openerEl, menuEl) {
+  const openerCenterY = Math.ceil(
+    openerEl.offsetTop + Math.max(openerEl.offsetHeight, 1) / 2
+  );
+  return {
+    left: Math.ceil(openerEl.offsetLeft - menuEl.offsetWidth),
+    top: Math.ceil(openerCenterY - menuEl.offsetHeight / 2)
+  };
+}
+function getRightPositionStyles(openerEl, menuEl) {
+  const openerCenterY = Math.ceil(
+    openerEl.offsetTop + Math.max(openerEl.offsetHeight, 1) / 2
+  );
+  return {
+    left: Math.ceil(openerEl.offsetLeft + openerEl.offsetWidth),
+    top: Math.ceil(openerCenterY - menuEl.offsetHeight / 2)
+  };
+}
+function getTopPositionStyles(openerEl, menuEl) {
+  const openerCenterX = Math.ceil(
+    openerEl.offsetLeft + Math.max(openerEl.offsetWidth, 1) / 2
+  );
+  return {
+    left: Math.ceil(openerCenterX - menuEl.offsetWidth / 2),
+    top: Math.ceil(openerEl.offsetTop - menuEl.offsetHeight)
+  };
+}
+function anchorMenu(styleObj, anchor, openerEl, menuEl) {
+  switch (anchor) {
+    case "top":
+      styleObj.top = openerEl.offsetTop;
+      break;
+    case "right":
+      const anchoredMenuLeftPixels = openerEl.offsetLeft + openerEl.offsetWidth - menuEl.offsetWidth;
+      styleObj.left = anchoredMenuLeftPixels;
+      break;
+    case "bottom":
+      const anchoredMenuTopPixels = openerEl.offsetTop + openerEl.offsetHeight - menuEl.offsetHeight;
+      styleObj.top = anchoredMenuTopPixels;
+      break;
+    case "left":
+      styleObj.left = openerEl.offsetLeft;
+      break;
+  }
+  return styleObj;
+}
+function getGapTransform(position, gap) {
+  const translation = position === "top" ? `translateY(-${gap})` : position === "right" ? `translateX(${gap})` : position === "bottom" ? `translateY(${gap})` : position === "left" ? `translateX(-${gap})` : null;
+  if (translation && gap) {
+    return translation;
+  }
+  return null;
+}
+var root_1$4h = /* @__PURE__ */ from_html(`<i></i>`);
+var root$6H = /* @__PURE__ */ from_html(`<div><button type="button"><!> </button> <!></div>`);
+function ButtonMenu($$anchor, $$props) {
+  push($$props, true);
+  let open = prop($$props, "open", 15, false), buttonText = prop($$props, "buttonText", 3, ""), iconClass = prop($$props, "iconClass", 3, null), wrapperClass = prop($$props, "wrapperClass", 3, null), listClass = prop($$props, "listClass", 3, null), buttonClass = prop($$props, "buttonClass", 3, null), openerPadding = prop($$props, "openerPadding", 3, null), ariaLabel = prop($$props, "ariaLabel", 3, null), title = prop($$props, "title", 3, null), gap = prop($$props, "gap", 3, "0.25rem"), position = prop($$props, "position", 3, "bottom"), anchor = prop($$props, "anchor", 3, "center"), menuElement = prop($$props, "menuElement", 3, "ul"), buttonStyle = prop($$props, "buttonStyle", 3, "solid");
+  let openerEl;
+  let menuStyles = /* @__PURE__ */ state("");
+  setContext(CONSTANTS.SVELTE_CONTEXT.BUTTON_MENU_CONTEXT, { close });
+  function close() {
+    open(false);
+  }
+  function positionMenu(menuEl) {
+    set(menuStyles, getPositionStyles(openerEl, menuEl, position(), anchor(), gap()), true);
+  }
+  let actualIconClass = /* @__PURE__ */ user_derived(() => {
+    if (iconClass() !== null) {
+      if (typeof iconClass() === "string") {
+        return iconClass();
+      } else {
+        let potentialClass = open() ? iconClass().opened : iconClass().closed;
+        potentialClass ??= iconClass().opened ?? iconClass().closed;
+        return potentialClass;
+      }
+    }
+    return null;
+  });
+  var div = root$6H();
+  var button = child(div);
+  let styles;
+  var node = child(button);
+  {
+    var consequent = ($$anchor2) => {
+      var i = root_1$4h();
+      template_effect(() => set_class(i, 1, clsx(get(actualIconClass))));
+      append($$anchor2, i);
+    };
+    if_block(node, ($$render) => {
+      if (iconClass()) $$render(consequent);
+    });
+  }
+  var text2 = sibling(node);
+  reset(button);
+  bind_this(button, ($$value) => openerEl = $$value, () => openerEl);
+  var node_1 = sibling(button, 2);
+  {
+    var consequent_1 = ($$anchor2) => {
+      var fragment = comment();
+      var node_2 = first_child(fragment);
+      element(node_2, menuElement, false, ($$element, $$anchor3) => {
+        action($$element, ($$node, $$action_arg) => clickOutside?.($$node, $$action_arg), () => ({ callback: () => close() }));
+        action($$element, ($$node) => positionMenu?.($$node));
+        attribute_effect($$element, () => ({
+          class: `button-menu-list ${listClass() ?? "" ?? ""}`,
+          style: get(menuStyles)
+        }));
+        var fragment_1 = comment();
+        var node_3 = first_child(fragment_1);
+        snippet(node_3, () => $$props.children ?? noop);
+        append($$anchor3, fragment_1);
+      });
+      append($$anchor2, fragment);
+    };
+    if_block(node_1, ($$render) => {
+      if (open()) $$render(consequent_1);
+    });
+  }
+  reset(div);
+  template_effect(() => {
+    set_class(div, 1, `button-menu-wrapper ${wrapperClass() ?? "" ?? ""}`);
+    set_attribute(button, "aria-label", ariaLabel());
+    set_attribute(button, "title", title());
+    set_class(button, 1, `button-menu-opener ${buttonClass() ?? "" ?? ""} ${buttonStyle() ?? ""}`);
+    set_attribute(button, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
+    styles = set_style(button, "", styles, { padding: openerPadding() });
+    set_text(text2, ` ${buttonText() ?? ""}`);
+  });
+  delegated("click", button, () => open(!open()));
+  append($$anchor, div);
+  pop();
+}
+delegate(["click"]);
+var root$6G = /* @__PURE__ */ from_html(`<li><!></li>`);
+function ButtonMenuItem($$anchor, $$props) {
+  let cssClass = prop($$props, "cssClass", 3, "");
+  var li = root$6G();
+  var node = child(li);
+  snippet(node, () => $$props.children ?? noop);
+  reset(li);
+  template_effect(() => set_class(li, 1, `button-menu-item ${cssClass() ?? ""}`));
+  append($$anchor, li);
+}
+var root_3$2n = /* @__PURE__ */ from_html(`<i role="presentation"></i>`);
+var root_2$3y = /* @__PURE__ */ from_html(`<span class="icon-container"><!></span>`);
+var root_1$4g = /* @__PURE__ */ from_html(`<button type="button"><!> <span class="command-text"><!></span></button>`);
+function ButtonMenuCommand($$anchor, $$props) {
+  push($$props, true);
+  let iconClass = prop($$props, "iconClass", 3, ""), useIconColumn = prop($$props, "useIconColumn", 3, true), title = prop($$props, "title", 3, null), size = prop($$props, "size", 3, "standard"), disabled = prop($$props, "disabled", 3, false);
+  const buttonMenuContext = getContext(CONSTANTS.SVELTE_CONTEXT.BUTTON_MENU_CONTEXT);
+  function handleClick(event2) {
+    buttonMenuContext.close();
+    $$props.onMenuClick?.(event2);
+  }
+  ButtonMenuItem($$anchor, {
+    cssClass: "button-menu-command-li",
+    children: ($$anchor2, $$slotProps) => {
+      var button = root_1$4g();
+      var node = child(button);
+      {
+        var consequent_1 = ($$anchor3) => {
+          var span = root_2$3y();
+          var node_1 = child(span);
+          {
+            var consequent = ($$anchor4) => {
+              var i = root_3$2n();
+              template_effect(() => set_class(i, 1, clsx(iconClass())));
+              append($$anchor4, i);
+            };
+            if_block(node_1, ($$render) => {
+              if (iconClass()) $$render(consequent);
+            });
+          }
+          reset(span);
+          append($$anchor3, span);
+        };
+        if_block(node, ($$render) => {
+          if (useIconColumn()) $$render(consequent_1);
+        });
+      }
+      var span_1 = sibling(node, 2);
+      var node_2 = child(span_1);
+      snippet(node_2, () => $$props.children ?? noop);
+      reset(span_1);
+      reset(button);
+      template_effect(() => {
+        set_class(button, 1, `button-menu-command ${size() ?? ""}`);
+        set_attribute(button, "title", title());
+        button.disabled = disabled();
+        set_attribute(button, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
+      });
+      delegated("click", button, handleClick);
+      append($$anchor2, button);
+    },
+    $$slots: { default: true }
+  });
+  pop();
+}
+delegate(["click"]);
+function InlineTextDropdownList($$anchor, $$props) {
+  push($$props, true);
+  let isOpen = prop($$props, "isOpen", 15, false), title = prop($$props, "title", 3, null), buttonClass = prop($$props, "buttonClass", 3, "");
+  function optionClicked(selection) {
+    $$props.onOptionClicked?.({ ...selection });
+    isOpen(false);
+  }
+  ButtonMenu($$anchor, {
+    position: "bottom",
+    get ariaLabel() {
+      return title();
+    },
+    get title() {
+      return title();
+    },
+    get buttonText() {
+      return $$props.selected.text;
+    },
+    get buttonClass() {
+      return `primary ${buttonClass() ?? ""}`;
+    },
+    buttonStyle: "transparent-inline",
+    children: ($$anchor2, $$slotProps) => {
+      var fragment_1 = comment();
+      var node = first_child(fragment_1);
+      each$1(node, 17, () => $$props.options, index$1, ($$anchor3, option) => {
+        ButtonMenuCommand($$anchor3, {
+          useIconColumn: false,
+          onMenuClick: () => optionClicked(get(option)),
+          size: "compact",
+          children: ($$anchor4, $$slotProps2) => {
+            next();
+            var text$1 = text();
+            template_effect(() => set_text(text$1, get(option).text));
+            append($$anchor4, text$1);
+          },
+          $$slots: { default: true }
+        });
+      });
+      append($$anchor2, fragment_1);
+    },
+    $$slots: { default: true }
+  });
+  pop();
+}
+var root_3$2m = /* @__PURE__ */ from_html(`<button type="button" class="configure-proficiency inline-icon-button svelte-1qjh9ub"><i class="fas fa-cog"></i></button> <button type="button" class="skill-proficiency-toggle inline-icon-button svelte-1qjh9ub"></button>`, 1);
+var root_4$1Y = /* @__PURE__ */ from_html(`<span class="skill-proficiency svelte-1qjh9ub"></span>`);
+var root_5$1u = /* @__PURE__ */ from_html(`<button type="button" class="tidy5e-skill-name transparent-button rollable svelte-1qjh9ub"> </button>`);
+var root_6$1o = /* @__PURE__ */ from_html(`<span class="tidy5e-skill-name svelte-1qjh9ub"> </span>`);
+var root_8$10 = /* @__PURE__ */ from_html(`<span class="skill-ability"> </span>`);
+var root_2$3x = /* @__PURE__ */ from_html(`<li data-tooltip-direction="RIGHT"><!> <!> <!> <span class="skill-mod svelte-1qjh9ub"> </span> <span class="skill-passive svelte-1qjh9ub"> </span></li>`);
+var root_9$U = /* @__PURE__ */ from_html(`<div style="text-align:center;"><a class="toggle-proficient svelte-1qjh9ub"><!></a></div>`);
+var root$6F = /* @__PURE__ */ from_html(`<div class="skills-list-container svelte-1qjh9ub"><ul class="skills-list svelte-1qjh9ub"></ul> <!></div>`);
+function SkillsList($$anchor, $$props) {
+  push($$props, true);
+  let toggleable = prop($$props, "toggleable", 3, false), expanded = prop($$props, "expanded", 3, true), toggleField = prop($$props, "toggleField", 3, null), defaultSkills = prop($$props, "defaultSkills", 19, () => /* @__PURE__ */ new Set());
+  let context = /* @__PURE__ */ user_derived(getSheetContext);
+  let skillRefs = /* @__PURE__ */ user_derived(() => Array.from(Object.entries(get(context).config.skills)).reduce(
+    (prev, [key2, configSkill]) => {
+      const skill = getSkill(key2);
+      if (!skill) {
+        warn('Unable to find skill. Ensure custom skills are added at "init" time.', false, { key: key2, configSkill });
+        return prev;
+      }
+      prev.push({ key: key2, label: configSkill.label, ability: skill.ability, skill });
+      return prev;
+    },
+    []
+  ));
+  const localize = FoundryAdapter.localize;
+  function getSkill(key2) {
+    if (key2 in get(context).actor.system.skills) {
+      return get(context).skills[key2];
+    }
+    return null;
+  }
+  function toggleShowAllSkills() {
+    if (toggleField() === null) {
+      return;
+    }
+    $$props.actor.update({ [toggleField()]: !expanded() });
+  }
+  function onSkillAbilityChange(option, skillRef) {
+    get(context).actor.update({
+      system: { skills: { [skillRef.key]: { ability: option.value } } }
+    });
+  }
+  let showAllSkills = /* @__PURE__ */ user_derived(() => !toggleable() || expanded());
+  let abilities = /* @__PURE__ */ user_derived(() => FoundryAdapter.getAbilitiesAsDropdownOptions(get(context).abilities));
+  var div = root$6F();
+  var ul = child(div);
+  each$1(ul, 21, () => get(skillRefs), (skillRef) => skillRef.key, ($$anchor2, skillRef) => {
+    const showSkill = /* @__PURE__ */ user_derived(() => get(skillRef).skill && (defaultSkills().has(get(skillRef).key) || get(showAllSkills) || get(skillRef).skill.prof.hasProficiency > 0));
+    var fragment = comment();
+    var node = first_child(fragment);
+    {
+      var consequent_3 = ($$anchor3) => {
+        const reference = /* @__PURE__ */ user_derived(() => settings.value.referenceTooltipSkill && get(skillRef).skill ? CONFIG.DND5E.skills[get(skillRef).key]?.reference : void 0);
+        var li = root_2$3x();
+        let classes;
+        var node_1 = child(li);
+        {
+          var consequent = ($$anchor4) => {
+            const activeEffectApplied = /* @__PURE__ */ user_derived(() => ActiveEffectsHelper.isActiveEffectAppliedToField(get(context).actor, `system.skills.${get(skillRef).key}.value`));
+            var fragment_1 = root_3$2m();
+            var button = first_child(fragment_1);
+            var button_1 = sibling(button, 2);
+            html(button_1, () => get(skillRef).skill.icon, true);
+            reset(button_1);
+            template_effect(
+              ($0, $1) => {
+                set_attribute(button, "title", $0);
+                set_attribute(button, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.SKILL_CONFIGURATION_CONTROL);
+                set_attribute(button, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
+                set_attribute(button_1, "title", get(skillRef).skill.hover);
+                set_attribute(button_1, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.SKILL_PROFICIENCY_TOGGLE);
+                set_attribute(button_1, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
+                button_1.disabled = get(activeEffectApplied);
+                set_attribute(button_1, "data-tooltip", $1);
+              },
+              [
+                () => localize("DND5E.SkillConfigure"),
+                () => get(activeEffectApplied) ? localize("DND5E.ActiveEffectOverrideWarning") : null
+              ]
+            );
+            delegated("click", button, () => FoundryAdapter.renderSkillToolConfig(get(context).actor, "skills", get(skillRef).key));
+            delegated("click", button_1, () => FoundryAdapter.cycleProficiency(get(context).actor, get(skillRef).key, get(skillRef).skill?.value, "skills"));
+            delegated("contextmenu", button_1, () => FoundryAdapter.cycleProficiency(get(context).actor, get(skillRef).key, get(skillRef).skill?.value, "skills", true));
+            append($$anchor4, fragment_1);
+          };
+          var alternate = ($$anchor4) => {
+            var span = root_4$1Y();
+            html(span, () => get(skillRef).skill.icon, true);
+            reset(span);
+            template_effect(() => set_attribute(span, "title", get(skillRef).skill.hover));
+            append($$anchor4, span);
+          };
+          if_block(node_1, ($$render) => {
+            if (get(context).editable && get(context).unlocked) $$render(consequent);
+            else $$render(alternate, -1);
+          });
+        }
+        var node_2 = sibling(node_1, 2);
+        {
+          var consequent_1 = ($$anchor4) => {
+            var button_2 = root_5$1u();
+            var text2 = child(button_2, true);
+            reset(button_2);
+            template_effect(() => {
+              set_attribute(button_2, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.SKILL_ROLLER);
+              set_attribute(button_2, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
+              set_attribute(button_2, "title", get(skillRef).skill.label);
+              set_text(text2, get(skillRef).skill.label);
+            });
+            delegated("click", button_2, (event2) => get(context).actor.rollSkill({ skill: get(skillRef).key, event: event2 }));
+            append($$anchor4, button_2);
+          };
+          var alternate_1 = ($$anchor4) => {
+            var span_1 = root_6$1o();
+            var text_1 = child(span_1, true);
+            reset(span_1);
+            template_effect(() => {
+              set_attribute(span_1, "title", get(skillRef).skill.label);
+              set_text(text_1, get(skillRef).skill.label);
+            });
+            append($$anchor4, span_1);
+          };
+          if_block(node_2, ($$render) => {
+            if (get(context).editable) $$render(consequent_1);
+            else $$render(alternate_1, -1);
+          });
+        }
+        var node_3 = sibling(node_2, 2);
+        {
+          var consequent_2 = ($$anchor4) => {
+            {
+              let $0 = /* @__PURE__ */ user_derived(() => ({
+                text: get(skillRef).skill.abbreviation,
+                value: get(skillRef).skill.abbreviation
+              }));
+              let $1 = /* @__PURE__ */ user_derived(() => get(context).abilities?.[get(skillRef).ability]?.label);
+              InlineTextDropdownList($$anchor4, {
+                get options() {
+                  return get(abilities);
+                },
+                get selected() {
+                  return get($0);
+                },
+                buttonClass: "skill-ability",
+                get title() {
+                  return get($1);
+                },
+                onOptionClicked: (option) => onSkillAbilityChange(option, get(skillRef))
+              });
+            }
+          };
+          var alternate_2 = ($$anchor4) => {
+            var span_2 = root_8$10();
+            var text_2 = child(span_2, true);
+            reset(span_2);
+            template_effect(() => {
+              set_attribute(span_2, "data-context-menu", CONSTANTS.CONTEXT_MENU_TYPE_SKILL_ROLL);
+              set_text(text_2, get(skillRef).skill.abbreviation);
+            });
+            append($$anchor4, span_2);
+          };
+          if_block(node_3, ($$render) => {
+            if (get(context).unlocked && get(context).editable) $$render(consequent_2);
+            else $$render(alternate_2, -1);
+          });
+        }
+        var span_3 = sibling(node_3, 2);
+        var text_3 = child(span_3, true);
+        reset(span_3);
+        var span_4 = sibling(span_3, 2);
+        var text_4 = child(span_4);
+        reset(span_4);
+        reset(li);
+        template_effect(
+          ($0, $1) => {
+            classes = set_class(li, 1, "proficiency-row skill svelte-1qjh9ub", null, classes, { proficient: get(skillRef).skill.prof.hasProficiency });
+            set_attribute(li, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.SKILL_CONTAINER);
+            set_attribute(li, "data-key", get(skillRef).key);
+            set_attribute(li, "data-reference-tooltip", get(reference) ?? null);
+            set_text(text_3, $0);
+            set_attribute(span_4, "title", `${get(skillRef).skill.label ?? ""} (${$1 ?? ""})`);
+            set_text(text_4, `(${get(skillRef).skill.passive ?? ""})`);
+          },
+          [
+            () => formatAsModifier(get(skillRef).skill.total),
+            () => localize("DND5E.Passive")
+          ]
+        );
+        append($$anchor3, li);
+      };
+      if_block(node, ($$render) => {
+        if (get(showSkill)) $$render(consequent_3);
+      });
+    }
+    append($$anchor2, fragment);
+  });
+  reset(ul);
+  var node_4 = sibling(ul, 2);
+  {
+    var consequent_5 = ($$anchor2) => {
+      var div_1 = root_9$U();
+      var a = child(div_1);
+      var node_5 = child(a);
+      {
+        var consequent_4 = ($$anchor3) => {
+          var text_5 = text();
+          template_effect(($0) => set_text(text_5, $0), [() => localize("TIDY5E.HideNotProficientSkills")]);
+          append($$anchor3, text_5);
+        };
+        var alternate_3 = ($$anchor3) => {
+          var text_6 = text();
+          template_effect(($0) => set_text(text_6, $0), [() => localize("TIDY5E.ShowNotProficientSkills")]);
+          append($$anchor3, text_6);
+        };
+        if_block(node_5, ($$render) => {
+          if (get(showAllSkills)) $$render(consequent_4);
+          else $$render(alternate_3, -1);
+        });
+      }
+      reset(a);
+      reset(div_1);
+      template_effect(() => {
+        set_attribute(a, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.SKILLS_SHOW_PROFICIENT_TOGGLE);
+        set_attribute(a, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
+      });
+      delegated("click", a, toggleShowAllSkills);
+      append($$anchor2, div_1);
+    };
+    if_block(node_4, ($$render) => {
+      if (toggleable() && get(context).editable) $$render(consequent_5);
+    });
+  }
+  reset(div);
+  template_effect(() => set_attribute(ul, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.SKILLS_LIST));
+  append($$anchor, div);
+  pop();
+}
+delegate(["click", "contextmenu"]);
+var root_2$3w = /* @__PURE__ */ from_html(`<i></i>`);
+var root_3$2l = /* @__PURE__ */ from_html(`<span class="trait-label"> </span>`);
+var root_4$1X = /* @__PURE__ */ from_html(`<button type="button" class="trait-editor inline-icon-button flex-row align-items-flex-start justify-content-center"><i class="fas fa-pencil-alt"></i></button>`);
+var root_1$4f = /* @__PURE__ */ from_html(`<div><span class="trait-icon"><!> <!></span> <div class="trait-label-and-list"><!> <!></div> <!></div>`);
 function TraitSection($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
@@ -17477,12 +19745,12 @@ function TraitSection($$anchor, $$props) {
   var node = first_child(fragment);
   {
     var consequent_3 = ($$anchor2) => {
-      var div = root_1$4s();
+      var div = root_1$4f();
       var span = child(div);
       var node_1 = child(span);
       {
         var consequent = ($$anchor3) => {
-          var i = root_2$3A();
+          var i = root_2$3w();
           template_effect(() => set_class(i, 1, clsx(iconCssClass())));
           append($$anchor3, i);
         };
@@ -17497,7 +19765,7 @@ function TraitSection($$anchor, $$props) {
       var node_3 = child(div_1);
       {
         var consequent_1 = ($$anchor3) => {
-          var span_1 = root_3$2q();
+          var span_1 = root_3$2l();
           var text2 = child(span_1, true);
           reset(span_1);
           template_effect(() => set_text(text2, $$props.title));
@@ -17513,7 +19781,7 @@ function TraitSection($$anchor, $$props) {
       var node_5 = sibling(div_1, 2);
       {
         var consequent_2 = ($$anchor3) => {
-          var button = root_4$20();
+          var button = root_4$1X();
           template_effect(() => {
             set_attribute(button, "title", $$props.configureButtonTitle);
             set_attribute(button, "data-action", $$props.configureButtonAction);
@@ -17548,13 +19816,13 @@ function TraitSection($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$3z = /* @__PURE__ */ from_html(`<button type="button" class="tool-proficiency-toggle inline-transparent-button"></button>`);
-var root_3$2p = /* @__PURE__ */ from_html(`<span class="tool-proficiency-readonly"></span>`);
-var root_4$1$ = /* @__PURE__ */ from_html(`<button type="button" class="tool-check-roller inline-transparent-button rollable"> </button>`);
-var root_5$1w = /* @__PURE__ */ from_html(`<span class="tool-check-roller"> </span>`);
-var root_6$1o = /* @__PURE__ */ from_html(`<button type="button" class="tool-proficiency-editor inline-icon-button"><i class="fas fa-cog"></i></button>`);
-var root_1$4r = /* @__PURE__ */ from_html(`<li class="tool" data-tooltip-direction="RIGHT"><!> <!> <!></li>`);
-var root$6X = /* @__PURE__ */ from_html(`<ul class="trait-list tools"></ul>`);
+var root_2$3v = /* @__PURE__ */ from_html(`<button type="button" class="tool-proficiency-toggle inline-transparent-button"></button>`);
+var root_3$2k = /* @__PURE__ */ from_html(`<span class="tool-proficiency-readonly"></span>`);
+var root_4$1W = /* @__PURE__ */ from_html(`<button type="button" class="tool-check-roller inline-transparent-button rollable"> </button>`);
+var root_5$1t = /* @__PURE__ */ from_html(`<span class="tool-check-roller"> </span>`);
+var root_6$1n = /* @__PURE__ */ from_html(`<button type="button" class="tool-proficiency-editor inline-icon-button"><i class="fas fa-cog"></i></button>`);
+var root_1$4e = /* @__PURE__ */ from_html(`<li class="tool" data-tooltip-direction="RIGHT"><!> <!> <!></li>`);
+var root$6E = /* @__PURE__ */ from_html(`<ul class="trait-list tools"></ul>`);
 function TraitSectionTools($$anchor, $$props) {
   push($$props, true);
   let tools = prop($$props, "tools", 19, () => []);
@@ -17570,18 +19838,18 @@ function TraitSectionTools($$anchor, $$props) {
     }
     return id.includes(".") ? id : void 0;
   }
-  var ul = root$6X();
+  var ul = root$6E();
   each$1(ul, 21, tools, index$1, ($$anchor2, $$item) => {
     var $$array = /* @__PURE__ */ user_derived(() => to_array(get($$item), 2));
     let key2 = () => get($$array)[0];
     let tool = () => get($$array)[1];
     const reference = /* @__PURE__ */ user_derived(() => settings.value.referenceTooltipTool ? getToolReference(key2()) : void 0);
-    var li = root_1$4r();
+    var li = root_1$4e();
     var node = child(li);
     {
       var consequent = ($$anchor3) => {
         const activeEffectApplied = /* @__PURE__ */ user_derived(() => ActiveEffectsHelper.isActiveEffectAppliedToField(get(context).actor, `system.tools.${key2()}.value`));
-        var button = root_2$3z();
+        var button = root_2$3v();
         html(button, () => tool().icon, true);
         reset(button);
         template_effect(
@@ -17609,7 +19877,7 @@ function TraitSectionTools($$anchor, $$props) {
         append($$anchor3, button);
       };
       var alternate = ($$anchor3) => {
-        var span = root_3$2p();
+        var span = root_3$2k();
         html(span, () => tool().icon, true);
         reset(span);
         template_effect(() => set_attribute(span, "title", tool().hover));
@@ -17623,7 +19891,7 @@ function TraitSectionTools($$anchor, $$props) {
     var node_1 = sibling(node, 2);
     {
       var consequent_1 = ($$anchor3) => {
-        var button_1 = root_4$1$();
+        var button_1 = root_4$1W();
         var text2 = child(button_1, true);
         reset(button_1);
         template_effect(() => {
@@ -17635,7 +19903,7 @@ function TraitSectionTools($$anchor, $$props) {
         append($$anchor3, button_1);
       };
       var alternate_1 = ($$anchor3) => {
-        var span_1 = root_5$1w();
+        var span_1 = root_5$1t();
         var text_1 = child(span_1, true);
         reset(span_1);
         template_effect(() => set_text(text_1, tool().label));
@@ -17649,7 +19917,7 @@ function TraitSectionTools($$anchor, $$props) {
     var node_2 = sibling(node_1, 2);
     {
       var consequent_2 = ($$anchor3) => {
-        var button_2 = root_6$1o();
+        var button_2 = root_6$1n();
         template_effect(
           ($0) => {
             set_attribute(button_2, "title", $0);
@@ -17683,18 +19951,18 @@ function TraitSectionTools($$anchor, $$props) {
   pop();
 }
 delegate(["click", "contextmenu"]);
-var root_1$4q = /* @__PURE__ */ from_html(`<li><!></li>`);
-var root$6W = /* @__PURE__ */ from_html(`<ul class="trait-list"></ul>`);
+var root_1$4d = /* @__PURE__ */ from_html(`<li><!></li>`);
+var root$6D = /* @__PURE__ */ from_html(`<ul class="trait-list"></ul>`);
 function TraitSectionTags($$anchor, $$props) {
   push($$props, true);
   let tags = prop($$props, "tags", 19, () => []), tagCssClass = prop($$props, "tagCssClass", 3, "");
   let ordered = /* @__PURE__ */ user_derived(() => tags().toSorted((a, b) => a[1].localeCompare(b[1], game.i18n.lang)));
-  var ul = root$6W();
+  var ul = root$6D();
   each$1(ul, 21, () => get(ordered), index$1, ($$anchor2, $$item) => {
     var $$array = /* @__PURE__ */ user_derived(() => to_array(get($$item), 2));
     let key2 = () => get($$array)[0];
     let value = () => get($$array)[1];
-    var li = root_1$4q();
+    var li = root_1$4d();
     var node = child(li);
     {
       var consequent = ($$anchor3) => {
@@ -17721,20 +19989,20 @@ function TraitSectionTags($$anchor, $$props) {
   append($$anchor, ul);
   pop();
 }
-var root_2$3y = /* @__PURE__ */ from_html(`<i></i>`);
-var root_1$4p = /* @__PURE__ */ from_html(`<li><!> </li>`);
-var root$6V = /* @__PURE__ */ from_html(`<ul class="damage-modifications"></ul>`);
+var root_2$3u = /* @__PURE__ */ from_html(`<i></i>`);
+var root_1$4c = /* @__PURE__ */ from_html(`<li><!> </li>`);
+var root$6C = /* @__PURE__ */ from_html(`<ul class="damage-modifications"></ul>`);
 function TraitSectionModifications($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
   const localize = FoundryAdapter.localize;
-  var ul = root$6V();
+  var ul = root$6C();
   each$1(ul, 21, () => $$props.modifications, index$1, ($$anchor2, modification) => {
-    var li = root_1$4p();
+    var li = root_1$4c();
     var node = child(li);
     each$1(node, 17, () => get(modification).icons ?? [], index$1, ($$anchor3, icon) => {
       const propertyLabel = /* @__PURE__ */ user_derived(() => get(context).config.itemProperties[get(icon)]?.label ?? "");
-      var i = root_2$3y();
+      var i = root_2$3u();
       template_effect(
         ($0) => {
           set_class(i, 1, `damage-modification-icon ${get(icon) ?? ""}`);
@@ -17758,11 +20026,11 @@ function TraitSectionModifications($$anchor, $$props) {
   append($$anchor, ul);
   pop();
 }
-var root_3$2o = /* @__PURE__ */ from_html(`<button type="button" class="hit-dice-counter transparent-button"> </button>`);
-var root_4$1_ = /* @__PURE__ */ from_html(`<span class="hit-dice-counter"> </span>`);
-var root_11$G = /* @__PURE__ */ from_html(`<span class="text-secondary svelte-zixfuy">|</span> `, 1);
-var root_10$K = /* @__PURE__ */ from_html(`<li class="trait-tag"> <!></li>`);
-var root_9$U = /* @__PURE__ */ from_html(`<ul class="trait-list"></ul>`);
+var root_3$2j = /* @__PURE__ */ from_html(`<button type="button" class="hit-dice-counter transparent-button"> </button>`);
+var root_4$1V = /* @__PURE__ */ from_html(`<span class="hit-dice-counter"> </span>`);
+var root_11$E = /* @__PURE__ */ from_html(`<span class="text-secondary svelte-zixfuy">|</span> `, 1);
+var root_10$I = /* @__PURE__ */ from_html(`<li class="trait-tag"> <!></li>`);
+var root_9$T = /* @__PURE__ */ from_html(`<ul class="trait-list"></ul>`);
 var root_23$5 = /* @__PURE__ */ from_svg(`<svg x="0px" y="0px" viewBox="0 0 512 512" xml:space="preserve" class="svelte-zixfuy"><path d="M443.7,2.6c-2.2-2.5-5.8-3.3-8.8-1.8C417.9,9,358.8,36.1,304.4,43.5c-4.1,0.6-8-0.3-11.3-2.1c-1.5-0.8-2.4-2.5-2.4-4.2v0
           c0-10.7-8.7-19.4-19.5-19.4h-30.5c-10.7,0-19.5,8.7-19.5,19.4v0c0,1.7-0.9,3.4-2.4,4.2c-3.3,1.8-7.2,2.7-11.3,2.1
           C153.2,36.1,94.2,9,77.1,0.7c-3-1.5-6.6-0.7-8.8,1.8C56.3,16.4,21,64.9,21,154.9c0,83.4,30.3,143.6,44.3,166.9
@@ -17783,7 +20051,7 @@ var root_37$3 = /* @__PURE__ */ from_html(`<ul class="trait-list"></ul>`);
 var root_42$2 = /* @__PURE__ */ from_html(`<span class="text-secondary svelte-zixfuy">|</span> `, 1);
 var root_41$1 = /* @__PURE__ */ from_html(`<li class="trait-tag trait-gear" data-gear="" data-tidy-draggable=""><button type="button" class="transparent-button trait-gear-name"> </button> <!></li>`);
 var root_40$2 = /* @__PURE__ */ from_html(`<ul class="trait-list"></ul>`);
-var root$6U = /* @__PURE__ */ from_html(`<div class="traits svelte-zixfuy"><!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!></div>`);
+var root$6B = /* @__PURE__ */ from_html(`<div class="traits svelte-zixfuy"><!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!> <!></div>`);
 function Traits($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
@@ -17792,7 +20060,7 @@ function Traits($$anchor, $$props) {
     return Object.entries(obj).toSorted((a, b) => (a[1] ?? a[0] ?? "").localeCompare(b[1] ?? b[0] ?? "", game.i18n.lang));
   }
   const localize = FoundryAdapter.localize;
-  var div = root$6U();
+  var div = root$6B();
   var node = child(div);
   {
     var consequent_1 = ($$anchor2) => {
@@ -17813,7 +20081,7 @@ function Traits($$anchor, $$props) {
             var node_1 = first_child(fragment_1);
             {
               var consequent = ($$anchor4) => {
-                var button = root_3$2o();
+                var button = root_3$2j();
                 var text2 = child(button);
                 reset(button);
                 template_effect(
@@ -17831,7 +20099,7 @@ function Traits($$anchor, $$props) {
                 append($$anchor4, button);
               };
               var alternate = ($$anchor4) => {
-                var span = root_4$1_();
+                var span = root_4$1V();
                 var text_1 = child(span);
                 reset(span);
                 template_effect(() => set_text(text_1, `${get(context).system.attributes.hd.value ?? ""}/${get(context).system.attributes.hd.max ?? ""}`));
@@ -17946,16 +20214,16 @@ function Traits($$anchor, $$props) {
             return get(context).editable;
           },
           children: ($$anchor3, $$slotProps) => {
-            var ul = root_9$U();
+            var ul = root_9$T();
             each$1(ul, 21, () => get(context).traits.languages, index$1, ($$anchor4, $$item) => {
               let label = () => get($$item).label;
               let value = () => get($$item).value;
-              var li = root_10$K();
+              var li = root_10$I();
               var text_2 = child(li);
               var node_5 = sibling(text_2);
               {
                 var consequent_4 = ($$anchor5) => {
-                  var fragment_6 = root_11$G();
+                  var fragment_6 = root_11$E();
                   var text_3 = sibling(first_child(fragment_6));
                   template_effect(() => set_text(text_3, ` ${value() ?? ""}`));
                   append($$anchor5, fragment_6);
@@ -18554,1923 +20822,7 @@ function Traits($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_1$4o = /* @__PURE__ */ from_html(`<div role="presentation" class="expandable-child-animation-wrapper"><!></div>`);
-var root$6T = /* @__PURE__ */ from_html(`<div><!></div>`);
-function ExpandableContainer($$anchor, $$props) {
-  push($$props, true);
-  let expanded = prop($$props, "expanded", 3, true), rest = /* @__PURE__ */ rest_props($$props, [
-    "$$slots",
-    "$$events",
-    "$$legacy",
-    "expanded",
-    "children",
-    "class",
-    "deferRendering"
-  ]);
-  let previousExpanded = untrack(() => expanded());
-  let overflowYHidden = /* @__PURE__ */ state(!previousExpanded);
-  let expandableContainer;
-  let renderContents = /* @__PURE__ */ state(proxy(previousExpanded));
-  user_effect(() => {
-    const open = expanded();
-    if (open === previousExpanded) return;
-    previousExpanded = open;
-    if (open) set(renderContents, true);
-    set(overflowYHidden, true);
-    let current = true;
-    const settle = () => {
-      if (!current) return;
-      set(overflowYHidden, !open);
-      set(renderContents, open, true);
-    };
-    const frame = requestAnimationFrame(() => {
-      const transition2 = expandableContainer.getAnimations().find((animation2) => "transitionProperty" in animation2 && animation2.transitionProperty === "grid-template-rows");
-      if (transition2) transition2.finished.then(settle, settle);
-      else settle();
-    });
-    return () => {
-      current = false;
-      cancelAnimationFrame(frame);
-    };
-  });
-  var div = root$6T();
-  attribute_effect(div, () => ({
-    class: [
-      "expandable",
-      $$props.class,
-      {
-        expanded: expanded(),
-        "overflow-y-hidden": get(overflowYHidden)
-      }
-    ],
-    role: "presentation",
-    ...rest
-  }));
-  var node = child(div);
-  {
-    var consequent = ($$anchor2) => {
-      var div_1 = root_1$4o();
-      var node_1 = child(div_1);
-      snippet(node_1, () => $$props.children ?? noop);
-      reset(div_1);
-      attach(div_1, () => () => {
-        untrack(() => {
-          if ($$props.deferRendering && expandableContainer) {
-            EventHelper.triggerDynamicContentRenderedEvent(expandableContainer);
-          }
-        });
-      });
-      append($$anchor2, div_1);
-    };
-    if_block(node, ($$render) => {
-      if (!$$props.deferRendering || get(renderContents)) $$render(consequent);
-    });
-  }
-  reset(div);
-  bind_this(div, ($$value) => expandableContainer = $$value, () => expandableContainer);
-  append($$anchor, div);
-  pop();
-}
-class ExpansionTracker {
-  #tabs = /* @__PURE__ */ state(proxy({}));
-  #initialState;
-  #locationSegment;
-  document;
-  #tabStats = /* @__PURE__ */ user_derived(() => {
-    return this.getTabStats();
-  });
-  get tabStats() {
-    return get(this.#tabStats);
-  }
-  set tabStats(value) {
-    set(this.#tabStats, value);
-  }
-  debouncedPersistState = FoundryAdapter.debounce(
-    () => {
-      if (!this.document.uuid) {
-        return;
-      }
-      const state2 = SettingsProvider.settings.sectionExpansionState.get();
-      state2[this.clientStateKey] = get(this.#tabs);
-      FoundryAdapter.setTidySetting("sectionExpansionState", state2);
-    },
-    250
-  );
-  get clientStateKey() {
-    return `${this.document?.uuid}-${this.#locationSegment}`;
-  }
-  constructor(initialState, document2, locationSegment = "") {
-    this.#initialState = initialState;
-    this.#locationSegment = locationSegment;
-    this.document = document2;
-    if (this.document?.uuid) {
-      const state2 = SettingsProvider.settings.sectionExpansionState.get()?.[this.clientStateKey];
-      if (state2) {
-        Object.assign(this.#tabs.v, state2);
-      }
-    }
-  }
-  toggle(entityId, tabId, location, value) {
-    const expansionState = this.getOrCreateExpansionState(tabId, location, entityId);
-    expansionState.expanded = value ?? !expansionState.expanded;
-    this.debouncedPersistState();
-  }
-  getContextKeys() {
-    const tabId = getContext(CONSTANTS.SVELTE_CONTEXT.TAB_ID) ?? "DefaultTab";
-    const location = getContext(CONSTANTS.SVELTE_CONTEXT.LOCATION) ?? "DefaultLocation";
-    return { tabId, location };
-  }
-  register(entityId, tabId, location, expanded) {
-    const expansionState = this.getOrCreateExpansionState(tabId, location, entityId);
-    if (expanded !== void 0) {
-      expansionState.expanded = expanded;
-    }
-  }
-  getOrCreateExpansionState(tabId, location, entityId) {
-    let tabMap = get(this.#tabs)[tabId];
-    if (!tabMap) {
-      get(this.#tabs)[tabId] = {};
-      tabMap = get(this.#tabs)[tabId];
-    }
-    let locationMap = tabMap[location];
-    if (!locationMap) {
-      tabMap[location] = {};
-      locationMap = tabMap[location];
-    }
-    let expansionState = locationMap[entityId];
-    if (!expansionState) {
-      locationMap[entityId] = { expanded: this.#initialState };
-      expansionState = locationMap[entityId];
-    }
-    return expansionState;
-  }
-  unregister(entityId, tabId, location) {
-    delete get(this.#tabs)[tabId]?.[location]?.[entityId];
-  }
-  isExpanded(entityId, tabId, location) {
-    return get(this.#tabs)[tabId]?.[location]?.[entityId]?.expanded ?? this.#initialState;
-  }
-  setAll(tabId, value, mode = "shallow") {
-    let locationSegmentFilter = void 0;
-    if (mode === "shallow") {
-      locationSegmentFilter = this.tabStats[tabId]?.topLevelLocation;
-    }
-    const tabMap = get(this.#tabs)[tabId] ?? {};
-    for (let [location, entities] of Object.entries(tabMap)) {
-      for (let state2 of Object.values(entities)) {
-        if (locationSegmentFilter !== void 0 && !this.locationSegmentsMatch(location, locationSegmentFilter)) {
-          continue;
-        }
-        state2.expanded = value;
-      }
-    }
-    this.debouncedPersistState();
-  }
-  locationSegmentsMatch(left, right) {
-    return this.getLocationSegment(left) === this.getLocationSegment(right);
-  }
-  getLocationSegment(value) {
-    return value !== void 0 ? value.slice(0, value.lastIndexOf(this.#locationSegment)) : value;
-  }
-  getTabStats() {
-    let tabStats = {};
-    for (let [tabId, locations] of Object.entries(get(this.#tabs))) {
-      let expansionStatesAtIndex = [];
-      for (let [location, expansions2] of Object.entries(locations)) {
-        const lastTargetLocationSegmentIndex = location.lastIndexOf(this.#locationSegment);
-        let targetLocationSegment = lastTargetLocationSegmentIndex >= 0 ? location.slice(0, lastTargetLocationSegmentIndex) : null;
-        if (targetLocationSegment === null) {
-          continue;
-        }
-        for (let [_, expansion] of Object.entries(expansions2)) {
-          expansionStatesAtIndex[targetLocationSegment.length] ??= { collapsed: 0, expanded: 0, location };
-          if (expansion.expanded) {
-            expansionStatesAtIndex[targetLocationSegment.length].expanded++;
-          } else {
-            expansionStatesAtIndex[targetLocationSegment.length].collapsed++;
-          }
-        }
-      }
-      let expansions = expansionStatesAtIndex.filter((x) => x !== void 0);
-      tabStats[tabId] = {
-        hasExpansion: expansions.some((x) => x),
-        topAllExpanded: expansions[0]?.collapsed === 0,
-        topHasExpansion: !!expansions[0],
-        allExpanded: expansions.every((e) => e.collapsed === 0),
-        topLevelLocation: expansions[0]?.location
-      };
-    }
-    return tabStats;
-  }
-  /**
-   * Initializes to or gets existing Expansion Tracker from Context.
-   * **Important**: Use this only within component initialization.
-   * @param contextKey the context key for getting this tracker
-   * @param initialState denotes whether it should initially be expanded (true) or collapsed (false)
-   * @returns
-   */
-  static getOrInit(contextKey, initialState = true, locationSegment = "", document2 = void 0) {
-    let tracker = getContext(contextKey);
-    if (!tracker) {
-      tracker = new ExpansionTracker(initialState, document2, locationSegment);
-      setContext(contextKey, tracker);
-    }
-    return tracker;
-  }
-}
-var root_1$4n = /* @__PURE__ */ from_html(`<div class="item-table-body"><!></div>`);
-var root$6S = /* @__PURE__ */ from_html(`<section><!> <!></section>`);
-function ItemTable($$anchor, $$props) {
-  push($$props, true);
-  let toggleable = prop($$props, "toggleable", 3, true), expandedOverride = prop($$props, "expandedOverride", 19, () => void 0), rest = /* @__PURE__ */ rest_props($$props, [
-    "$$slots",
-    "$$events",
-    "$$legacy",
-    "key",
-    "toggleable",
-    "expandedOverride",
-    "header",
-    "body"
-  ]);
-  let { class: cssClass, ...attributes } = rest;
-  declareLocation(CONSTANTS.LOCATION_SECTION, $$props.key);
-  const sectionExpansionTracker = ExpansionTracker.getOrInit(CONSTANTS.SVELTE_CONTEXT.SECTION_EXPANSION_TRACKER);
-  const { tabId, location } = sectionExpansionTracker.getContextKeys();
-  if (toggleable()) {
-    sectionExpansionTracker.register($$props.key, tabId, location);
-    setContext(CONSTANTS.SVELTE_CONTEXT.SECTION_EXPANSION_TOGGLE_PROVIDER, () => {
-      return {
-        expanded: get(expanded),
-        toggle: () => sectionExpansionTracker.toggle($$props.key, tabId, location)
-      };
-    });
-  }
-  let expanded = /* @__PURE__ */ user_derived(() => !toggleable() || (expandedOverride() ?? sectionExpansionTracker.isExpanded($$props.key, tabId, location)));
-  var section = root$6S();
-  attribute_effect(section, () => ({
-    class: `item-table ${cssClass ?? "" ?? ""}`,
-    "data-tidy-sheet-part": CONSTANTS.SHEET_PARTS.ITEM_TABLE,
-    "data-tidy-section-key": $$props.key,
-    ...attributes
-  }));
-  var node = child(section);
-  snippet(node, () => $$props.header ?? noop);
-  var node_1 = sibling(node, 2);
-  ExpandableContainer(node_1, {
-    get expanded() {
-      return get(expanded);
-    },
-    children: ($$anchor2, $$slotProps) => {
-      var div = root_1$4n();
-      var node_2 = child(div);
-      snippet(node_2, () => $$props.body ?? noop);
-      reset(div);
-      append($$anchor2, div);
-    },
-    $$slots: { default: true }
-  });
-  reset(section);
-  append($$anchor, section);
-  pop();
-}
-const inputTagNames = /* @__PURE__ */ new Set([
-  "INPUT",
-  "BUTTON",
-  "SELECT",
-  "COLOR",
-  "DATE",
-  "DATETIME-LOCAL",
-  "EMAIL",
-  "FILE",
-  "HIDDEN",
-  "A"
-]);
-const inputTabNamesSelector = Array.from(inputTagNames).map((i) => i.toLowerCase()).join(", ");
-function isUserInteractable(el) {
-  return (
-    // Is it one of the known interactables?
-    inputTagNames.has(el.tagName) || // Is it contained within an interactable?
-    el.closest(inputTabNamesSelector)
-  );
-}
-function getTabIdFromElement(element2) {
-  const tabDataEl = element2?.closest(
-    "[data-tab-contents-for], [data-tab-id]"
-  );
-  return tabDataEl?.getAttribute("data-tab-contents-for") ?? tabDataEl?.getAttribute("data-tab-id") ?? null;
-}
-function getTabIdFromEvent(event2) {
-  return getTabIdFromElement(
-    event2.target
-  );
-}
-var root_1$4m = /* @__PURE__ */ from_html(`<i></i>`);
-var root$6R = /* @__PURE__ */ from_html(`<header><!> <!></header>`);
-function ItemTableHeaderRow($$anchor, $$props) {
-  push($$props, true);
-  let toggleable = getContext(CONSTANTS.SVELTE_CONTEXT.SECTION_EXPANSION_TOGGLE_PROVIDER);
-  function handleHeaderRowClick(ev) {
-    if (!toggleable) {
-      return;
-    }
-    if (ev.target instanceof HTMLElement && isUserInteractable(ev.target) && ev.target.getAttribute(CONSTANTS.SHEET_PART_ATTRIBUTE) !== CONSTANTS.SHEET_PARTS.EXPANSION_TOGGLE) {
-      return;
-    }
-    ev.stopPropagation();
-    toggleable().toggle();
-  }
-  var header = root$6R();
-  let classes;
-  var node = child(header);
-  {
-    var consequent = ($$anchor2) => {
-      var i = root_1$4m();
-      let classes_1;
-      template_effect(
-        ($0) => {
-          classes_1 = set_class(i, 1, "expand-indicator fas fa-angle-right svelte-12qooc7", null, classes_1, $0);
-          set_attribute(i, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.EXPANSION_TOGGLE);
-        },
-        [() => ({ expanded: toggleable().expanded })]
-      );
-      append($$anchor2, i);
-    };
-    if_block(node, ($$render) => {
-      if (!!toggleable) $$render(consequent);
-    });
-  }
-  var node_1 = sibling(node, 2);
-  snippet(node_1, () => $$props.children ?? noop);
-  reset(header);
-  template_effect(() => {
-    classes = set_class(header, 1, "item-table-header-row svelte-12qooc7", null, classes, { toggleable: !!toggleable });
-    set_attribute(header, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.ITEM_TABLE_HEADER_ROW);
-  });
-  delegated("click", header, handleHeaderRowClick);
-  append($$anchor, header);
-  pop();
-}
-delegate(["click"]);
-function isAntimagicItem(item) {
-  if (!item) return false;
-  const { system, type: type2 } = item;
-  return type2 === "spell" || type2 === "consumable" && system.type?.value === "scroll" || !!system.properties?.has?.("mgc") || !!system.activities?.some?.((activity) => activity.visibility?.requireMagic);
-}
-class ItemSummaryRuntime {
-  static _itemSummaryCommands = [
-    {
-      execute: (params) => params.item.displayCard(),
-      label: "DND5E.DisplayCard",
-      iconClass: "fa-solid fa-message-arrow-up-right"
-    },
-    {
-      execute: (params) => params.item.sheet?.render({
-        force: true,
-        mode: CONSTANTS.SHEET_MODE_PLAY
-      }),
-      label: "TIDY5E.ContextMenuActionView",
-      iconClass: "fa-solid fa-eye"
-    }
-  ];
-  static registerItemSummaryCommands(commands) {
-    ItemSummaryRuntime._itemSummaryCommands.push(...commands);
-  }
-  static getItemSummaryCommands(item) {
-    return [...ItemSummaryRuntime._itemSummaryCommands].filter(
-      (c) => item && (c.enabled?.({ item }) ?? true)
-    );
-  }
-}
-var root_1$4l = /* @__PURE__ */ from_html(`<i></i>`);
-var root$6Q = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless"><!> </button>`);
-function ItemSummaryCommandButton($$anchor, $$props) {
-  push($$props, true);
-  var button = root$6Q();
-  var node = child(button);
-  {
-    var consequent = ($$anchor2) => {
-      var i = root_1$4l();
-      template_effect(() => set_class(i, 1, clsx($$props.command.iconClass)));
-      append($$anchor2, i);
-    };
-    if_block(node, ($$render) => {
-      if ($$props.command.iconClass) $$render(consequent);
-    });
-  }
-  var text2 = sibling(node);
-  reset(button);
-  template_effect(
-    ($0, $1) => {
-      set_attribute(button, "title", $0);
-      set_attribute(button, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
-      set_text(text2, ` ${$1 ?? ""}`);
-    },
-    [
-      () => FoundryAdapter.localize($$props.command.tooltip ?? ""),
-      () => FoundryAdapter.localize($$props.command.label ?? "")
-    ]
-  );
-  delegated("click", button, (event2) => $$props.command.execute?.({ event: event2, item: $$props.item }));
-  append($$anchor, button);
-  pop();
-}
-delegate(["click"]);
-function ItemSummaryCommandButtonList($$anchor, $$props) {
-  push($$props, true);
-  let itemSummaryCommands = /* @__PURE__ */ user_derived(() => ItemSummaryRuntime.getItemSummaryCommands($$props.item));
-  var fragment = comment();
-  var node = first_child(fragment);
-  each$1(node, 17, () => get(itemSummaryCommands), index$1, ($$anchor2, command) => {
-    ItemSummaryCommandButton($$anchor2, {
-      get item() {
-        return $$props.item;
-      },
-      get command() {
-        return get(command);
-      }
-    });
-  });
-  append($$anchor, fragment);
-  pop();
-}
-var root$6P = /* @__PURE__ */ from_html(`<div aria-hidden="true" role="presentation"></div>`);
-function HorizontalLineSeparator($$anchor, $$props) {
-  push($$props, true);
-  let borderColor = prop($$props, "borderColor", 3, "faint");
-  var div = root$6P();
-  template_effect(() => set_class(div, 1, `horizontal-line-separator ${borderColor() ?? ""} ${$$props.class ?? "" ?? ""}`, "svelte-vgdas"));
-  append($$anchor, div);
-  pop();
-}
-class Enrichers {
-  static reference(uuid, text2) {
-    return `@UUID[${uuid}]{${text2}}`;
-  }
-}
-function isCatHiddenActivity(activity) {
-  return Boolean(activity?.flags?.cat?.hidden && game.modules.get("cat")?.active);
-}
-function hideCatActivityOnActor(activity) {
-  return isCatHiddenActivity(activity) && game.settings.get("cat", "hideActivitiesOnActorSheet");
-}
-function updateCatKitStatus(document2, element2) {
-  if (!game.modules.get("cat")?.active || !element2?.classList.contains("classic")) return;
-  const item = document2.documentName === "Item";
-  if (!item && !(document2.documentName === "Actor" && document2.type === "character")) return;
-  const button = element2.querySelector(item ? ".window-header .cat-medkit-item" : ".window-header .cat-medkit-actor");
-  const cat = globalThis.cat;
-  const codes = cat?.lib?.constants?.automationStatus;
-  const colors = cat?.lib?.constants?.MEDKIT_STATUSES;
-  if (!button || !codes || !colors || !cat.utils?.automationUtils?.getAutomationStatus) return;
-  const code = cat.utils.automationUtils.getAutomationStatus(document2);
-  let status;
-  switch (code) {
-    case codes.UNAVAILABLE:
-      if (!item || (cat.utils.documentUtils.getSource(document2) ?? "none") !== "none") status = colors.UNKNOWN;
-      break;
-    case codes.AVAILABLE:
-      status = colors.AVAILABLE;
-      break;
-    case codes.OUTDATED:
-      status = colors.OUTDATED;
-      break;
-    case codes.UP_TO_DATE:
-      status = colors.UP_TO_DATE;
-      break;
-    case codes.CONFIGURABLE:
-    case codes.GENERIC:
-      status = colors.CONFIGURABLE;
-      break;
-  }
-  if (status) button.dataset.medkitStatus = status;
-  else delete button.dataset.medkitStatus;
-}
-var root_1$4k = /* @__PURE__ */ from_html(`<i class="fa-solid fa-shield-cat cat-activity-badge svelte-stzz25" role="img" data-tooltip="CAT.MEDKIT.Activity.Hidden.Badge"></i>`);
-function CatHiddenActivityBadge($$anchor, $$props) {
-  push($$props, true);
-  var fragment = comment();
-  var node = first_child(fragment);
-  {
-    var consequent = ($$anchor2) => {
-      var i = root_1$4k();
-      set_attribute(i, "aria-label", game.i18n.localize("CAT.MEDKIT.Activity.Hidden.Badge"));
-      append($$anchor2, i);
-    };
-    var d = /* @__PURE__ */ user_derived(() => game.user.isGM && isCatHiddenActivity($$props.activity));
-    if_block(node, ($$render) => {
-      if (get(d)) $$render(consequent);
-    });
-  }
-  append($$anchor, fragment);
-  pop();
-}
-var root_1$4j = /* @__PURE__ */ from_html(`<div class="item-table-body"><!></div>`);
-var root$6O = /* @__PURE__ */ from_html(`<section><!> <!></section>`);
-function TidyTable$1($$anchor, $$props) {
-  push($$props, true);
-  let toggleable = prop($$props, "toggleable", 3, true), gridTemplateColumns = prop($$props, "gridTemplateColumns", 19, () => []), expandedOverride = prop($$props, "expandedOverride", 19, () => void 0), rest = /* @__PURE__ */ rest_props($$props, [
-    "$$slots",
-    "$$events",
-    "$$legacy",
-    "key",
-    "toggleable",
-    "gridTemplateColumns",
-    "expandedOverride",
-    "header",
-    "body"
-  ]);
-  let templateColumnsValue = /* @__PURE__ */ user_derived(() => gridTemplateColumns().map((c) => `/* ${c.name} */ ${c.width}`).join(" "));
-  let { class: cssClass, ...attributes } = rest;
-  declareLocation(CONSTANTS.LOCATION_SECTION, $$props.key);
-  const sectionExpansionTracker = ExpansionTracker.getOrInit(CONSTANTS.SVELTE_CONTEXT.SECTION_EXPANSION_TRACKER);
-  const { tabId, location } = sectionExpansionTracker.getContextKeys();
-  if (toggleable()) {
-    sectionExpansionTracker.register($$props.key, tabId, location);
-    setContext(CONSTANTS.SVELTE_CONTEXT.SECTION_EXPANSION_TOGGLE_PROVIDER, () => {
-      return {
-        expanded: get(expanded),
-        toggle: () => sectionExpansionTracker.toggle($$props.key, tabId, location)
-      };
-    });
-  }
-  let expanded = /* @__PURE__ */ user_derived(() => !toggleable() || (expandedOverride() ?? sectionExpansionTracker.isExpanded($$props.key, tabId, location)));
-  var section = root$6O();
-  attribute_effect(section, () => ({
-    class: `tidy-table ${cssClass ?? "" ?? ""}`,
-    "data-tidy-sheet-part": CONSTANTS.SHEET_PARTS.ITEM_TABLE,
-    "data-tidy-section-key": $$props.key,
-    ...attributes,
-    style: `--grid-template-columns: ${get(templateColumnsValue) ?? ""}`
-  }));
-  var node = child(section);
-  snippet(node, () => $$props.header ?? noop);
-  var node_1 = sibling(node, 2);
-  ExpandableContainer(node_1, {
-    get expanded() {
-      return get(expanded);
-    },
-    children: ($$anchor2, $$slotProps) => {
-      var div = root_1$4j();
-      var node_2 = child(div);
-      snippet(node_2, () => $$props.body ?? noop);
-      reset(div);
-      append($$anchor2, div);
-    },
-    $$slots: { default: true }
-  });
-  reset(section);
-  append($$anchor, section);
-  pop();
-}
-var root$6N = /* @__PURE__ */ from_html(`<div><div><!></div> <!></div>`);
-function TidyTableRow$1($$anchor, $$props) {
-  push($$props, true);
-  let hidden = prop($$props, "hidden", 3, false), rowContainerClass = prop($$props, "rowContainerClass", 3, ""), rowClass = prop($$props, "rowClass", 3, ""), rowContainerAttributes = prop($$props, "rowContainerAttributes", 19, () => ({})), rowAttributes = prop($$props, "rowAttributes", 19, () => ({}));
-  var div = root$6N();
-  attribute_effect(div, () => ({
-    class: `tidy-table-row-container ${rowContainerClass() ?? "" ?? ""}`,
-    "aria-hidden": hidden(),
-    ...rowContainerAttributes(),
-    [CLASS]: { hidden: hidden() }
-  }));
-  var div_1 = child(div);
-  attribute_effect(div_1, () => ({
-    class: `tidy-table-row ${rowClass() ?? "" ?? ""}`,
-    "data-tidy-table-row": true,
-    "data-tidy-sheet-part": CONSTANTS.SHEET_PARTS.TABLE_ROW,
-    ...rowAttributes(),
-    onmousedown: $$props.onmousedown,
-    onmouseenter: $$props.onmouseenter,
-    onmouseleave: $$props.onmouseleave,
-    ondragstart: $$props.ondragstart
-  }));
-  var node = child(div_1);
-  snippet(node, () => $$props.children ?? noop);
-  reset(div_1);
-  var node_1 = sibling(div_1, 2);
-  snippet(node_1, () => $$props.afterRow ?? noop);
-  reset(div);
-  append($$anchor, div);
-  pop();
-}
-var root$6M = /* @__PURE__ */ from_html(`<div><!></div>`);
-function TidyTableCell$1($$anchor, $$props) {
-  push($$props, true);
-  let primary = prop($$props, "primary", 3, false), title = prop($$props, "title", 19, () => void 0), baseWidth = prop($$props, "baseWidth", 3, null);
-  let isHovering = /* @__PURE__ */ state(false);
-  function mouseEnter(ev) {
-    set(isHovering, true);
-  }
-  function mouseLeave(ev) {
-    set(isHovering, false);
-  }
-  var div = root$6M();
-  attribute_effect(div, () => ({
-    class: `tidy-table-cell ${$$props.class ?? "" ?? ""}`,
-    title: title(),
-    "data-tidy-sheet-part": CONSTANTS.SHEET_PARTS.TABLE_CELL,
-    onmouseenter: mouseEnter,
-    onmouseleave: mouseLeave,
-    ...$$props.attributes,
-    [CLASS]: { primary: primary() },
-    [STYLE]: { "flex-basis": baseWidth() }
-  }));
-  var node = child(div);
-  snippet(node, () => $$props.children ?? noop, () => ({ isHovering: get(isHovering) }));
-  reset(div);
-  append($$anchor, div);
-  pop();
-}
-var root_1$4i = /* @__PURE__ */ from_html(`<dnd5e-icon></dnd5e-icon>`, 2);
-function Dnd5eIcon($$anchor, $$props) {
-  let props = /* @__PURE__ */ rest_props($$props, ["$$slots", "$$events", "$$legacy", "src"]);
-  var fragment = comment();
-  var node = first_child(fragment);
-  key(node, () => $$props.src, ($$anchor2) => {
-    var dnd5e_icon = root_1$4i();
-    attribute_effect(dnd5e_icon, () => ({ src: $$props.src, ...props }));
-    append($$anchor2, dnd5e_icon);
-  });
-  append($$anchor, fragment);
-}
-const selectOnFocus = (element2) => {
-  const controller = new AbortController();
-  element2.addEventListener(
-    "focus",
-    (ev) => {
-      if (ev.currentTarget instanceof HTMLInputElement) {
-        ev.currentTarget.select();
-      }
-    },
-    { signal: controller.signal }
-  );
-  return () => {
-    controller.abort();
-  };
-};
-const InputAttachments = { selectOnFocus };
-var root$6L = /* @__PURE__ */ from_html(`<div class="activity-uses svelte-seiqg2"><input class="uses-value svelte-seiqg2" type="text" data-tidy-field="uses.value"/> / <input class="uses-max svelte-seiqg2" type="text" data-tidy-field="uses.max"/></div>`);
-function ActivityUses($$anchor, $$props) {
-  push($$props, true);
-  function onUsesMaxChanged(event2, activity2) {
-    let uses = parseInt(event2.currentTarget.value ?? activity2.uses.max ?? 0);
-    if (isNaN(uses)) {
-      uses = 0;
-    }
-    return activity2.update({ "uses.max": uses });
-  }
-  var div = root$6L();
-  var input2 = child(div);
-  remove_input_defaults(input2);
-  attach(input2, () => InputAttachments.selectOnFocus);
-  var input_1 = sibling(input2, 2);
-  remove_input_defaults(input_1);
-  attach(input_1, () => InputAttachments.selectOnFocus);
-  reset(div);
-  template_effect(() => {
-    set_value(input2, $$props.activity.uses.value);
-    input2.disabled = !$$props.activity.item.isOwner;
-    set_value(input_1, $$props.activity.uses.max);
-    input_1.disabled = !$$props.activity.item.isOwner;
-  });
-  delegated("change", input2, (event2) => {
-    event2.preventDefault();
-    event2.stopPropagation();
-    FoundryAdapter.handleActivityUsesChanged(event2, $$props.activity);
-  });
-  delegated("change", input_1, (event2) => {
-    event2.preventDefault();
-    event2.stopPropagation();
-    onUsesMaxChanged(event2, $$props.activity);
-  });
-  append($$anchor, div);
-  pop();
-}
-delegate(["change"]);
-var root$6K = /* @__PURE__ */ from_html(`<img/>`);
-function ItemImage($$anchor, $$props) {
-  let alt = prop($$props, "alt", 3, "");
-  var img = root$6K();
-  template_effect(() => {
-    set_class(img, 1, `item-image ${$$props.classes ?? ""}`, "svelte-114c4ph");
-    set_attribute(img, "src", $$props.src);
-    set_attribute(img, "alt", alt());
-  });
-  append($$anchor, img);
-}
-class Activities {
-  /**
-   * Whether an activity belongs in a list at all (ported from tidy5e-sheet 14).
-   *
-   * dnd5e 6.0 separates display (`isHidden`: rider, hidden item, visibility rules for
-   * attunement / magic / identification / level) from usability (`canUse`, which is
-   * `item.canUse && !isHidden`). Filtering on `canUse` therefore also dropped activities
-   * the system itself still shows — a facility order already in progress or disabled by
-   * an attack, anything on an actor inside a compendium. Pre-6.0 activities have no
-   * `isHidden`, so they keep the old `canUse` test.
-   */
-  static isActivityVisible(activity) {
-    return "isHidden" in activity ? !activity.isHidden : activity.canUse;
-  }
-  static isConfigurable(activity) {
-    return activity.canConfigure;
-  }
-  /** Classic rows and extensions can read or replace the list for this render. */
-  static prepareItemContext(context, item) {
-    const activities = item.system.activities;
-    if (Hooks.events["tidy5e-sheet.getActivitiesForPlay"]?.length) {
-      context.activities = Activities.getVisibleActivities(item, activities)?.map(Activities.getActivityItemContext);
-      return;
-    }
-    let cached;
-    Object.defineProperty(context, "activities", {
-      configurable: true,
-      enumerable: true,
-      get() {
-        return cached ??= Activities.getVisibleActivities(item, activities, true).map(Activities.getActivityItemContext);
-      },
-      set(value) {
-        Object.defineProperty(this, "activities", {
-          configurable: true,
-          enumerable: true,
-          writable: true,
-          value
-        });
-      }
-    });
-  }
-  static getVisibleActivities(item, activities, skipPlayHook = false) {
-    const visibleActivities = {
-      activities: activities?.filter(
-        (a) => !item.getFlag("dnd5e", "riders.activity")?.includes(a.id) && Activities.isActivityVisible(a)
-      ) ?? []
-    };
-    if (!skipPlayHook) {
-      TidyHooks.tidy5eSheetsGetActivitiesForPlay(item, visibleActivities);
-    }
-    return visibleActivities.activities;
-  }
-  static activationMap = {
-    action: "DND5E.ActionAbbr",
-    bonus: "DND5E.BonusActionAbbr",
-    reaction: "DND5E.ReactionAbbr",
-    minute: "DND5E.TimeMinuteAbbr",
-    hour: "DND5E.TimeHourAbbr",
-    day: "DND5E.TimeDayAbbr"
-  };
-  static getActivityItemContext(activity) {
-    const toHit = parseInt(activity.labels.modifier);
-    const activationAbbr = Activities.activationMap[activity.activation?.type || ""];
-    const hasRecharge = activity.uses?.max && activity.uses.recovery?.[0]?.period === "recharge";
-    const isOnCooldown = hasRecharge && activity.uses.value < 1;
-    return {
-      id: activity.id,
-      activity,
-      hasRecharge,
-      hasLimitedUses: !!activity.uses?.max,
-      isOnCooldown,
-      activation: activationAbbr ? `${activity.activation.value ?? ""}${game.i18n.localize(
-        resolveLocalizationKey(activationAbbr)
-      )}` : localizedActivationTypeLabel(
-        activity.activation?.type,
-        typeof activity.activation?.value === "number" ? activity.activation.value : void 0
-      ) ?? activity.labels.activation,
-      save: activity.save ? {
-        ability: activity.save.ability?.size ? activity.save.ability.size === 1 ? CONFIG.DND5E.abilities[activity.save.ability.first()]?.abbreviation : game.i18n.localize("DND5E.AbbreviationDC") : null
-      } : null,
-      toHit: isNaN(toHit) ? null : toHit
-    };
-  }
-  static getLinkedUses(item) {
-    const linkedActivity = item.system.linkedActivity;
-    if (linkedActivity) {
-      return linkedActivity.consumption?.targets.find(
-        (t) => t.type === "activityUses"
-      ) ? {
-        ...linkedActivity.uses,
-        valueProp: "uses.value",
-        spentProp: "uses.spent",
-        maxProp: "uses.max",
-        doc: linkedActivity
-      } : linkedActivity.consumption?.targets.find(
-        (t) => t.type === "itemUses"
-      ) ? {
-        ...linkedActivity.item.system.uses,
-        valueProp: "system.uses.value",
-        spentProp: "system.uses.spent",
-        maxProp: "system.uses.max",
-        doc: linkedActivity.item
-      } : void 0;
-    }
-  }
-}
-var root$6J = /* @__PURE__ */ from_html(`<a tabindex="0"><i class="fas fa-dice-six"></i> <!></a>`);
-function RechargeControl($$anchor, $$props) {
-  push($$props, true);
-  const localize = FoundryAdapter.localize;
-  let rechargeLabel = /* @__PURE__ */ user_derived(() => localize("TIDY5E.RollRecharge.Hint", { rechargeLabel: $$props.document.labels?.recharge ?? "" }));
-  let context = /* @__PURE__ */ user_derived(getSheetContext);
-  let recovery = /* @__PURE__ */ user_derived(() => $$props.uses?.recovery[0]);
-  let disabled = /* @__PURE__ */ user_derived(() => !get(context).owner);
-  function onRechargeClicked(ev) {
-    ev.shiftKey ? $$props.document.update({ [$$props.field]: 0 }) : $$props.uses.rollRecharge({ apply: true, event: ev });
-  }
-  var a = root$6J();
-  let classes;
-  var text$1 = sibling(child(a));
-  var node = sibling(text$1);
-  {
-    var consequent = ($$anchor2) => {
-      var text_1 = text("+");
-      append($$anchor2, text_1);
-    };
-    if_block(node, ($$render) => {
-      if (get(recovery)?.value !== 6) $$render(consequent);
-    });
-  }
-  reset(a);
-  template_effect(() => {
-    classes = set_class(a, 1, "item-list-button", null, classes, { disabled: get(disabled) });
-    set_attribute(a, "title", get(rechargeLabel));
-    set_text(text$1, ` ${get(recovery)?.formula ?? ""}`);
-  });
-  delegated("click", a, (ev) => !get(disabled) && onRechargeClicked(ev));
-  append($$anchor, a);
-  pop();
-}
-delegate(["click"]);
-var root_4$1Z = /* @__PURE__ */ from_html(`<span class="inline-activity-arrow"><i class="fa-solid fa-turn-up fa-fw"></i></span> <a class="inline-activity-roll-button highlight-on-hover"><!> <!> </a>`, 1);
-var root_11$F = /* @__PURE__ */ from_html(`<span> </span>`);
-var root_10$J = /* @__PURE__ */ from_html(`<!> <i class="fas fa-bolt"></i>`, 1);
-var root_13$r = /* @__PURE__ */ from_html(`<span class="text-body-tertiary">&mdash;</span>`);
-var root_3$2n = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
-var root$6I = /* @__PURE__ */ from_html(`<div class="inline-activities-container"><!></div>`);
-function InlineActivitiesList($$anchor, $$props) {
-  push($$props, true);
-  let item = prop($$props, "item", 3, null), activities = prop($$props, "activities", 19, () => []);
-  getContext(CONSTANTS.SVELTE_CONTEXT.TAB_ID);
-  const gridTemplateColumns = [
-    { name: "Name", width: "1fr" },
-    { name: "Uses", width: "2.5rem" },
-    { name: "Usage", width: "5rem" }
-  ];
-  function rollActivity(activity, event2) {
-    activity.use({ event: event2 });
-  }
-  function getActivityUsageLabel(activity) {
-    return localizedActivationTypeLabel(activity.activation?.type, typeof activity.activation?.value === "number" ? activity.activation.value : void 0) ?? CONFIG.DND5E.activityActivationTypes[activity.activation?.type]?.label ?? activity.activation?.type ?? "";
-  }
-  const localize = FoundryAdapter.localize;
-  var div = root$6I();
-  var node = child(div);
-  {
-    const body = ($$anchor2) => {
-      var fragment = comment();
-      var node_1 = first_child(fragment);
-      each$1(node_1, 17, activities, (ctx) => ctx.activity.id, ($$anchor3, ctx) => {
-        const configurable = /* @__PURE__ */ user_derived(() => Activities.isConfigurable(get(ctx).activity));
-        {
-          let $0 = /* @__PURE__ */ user_derived(() => ({
-            "data-activity-id": get(ctx).activity.id,
-            "data-configurable": get(configurable),
-            "data-info-card": "activity",
-            "data-info-card-entity-uuid": get(ctx).activity.uuid,
-            "data-context-menu": CONSTANTS.CONTEXT_MENU_TYPE_ACTIVITIES
-          }));
-          TidyTableRow$1($$anchor3, {
-            get rowAttributes() {
-              return get($0);
-            },
-            rowClass: "activity",
-            onmousedown: (event2) => FoundryAdapter.editOnMiddleClick(event2, get(ctx).activity),
-            children: ($$anchor4, $$slotProps) => {
-              var fragment_2 = root_3$2n();
-              var node_2 = first_child(fragment_2);
-              TidyTableCell$1(node_2, {
-                primary: true,
-                children: ($$anchor5, $$slotProps2) => {
-                  var fragment_3 = root_4$1Z();
-                  var a = sibling(first_child(fragment_3), 2);
-                  var node_3 = child(a);
-                  {
-                    var consequent = ($$anchor6) => {
-                      Dnd5eIcon($$anchor6, {
-                        get src() {
-                          return get(ctx).activity.img;
-                        }
-                      });
-                    };
-                    var d = /* @__PURE__ */ user_derived(() => get(ctx).activity.img?.endsWith(".svg"));
-                    var alternate = ($$anchor6) => {
-                      ItemImage($$anchor6, {
-                        classes: "always-visible",
-                        get src() {
-                          return get(ctx).activity.img;
-                        },
-                        get alt() {
-                          return get(ctx).activity.name;
-                        }
-                      });
-                    };
-                    if_block(node_3, ($$render) => {
-                      if (get(d)) $$render(consequent);
-                      else $$render(alternate, -1);
-                    });
-                  }
-                  var node_4 = sibling(node_3, 2);
-                  CatHiddenActivityBadge(node_4, {
-                    get activity() {
-                      return get(ctx).activity;
-                    }
-                  });
-                  var text2 = sibling(node_4);
-                  reset(a);
-                  template_effect(() => {
-                    set_attribute(a, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
-                    set_text(text2, ` ${get(ctx).activity.name ?? ""}`);
-                  });
-                  delegated("click", a, (ev) => item().isOwner && rollActivity(get(ctx).activity, ev));
-                  append($$anchor5, fragment_3);
-                },
-                $$slots: { default: true }
-              });
-              var node_5 = sibling(node_2, 2);
-              TidyTableCell$1(node_5, {
-                children: ($$anchor5, $$slotProps2) => {
-                  var fragment_6 = comment();
-                  var node_6 = first_child(fragment_6);
-                  {
-                    var consequent_5 = ($$anchor6) => {
-                      var fragment_7 = comment();
-                      var node_7 = first_child(fragment_7);
-                      {
-                        var consequent_1 = ($$anchor7) => {
-                          RechargeControl($$anchor7, {
-                            get document() {
-                              return get(ctx).activity;
-                            },
-                            field: "uses.spent",
-                            get uses() {
-                              return get(ctx).activity.uses;
-                            }
-                          });
-                        };
-                        var consequent_3 = ($$anchor7) => {
-                          const remaining = /* @__PURE__ */ user_derived(() => get(ctx).activity.uses.max - get(ctx).activity.uses.spent);
-                          var fragment_9 = root_10$J();
-                          var node_8 = first_child(fragment_9);
-                          {
-                            var consequent_2 = ($$anchor8) => {
-                              var span = root_11$F();
-                              var text_1 = child(span, true);
-                              reset(span);
-                              template_effect(() => set_text(text_1, get(remaining)));
-                              append($$anchor8, span);
-                            };
-                            if_block(node_8, ($$render) => {
-                              if (get(remaining) > 1) $$render(consequent_2);
-                            });
-                          }
-                          var i = sibling(node_8, 2);
-                          template_effect(($02) => set_attribute(i, "title", $02), [() => localize("DND5E.Charged")]);
-                          append($$anchor7, fragment_9);
-                        };
-                        var consequent_4 = ($$anchor7) => {
-                          ActivityUses($$anchor7, {
-                            get activity() {
-                              return get(ctx).activity;
-                            }
-                          });
-                        };
-                        var alternate_1 = ($$anchor7) => {
-                          var span_1 = root_13$r();
-                          append($$anchor7, span_1);
-                        };
-                        if_block(node_7, ($$render) => {
-                          if (get(ctx).isOnCooldown) $$render(consequent_1);
-                          else if (get(ctx).hasRecharge) $$render(consequent_3, 1);
-                          else if (!!get(ctx).activity.uses?.max) $$render(consequent_4, 2);
-                          else $$render(alternate_1, -1);
-                        });
-                      }
-                      append($$anchor6, fragment_7);
-                    };
-                    if_block(node_6, ($$render) => {
-                      if (get(configurable)) $$render(consequent_5);
-                    });
-                  }
-                  append($$anchor5, fragment_6);
-                },
-                $$slots: { default: true }
-              });
-              var node_9 = sibling(node_5, 2);
-              TidyTableCell$1(node_9, {
-                children: ($$anchor5, $$slotProps2) => {
-                  next();
-                  var text_2 = text();
-                  template_effect(($02) => set_text(text_2, $02), [() => getActivityUsageLabel(get(ctx).activity)]);
-                  append($$anchor5, text_2);
-                },
-                $$slots: { default: true }
-              });
-              append($$anchor4, fragment_2);
-            },
-            $$slots: { default: true }
-          });
-        }
-      });
-      append($$anchor2, fragment);
-    };
-    TidyTable$1(node, {
-      get key() {
-        return `activities-${item().name ?? ""}`;
-      },
-      toggleable: false,
-      get gridTemplateColumns() {
-        return gridTemplateColumns;
-      },
-      body,
-      $$slots: { body: true }
-    });
-  }
-  reset(div);
-  template_effect(() => set_attribute(div, "data-item-id", item().id));
-  append($$anchor, div);
-  pop();
-}
-delegate(["click"]);
-let ItemProperties$2 = class ItemProperties {
-  static getAdditionalItemProperties(item) {
-    switch (item.type) {
-      case "spell":
-        return getSpellItemProperties(item);
-    }
-    return [];
-  }
-};
-function getSpellItemProperties(item) {
-  let entries = [];
-  let labels = item.labels;
-  entries.push({
-    label: FoundryAdapter.localize("DND5E.SpellCastTime"),
-    value: localizedActivationLabel(item)
-  });
-  entries.push({
-    label: FoundryAdapter.localize("DND5E.Range"),
-    value: labels.range
-  });
-  if (labels.target) {
-    entries.push({
-      label: FoundryAdapter.localize("DND5E.Target"),
-      value: labels.target
-    });
-  }
-  entries.push({
-    label: FoundryAdapter.localize("DND5E.Duration"),
-    value: labels.concentrationDuration
-  });
-  return entries;
-}
-var root_1$4h = /* @__PURE__ */ from_html(`<span class="value"> </span>`);
-var root_3$2m = /* @__PURE__ */ from_html(`<span class="label"> </span>`);
-var root_4$1Y = /* @__PURE__ */ from_html(`<span class="parenthetical"> </span>`);
-var root_2$3x = /* @__PURE__ */ from_html(`<!> <span class="value"> </span> <!>`, 1);
-var root$6H = /* @__PURE__ */ from_html(`<span><!></span>`);
-function PropertyTag($$anchor, $$props) {
-  push($$props, true);
-  let cssClass = prop($$props, "class", 3, "tag");
-  var span = root$6H();
-  var node = child(span);
-  {
-    var consequent = ($$anchor2) => {
-      var span_1 = root_1$4h();
-      var text2 = child(span_1, true);
-      reset(span_1);
-      template_effect(() => set_text(text2, $$props.prop));
-      append($$anchor2, span_1);
-    };
-    var alternate = ($$anchor2) => {
-      var fragment = root_2$3x();
-      var node_1 = first_child(fragment);
-      {
-        var consequent_1 = ($$anchor3) => {
-          var span_2 = root_3$2m();
-          var text_1 = child(span_2, true);
-          reset(span_2);
-          template_effect(() => set_text(text_1, $$props.prop.label));
-          append($$anchor3, span_2);
-        };
-        if_block(node_1, ($$render) => {
-          if ($$props.showLabel && $$props.prop.label) $$render(consequent_1);
-        });
-      }
-      var span_3 = sibling(node_1, 2);
-      var text_2 = child(span_3, true);
-      reset(span_3);
-      var node_2 = sibling(span_3, 2);
-      {
-        var consequent_2 = ($$anchor3) => {
-          var span_4 = root_4$1Y();
-          var text_3 = child(span_4);
-          reset(span_4);
-          template_effect(() => set_text(text_3, `(${$$props.prop.parenthetical ?? ""})`));
-          append($$anchor3, span_4);
-        };
-        if_block(node_2, ($$render) => {
-          if ($$props.showParenthetical && $$props.prop.parenthetical) $$render(consequent_2);
-        });
-      }
-      template_effect(() => set_text(text_2, $$props.prop.value));
-      append($$anchor2, fragment);
-    };
-    if_block(node, ($$render) => {
-      if (typeof $$props.prop === "string") $$render(consequent);
-      else $$render(alternate, -1);
-    });
-  }
-  reset(span);
-  template_effect(() => set_class(span, 1, clsx(cssClass())));
-  append($$anchor, span);
-  pop();
-}
-var root$6G = /* @__PURE__ */ from_html(`<label><svg class="checked-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"></path></svg> <svg class="unchecked-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"></path></svg> <svg class="thumb" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512z"></path></svg> <input/></label>`);
-function FieldToggle($$anchor, $$props) {
-  let checked = prop($$props, "checked", 3, false), onchange = prop($$props, "onchange", 19, () => void 0), disabled = prop($$props, "disabled", 3, false), rest = /* @__PURE__ */ rest_props($$props, [
-    "$$slots",
-    "$$events",
-    "$$legacy",
-    "checked",
-    "onchange",
-    "disabled"
-  ]);
-  var label = root$6G();
-  let classes;
-  var input2 = sibling(child(label), 6);
-  attribute_effect(
-    input2,
-    () => ({
-      type: "checkbox",
-      onchange: onchange(),
-      checked: checked(),
-      disabled: disabled(),
-      class: "toggle hidden",
-      ...rest
-    }),
-    void 0,
-    void 0,
-    void 0,
-    void 0,
-    true
-  );
-  reset(label);
-  template_effect(() => classes = set_class(label, 1, "field-toggle", null, classes, { disabled: disabled() }));
-  append($$anchor, label);
-}
-var root_2$3w = /* @__PURE__ */ from_html(`<i class="fas fa-bolt effect-pill-image svelte-r9as1n"></i>`);
-var root_3$2l = /* @__PURE__ */ from_html(`<img class="effect-pill-image svelte-r9as1n"/>`);
-var root_1$4g = /* @__PURE__ */ from_html(`<!> <span class="truncate"> </span> <span class="effect-pill-category svelte-r9as1n"> </span>`, 1);
-var root_4$1X = /* @__PURE__ */ from_html(`<span class="tag effect-pill disabled svelte-r9as1n"><!></span>`);
-var root_5$1v = /* @__PURE__ */ from_html(`<label class="tag effect-pill effect-pill-switch interactive svelte-r9as1n"><span class="effect-pill-contents svelte-r9as1n"><!></span> <!></label>`);
-function EffectPillSwitch($$anchor, $$props) {
-  push($$props, true);
-  const contents = ($$anchor2) => {
-    var fragment = root_1$4g();
-    var node = first_child(fragment);
-    {
-      var consequent = ($$anchor3) => {
-        var i = root_2$3w();
-        append($$anchor3, i);
-      };
-      var alternate = ($$anchor3) => {
-        var img_1 = root_3$2l();
-        template_effect(() => {
-          set_attribute(img_1, "src", get(img));
-          set_attribute(img_1, "alt", $$props.effect.name ?? "");
-        });
-        event("error", img_1, () => set(failedImg, get(img), true));
-        replay_events(img_1);
-        append($$anchor3, img_1);
-      };
-      if_block(node, ($$render) => {
-        if (get(showFallbackIcon)) $$render(consequent);
-        else $$render(alternate, -1);
-      });
-    }
-    var span = sibling(node, 2);
-    var text2 = child(span, true);
-    reset(span);
-    var span_1 = sibling(span, 2);
-    var text_1 = child(span_1);
-    reset(span_1);
-    template_effect(
-      ($0) => {
-        set_text(text2, $$props.effect.name);
-        set_text(text_1, `(${$0 ?? ""})`);
-      },
-      [() => localize($$props.categoryLabel)]
-    );
-    append($$anchor2, fragment);
-  };
-  let disabled = prop($$props, "disabled", 3, false), notes = prop($$props, "notes", 19, () => []);
-  const localize = FoundryAdapter.localize;
-  let toggleTitle = /* @__PURE__ */ user_derived(() => localize($$props.enabled ? "DND5E.EFFECT.Action.DisableEffect" : "DND5E.EFFECT.Action.EnableEffect"));
-  let tooltip = /* @__PURE__ */ user_derived(() => [...notes(), ...disabled() ? [] : [get(toggleTitle)]].join("<br>"));
-  let img = /* @__PURE__ */ user_derived(() => $$props.effect.img || $$props.effect.icon);
-  let failedImg = /* @__PURE__ */ state(void 0);
-  let showFallbackIcon = /* @__PURE__ */ user_derived(() => !get(img) || get(failedImg) === get(img));
-  var fragment_1 = comment();
-  var node_1 = first_child(fragment_1);
-  {
-    var consequent_1 = ($$anchor2) => {
-      var span_2 = root_4$1X();
-      var node_2 = child(span_2);
-      contents(node_2);
-      reset(span_2);
-      template_effect(() => set_attribute(span_2, "data-tooltip-html", get(tooltip)));
-      append($$anchor2, span_2);
-    };
-    var alternate_1 = ($$anchor2) => {
-      var label = root_5$1v();
-      var span_3 = child(label);
-      var node_3 = child(span_3);
-      contents(node_3);
-      reset(span_3);
-      var node_4 = sibling(span_3, 2);
-      FieldToggle(node_4, {
-        get checked() {
-          return $$props.enabled;
-        },
-        onchange: (ev) => $$props.effect.update({ disabled: !ev.currentTarget.checked })
-      });
-      reset(label);
-      template_effect(() => set_attribute(label, "data-tooltip-html", get(tooltip)));
-      append($$anchor2, label);
-    };
-    if_block(node_1, ($$render) => {
-      if (disabled()) $$render(consequent_1);
-      else $$render(alternate_1, -1);
-    });
-  }
-  append($$anchor, fragment_1);
-  pop();
-}
-var root_1$4f = /* @__PURE__ */ from_html(`<div class="inline-effects-list inline-wrapped-elements"></div>`);
-function InlineEffectsList($$anchor, $$props) {
-  push($$props, true);
-  let item = prop($$props, "item", 3, null);
-  const localize = FoundryAdapter.localize;
-  const readonly = getContext(CONSTANTS.SVELTE_CONTEXT.INLINE_EFFECTS_READONLY) ?? false;
-  function getEffectNotes(category, effect2, riderParentNames) {
-    const notes = [];
-    notes.push(...category.info ?? []);
-    const parentNames = riderParentNames[effect2.id];
-    if (parentNames?.length) {
-      notes.push(`${localize("DND5E.EFFECT.RIDER.Effect")}, ${parentNames.join(", ")}`);
-    }
-    return notes;
-  }
-  let context = /* @__PURE__ */ user_derived(getSheetContext);
-  let identified = /* @__PURE__ */ user_derived(() => item()?.system?.identified !== false);
-  let effectEntries = /* @__PURE__ */ user_derived(() => {
-    const editable = get(context).editable;
-    if (!item()) {
-      return [];
-    }
-    const categories = dnd5e.applications.components.EffectsElement.prepareCategories(item().effects, { parent: item() });
-    const riderParentNames = ActiveEffectsHelper.getRiderEffectParentNames(item());
-    return Object.values(categories).filter((category) => !category.isEnchantment && category.type !== "passive").flatMap((category) => category.effects.map((effect2) => ({
-      effect: effect2,
-      categoryLabel: ActiveEffectsHelper.getEffectCategoryTypeLabel(category),
-      enabled: !effect2.disabled,
-      // Unavailable effects are marked disabled at the category level
-      toggleDisabled: !editable || !effect2.isOwner || !!category.disabled,
-      notes: getEffectNotes(category, effect2, riderParentNames)
-    })));
-  });
-  var fragment = comment();
-  var node = first_child(fragment);
-  {
-    var consequent = ($$anchor2) => {
-      var div = root_1$4f();
-      each$1(div, 21, () => get(effectEntries), (entry) => entry.effect.id, ($$anchor3, entry) => {
-        {
-          let $0 = /* @__PURE__ */ user_derived(() => get(entry).toggleDisabled || readonly);
-          EffectPillSwitch($$anchor3, {
-            get effect() {
-              return get(entry).effect;
-            },
-            get categoryLabel() {
-              return get(entry).categoryLabel;
-            },
-            get enabled() {
-              return get(entry).enabled;
-            },
-            get disabled() {
-              return get($0);
-            },
-            get notes() {
-              return get(entry).notes;
-            }
-          });
-        }
-      });
-      reset(div);
-      template_effect(() => set_attribute(div, "data-item-id", item()?.id));
-      append($$anchor2, div);
-    };
-    if_block(node, ($$render) => {
-      if (get(identified) && get(effectEntries).length) $$render(consequent);
-    });
-  }
-  append($$anchor, fragment);
-  pop();
-}
-async function prepareCrewAssignments(item) {
-  const assigned = item.system.crew?.value ?? [];
-  const slots = Math.max(item.system.crew?.max ?? 0, assigned.length);
-  return Promise.all(
-    Array.fromRange(slots).map(async (index2) => {
-      const uuid = assigned[index2];
-      const actor = uuid ? await fromUuid(uuid) : void 0;
-      return {
-        actor: actor ?? void 0,
-        uuid,
-        brokenLink: !!uuid && !actor
-      };
-    })
-  );
-}
-async function assignCrewMember(item, actorUuid) {
-  const crew = item.system.crew;
-  if (!crew) {
-    return;
-  }
-  const assigned = [...crew.value ?? []];
-  if (assigned.includes(actorUuid) || assigned.length >= (crew.max ?? 0)) {
-    return;
-  }
-  assigned.push(actorUuid);
-  return await updateCrew(item, assigned, actorUuid);
-}
-async function replaceCrewMember(item, previousUuid, actorUuid) {
-  const assigned = [...item.system.crew?.value ?? []];
-  const index2 = assigned.indexOf(previousUuid);
-  if (index2 === -1) {
-    return await assignCrewMember(item, actorUuid);
-  }
-  if (assigned.includes(actorUuid)) {
-    assigned.splice(index2, 1);
-  } else {
-    assigned[index2] = actorUuid;
-  }
-  return await updateCrew(item, assigned, actorUuid);
-}
-async function updateCrew(item, assigned, actorUuid) {
-  const vehicle = item.actor?.type === CONSTANTS.SHEET_TYPE_VEHICLE ? item.actor : void 0;
-  if (!vehicle) {
-    return await item.update({ "system.crew.value": assigned });
-  }
-  const itemUpdates = { _id: item.id };
-  foundry.utils.setProperty(itemUpdates, "system.crew.value", assigned);
-  const actorUpdates = { items: [itemUpdates] };
-  const roster = vehicle.system.crew?.value ?? [];
-  if (!roster.includes(actorUuid)) {
-    Object.assign(
-      actorUpdates,
-      vehicle.system.getCrewUpdates("crew", actorUuid, "+1")
-    );
-  }
-  return await vehicle.update(actorUpdates);
-}
-async function unassignCrewMember(item, memberUuid) {
-  const assigned = [...item.system.crew?.value ?? []];
-  const index2 = assigned.indexOf(memberUuid);
-  if (index2 === -1) {
-    return;
-  }
-  assigned.splice(index2, 1);
-  return await item.update({ "system.crew.value": assigned });
-}
-var root_3$2k = /* @__PURE__ */ from_html(`<button type="button" class="crew-slot-button svelte-18vw5gr"><i class="fas fa-link-slash"></i></button>`);
-var root_4$1W = /* @__PURE__ */ from_html(`<button type="button" class="crew-slot-button crew-member svelte-18vw5gr"><img class="svelte-18vw5gr"/></button>`);
-var root_5$1u = /* @__PURE__ */ from_html(`<button type="button" class="crew-slot-button empty-slot svelte-18vw5gr"><i class="fas fa-plus"></i></button>`);
-var root_6$1n = /* @__PURE__ */ from_html(`<button type="button" class="crew-slot-unassign svelte-18vw5gr"><i class="fas fa-xmark"></i></button>`);
-var root_2$3v = /* @__PURE__ */ from_html(`<li><!> <!></li>`);
-var root_1$4e = /* @__PURE__ */ from_html(`<div class="vehicle-item-crew svelte-18vw5gr" data-tidy-sheet-part="vehicle-item-crew"><span class="vehicle-item-crew-label svelte-18vw5gr"> </span> <ul class="unlist flex-row extra-small-gap flex-wrap"></ul></div>`);
-function VehicleItemCrew($$anchor, $$props) {
-  push($$props, true);
-  let context = /* @__PURE__ */ user_derived(getSheetContext);
-  const localize = FoundryAdapter.localize;
-  const crewLabel = /* @__PURE__ */ user_derived(() => localize("DND5E.VEHICLE.Crew.Label"));
-  let slots = /* @__PURE__ */ state(proxy([]));
-  user_effect(() => {
-    $$props.item.system.crew?.value;
-    $$props.item.system.crew?.max;
-    prepareCrewAssignments($$props.item).then((result) => set(slots, result, true));
-  });
-  async function browseForActor(replaceUuid) {
-    try {
-      const uuid = await dnd5e.applications.CompendiumBrowser.selectOne({
-        filters: {
-          locked: {
-            documentClass: "Actor",
-            types: /* @__PURE__ */ new Set(["npc"])
-          }
-        },
-        tab: "monsters"
-      });
-      if (!uuid) {
-        return;
-      }
-      if (replaceUuid) {
-        await replaceCrewMember($$props.item, replaceUuid, uuid);
-      } else {
-        await assignCrewMember($$props.item, uuid);
-      }
-    } catch (e) {
-      error("Failed to assign a crew member", true, e);
-    }
-  }
-  var fragment = comment();
-  var node = first_child(fragment);
-  {
-    var consequent_3 = ($$anchor2) => {
-      var div = root_1$4e();
-      var span = child(div);
-      var text2 = child(span, true);
-      reset(span);
-      var ul = sibling(span, 2);
-      each$1(ul, 23, () => get(slots), (slot2, index2) => slot2.uuid ?? `empty-${index2}`, ($$anchor3, slot2) => {
-        var li = root_2$3v();
-        var node_1 = child(li);
-        {
-          var consequent = ($$anchor4) => {
-            var button = root_3$2k();
-            template_effect(($0) => set_attribute(button, "title", $0), [() => localize("TIDY5E.BrokenLink")]);
-            delegated("click", button, () => get(context).editable && browseForActor(get(slot2).uuid));
-            append($$anchor4, button);
-          };
-          var consequent_1 = ($$anchor4) => {
-            var button_1 = root_4$1W();
-            var img = child(button_1);
-            reset(button_1);
-            template_effect(() => {
-              set_attribute(button_1, "title", get(slot2).actor.name);
-              set_attribute(img, "src", get(slot2).actor.img);
-              set_attribute(img, "alt", get(slot2).actor.name);
-            });
-            delegated("click", button_1, () => get(slot2).actor.sheet.render({ force: true }));
-            append($$anchor4, button_1);
-          };
-          var alternate = ($$anchor4) => {
-            var button_2 = root_5$1u();
-            template_effect(
-              ($0) => {
-                set_attribute(button_2, "title", $0);
-                button_2.disabled = !get(context).editable;
-              },
-              [
-                () => localize("TIDY5E.AddSpecific", { name: get(crewLabel) })
-              ]
-            );
-            delegated("click", button_2, () => browseForActor());
-            append($$anchor4, button_2);
-          };
-          if_block(node_1, ($$render) => {
-            if (get(slot2).brokenLink) $$render(consequent);
-            else if (get(slot2).actor) $$render(consequent_1, 1);
-            else $$render(alternate, -1);
-          });
-        }
-        var node_2 = sibling(node_1, 2);
-        {
-          var consequent_2 = ($$anchor4) => {
-            var button_3 = root_6$1n();
-            template_effect(($0) => set_attribute(button_3, "title", $0), [() => localize("TIDY5E.ContextMenuActionUnassign")]);
-            delegated("click", button_3, () => unassignCrewMember($$props.item, get(slot2).uuid));
-            append($$anchor4, button_3);
-          };
-          if_block(node_2, ($$render) => {
-            if (get(context).editable && (get(slot2).actor || get(slot2).brokenLink)) $$render(consequent_2);
-          });
-        }
-        reset(li);
-        template_effect(() => set_class(
-          li,
-          1,
-          clsx([
-            "crew-slot",
-            {
-              broken: get(slot2).brokenLink,
-              empty: !get(slot2).actor && !get(slot2).brokenLink
-            }
-          ]),
-          "svelte-18vw5gr"
-        ));
-        append($$anchor3, li);
-      });
-      reset(ul);
-      reset(div);
-      template_effect(() => set_text(text2, get(crewLabel)));
-      append($$anchor2, div);
-    };
-    if_block(node, ($$render) => {
-      if (get(slots).length) $$render(consequent_3);
-    });
-  }
-  append($$anchor, fragment);
-  pop();
-}
-delegate(["click"]);
-var root_1$4d = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_3$2j = /* @__PURE__ */ from_html(`<div class="item-summary-linked-source"></div>`);
-var root_2$3u = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_4$1V = /* @__PURE__ */ from_html(`<span class="unidentified-notice svelte-bziew4"> </span>`);
-var root_5$1t = /* @__PURE__ */ from_html(`<div><!></div>`);
-var root_7$11 = /* @__PURE__ */ from_html(`<div class="gm-only svelte-bziew4"> </div>`);
-var root_9$T = /* @__PURE__ */ from_html(`<!> <div class="inline-wrapped-elements"><!></div>`, 1);
-var root_11$E = /* @__PURE__ */ from_html(`<span class="tag"><span class="value"> </span></span>`);
-var root_10$I = /* @__PURE__ */ from_html(`<!> <div><!> <!></div>`, 1);
-var root_13$q = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root$6F = /* @__PURE__ */ from_html(`<!> <div class="item-summary"><!> <div><!> <!> <div data-target="system.description.value"><!> <!></div></div> <!> <!> <!> <!></div> <!>`, 1);
-function ItemSummary($$anchor, $$props) {
-  push($$props, true);
-  let context = /* @__PURE__ */ user_derived(getSheetContext);
-  let additionalItemProps = /* @__PURE__ */ user_derived(() => ItemProperties$2.getAdditionalItemProperties($$props.item));
-  let itemSummaryCommands = /* @__PURE__ */ user_derived(() => ItemSummaryRuntime.getItemSummaryCommands($$props.item));
-  let concealDetails = /* @__PURE__ */ user_derived(() => FoundryAdapter.concealDetails($$props.item));
-  let linked = /* @__PURE__ */ user_derived(() => $$props.item?.system?.linkedActivity?.item);
-  const localize = FoundryAdapter.localize;
-  let activities = /* @__PURE__ */ user_derived(() => {
-    return $$props.item ? Activities.getVisibleActivities($$props.item, $$props.item.system.activities).map(Activities.getActivityItemContext) : [];
-  });
-  let identified = /* @__PURE__ */ user_derived(() => $$props.item.system.identified !== false);
-  let isGm = /* @__PURE__ */ user_derived(() => FoundryAdapter.userIsGm());
-  let gmEditMode = /* @__PURE__ */ user_derived(() => FoundryAdapter.isInGmEditMode(get(context).document));
-  let showGmOnlyUi = /* @__PURE__ */ user_derived(() => !get(identified) && get(gmEditMode));
-  let unidentifiedDescription = /* @__PURE__ */ user_derived(() => $$props.item.system.unidentified?.description);
-  let showGmUnidentifiedDescription = /* @__PURE__ */ user_derived(() => get(isGm) && !get(identified) && !!get(unidentifiedDescription));
-  let showGmSecretDescription = /* @__PURE__ */ user_derived(() => get(isGm) && !get(identified) && !get(gmEditMode));
-  let enrichmentOptions = /* @__PURE__ */ user_derived(() => ({
-    relativeTo: $$props.item,
-    rollData: $$props.item.getRollData(),
-    secrets: $$props.item.isOwner
-  }));
-  var fragment = root$6F();
-  var node = first_child(fragment);
-  {
-    var consequent = ($$anchor2) => {
-      var fragment_1 = root_1$4d();
-      var node_1 = first_child(fragment_1);
-      InlineActivitiesList(node_1, {
-        get item() {
-          return $$props.item;
-        },
-        get activities() {
-          return get(activities);
-        }
-      });
-      var node_2 = sibling(node_1, 2);
-      HorizontalLineSeparator(node_2, {});
-      append($$anchor2, fragment_1);
-    };
-    if_block(node, ($$render) => {
-      if (get(activities).length > 0 && settings.value.inlineActivitiesPosition === CONSTANTS.INLINE_ACTIVITIES_POSITION_TOP) $$render(consequent);
-    });
-  }
-  var div = sibling(node, 2);
-  var node_3 = child(div);
-  {
-    var consequent_1 = ($$anchor2) => {
-      var fragment_2 = root_2$3u();
-      var node_4 = first_child(fragment_2);
-      await_block(node_4, () => FoundryAdapter.enrichHtml(Enrichers.reference(get(linked).uuid, get(linked).name)), null, ($$anchor3, enriched) => {
-        var div_1 = root_3$2j();
-        html(div_1, () => localize("TIDY5E.Activities.Cast.SourceHintText", { itemName: get(enriched) }), true);
-        reset(div_1);
-        append($$anchor3, div_1);
-      });
-      var node_5 = sibling(node_4, 2);
-      HorizontalLineSeparator(node_5, {});
-      append($$anchor2, fragment_2);
-    };
-    if_block(node_3, ($$render) => {
-      if (get(linked)) $$render(consequent_1);
-    });
-  }
-  var div_2 = sibling(node_3, 2);
-  var node_6 = child(div_2);
-  {
-    var consequent_2 = ($$anchor2) => {
-      var span = root_4$1V();
-      var text2 = child(span, true);
-      reset(span);
-      template_effect(($0) => set_text(text2, $0), [() => localize("DND5E.Unidentified.Notice")]);
-      append($$anchor2, span);
-    };
-    if_block(node_6, ($$render) => {
-      if (!get(identified)) $$render(consequent_2);
-    });
-  }
-  var node_7 = sibling(node_6, 2);
-  {
-    var consequent_3 = ($$anchor2) => {
-      var div_3 = root_5$1t();
-      var node_8 = child(div_3);
-      await_block(node_8, () => FoundryAdapter.enrichHtml(get(unidentifiedDescription), get(enrichmentOptions)), null, ($$anchor3, enriched) => {
-        var fragment_3 = comment();
-        var node_9 = first_child(fragment_3);
-        html(node_9, () => get(enriched));
-        append($$anchor3, fragment_3);
-      });
-      reset(div_3);
-      template_effect(() => set_class(
-        div_3,
-        1,
-        clsx([
-          "item-summary-unidentified",
-          { "gm-view-callout": get(showGmOnlyUi) }
-        ]),
-        "svelte-bziew4"
-      ));
-      append($$anchor2, div_3);
-    };
-    if_block(node_7, ($$render) => {
-      if (get(showGmUnidentifiedDescription)) $$render(consequent_3);
-    });
-  }
-  var div_4 = sibling(node_7, 2);
-  var node_10 = child(div_4);
-  {
-    var consequent_4 = ($$anchor2) => {
-      var div_5 = root_7$11();
-      var text_1 = child(div_5, true);
-      reset(div_5);
-      template_effect(($0) => set_text(text_1, $0), [
-        () => localize("TIDY5E.WorldSettings.ItemIdentificationPermission.options.GmOnly")
-      ]);
-      append($$anchor2, div_5);
-    };
-    if_block(node_10, ($$render) => {
-      if (get(showGmSecretDescription)) $$render(consequent_4);
-    });
-  }
-  var node_11 = sibling(node_10, 2);
-  html(node_11, () => $$props.chatData.description);
-  reset(div_4);
-  reset(div_2);
-  var node_12 = sibling(div_2, 2);
-  InlineEffectsList(node_12, {
-    get item() {
-      return $$props.item;
-    }
-  });
-  var node_13 = sibling(node_12, 2);
-  {
-    var consequent_5 = ($$anchor2) => {
-      VehicleItemCrew($$anchor2, {
-        get item() {
-          return $$props.item;
-        }
-      });
-    };
-    if_block(node_13, ($$render) => {
-      if ($$props.item.system.crew?.max) $$render(consequent_5);
-    });
-  }
-  var node_14 = sibling(node_13, 2);
-  {
-    var consequent_6 = ($$anchor2) => {
-      var fragment_5 = root_9$T();
-      var node_15 = first_child(fragment_5);
-      HorizontalLineSeparator(node_15, {});
-      var div_6 = sibling(node_15, 2);
-      var node_16 = child(div_6);
-      ItemSummaryCommandButtonList(node_16, {
-        get item() {
-          return $$props.item;
-        }
-      });
-      reset(div_6);
-      append($$anchor2, fragment_5);
-    };
-    if_block(node_14, ($$render) => {
-      if (get(itemSummaryCommands).length) $$render(consequent_6);
-    });
-  }
-  var node_17 = sibling(node_14, 2);
-  {
-    var consequent_7 = ($$anchor2) => {
-      var fragment_6 = root_10$I();
-      var node_18 = first_child(fragment_6);
-      HorizontalLineSeparator(node_18, {});
-      var div_7 = sibling(node_18, 2);
-      let classes;
-      var node_19 = child(div_7);
-      each$1(node_19, 17, () => $$props.chatData.properties, index$1, ($$anchor3, prop2) => {
-        var span_1 = root_11$E();
-        var span_2 = child(span_1);
-        var text_2 = child(span_2, true);
-        reset(span_2);
-        reset(span_1);
-        template_effect(() => set_text(text_2, get(prop2)));
-        append($$anchor3, span_1);
-      });
-      var node_20 = sibling(node_19, 2);
-      each$1(node_20, 17, () => get(additionalItemProps), index$1, ($$anchor3, prop2) => {
-        PropertyTag($$anchor3, {
-          get prop() {
-            return get(prop2);
-          },
-          showParenthetical: true
-        });
-      });
-      reset(div_7);
-      template_effect(() => {
-        classes = set_class(div_7, 1, "inline-wrapped-elements", null, classes, { "conceal-content": get(concealDetails) });
-        set_attribute(div_7, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.ITEM_PROPERTY_LIST);
-      });
-      append($$anchor2, fragment_6);
-    };
-    if_block(node_17, ($$render) => {
-      if ($$props.chatData.properties) $$render(consequent_7);
-    });
-  }
-  reset(div);
-  var node_21 = sibling(div, 2);
-  {
-    var consequent_8 = ($$anchor2) => {
-      var fragment_8 = root_13$q();
-      var node_22 = first_child(fragment_8);
-      HorizontalLineSeparator(node_22, {});
-      var node_23 = sibling(node_22, 2);
-      InlineActivitiesList(node_23, {
-        get item() {
-          return $$props.item;
-        },
-        get activities() {
-          return get(activities);
-        }
-      });
-      append($$anchor2, fragment_8);
-    };
-    if_block(node_21, ($$render) => {
-      if (get(activities).length && settings.value.inlineActivitiesPosition === CONSTANTS.INLINE_ACTIVITIES_POSITION_BOTTOM) $$render(consequent_8);
-    });
-  }
-  template_effect(() => {
-    set_attribute(div, "data-tidy-sheet-part", CONSTANTS.SHEET_PARTS.ITEM_SUMMARY);
-    set_class(
-      div_2,
-      1,
-      clsx([
-        "user-select-text",
-        { "gm-view-callout": get(showGmOnlyUi) }
-      ]),
-      "svelte-bziew4"
-    );
-    set_attribute(div_4, "data-uuid", $$props.item.uuid);
-    set_class(div_4, 1, clsx({ "gm-secret-block": get(showGmSecretDescription) }), "svelte-bziew4");
-  });
-  append($$anchor, fragment);
-  pop();
-}
-var root$6E = /* @__PURE__ */ from_html(`<div><div><!></div> <!></div>`);
-function ItemTableRow($$anchor, $$props) {
-  push($$props, true);
-  let item = prop($$props, "item", 3, null), favoriteId = prop($$props, "favoriteId", 3, null), contextMenu = prop($$props, "contextMenu", 3, null), cssClass = prop($$props, "cssClass", 3, ""), hidden = prop($$props, "hidden", 3, false), getDragData = prop($$props, "getDragData", 3, null);
-  let suppressed = /* @__PURE__ */ user_derived(() => tryGetSheetContext()?.antimagic && isAntimagicItem(item()));
-  const emptyChatData = { description: "", properties: [] };
-  const expandedItemData = getContext(CONSTANTS.SVELTE_CONTEXT.EXPANDED_ITEM_DATA);
-  const expandedItems = getContext(CONSTANTS.SVELTE_CONTEXT.EXPANDED_ITEMS);
-  const onItemToggled = getContext(CONSTANTS.SVELTE_CONTEXT.ON_ITEM_TOGGLED);
-  const location = getContext(CONSTANTS.SVELTE_CONTEXT.LOCATION);
-  let showSummary = /* @__PURE__ */ state(false);
-  let chatData = /* @__PURE__ */ state(void 0);
-  async function toggleSummary(actor) {
-    if (!item()) {
-      warn("Unable to show summary. No item was provided.");
-      set(showSummary, false);
-      return;
-    }
-    if (!get(showSummary)) set(chatData, await item().getChatData({ secrets: actor.isOwner }), true);
-    set(showSummary, !get(showSummary));
-    onItemToggled?.(item().id, get(showSummary), location);
-  }
-  async function onMouseEnter(event2) {
-    TidyHooks.tidy5eSheetsItemHoverOn(event2, item());
-  }
-  async function onMouseLeave(event2) {
-    TidyHooks.tidy5eSheetsItemHoverOff(event2, item());
-  }
-  function handleDragStart(event2) {
-    if (item()) {
-      onMouseLeave(event2);
-    }
-    const dragData = getDragData()?.() ?? item()?.toDragData?.();
-    if (dragData) {
-      event2.dataTransfer?.setData("text/plain", JSON.stringify(dragData));
-    }
-  }
-  function restoreItemSummaryIfExpanded() {
-    if (!item()) {
-      return;
-    }
-    const isExpandedAtThisLocation = expandedItems?.get(item().id)?.has(location);
-    if (isExpandedAtThisLocation) {
-      set(chatData, expandedItemData.get(item().id), true);
-      set(showSummary, true);
-    }
-  }
-  let first = true;
-  user_effect(() => {
-    (async function() {
-      if (first) {
-        first = false;
-        restoreItemSummaryIfExpanded();
-        return;
-      }
-      if (item() && get(showSummary)) {
-        set(chatData, await item().getChatData({ secrets: item().isOwner }), true);
-      }
-    })();
-  });
-  var div = root$6E();
-  attribute_effect(
-    div,
-    () => ({
-      class: "item-table-row-container",
-      "data-item-id": item()?.id,
-      "aria-hidden": hidden(),
-      ...$$props.containerAttributes,
-      [CLASS]: { hidden: hidden() }
-    }),
-    void 0,
-    void 0,
-    void 0,
-    "svelte-k7be0g"
-  );
-  var div_1 = child(div);
-  attribute_effect(
-    div_1,
-    () => ({
-      "data-magic-suppressed": get(suppressed) || void 0,
-      class: `item-table-row ${cssClass() ?? "" ?? ""}`,
-      "data-context-menu": contextMenu()?.type,
-      onmousedown: $$props.onMouseDown,
-      onmouseenter: onMouseEnter,
-      onmouseleave: onMouseLeave,
-      ondragstart: handleDragStart,
-      "data-tidy-table-row": true,
-      "data-tidy-draggable": true,
-      "data-tidy-sheet-part": CONSTANTS.SHEET_PARTS.ITEM_TABLE_ROW,
-      "data-tidy-item-type": item()?.type ?? "unknown",
-      "data-favorite-id": favoriteId() ?? null,
-      "data-info-card": item() ? "item" : null,
-      "data-info-card-entity-uuid": item()?.uuid ?? null,
-      ...$$props.rowAttributes
-    }),
-    void 0,
-    void 0,
-    void 0,
-    "svelte-k7be0g"
-  );
-  var node = child(div_1);
-  snippet(node, () => $$props.children ?? noop, () => ({ toggleSummary }));
-  reset(div_1);
-  var node_1 = sibling(div_1, 2);
-  {
-    var consequent = ($$anchor2) => {
-      ExpandableContainer($$anchor2, {
-        get expanded() {
-          return get(showSummary);
-        },
-        deferRendering: true,
-        children: ($$anchor3, $$slotProps) => {
-          {
-            let $0 = /* @__PURE__ */ user_derived(() => get(chatData) ?? emptyChatData);
-            ItemSummary($$anchor3, {
-              get chatData() {
-                return get($0);
-              },
-              get item() {
-                return item();
-              }
-            });
-          }
-        },
-        $$slots: { default: true }
-      });
-    };
-    if_block(node_1, ($$render) => {
-      if (item()) $$render(consequent);
-    });
-  }
-  reset(div);
-  append($$anchor, div);
-  pop();
-}
-var root$6D = /* @__PURE__ */ from_html(`<button type="button" class="item-list-footer-button"><i class="fas fa-plus-circle"></i> </button>`);
+var root$6A = /* @__PURE__ */ from_html(`<button type="button" class="item-list-footer-button"><i class="fas fa-plus-circle"></i> </button>`);
 function ItemCreateButton($$anchor, $$props) {
   push($$props, true);
   let create = prop($$props, "create", 3, defaultCreateFunction);
@@ -20478,7 +20830,7 @@ function ItemCreateButton($$anchor, $$props) {
   function defaultCreateFunction() {
     return FoundryAdapter.createItem($$props.dataset, $$props.actor);
   }
-  var button = root$6D();
+  var button = root$6A();
   var text2 = sibling(child(button));
   reset(button);
   template_effect(
@@ -20539,7 +20891,7 @@ class ActorItemRuntime {
 }
 var root_5$1s = /* @__PURE__ */ from_html(`<i></i>`);
 var root_4$1U = /* @__PURE__ */ from_html(`<button type="button" class="item-list-footer-button"><!> </button>`);
-var root$6C = /* @__PURE__ */ from_html(`<footer class="item-table-footer-row svelte-1gu0rk7"><!> <!></footer>`);
+var root$6z = /* @__PURE__ */ from_html(`<footer class="item-table-footer-row svelte-1gu0rk7"><!> <!></footer>`);
 function ItemTableFooter($$anchor, $$props) {
   push($$props, true);
   let canCreate = prop($$props, "canCreate", 3, true), create = prop($$props, "create", 19, () => void 0);
@@ -20573,7 +20925,7 @@ function ItemTableFooter($$anchor, $$props) {
     }
   }
   const localize = FoundryAdapter.localize;
-  var footer = root$6C();
+  var footer = root$6z();
   var node = child(footer);
   {
     var consequent_1 = ($$anchor2) => {
@@ -20651,46 +21003,12 @@ function ItemTableFooter($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root$6B = /* @__PURE__ */ from_html(`<div><!></div>`);
-function ItemTableColumn($$anchor, $$props) {
-  let primary = prop($$props, "primary", 3, false), baseWidth = prop($$props, "baseWidth", 3, null), title = prop($$props, "title", 3, null), cssClass = prop($$props, "cssClass", 3, "");
-  var div = root$6B();
-  let classes;
-  let styles;
-  var node = child(div);
-  snippet(node, () => $$props.children ?? noop);
-  reset(div);
-  template_effect(() => {
-    classes = set_class(div, 1, `item-table-column ${cssClass() ?? ""}`, "svelte-167kvce", classes, { primary: primary() });
-    set_attribute(div, "title", title());
-    styles = set_style(div, "", styles, { "flex-basis": baseWidth() });
-  });
-  append($$anchor, div);
-}
-var root$6A = /* @__PURE__ */ from_html(`<div><!></div>`);
-function ItemTableCell($$anchor, $$props) {
-  push($$props, true);
-  let baseWidth = prop($$props, "baseWidth", 19, () => void 0), primary = prop($$props, "primary", 3, false), cssClass = prop($$props, "cssClass", 3, ""), title = prop($$props, "title", 19, () => void 0);
-  var div = root$6A();
-  attribute_effect(div, () => ({
-    class: `item-table-cell ${cssClass() ?? ""}`,
-    title: title(),
-    ...$$props.attributes,
-    [CLASS]: { primary: primary() },
-    [STYLE]: { "flex-basis": baseWidth() }
-  }));
-  var node = child(div);
-  snippet(node, () => $$props.children ?? noop);
-  reset(div);
-  append($$anchor, div);
-  pop();
-}
-var root_1$4c = /* @__PURE__ */ from_html(`<i class="roll-indicator fa fa-dice-d20"></i>`);
-var root$6z = /* @__PURE__ */ from_html(`<a class="item-use-button"><img/> <div role="presentation" aria-hidden="true"><i class="fas fa-question"></i></div> <!> <!></a>`);
+var root_1$4b = /* @__PURE__ */ from_html(`<i class="roll-indicator fa fa-dice-d20"></i>`);
+var root$6y = /* @__PURE__ */ from_html(`<a class="item-use-button"><img/> <div role="presentation" aria-hidden="true"><i class="fas fa-question"></i></div> <!> <!></a>`);
 function ItemUseButton($$anchor, $$props) {
   push($$props, true);
   let imgUrlOverride = prop($$props, "imgUrlOverride", 19, () => void 0), disabled = prop($$props, "disabled", 3, false), showDiceIconOnHover = prop($$props, "showDiceIconOnHover", 3, true);
-  var a = root$6z();
+  var a = root$6y();
   var img = child(a);
   let classes;
   var div = sibling(img, 2);
@@ -20698,7 +21016,7 @@ function ItemUseButton($$anchor, $$props) {
   var node = sibling(div, 2);
   {
     var consequent = ($$anchor2) => {
-      var i = root_1$4c();
+      var i = root_1$4b();
       append($$anchor2, i);
     };
     if_block(node, ($$render) => {
@@ -20721,21 +21039,21 @@ function ItemUseButton($$anchor, $$props) {
   pop();
 }
 delegate(["click", "contextmenu"]);
-var root$6y = /* @__PURE__ */ from_html(`<span class="ae-marker svelte-1c9ko7">Æ</span>`);
+var root$6x = /* @__PURE__ */ from_html(`<span class="ae-marker svelte-1c9ko7">Æ</span>`);
 function ActiveEffectsMarker($$anchor, $$props) {
   push($$props, true);
   const localize = FoundryAdapter.localize;
-  var span = root$6y();
+  var span = root$6x();
   template_effect(($0) => set_attribute(span, "title", $0), [() => localize("TIDY5E.ActiveEffectsMarkerTitle")]);
   append($$anchor, span);
   pop();
 }
-var root$6x = /* @__PURE__ */ from_html(`<a><!></a> <!>`, 1);
+var root$6w = /* @__PURE__ */ from_html(`<a><!></a> <!>`, 1);
 function ItemName$1($$anchor, $$props) {
   push($$props, true);
   let cssClass = prop($$props, "cssClass", 3, ""), hasChildren = prop($$props, "hasChildren", 3, true), useActiveEffectsMarker = prop($$props, "useActiveEffectsMarker", 3, true);
   let hasActiveEffects = /* @__PURE__ */ user_derived(() => !!$$props.item.effects?.size);
-  var fragment = root$6x();
+  var fragment = root$6w();
   var a = first_child(fragment);
   let classes;
   var node = child(a);
@@ -20759,7 +21077,7 @@ function ItemName$1($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root$6w = /* @__PURE__ */ from_html(`<div class="inline-item-uses"><input class="uses-value" type="text" data-tidy-field="system.uses.value"/> / <input class="uses-max" type="text" data-tidy-field="system.uses.max"/></div>`);
+var root$6v = /* @__PURE__ */ from_html(`<div class="inline-item-uses"><input class="uses-value" type="text" data-tidy-field="system.uses.value"/> / <input class="uses-max" type="text" data-tidy-field="system.uses.max"/></div>`);
 function ItemUses($$anchor, $$props) {
   push($$props, true);
   function onUsesMaxChanged(event2, item2) {
@@ -20769,7 +21087,7 @@ function ItemUses($$anchor, $$props) {
     }
     return item2.update({ "system.uses.max": uses });
   }
-  var div = root$6w();
+  var div = root$6v();
   var input2 = child(div);
   remove_input_defaults(input2);
   attach(input2, () => InputAttachments.selectOnFocus);
@@ -20795,73 +21113,6 @@ function ItemUses($$anchor, $$props) {
   pop();
 }
 delegate(["change"]);
-var root_1$4b = /* @__PURE__ */ from_html(`<i></i>`);
-var root$6v = /* @__PURE__ */ from_html(`<button type="button"><!> <!></button>`);
-function ItemControl($$anchor, $$props) {
-  push($$props, true);
-  let iconCssClass = prop($$props, "iconCssClass", 19, () => void 0), iconSrc = prop($$props, "iconSrc", 19, () => void 0), title = prop($$props, "title", 19, () => void 0), active = prop($$props, "active", 3, true), onclick = prop($$props, "onclick", 19, () => void 0);
-  const localize = FoundryAdapter.localize;
-  var button = root$6v();
-  var node = child(button);
-  {
-    var consequent = ($$anchor2) => {
-      var i = root_1$4b();
-      template_effect(() => set_class(i, 1, clsx(iconCssClass()), "svelte-1b5swpi"));
-      append($$anchor2, i);
-    };
-    if_block(node, ($$render) => {
-      if (iconCssClass()) $$render(consequent);
-    });
-  }
-  var node_1 = sibling(node, 2);
-  {
-    var consequent_1 = ($$anchor2) => {
-      Dnd5eIcon($$anchor2, {
-        get src() {
-          return iconSrc();
-        }
-      });
-    };
-    if_block(node_1, ($$render) => {
-      if (iconSrc()) $$render(consequent_1);
-    });
-  }
-  reset(button);
-  template_effect(
-    ($0) => {
-      set_class(button, 1, clsx(["item-list-button", $$props.class, { inactive: !active() }]), "svelte-1b5swpi");
-      set_attribute(button, "title", $0);
-      set_attribute(button, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
-    },
-    [() => title() !== void 0 ? localize(title()) : ""]
-  );
-  delegated("click", button, function(...$$args) {
-    onclick()?.apply(this, $$args);
-  });
-  append($$anchor, button);
-  pop();
-}
-delegate(["click"]);
-function ItemDeleteControl($$anchor, $$props) {
-  push($$props, true);
-  let onDelete = prop($$props, "onDelete", 3, () => true), deleteFn = prop($$props, "deleteFn", 3, () => FoundryAdapter.onActorItemDelete($$props.item.actor, $$props.item));
-  const localize = FoundryAdapter.localize;
-  {
-    let $0 = /* @__PURE__ */ user_derived(() => $$props.class ?? "");
-    let $1 = /* @__PURE__ */ user_derived(() => localize("DND5E.ItemDelete"));
-    ItemControl($$anchor, {
-      iconCssClass: "fas fa-trash fa-fw",
-      get class() {
-        return get($0);
-      },
-      onclick: () => onDelete()() && deleteFn()(),
-      get title() {
-        return get($1);
-      }
-    });
-  }
-  pop();
-}
 function ItemEditControl($$anchor, $$props) {
   push($$props, true);
   const localize = FoundryAdapter.localize;
@@ -27424,6 +27675,7 @@ class SheetSections {
     return sections;
   }
   static showInFeatures(item) {
+    if (item.type === "renown") return false;
     return !item.type.includes([
       CONSTANTS.ITEM_TYPE_CONTAINER,
       CONSTANTS.ITEM_TYPE_SPELL,
@@ -78964,19 +79216,24 @@ async function advanceBastions(actors, options2) {
   }
   return advanced;
 }
-function getOrderCost(chosen) {
+async function getOrderCost(chosen) {
   const order = chosen.progress.order;
   const system = chosen.facility.system;
   if (order === "build") {
     return CONFIG.DND5E.facilities.sizes[system.building.size]?.value ?? null;
   }
-  if (order === "craft" || order === "harvest") {
-    const price = chosen.craft?.system?.price?.value;
-    if (typeof price !== "number") {
+  const product = chosen.craft?.system;
+  if (order === "craft" && product?.getCraftCost) {
+    try {
+      const costs = await product.getCraftCost({ baseItem: "craft" });
+      return Number.isFinite(costs?.gold) ? Math.floor(costs.gold) : null;
+    } catch (error2) {
+      console.warn("Tidy Classic | Unable to estimate crafting cost", chosen.craft?.uuid, error2);
       return null;
     }
-    const quantity = order === "harvest" ? system.craft?.quantity ?? 1 : 1;
-    return price * quantity;
+  }
+  if (order === "harvest" && typeof product?.price?.value === "number") {
+    return product.price.value * (system.craft?.quantity ?? 1);
   }
   return null;
 }
@@ -79063,10 +79320,8 @@ async function addFacility(args) {
     filters
   });
   if (result) {
-    onSelected(
-      game.items.fromCompendium(await fromUuid(result), { keepId: true }),
-      event2
-    );
+    const facility = await fromUuid(result);
+    if (facility) return onSelected(game.items.fromCompendium(facility), event2);
   }
 }
 function resolveRow(element2) {
@@ -88467,7 +88722,16 @@ function GroupBastionOrderRow($$anchor, $$props) {
           var span_3 = root_8$d();
           var text_3 = child(span_3, true);
           reset(span_3);
-          template_effect(($0) => set_text(text_3, $0), [() => FoundryAdapter.formatNumber($$props.order.cost)]);
+          template_effect(
+            ($0, $1) => {
+              set_attribute(span_3, "title", $0);
+              set_text(text_3, $1);
+            },
+            [
+              () => $$props.order.key === "craft" ? FoundryAdapter.localize("TIDY5E.ClassicCraftEstimate") : void 0,
+              () => FoundryAdapter.formatNumber($$props.order.cost)
+            ]
+          );
           append($$anchor3, span_3);
         };
         var alternate = ($$anchor3) => {
@@ -89476,6 +89740,14 @@ const defaultGroupClassicTabs = [
     id: CONSTANTS.TAB_EFFECTS,
     title: "DND5E.Effects",
     content: { component: ActorEffectsTab, type: "svelte" },
+    layout: "classic"
+  },
+  {
+    id: CONSTANTS.TAB_RENOWN,
+    title: "TIDY5E.ClassicRenown",
+    content: { component: ActorRenownTab, type: "svelte" },
+    enabled: ({ actor }) => hasRenownTab(actor),
+    iconClass: "fa-solid fa-wreath-laurel",
     layout: "classic"
   },
   {
@@ -105459,6 +105731,14 @@ const defaultClassicCharacterTabs = [
     layout: "classic"
   },
   {
+    id: CONSTANTS.TAB_RENOWN,
+    title: "TIDY5E.ClassicRenown",
+    content: { component: ActorRenownTab, type: "svelte" },
+    enabled: ({ actor }) => hasRenownTab(actor),
+    iconClass: "fa-solid fa-wreath-laurel",
+    layout: "classic"
+  },
+  {
     id: CONSTANTS.TAB_ACTOR_BIOGRAPHY,
     title: "DND5E.Biography",
     content: { component: CharacterBiographyTab, type: "svelte" },
@@ -108572,6 +108852,7 @@ function createSettings() {
             CONSTANTS.TAB_ACTOR_BIOGRAPHY,
             CONSTANTS.TAB_CHARACTER_JOURNAL,
             CONSTANTS.TAB_CHARACTER_BASTION,
+            CONSTANTS.TAB_RENOWN,
             CONSTANTS.TAB_ACTOR_SPECIAL_TRAITS
           ]
         },
@@ -109079,6 +109360,7 @@ function createSettings() {
             CONSTANTS.TAB_MEMBERS,
             CONSTANTS.TAB_ACTOR_INVENTORY,
             CONSTANTS.TAB_GROUP_BASTIONS,
+            CONSTANTS.TAB_RENOWN,
             CONSTANTS.TAB_EFFECTS,
             CONSTANTS.TAB_DESCRIPTION
           ]
@@ -114118,13 +114400,56 @@ class ClassicTabSelectionFormApplication extends SvelteApplicationMixin(foundry.
     applyThemeToApplication(this.element, this.actor);
   }
 }
+function getDroppedGear(item, targetActor) {
+  if (targetActor && item.actor?.system?.isNPC && item.actor !== targetActor && item.system.asGear) {
+    return item.system.asGear();
+  }
+  return item;
+}
+function preparePlutoniumMoveData(data) {
+  const flags2 = data.flags?.plutonium;
+  if (!flags2?.propDroppable || flags2.isStandardDragDrop || flags2.isDirectImport || !game.modules.get("plutonium")?.active) return data;
+  return {
+    ...data,
+    flags: { ...data.flags, plutonium: { ...flags2, isStandardDragDrop: true } }
+  };
+}
+async function createMoveDocuments(source2, data, destination) {
+  if (destination.parent && data.some(
+    ({ flags: flags2 }) => flags2?.plutonium?.type === "currency" && flags2.plutonium.currency
+  ) && game.modules.get("plutonium")?.active) {
+    ui.notifications.warn("TIDY5E.ClassicCurrencyMoveBlocked", { localize: true });
+    return [];
+  }
+  if (source2.type === "container") {
+    const contents = await source2.system.allContainedItems;
+    if (!contents || data.length !== contents.size + 1) {
+      ui.notifications.warn("TIDY5E.ClassicContainerMoveIncomplete", { localize: true });
+      return [];
+    }
+  }
+  const ItemClass = dnd5e.documents.Item5e;
+  const expectedIds = data.map((item) => item._id);
+  const prepared = destination.parent ? data.map(preparePlutoniumMoveData) : data;
+  const created = await ItemClass.createDocuments(prepared, { ...destination, keepId: true });
+  const createdIds = new Set(created.map((item) => item.id));
+  if (!created.length || expectedIds.every((id) => createdIds.has(id))) return created;
+  try {
+    const removed = await ItemClass.deleteDocuments([...createdIds], { ...destination, deleteContents: false });
+    if (removed.length !== createdIds.size) throw new Error("Partial item move rollback");
+  } catch (error2) {
+    ui.notifications.error("TIDY5E.ClassicMoveCleanupFailed", { localize: true });
+    throw error2;
+  }
+  ui.notifications.warn("TIDY5E.ClassicContainerMoveIncomplete", { localize: true });
+  return [];
+}
 async function createMovedItems(items, createOne, deleteSource) {
   const created = [];
   for (const item of items) {
     const { documents = [], transferred = false } = await createOne(item);
-    if (!documents.length && !transferred) continue;
     created.push(...documents);
-    await deleteSource(item);
+    if (documents.length || transferred) await deleteSource(item);
   }
   return created;
 }
@@ -115740,17 +116065,9 @@ function Tidy5eActorSheetClassicV2Base(sheetType) {
       }
       super._onDragStart(event2);
     }
-    #dropBehavior = null;
-    #completedMoveWithoutCreation = false;
-    #pendingMoveSource = null;
-    _markCompletedMoveWithoutCreation() {
-      if (this.#dropBehavior === "move") {
-        this.#completedMoveWithoutCreation = true;
-      }
-    }
-    _watchAdvancementMove(manager) {
-      if (this.#dropBehavior !== "move" || !this.#pendingMoveSource) return;
-      return watchAdvancementMove(manager, this.#pendingMoveSource, {
+    _watchAdvancementMove(manager, move2) {
+      if (!move2) return;
+      return watchAdvancementMove(manager, move2.source, {
         hooks: Hooks,
         resolveSource: fromUuid,
         onSourceChanged: () => ui.notifications.warn(game.i18n.localize("TIDY5E.ClassicMoveSourceChanged")),
@@ -115764,7 +116081,7 @@ function Tidy5eActorSheetClassicV2Base(sheetType) {
     aggregatePinTab = null;
     async _onDrop(event2) {
       const data = foundry.applications.ux.TextEditor.getDragEventData(event2);
-      this.#dropBehavior = classicActorDropBehavior(this, event2, data);
+      const behavior = classicActorDropBehavior(this, event2, data);
       try {
         this._currentDragEvent = event2;
         const actor = this.actor;
@@ -115785,9 +116102,9 @@ function Tidy5eActorSheetClassicV2Base(sheetType) {
           case CONSTANTS.DOCUMENT_NAME_ACTOR:
             return await this._onDropActor(event2, data);
           case CONSTANTS.DOCUMENT_NAME_ITEM:
-            return await this._onDropItem(event2, data);
+            return await this._onDropItem(event2, data, behavior);
           case CONSTANTS.DOCUMENT_NAME_FOLDER:
-            return await this._onDropFolder(event2, data);
+            return await this._onDropFolder(event2, data, behavior);
           case CONSTANTS.DOCUMENT_NAME_ACTIVE_EFFECT: {
             const documentClass = foundry.utils.getDocumentClass(data.type);
             const document2 = await documentClass.fromDropData(data);
@@ -115796,7 +116113,7 @@ function Tidy5eActorSheetClassicV2Base(sheetType) {
         }
         return await super._onDrop(event2);
       } finally {
-        this.#dropBehavior = null;
+        if (this._currentDragEvent === event2) this._currentDragEvent = void 0;
       }
     }
     async _onDropSheetPin(event2, data) {
@@ -115839,8 +116156,7 @@ function Tidy5eActorSheetClassicV2Base(sheetType) {
       await game.settings.set("dnd5e", "transformationSettings", settings2.toObject());
       return this.actor.transformInto(droppedActor, settings2);
     }
-    async _onDropItem(event2, data) {
-      const behavior = this.#dropBehavior ?? "none";
+    async _onDropItem(event2, data, behavior = classicActorDropBehavior(this, event2, data)) {
       if (!this.actor.isOwner || behavior === "none") {
         return false;
       }
@@ -115849,6 +116165,16 @@ function Tidy5eActorSheetClassicV2Base(sheetType) {
         return FoundryAdapter.onSortItemForActor(this.actor, event2, item._source, { removeFromContainer: !!item.system.container });
       }
       return this._onDropItemCreate(item, event2, behavior);
+    }
+    /** A Quadrone group forwards drops on its member rows to the member's sheet. */
+    async _onDropCreateItems(event2, items, options2 = {}) {
+      const behavior = options2.behavior ?? event2._behavior ?? "copy";
+      if (!this.isEditable || !this.actor.isOwner || behavior === "none") return [];
+      if (behavior === "move") {
+        items = items.filter((item) => item.parent?.uuid !== this.actor.uuid);
+        if (items.some((item) => !item.isOwner || (item.pack ?? null) !== (this.actor.pack ?? null) || item.pack && game.packs.get(item.pack)?.locked)) return [];
+      }
+      return items.length ? this._onDropItemCreate(items, event2, behavior) : [];
     }
     /**
      * Handle the final creation of dropped Item data on the Actor.
@@ -115875,23 +116201,14 @@ function Tidy5eActorSheetClassicV2Base(sheetType) {
         return createMovedItems(
           items,
           async (item) => {
-            this.#completedMoveWithoutCreation = false;
-            this.#pendingMoveSource = item;
-            let toCreate2;
-            try {
-              toCreate2 = await dnd5e.documents.Item5e.createWithContents([item], {
-                transformFirst: (source2) => this._onDropSingleItem(source2.toObject(), event2)
-              });
-            } finally {
-              this.#pendingMoveSource = null;
-            }
+            const move2 = { source: item, transferred: false };
+            const toCreate2 = await dnd5e.documents.Item5e.createWithContents([await getDroppedGear(item, this.actor)], {
+              transformFirst: (source2) => this._onDropSingleItem(preparePlutoniumMoveData(source2.toObject()), event2, move2)
+            });
             if (!toCreate2?.length) {
-              return {
-                documents: [],
-                transferred: this.#completedMoveWithoutCreation
-              };
+              return { documents: [], transferred: move2.transferred };
             }
-            const documents = await dnd5e.documents.Item5e.createDocuments(toCreate2, { pack: this.actor.pack, parent: this.actor, keepId: true });
+            const documents = await createMoveDocuments(item, toCreate2, { pack: this.actor.pack, parent: this.actor });
             return { documents };
           },
           async (item) => {
@@ -115900,7 +116217,8 @@ function Tidy5eActorSheetClassicV2Base(sheetType) {
           }
         );
       }
-      const toCreate = await dnd5e.documents.Item5e.createWithContents(items, {
+      const gear = await Promise.all(items.map((item) => getDroppedGear(item, this.actor)));
+      const toCreate = await dnd5e.documents.Item5e.createWithContents(gear, {
         transformFirst: (item) => this._onDropSingleItem(item.toObject(), event2)
       });
       if (!toCreate?.length) return [];
@@ -115909,7 +116227,7 @@ function Tidy5eActorSheetClassicV2Base(sheetType) {
     /**
      * Handles dropping of a single item onto this character sheet.
      */
-    async _onDropSingleItem(itemData, event2) {
+    async _onDropSingleItem(itemData, event2, move2) {
       const unsupportedItemTypes = (
         //@ts-expect-error
         this.constructor.unsupportedItemTypes
@@ -115934,7 +116252,7 @@ function Tidy5eActorSheetClassicV2Base(sheetType) {
       this._onDropResetData(itemData);
       const stacked = this._onDropStackConsumables(itemData, {});
       if (stacked) {
-        if (await stacked) this._markCompletedMoveWithoutCreation();
+        if (await stacked && move2) move2.transferred = true;
         return false;
       }
       if (this.actor.system.metadata?.supportsAdvancement && hasAdvancement(itemData.system.advancement) && !game.settings.get("dnd5e", "disableAdvancements")) {
@@ -115949,7 +116267,7 @@ function Tidy5eActorSheetClassicV2Base(sheetType) {
         }
         const manager = dnd5e.applications.advancement.AdvancementManager.forNewItem(this.actor, itemData);
         if (manager.steps.length) {
-          const unwatch = this._watchAdvancementMove(manager);
+          const unwatch = this._watchAdvancementMove(manager, move2);
           try {
             await manager.render(true);
           } catch (error2) {
@@ -115975,7 +116293,7 @@ function Tidy5eActorSheetClassicV2Base(sheetType) {
       if (!itemData.system) return;
       ["attuned", "equipped", "prepared"].forEach((k) => delete itemData.system[k]);
     }
-    async _onDropFolder(event2, data) {
+    async _onDropFolder(event2, data, behavior = classicActorDropBehavior(this, event2, data)) {
       if (!this.actor.isOwner) {
         return [];
       }
@@ -115987,7 +116305,7 @@ function Tidy5eActorSheetClassicV2Base(sheetType) {
         if (!(item instanceof Item)) item = await fromUuid(item.uuid);
         return item;
       }));
-      return this._onDropItemCreate(droppedItemData, event2, this.#dropBehavior ?? "none");
+      return this._onDropItemCreate(droppedItemData, event2, behavior);
     }
     /**
      * Control whether the restore transformation button is visible.
@@ -116933,7 +117251,7 @@ class Tidy5eCharacterSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET
       }
     }
   }
-  async _onDropSingleItem(itemData, event2) {
+  async _onDropSingleItem(itemData, event2, move2) {
     if (itemData.type === CONSTANTS.ITEM_TYPE_SPELL && this.currentTabId === CONSTANTS.TAB_ACTOR_INVENTORY) {
       const options2 = {};
       if (settings.value.includeFlagsInSpellScrollCreation) {
@@ -116955,7 +117273,7 @@ class Tidy5eCharacterSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET
         if (!game.settings.get("dnd5e", "disableAdvancements")) {
           const manager = dnd5e.applications.advancement.AdvancementManager.forLevelChange(this.actor, cls.id, itemData.system.levels);
           if (manager.steps.length) {
-            const unwatch = this._watchAdvancementMove(manager);
+            const unwatch = this._watchAdvancementMove(manager, move2);
             try {
               await manager.render(true);
             } catch (error2) {
@@ -116966,7 +117284,7 @@ class Tidy5eCharacterSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET
           }
         }
         const updated = await cls.update({ "system.levels": priorLevel + itemData.system.levels });
-        if (updated) this._markCompletedMoveWithoutCreation();
+        if (updated && move2) move2.transferred = true;
         return false;
       }
     } else if (itemData.type === "subclass") {
@@ -116981,7 +117299,7 @@ class Tidy5eCharacterSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET
         return false;
       }
     }
-    return await super._onDropSingleItem(itemData, event2);
+    return await super._onDropSingleItem(itemData, event2, move2);
   }
   deleteOccupant(facilityId, prop2, index2) {
     const facility = this.actor.items.get(facilityId);
@@ -119638,7 +119956,7 @@ class Tidy5eNpcSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET_TYPE_
   onToggleAbilityProficiency(event2) {
     return this._onToggleAbilityProficiency(event2);
   }
-  async _onDropSingleItem(itemData, event2) {
+  async _onDropSingleItem(itemData, event2, move2) {
     if (itemData.type === CONSTANTS.ITEM_TYPE_SPELL && this.currentTabId === CONSTANTS.TAB_ACTOR_INVENTORY) {
       const options2 = {};
       if (settings.value.includeFlagsInSpellScrollCreation) {
@@ -119647,7 +119965,7 @@ class Tidy5eNpcSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET_TYPE_
       const scroll = await dnd5e.documents.Item5e.createScrollFromSpell(itemData, options2);
       return scroll?.toObject?.() ?? false;
     }
-    return await super._onDropSingleItem(itemData, event2);
+    return await super._onDropSingleItem(itemData, event2, move2);
   }
   _disableFields(...args) {
     debug("Ignoring call to disable fields. Delegating to Tidy Sheets...");
@@ -120648,7 +120966,7 @@ class Tidy5eVehicleSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET_T
       }
     }
   }
-  async _onDropSingleItem(itemData, event2) {
+  async _onDropSingleItem(itemData, event2, move2) {
     const cargoTypes = Inventory.getInventoryTypes();
     const isCargo = cargoTypes.includes(itemData.type) && this.currentTabId === CONSTANTS.TAB_VEHICLE_CARGO_LEGACY;
     foundry.utils.setProperty(itemData, "flags.dnd5e.vehicleCargo", isCargo);
@@ -120660,7 +120978,7 @@ class Tidy5eVehicleSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET_T
       const scroll = await dnd5e.documents.Item5e.createScrollFromSpell(itemData, options2);
       return scroll?.toObject?.() ?? false;
     }
-    return await super._onDropSingleItem.call(this, itemData, event2);
+    return await super._onDropSingleItem(itemData, event2, move2);
   }
   async _onDropActor(event2, actorData) {
     const actor = await fromUuid(actorData.uuid);
@@ -122583,6 +122901,7 @@ function Tidy5eActorSheetBaseMixin(BaseApplication) {
     async _onDrop(event2) {
       this._currentDragEvent = event2;
       const data = foundry.applications.ux.TextEditor.getDragEventData(event2);
+      const behavior = data.type === "Item" ? this._dropBehavior(event2, data) : void 0;
       const actor = this.actor;
       const allowed = Hooks.call("dropActorSheetData", actor, this, data);
       if (allowed === false) return;
@@ -122603,7 +122922,7 @@ function Tidy5eActorSheetBaseMixin(BaseApplication) {
         case "Actor":
           return this._onDropActor(event2, data);
         case "Item":
-          return this._onDropItem(event2, data);
+          return this._onDropItem(event2, data, behavior);
         case "Folder":
           return this._onDropFolder(event2, data);
       }
@@ -122673,8 +122992,7 @@ function Tidy5eActorSheetBaseMixin(BaseApplication) {
       );
       return this.actor.transformInto(actor, settings2);
     }
-    async _onDropItem(event2, data) {
-      const behavior = this._dropBehavior(event2, data);
+    async _onDropItem(event2, data, behavior = this._dropBehavior(event2, data)) {
       if (!this.actor.isOwner || behavior === "none") {
         return false;
       }
@@ -122713,27 +123031,39 @@ function Tidy5eActorSheetBaseMixin(BaseApplication) {
         items.filter((i) => i.type === "container").map((i) => i._id)
       );
       items = items.filter((i) => !containers.has(i.system.container));
-      const toCreate = await dnd5e.documents.Item5e.createWithContents(items, {
-        transformFirst: (item) => this._onDropSingleItem(item.toObject(), event2)
-      });
-      const created = await dnd5e.documents.Item5e.createDocuments(toCreate, {
-        pack: this.actor.pack,
-        parent: this.actor,
-        keepId: true
-      });
+      const createItems = async (sources) => {
+        let transferred = false;
+        const gear = await Promise.all(sources.map((item) => getDroppedGear(item, this.actor)));
+        const toCreate = await dnd5e.documents.Item5e.createWithContents(gear, {
+          transformFirst: (item) => {
+            const data = item.toObject();
+            return this._onDropSingleItem(
+              behavior === "move" ? preparePlutoniumMoveData(data) : data,
+              event2,
+              () => {
+                transferred = true;
+              }
+            );
+          }
+        });
+        if (!toCreate?.length) return { documents: [], transferred };
+        const destination = { pack: this.actor.pack, parent: this.actor };
+        const documents = behavior === "move" ? await createMoveDocuments(sources[0], toCreate, destination) : await dnd5e.documents.Item5e.createDocuments(toCreate, { ...destination, keepId: true });
+        return { documents };
+      };
       if (behavior === "move") {
-        items.forEach(
-          (i) => fromUuid(i.uuid).then(
-            (d) => d?.delete({ deleteContents: true })
-          )
+        return createMovedItems(
+          items,
+          (source2) => createItems([source2]),
+          (source2) => source2.delete({ deleteContents: true })
         );
       }
-      return created;
+      return (await createItems(items)).documents;
     }
     /**
      * Handles dropping of a single item onto this character sheet.
      */
-    async _onDropSingleItem(itemData, event2) {
+    async _onDropSingleItem(itemData, event2, onStacked) {
       const isSupportedItemType = this._supportedItemTypes.size === 0 || this._supportedItemTypes.has(itemData.type);
       if (!isSupportedItemType) {
         ui.notifications.warn(
@@ -122764,7 +123094,10 @@ function Tidy5eActorSheetBaseMixin(BaseApplication) {
       }
       this._onDropResetData(itemData);
       const stacked = this._onDropStackConsumables(itemData, {});
-      if (stacked) return false;
+      if (stacked) {
+        if (await stacked) onStacked?.();
+        return false;
+      }
       if (this.actor.system.metadata?.supportsAdvancement && hasAdvancement(itemData.system.advancement) && !game.settings.get("dnd5e", "disableAdvancements")) {
         const dataModel = CONFIG.Item.dataModels[itemData.type];
         const singleton2 = dataModel?.metadata.singleton ?? false;
@@ -122997,6 +123330,7 @@ class Tidy5eGroupSheetClassic extends Tidy5eActorSheetBaseMixin(TidyExtensibleDo
     super(options2);
     this._supportedItemTypes = new Set(Inventory.getInventoryTypes());
     this._supportedItemTypes.add(CONSTANTS.ITEM_TYPE_SPELL);
+    if (CONFIG.Item.dataModels.renown) this._supportedItemTypes.add("renown");
     this.itemFilterService = new ItemFilterService({}, this.actor);
     this.sectionExpansionTracker = new ExpansionTracker(true, this.document, CONSTANTS.LOCATION_SECTION);
   }
@@ -123649,7 +123983,7 @@ class Tidy5eGroupSheetClassic extends Tidy5eActorSheetBaseMixin(TidyExtensibleDo
             order: facility.progress.order
           },
           craft: facility.craft,
-          cost: getOrderCost(facility)
+          cost: await getOrderCost(facility)
         });
       }
     }
@@ -123932,7 +124266,7 @@ class Tidy5eGroupSheetClassic extends Tidy5eActorSheetBaseMixin(TidyExtensibleDo
       facilityType,
       event: event2,
       ignoreLevelRestriction: true,
-      onSelected: (itemData) => dnd5e.documents.Item5e.createDocuments([itemData], { pack: member.pack, parent: member, keepId: true })
+      onSelected: (itemData) => dnd5e.documents.Item5e.createDocuments([itemData], { pack: member.pack, parent: member })
     });
   }
   /**
@@ -124319,13 +124653,14 @@ class Tidy5eContainerSheetClassic extends TidyExtensibleDocumentSheetMixin(CONST
     if (TidyHooks.dnd5eDropItemSheetData(this.item, this, data) === false) {
       return;
     }
+    const behavior = data.type === "Item" ? this._dropBehavior(event2, data) : void 0;
     if (!(await this.item.system.canDropContents?.() ?? true)) {
       return;
     }
     if (data.type === "Folder") {
       return await this._onDropFolder(event2, data);
     }
-    return await this._onDropItem(event2, data);
+    return await this._onDropItem(event2, data, behavior);
   }
   /* -------------------------------------------- */
   async _onDropFolder(event2, data) {
@@ -124347,21 +124682,23 @@ class Tidy5eContainerSheetClassic extends TidyExtensibleDocumentSheetMixin(CONST
     items = items.filter((i) => i && !containers.has(i.system.container));
     if (recursiveWarning) ui.notifications.warn("DND5E.ContainerRecursiveError", { localize: true });
     if (!items.length) return [];
-    const toCreate = await dnd5e.documents.Item5e.createWithContents(items, {
+    const gear = await Promise.all(items.map((item) => getDroppedGear(item, this.item.actor)));
+    const toCreate = await dnd5e.documents.Item5e.createWithContents(gear, {
       container: this.item,
       transformAll: (itemData, options2) => this._onDropSingleItem(itemData, { ...options2, event: event2 })
     });
+    if (!toCreate?.length) return [];
     if (this.item.folder) toCreate.forEach((d) => d.folder = this.item.folder.id);
     return dnd5e.documents.Item5e.createDocuments(toCreate, { pack: this.item.pack, parent: this.item.parent, keepId: true });
   }
   /* -------------------------------------------- */
-  async _onDropItem(event2, data) {
-    const behavior = this._dropBehavior(event2, data);
+  async _onDropItem(event2, data, behavior = this._dropBehavior(event2, data)) {
     const item = await Item.implementation.fromDropData(data);
     if (!this.item.isOwner || !item || behavior === "none") {
       return false;
     }
-    if (behavior === "move" && item.system.container === this.item.id) {
+    const sameCollection = item.actor === this.item.actor && item.pack === this.item.pack;
+    if (behavior === "move" && sameCollection && item.system.container === this.item.id) {
       return this._onSortItem(event2, item);
     }
     const parentContainers = await this.item.system.allContainers();
@@ -124369,44 +124706,64 @@ class Tidy5eContainerSheetClassic extends TidyExtensibleDocumentSheetMixin(CONST
       ui.notifications.error("DND5E.ContainerRecursiveError", { localize: true });
       return;
     }
-    if (behavior === "move" && item.actor === this.item.actor && item.pack === this.item.pack) {
+    if (behavior === "move" && sameCollection) {
       return item.update({ folder: this.item.folder, "system.container": this.item.id });
     }
-    const toCreate = await dnd5e.documents.Item5e.createWithContents([item], {
+    const gear = await getDroppedGear(item, this.item.actor);
+    let stacked = false;
+    let declined = false;
+    const toCreate = await dnd5e.documents.Item5e.createWithContents([gear], {
       container: this.item,
-      transformAll: (itemData, options2) => this._onDropSingleItem(itemData, { ...options2, event: event2 })
+      transformAll: async (itemData, options2) => {
+        const data2 = await this._onDropSingleItem(itemData, {
+          ...options2,
+          event: event2,
+          onStacked: () => {
+            stacked = true;
+          }
+        });
+        if (!data2 && !stacked) declined = true;
+        return data2;
+      }
     });
+    if (behavior === "move" && declined) return [];
+    if (!toCreate?.length) {
+      if (behavior === "move" && stacked) await item.delete({ deleteContents: true });
+      return [];
+    }
     if (this.item.folder) {
       toCreate.forEach((d) => d.folder = this.item.folder.id);
     }
-    const created = dnd5e.documents.Item5e.createDocuments(toCreate, { pack: this.item.pack, parent: this.item.actor, keepId: true });
+    const destination = { pack: this.item.pack, parent: this.item.actor };
     if (behavior === "move") {
-      item.delete({ deleteContents: true });
+      const created = await createMoveDocuments(item, toCreate, destination);
+      if (created.length) await item.delete({ deleteContents: true });
+      return created;
     }
-    return created;
+    return dnd5e.documents.Item5e.createDocuments(toCreate, { ...destination, keepId: true });
   }
   /**
    * Process a single item when dropping into the container.
    * @param {object} itemData           The item data to create.
    * @param {object} options
    * @param {string} options.container  ID of the container to create the items.
-   * @param {number} options.depth      Current depth of the item being created.
-   * @param {DragEvent} options.event   The concluding DragEvent which provided the drop data.
+   * @param {Function} [options.onStacked] Called once the destination stack has been updated.
    * @returns {Promise<object|false>}   The item data to create after processing, or false if the item should not be
    *                                    created or creation has been otherwise handled.
    * @protected
    */
-  async _onDropSingleItem(itemData, { container, depth, event: event2 }) {
+  async _onDropSingleItem(itemData, { container, onStacked }) {
     if (itemData.type === CONSTANTS.ITEM_TYPE_SPELL) {
-      if (settings.value.includeFlagsInSpellScrollCreation) {
-        itemData.flags = itemData.flags;
-      }
-      const scroll = await dnd5e.documents.Item5e.createScrollFromSpell(itemData);
+      const options2 = settings.value.includeFlagsInSpellScrollCreation ? { flags: itemData.flags } : {};
+      const scroll = await dnd5e.documents.Item5e.createScrollFromSpell(itemData, options2);
       return scroll?.toObject?.() ?? false;
     }
     if (this.item.actor && container === this.item.id) {
-      const result = await FoundryAdapter.onDropStackConsumablesForActor(this.item.actor, itemData, { container });
-      if (result) return false;
+      const update2 = FoundryAdapter.onDropStackConsumablesForActor(this.item.actor, itemData, { container });
+      if (update2) {
+        if (await update2) onStacked?.();
+        return false;
+      }
     }
     return itemData;
   }
@@ -125398,6 +125755,9 @@ Hooks.once("ready", async () => {
   femaleEdition.api.tidyClassic = api;
   initRuntimeOnReady();
   const upstreamTidy = FoundryAdapter.getModule(CONSTANTS.MODULE_ID);
+  if (upstreamTidy?.active && upstreamTidy.version === "15.0.1" && game.modules.get("plutonium")?.active) {
+    Hooks.on("dnd5e.dropCreateItems", protectQuadronePlutoniumMove);
+  }
   if (!upstreamTidy?.active) {
     if (upstreamTidy) upstreamTidy.api = api;
     withQuadroneReadyAliases(

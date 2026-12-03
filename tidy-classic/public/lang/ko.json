@@ -1,4 +1,12 @@
 {
+  "TIDY5E.ClassicCurrencyMoveBlocked": "Plutonium 화폐가 있어 이동을 중단했습니다. 액터에게 지급하려면 화폐 아이템만 따로 복사하세요.",
+  "TIDY5E.QuadronePlutoniumMoveAsCopy": "Plutonium이 가져오기를 처리하므로 이번 이동은 복사로 진행합니다. 원본은 그대로 남습니다.",
+  "TIDY5E.QuadronePlutoniumBatchMove": "일부 아이템만 옮겨지는 것을 막기 위해 가방 또는 묶음 이동을 중단했습니다. 필요한 아이템을 하나씩 복사하세요.",
+  "TIDY5E.ClassicContainerMoveIncomplete": "일부 아이템을 옮길 수 없어 원래 가방과 내용물을 그대로 두었습니다.",
+  "TIDY5E.ClassicMoveCleanupFailed": "이동이 중단되었습니다. 원본은 보존됐습니다. 다시 시도하기 전에 목적지에 복사본이 남아 있는지 확인하세요.",
+  "TIDY5E.ClassicCraftEstimate": "주문에서 비용을 조정하기 전의 예상 제작비",
+  "TIDY5E.ClassicRenown": "명성",
+  "TIDY5E.ClassicRenownEmpty": "기록된 명성이 없습니다.",
   "TIDY5E.ClassicAntimagicWarning": "반마법 효과로 마법이 억제됩니다.",
   "TIDY5E.ModuleName": "Tidy 5e 시트",
   "TIDY5E.ClassicMoveSourceChanged": "진행도를 완료했지만 원본 아이템이 그동안 변경되어 자동 삭제하지 않았습니다.",

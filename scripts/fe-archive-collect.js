@@ -263,18 +263,27 @@ export async function feCollectVisibleChatMessages(user = game.user, { liveMessa
   report(feLocalize("FE.ChatArchive.feCollectVisibleChatMessages"));
 
   let all = Array.from(game.messages?.contents ?? []);
+  let localMessages = new Set(all);
   // Set only when `all` holds raw DB rows; the lazy `msg` getter needs it to materialize.
   let rowDocClass = null;
   // Archive/export should prefer the fullest document source available.
-  // Some worlds/clients may only have the most recent chat page hydrated in memory,
-  // so always probe the backend and keep whichever source is longer.
+  // The backend and the in-memory page can overlap only partially. Re-read the
+  // page after the query so messages received or edited meanwhile are included.
   try {
     report(feLocalize("FE.ChatArchive.feCollectVisibleChatMessages2"));
     const { rows: dbAll, docClass } = await feFetchAllChatMessagesFromDatabase();
-    if (dbAll.length > all.length) {
-      all = dbAll;
-      rowDocClass = docClass;
-    } else if (dbAll.length === 0 && all.length > 0) {
+    const current = game.messages?.contents ?? [];
+    localMessages = new Set(current);
+    if (dbAll.length) {
+      const byId = new Map(dbAll.map(msg => [msg.id ?? msg._id, msg]));
+      for (const msg of all) byId.delete(msg.id ?? msg._id);
+      for (const msg of current) byId.set(msg.id ?? msg._id, msg);
+      all = [...byId.values()];
+    } else {
+      all = Array.from(current);
+    }
+    rowDocClass = docClass;
+    if (!dbAll.length && all.length) {
       console.warn(feLocalize("FE.Diagnostics.ChatArchive.feCollectVisibleChatMessages"));
     }
   } catch (err) {
@@ -348,6 +357,7 @@ export async function feCollectVisibleChatMessages(user = game.user, { liveMessa
   // this degrades back to eager materialization without any visible symptom.
   const items = visibleDocs.map((m) => {
     const id = String(m?.id ?? m?._id ?? '');
+    const wasInCollection = localMessages.has(m);
     const item = {
       key: id || `__msg__${Math.random()}`,
       id,
@@ -358,6 +368,8 @@ export async function feCollectVisibleChatMessages(user = game.user, { liveMessa
       configurable: true,
       enumerable: true,
       get() {
+        const current = game.messages?.get(id);
+        if (current || wasInCollection) return current ?? null;
         if (cached === undefined) cached = feMaterializeChatMessage(m, rowDocClass);
         return cached;
       },
@@ -367,18 +379,6 @@ export async function feCollectVisibleChatMessages(user = game.user, { liveMessa
     });
     return item;
   });
-
-  if (!items.length && harvested?.orderedIds?.length) {
-    const out = harvested.orderedIds.map((id, idx) => ({
-      key: id || `__harvest__${idx}`,
-      id,
-      msg: null,
-      liveEl: id ? (liveMap.get(id) || null) : null,
-    })).filter((it) => it.liveEl)
-      .filter((it) => !(excludeWhispers && feArchiveIsWhisperMessage(null, it.liveEl)));
-    report(feFormat("FE.ChatArchive.feCollectVisibleChatMessages5", { length: out.length }));
-    return out;
-  }
 
   report(feFormat("FE.ChatArchive.feCollectVisibleChatMessages5", { length: items.length }));
   return items;

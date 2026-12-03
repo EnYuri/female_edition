@@ -352,11 +352,10 @@ export async function advanceBastions(
 }
 
 /**
- * Try to get gold cost for a facility order. This isn't saved, so we have
- * to get it from  types if it's around.
- * TODO: Get this from the order dialog and save it as a Tidy flag
+ * Estimate the order's default cost. The facility does not store adjustments
+ * made in the order dialog, including the choice to buy a base item.
  */
-export function getOrderCost(chosen: ChosenFacilityContext): number | null {
+export async function getOrderCost(chosen: ChosenFacilityContext): Promise<number | null> {
   const order = chosen.progress.order;
   const system = chosen.facility.system;
 
@@ -364,17 +363,18 @@ export function getOrderCost(chosen: ChosenFacilityContext): number | null {
     return CONFIG.DND5E.facilities.sizes[system.building.size]?.value ?? null;
   }
 
-  if (order === 'craft' || order === 'harvest') {
-    const price = chosen.craft?.system?.price?.value;
-
-    if (typeof price !== 'number') {
+  const product = chosen.craft?.system;
+  if (order === 'craft' && product?.getCraftCost) {
+    try {
+      const costs = await product.getCraftCost({ baseItem: 'craft' });
+      return Number.isFinite(costs?.gold) ? Math.floor(costs.gold) : null;
+    } catch (error) {
+      console.warn('Tidy Classic | Unable to estimate crafting cost', chosen.craft?.uuid, error);
       return null;
     }
-
-    // harvest has a quantity, craft is always 1.
-    const quantity = order === 'harvest' ? (system.craft?.quantity ?? 1) : 1;
-
-    return price * quantity;
+  }
+  if (order === 'harvest' && typeof product?.price?.value === 'number') {
+    return product.price.value * (system.craft?.quantity ?? 1);
   }
 
   return null;
@@ -545,9 +545,7 @@ export async function addFacility(args: {
   });
 
   if (result) {
-    onSelected(
-      game.items.fromCompendium(await fromUuid(result), { keepId: true }),
-      event
-    );
+    const facility = await fromUuid(result);
+    if (facility) return onSelected(game.items.fromCompendium(facility), event);
   }
 }

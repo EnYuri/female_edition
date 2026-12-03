@@ -2,8 +2,66 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { isAntimagicItem } from '../tidy-classic/src/features/item/antimagic.js';
+import { createMoveDocuments, createMovedItems, getDroppedGear, preparePlutoniumMoveData } from '../tidy-classic/src/utils/move-items.js';
 
 const bundle = readFileSync(new URL('../tidy-classic/dist/tidy-classic.js', import.meta.url), 'utf8');
+
+test('both Classic actor drop handlers create from NPC gear and delete only the owned source', async () => {
+  const handlers = [...bundle.matchAll(/^ {4}async _onDropItemCreate\([^\n]+\n[\s\S]*?^ {4}\}/gm)]
+    .map(match => match[0]).filter(body => body.includes('TidyHooks.dnd5eDropCreateItems'));
+  assert.equal(handlers.length, 2);
+  for (const handler of handlers) {
+    const events = [];
+    const gear = { type: 'weapon', toObject: () => ({ name: 'Gear', _id: 'gear' }) };
+    const source = { type: 'weapon', uuid: 'Actor.source.Item.gear', actor: { system: { isNPC: true } },
+      system: { asGear: async () => gear }, delete: async () => events.push('delete') };
+    const docs = {
+      async createWithContents([item], { transformFirst }) {
+        assert.equal(item, gear);
+        return [await transformFirst(item)];
+      },
+      async createDocuments(data) { events.push('create'); return data.map(d => ({ name: d.name, id: d._id })); },
+    };
+    const Sheet = Function('TidyHooks', 'hasAdvancement', 'dnd5e', 'createMovedItems', 'getDroppedGear', 'fromUuid',
+      `${preparePlutoniumMoveData}
+      ${createMoveDocuments}
+      return class { actor = {}; _onDropSingleItem(data) {return data;} ${handler} }`)(
+      { dnd5eDropCreateItems: () => true }, () => false, { documents: { Item5e: docs } },
+      createMovedItems, getDroppedGear, uuid => { assert.equal(uuid, source.uuid); return source; });
+    const sheet = new Sheet();
+    assert.deepEqual(await sheet._onDropItemCreate(source, {}, 'copy'), [{ name: 'Gear', id: 'gear' }]);
+    assert.deepEqual(await sheet._onDropItemCreate(source, {}, 'move'), [{ name: 'Gear', id: 'gear' }]);
+    assert.deepEqual(events, ['create', 'create', 'delete']);
+  }
+});
+
+test('Classic renown groups visible records by faction, sums modifiers and retains unassigned records', () => {
+  const fn = bundle.match(/^function prepareRenownSections\([^\n]*\n[\s\S]*?^\}/m)[0];
+  const prepare = Function('dnd5e', 'game', `return (${fn})`)(
+    { registry: { renown: new Map([['guild', { name: 'Guild' }]]) } },
+    { i18n: { localize: () => 'Unknown', lang: 'en' } });
+  const item = (modifiers, visible = true) => ({ type: 'renown', visible, system: { modifiers } });
+  const score = (faction, value) => ({ faction, value });
+  const first = item([score('guild', 4), score('guild', -1), score('other', 2)]);
+  const second = item([score('guild', -3)]);
+  const blank = item([score('', 5), score('other', 0)]);
+  const groups = prepare([first, second, blank, item([score('guild', 10)], false), { type: 'weapon' }]);
+  assert.deepEqual(groups.map(g => [g.label, g.total, g.entries.map(e => e.value)]),
+    [['Guild', 0, [3, -3]], ['other', 2, [2]], ['Unknown', 0, [0]]]);
+});
+
+test('character and group Renown tabs follow the optional rule and actor visibility on both system generations', () => {
+  const settings = {};
+  const definition = bundle.match(/^function hasRenownTab\([^\n]*\n[\s\S]*?^\}/m)[0];
+  const enabled = Function('dnd5e', `return (${definition})`)({ settings });
+  assert.equal(enabled({}), false);
+  settings.renownScore = true;
+  assert.equal(enabled({}), true);
+  assert.equal(enabled({ limited: true }), false);
+  assert.equal(enabled({ inCompendium: true }), false);
+  const registrations = [...bundle.matchAll(/component: ActorRenownTab,[\s\S]{0,100}hasRenownTab\(actor\)/g)];
+  assert.equal(registrations.length, 2);
+});
 
 function loadActivities(hooks, tidyHooks) {
   const definition = bundle.match(/^class Activities \{[\s\S]*?^\}/m)[0];
@@ -99,12 +157,10 @@ test('both Classic drop paths deliver full documents and can veto a move before 
       createWithContents(items) { assert.equal(items[0], source); return items; },
       createDocuments(items) { writes++; return items; },
     };
-    const Sheet = Function('TidyHooks', 'hasAdvancement', 'dnd5e', `return class {
-      #pendingMoveSource;
-      #completedMoveWithoutCreation;
+    const Sheet = Function('TidyHooks', 'hasAdvancement', 'dnd5e', 'getDroppedGear', `return class {
       actor = {};
       ${handler}
-    }`)(hooks, () => false, { documents: { Item5e: itemClass } });
+    }`)(hooks, () => false, { documents: { Item5e: itemClass } }, getDroppedGear);
     const app = new Sheet();
     assert.deepEqual(await app._onDropItemCreate(source, event), []);
     assert.equal(writes, 0);
@@ -149,16 +205,15 @@ test('both bundled Classic handlers apply a veto and sheet type restrictions bef
   for (const handler of handlers) {
     let allow = false;
     let hooks = 0;
-    const Sheet = Function('TidyHooks', 'hasAdvancement', 'foundry', 'dnd5e', `return class {
-      #pendingMoveSource;
-      #completedMoveWithoutCreation;
+    const Sheet = Function('TidyHooks', 'hasAdvancement', 'foundry', 'dnd5e', 'getDroppedGear', `return class {
       actor = {};
       static unsupportedItemTypes = new Set(['class']);
       _supportedItemTypes = new Set(['spell']);
       ${handler}
     }`)({ dnd5eDropCreateItems() { hooks++; return allow; } }, () => false,
       { utils: { equals: (a,b) => a.type === b.type } },
-      { documents: { Item5e: { createWithContents: () => [], createDocuments: docs => docs } } });
+      { documents: { Item5e: { createWithContents: () => [], createDocuments: docs => docs } } },
+      getDroppedGear);
     const sheet = new Sheet();
     let imports = 0;
     const drop = type => sheet._onDropItemCreate({

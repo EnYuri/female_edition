@@ -109,12 +109,13 @@ function feGetCoreOverrides() {
   }
 }
 
-function feGetCoreBackup() {
+function feGetCoreBackup({ strict = false } = {}) {
   try {
     const data = game.settings.get(MODULE_ID, FE_CORE_PRIORITY_BACKUP_KEY);
     if (!data || typeof data !== "object" || Array.isArray(data)) return {};
     return data;
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     return {};
   }
 }
@@ -254,68 +255,47 @@ function feRequestCoreReload(keys) {
 // key's pre-force value the first time it is overwritten.
 async function feSyncLocalCoreSettings({ keys = null } = {}) {
   try {
-    if (!feIsCorePriorityEnabled()) return false;
-    const overrides = feGetCoreOverrides();
-    const wanted = Array.isArray(keys)
-      ? keys.filter((key) => feIsCorePriorityKey(key) && feHasOwn(overrides, key))
-      : Object.keys(overrides).filter((key) => feIsCorePriorityKey(key));
-    if (!wanted.length) return false;
-
-    const backup = feGetCoreBackup();
-    const newBackupEntries = {};
-    const reloadKeys = [];
-
-    feSyncingLocalCoreSettings = true;
-    let changed = false;
-    try {
-      for (const key of wanted) {
-        const target = overrides[key];
+    return await feWithCoreStoreLock(async () => {
+      if (!feIsCorePriorityEnabled()) return false;
+      const overrides = feGetCoreOverrides();
+      const backup = foundry.utils.deepClone(feGetCoreBackup({ strict: true }));
+      const updates = [];
+      let needsBackup = false;
+      for (const key of keys ?? Object.keys(overrides)) {
+        if (!feIsCorePriorityKey(key) || !feHasOwn(overrides, key)) continue;
         let current;
-        try {
-          current = game.settings.get(CORE_NS, key);
-        } catch {
-          continue;
+        try { current = game.settings.get(CORE_NS, key); }
+        catch { continue; }
+        if (feValuesEqual(current, overrides[key])) continue;
+        updates.push([key, overrides[key]]);
+        if (!feHasOwn(backup, key)) {
+          backup[key] = current;
+          needsBackup = true;
         }
-        if (feValuesEqual(current, target)) continue;
-        if (!feHasOwn(backup, key)) newBackupEntries[key] = current;
-        try {
-          // A value the GM's Foundry accepted may still be invalid here (a
-          // language whose module is missing, a choice a different core build
-          // dropped): core's #cleanJSON throws rather than storing junk, and one
-          // bad key must not abort the rest of the batch.
-          await game.settings.set(CORE_NS, key, target);
-        } catch (err) {
-          console.warn(feFormat("FE.Diagnostics.CorePriority.feSyncLocalCoreSettings", { MODULE_ID: MODULE_ID, key: key }), err);
-          delete newBackupEntries[key];
-          continue;
-        }
-        if (feCoreKeyRequiresReload(key)) reloadKeys.push(key);
-        changed = true;
       }
-    } finally {
-      feSyncingLocalCoreSettings = false;
-    }
-
-    if (Object.keys(newBackupEntries).length) {
+      if (needsBackup) await game.settings.set(MODULE_ID, FE_CORE_PRIORITY_BACKUP_KEY, backup);
+      const reloadKeys = [];
+      let changed = false;
+      feSyncingLocalCoreSettings = true;
       try {
-        // Locked read-modify-MERGE, never a whole-object write: re-read inside the
-        // lock and add only keys not already present, so a concurrent
-        // feClearCoreBackupKey is not clobbered by stale data.
-        await feWithCoreStoreLock(async () => {
-          const cur = foundry.utils.deepClone(feGetCoreBackup());
-          let merged = false;
-          for (const [k, v] of Object.entries(newBackupEntries)) {
-            if (!feHasOwn(cur, k)) { cur[k] = v; merged = true; }
+        for (const [key, target] of updates) {
+          if (!feIsCorePriorityEnabled()) break;
+          try {
+            await game.settings.set(CORE_NS, key, target);
+          } catch (err) {
+            // Installed languages and allowed choices may differ on this client.
+            console.warn(feFormat("FE.Diagnostics.CorePriority.feSyncLocalCoreSettings", { MODULE_ID, key }), err);
+            continue;
           }
-          if (merged) await game.settings.set(MODULE_ID, FE_CORE_PRIORITY_BACKUP_KEY, cur);
-        });
-      } catch {
-        /* backup is best-effort; a failure only weakens restore, not safety */
+          if (feCoreKeyRequiresReload(key)) reloadKeys.push(key);
+          changed = true;
+        }
+      } finally {
+        feSyncingLocalCoreSettings = false;
       }
-    }
-
-    feRequestCoreReload(reloadKeys);
-    return changed;
+      feRequestCoreReload(reloadKeys);
+      return changed;
+    });
   } catch (err) {
     console.warn(feFormat("FE.Diagnostics.CorePriority.feSyncLocalCoreSettings2", { MODULE_ID: MODULE_ID }), err);
     return false;
@@ -328,40 +308,34 @@ async function feSyncLocalCoreSettings({ keys = null } = {}) {
 // disabled it), so disabling leaves nothing forced behind.
 async function feRestoreLocalCoreSettings() {
   try {
-    const backup = feGetCoreBackup();
-    const keys = Object.keys(backup);
-    if (!keys.length) return false;
-
-    const reloadKeys = [];
-    feSyncingLocalCoreSettings = true;
-    try {
-      for (const key of keys) {
-        const target = backup[key];
-        let current;
-        try {
-          current = game.settings.get(CORE_NS, key);
-        } catch {
-          continue;
+    return await feWithCoreStoreLock(async () => {
+      if (feIsCorePriorityEnabled()) return false;
+      const backup = foundry.utils.deepClone(feGetCoreBackup({ strict: true }));
+      const reloadKeys = [];
+      let restored = false;
+      feSyncingLocalCoreSettings = true;
+      try {
+        for (const [key, target] of Object.entries(backup)) {
+          if (feIsCorePriorityEnabled()) break;
+          try {
+            const current = game.settings.get(CORE_NS, key);
+            if (!feValuesEqual(current, target)) {
+              await game.settings.set(CORE_NS, key, target);
+              if (feCoreKeyRequiresReload(key)) reloadKeys.push(key);
+            }
+          } catch {
+            continue;
+          }
+          delete backup[key];
+          restored = true;
         }
-        if (feValuesEqual(current, target)) continue;
-        try {
-          await game.settings.set(CORE_NS, key, target);
-        } catch {
-          continue;
-        }
-        if (feCoreKeyRequiresReload(key)) reloadKeys.push(key);
+      } finally {
+        feSyncingLocalCoreSettings = false;
       }
-    } finally {
-      feSyncingLocalCoreSettings = false;
-    }
-
-    try {
-      await feWithCoreStoreLock(() => game.settings.set(MODULE_ID, FE_CORE_PRIORITY_BACKUP_KEY, {}));
-    } catch {
-      /* no-op */
-    }
-    feRequestCoreReload(reloadKeys);
-    return true;
+      if (restored) await game.settings.set(MODULE_ID, FE_CORE_PRIORITY_BACKUP_KEY, backup);
+      feRequestCoreReload(reloadKeys);
+      return restored;
+    });
   } catch (err) {
     console.warn(feFormat("FE.Diagnostics.CorePriority.feRestoreLocalCoreSettings", { MODULE_ID: MODULE_ID }), err);
     return false;

@@ -1,5 +1,29 @@
 /* female_edition: Chat Enhancements (FVTT v13) */
 
+/* v14 keeps several chat actions on the toolbar even after collapsing optional
+ * tools. Leave room for system/module dropdowns in a narrow chat sidebar. */
+prose-mirror#chat-message > .menu-container {
+  container: fe-chat-toolbar / inline-size;
+}
+
+prose-mirror#chat-message > .menu-container > .editor-menu {
+  overflow-x: auto;
+}
+
+@container fe-chat-toolbar (max-width: 360px) {
+  prose-mirror#chat-message .editor-menu {
+    column-gap: 2px;
+  }
+
+  prose-mirror#chat-message .editor-menu > li > button {
+    padding-inline: 4px;
+  }
+
+  prose-mirror#chat-message .editor-menu .pm-dropdown.format {
+    min-width: 0;
+  }
+}
+
 /* ------------------------------------------------------------------
  * Chat message spacing
  * Foundry v13 defines --chat-message-spacing inside a chat-sidebar scope,

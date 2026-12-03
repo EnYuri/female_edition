@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
+import { fePinArchivePictureSources } from "../scripts/fe-archive-output.js";
 
 const source = readFileSync(new URL("../scripts/fe-archive-print.js", import.meta.url), "utf8");
 const printSource = source.slice(source.indexOf("export async function feArchivePrint(")).replace(/^export /, "");
@@ -45,7 +46,7 @@ function harness({ mode = "full", afterprint = true, throwPrint = false, failedP
     return () => { calls.push(name); img.setAttribute("src", previous); };
   };
   const print = runInNewContext(printSource + "\nfeArchivePrint", {
-    console: { warn() {} }, S: { EXPORT_PRINT_IMAGE_MODE: "mode" }, FE_DEFAULTS: {},
+    fePinArchivePictureSources, console: { warn() {} }, S: { EXPORT_PRINT_IMAGE_MODE: "mode" }, FE_DEFAULTS: {},
     FE_EXPORT_WAIT_IMAGES_MAX: 800, FE_EXPORT_WAIT_IMAGES_TIMEOUT: 20000,
     FE_EXPORT_WAIT_FONTS_TIMEOUT: 12000, FE_EXPORT_PAINT_FRAME_TIMEOUT: 400,
     feLocalize: key => key, feFormat: key => key, feSetting: () => mode, feIsElectron: () => false,
@@ -69,15 +70,27 @@ function harness({ mode = "full", afterprint = true, throwPrint = false, failedP
       return failedPortrait ? 1 : 0;
     },
     feDownscaleImagesForPrint: async () => swap(content, "blob:content", "downscale"),
-    feEnsureArchiveEmbeddedFonts: async () => {}, feWaitForFonts: async () => {},
+    feEnsureArchiveEmbeddedFonts: async () => { embeddedFonts++; }, feWaitForFonts: async () => {},
     fePrepareImagesForPageBreaks: () => () => calls.push("pageBreaks"),
     setTimeout: fn => { const id = timers.size + 1; timers.set(id, fn); return id; },
     clearTimeout: id => timers.delete(id),
   });
-  return { print: () => print(win), images, classes, meta, calls, listeners, timers,
+  let embeddedFonts = 0;
+  return { print: opts => print(win, opts), images, classes, meta, calls, listeners, timers,
+    get embeddedFonts() { return embeddedFonts; },
     get printed() { return printed; }, get waitCount() { return waitCount; },
     get stickyRestores() { return stickyRestores; } };
 }
+
+test("inline printing honors image mode and closing it cancels pending print", async () => {
+  const h = harness({ mode: "hideAll" });
+  await h.print({ inline: true, cancelled: () => true });
+  assert.equal(h.printed, undefined);
+  await h.print({ inline: true });
+  assert.equal(h.embeddedFonts, 0);
+  assert.ok(h.printed.sources.every(src => src.startsWith("data:image/gif")));
+  assert.deepEqual(h.images.map(img => img.getAttribute("src")), ["screen-portrait.png", "content.png"]);
+});
 
 for (const mode of ["full", "hideAvatars", "downscale", "downscaleLite", "hideAll"]) {
   test(`print ${mode} waits for visible images and restores the archive`, async () => {

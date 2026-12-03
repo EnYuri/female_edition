@@ -253,7 +253,7 @@ export async function ensureDirectory(source, dir) {
  * by percent-encoding whenever the filename is non-ASCII.
  */
 export async function ensureTrack(pl, path, name) {
-  if (!pl) return null;
+  if (!pl) throw new Error(feLocalize("FE.Music.reason3"));
   const wanted = normalizeComparePath(path);
   const existing = pl.sounds.find(s => normalizeComparePath(s.path) === wanted);
   if (existing) return existing;
@@ -264,5 +264,12 @@ export async function ensureTrack(pl, path, name) {
     volume: 0.5,
     repeat: true,
   }]);
-  return created?.[0] ?? null;
+  if (!created?.[0]) throw new Error(feLocalize("FE.MusicShared.trackFailed"));
+  return created[0];
+}
+
+export async function uploadMusicFile(directory, file) {
+  const result = await getFilePicker().upload("data", directory, file, {}, { notify: false });
+  if (typeof result?.path !== "string" || !result.path.trim()) throw new Error(feLocalize("FE.Music.reason4"));
+  return result.path;
 }

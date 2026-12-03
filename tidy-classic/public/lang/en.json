@@ -1,4 +1,12 @@
 {
+  "TIDY5E.ClassicCurrencyMoveBlocked": "This item or container holds Plutonium currency. The move was stopped. To credit the actor, copy the currency item separately.",
+  "TIDY5E.QuadronePlutoniumMoveAsCopy": "Plutonium handles this import. This move will run as a copy and keep the original.",
+  "TIDY5E.QuadronePlutoniumBatchMove": "This container or batch move was stopped to prevent a partial transfer. Copy the items individually.",
+  "TIDY5E.ClassicContainerMoveIncomplete": "Some items could not be moved. The original container and its contents were kept.",
+  "TIDY5E.ClassicMoveCleanupFailed": "The move stopped. Some copies may remain at the destination. Check them before retrying. The original was kept.",
+  "TIDY5E.ClassicCraftEstimate": "Estimated crafting cost before order adjustments",
+  "TIDY5E.ClassicRenown": "Renown",
+  "TIDY5E.ClassicRenownEmpty": "No renown recorded.",
   "TIDY5E.ClassicAntimagicWarning": "Magic is suppressed by an antimagic field.",
   "TIDY5E.ModuleName": "Tidy 5e Sheets",
   "TIDY5E.ClassicMoveSourceChanged": "Advancement completed, but the source item changed in the meantime and was not deleted.",

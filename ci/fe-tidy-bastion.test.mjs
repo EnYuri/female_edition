@@ -55,6 +55,53 @@ test('group turns use system elapsed days unless explicitly overridden', async (
   assert.deepEqual(days, [0, 7, 3]);
 });
 
+test('craft estimates use the system order formula once per batch, including free orders', async () => {
+  const estimate = loadAction('getOrderCost');
+  let gold = 2.99;
+  const chosen = { progress: { order: 'craft' }, facility: { system: { craft: { quantity: 20 } } },
+    craft: { system: { price: { value: 8 }, getCraftCost({ baseItem }) {
+      assert.equal(baseItem, 'craft');
+      return { gold };
+    } } } };
+  assert.equal(await estimate(chosen), 2);
+  gold = 0;
+  assert.equal(await estimate(chosen), 0);
+  chosen.progress.order = 'harvest';
+  assert.equal(await estimate(chosen), 160);
+  chosen.craft = null;
+  assert.equal(await estimate(chosen), null);
+});
+
+test('repeated group facility selections create independent member items and await creation', async () => {
+  const member = {};
+  const source = { _id: 'source', uuid: 'Compendium.facilities.Item.source' };
+  const created = [];
+  const system = {
+    applications: { CompendiumBrowser: { selectOne: () => source.uuid } },
+    documents: { Item5e: { async createDocuments([data], options) {
+      assert.equal(options.parent, member);
+      assert.ok(!data._id && !options.keepId);
+      created.push(data);
+      return [data];
+    } } },
+  };
+  const select = loadAction('addFacility', {
+    dnd5e: system, TidyHooks: { tidy5eSheetsAddFacilityClicked: () => true },
+    CONSTANTS: { ITEM_TYPE_FACILITY: 'facility', FACILITY_TYPE_BASIC: 'basic', FACILITY_TYPE_SPECIAL: 'special' },
+    fromUuid: () => source, game: { items: { fromCompendium(item, { keepId = false } = {}) {
+      return { _stats: { compendiumSource: item.uuid }, ...(keepId && { _id: item._id }) };
+    } } },
+  });
+  const method = bundle.match(/^ {2}async addMemberFacility\([^\n]+\n[\s\S]*?^ {2}\}/m)[0];
+  const Sheet = Function('addFacility', 'dnd5e', `return class { isEditable = true; ${method} }`)(select, system);
+  const sheet = new Sheet();
+  for (let i = 0; i < 2; i++) {
+    const [facility] = await sheet.addMemberFacility(member, 'basic', {});
+    assert.equal(facility._stats.compendiumSource, source.uuid);
+  }
+  assert.equal(created.length, 2);
+});
+
 test('trade cancellation releases reservations atomically and preserves unrelated orders', async () => {
   const cancel = loadAction('cancelFacilityOrder');
   const updates = [];

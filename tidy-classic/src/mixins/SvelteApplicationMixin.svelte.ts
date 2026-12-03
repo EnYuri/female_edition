@@ -149,13 +149,17 @@ export function SvelteApplicationMixin<
 
       this.#trackApplicationWindowDrag(element);
 
-      if (game.modules.get('cat')?.active && this.document?.documentName === 'Actor' &&
-          element.classList.contains('classic')) {
-        for (const name of ['createSetting', 'updateSetting', 'deleteSetting']) {
+      if (this.document?.documentName === 'Actor' && element.classList.contains('classic')) {
+        const watched = new Set<string>();
+        if (game.modules.get('cat')?.active) watched.add('cat.hideActivitiesOnActorSheet');
+        if (['character', 'group'].includes(this.document.type) && CONFIG.Item.dataModels.renown) {
+          watched.add('dnd5e.renownScore');
+        }
+        for (const name of watched.size ? ['createSetting', 'updateSetting', 'deleteSetting'] : []) {
           this._hookSubscriptions.push({
             name,
             id: Hooks.on(name, (setting: any) => {
-              if (setting.key === 'cat.hideActivitiesOnActorSheet') this.#debouncedRerenderForSettings();
+              if (watched.has(setting.key)) this.#debouncedRerenderForSettings();
             }),
           });
         }

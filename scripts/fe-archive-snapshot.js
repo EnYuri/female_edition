@@ -20,6 +20,7 @@ import {
   feInjectExportFontReadyBootstrap,
   feNormalizeArchiveShellLayout,
   feNormalizeArchiveMessageLayout,
+  fePinArchivePictureSources,
   feIsElement,
   feEscapeAttr,
   feGetFoundryBaseHref,
@@ -795,6 +796,7 @@ async function feBuildArchiveHTMLSnapshotBlob(win, titleText = "Chat Log", { met
       let prepRestore = () => {};
       let downscaleRestore = () => {};
       let embedRestore = () => {};
+      const restorePictures = fePinArchivePictureSources(snapshotRoot);
       try {
         try {
           // Portraits first: re-resample each one from its ORIGINAL file at export
@@ -876,6 +878,7 @@ async function feBuildArchiveHTMLSnapshotBlob(win, titleText = "Chat Log", { met
           try { downscaleRestore?.(); } catch {}
           try { prepRestore?.(); } catch {}
           try { portraitRestore?.(); } catch {}
+          try { restorePictures(); } catch {}
         }
       } catch (err) {
         console.warn(feLocalize("FE.Diagnostics.ArchiveSnapshot.feBuildArchiveHTMLSnapshotBlob3"), err);

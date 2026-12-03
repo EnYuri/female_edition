@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { FE_EXPORT_IMAGE_TOTAL_BYTES, FE_EXPORT_IMAGE_MAX_COUNT } from "../scripts/fe-archive-fetch.js";
+import { fePinArchivePictureSources } from "../scripts/fe-archive-output.js";
 
 // Run the real orchestration with controlled resource/DOM adapters. This lets us
 // inject a failure between preparation stages without a running Foundry world.
@@ -36,7 +37,7 @@ function snapshotHarness({ embedImages = true, failEmbed = false, failSerialize 
   let blob;
   let serializeCount = 0;
   const context = {
-    Blob, console: { warn() {} }, MODULE_ID: "female_edition",
+    Blob, fePinArchivePictureSources, console: { warn() {} }, MODULE_ID: "female_edition",
     S: { EXPORT_EMBED_IMAGES: "images", EXPORT_EMBED_FONTS: "fonts" },
     FE_EXPORT_IMAGE_TOTAL_BYTES, game: { settings: { get: () => true } },
     window: { location: { href: "http://localhost/game" } },

@@ -65,7 +65,9 @@
 
   <TidyTableCell class="bastion-order-cost" baseWidth="3rem">
     {#if order.cost !== null}
-      <span>{FoundryAdapter.formatNumber(order.cost)}</span>
+      <span title={order.key === 'craft' ? FoundryAdapter.localize('TIDY5E.ClassicCraftEstimate') : undefined}>
+        {FoundryAdapter.formatNumber(order.cost)}
+      </span>
     {:else}
       <span class="color-text-lightest">&mdash;</span>
     {/if}

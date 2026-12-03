@@ -742,6 +742,17 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return v;
   }
 
+  // A face's view follows it through sheet reorders and is dropped on removal.
+  // Detached dialogs and async lookups can use that identity to find it again.
+  #trackFace(index) {
+    const view = this.#previewViewFor(index);
+    return () => {
+      if (this.#previewView.get(index) === view) return index;
+      for (const [current, entry] of this.#previewView) if (entry === view) return current;
+      return -1;
+    };
+  }
+
   /**
    * Rebuild index-keyed sheet state through an old-index → new-index mapping (`null` = that
    * face is gone). A face's identity IS its array index — the schema has no per-face id — so
@@ -863,7 +874,7 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // alone, so this can never undo an edit.
       event.preventDefault();
       event.stopPropagation();
-      this.#previewView.set(faceIndex, { pan: { x: 0, y: 0 }, zoom: 1 });
+      Object.assign(this.#previewViewFor(faceIndex), { pan: { x: 0, y: 0 }, zoom: 1 });
       this.#applyPreviewView(preview, faceIndex);
     });
 
@@ -1154,7 +1165,7 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       if (!Number.isInteger(faceIndex)) return;
       let actor = null;
       try { actor = await fromUuid(uuid); } catch { return; }
-      if (!actor) return;
+      if (!actor || !zone.isConnected) return;
       await this.#pickActorImageForFace(faceIndex, actor);
     });
 
@@ -1214,14 +1225,16 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const input = field.querySelector(".fe-sp-actor-uuid-input");
       if (!input || input.disabled) continue;
 
-      let committing = false;
+      let revision = 0;
       const commit = async (candidate) => {
-        if (committing) return;
+        if (input.disabled) return;
+        const request = ++revision;
         const requested = String(candidate ?? "").trim();
         let uuid = requested;
         if (requested) {
           let actor = null;
           try { actor = await fromUuid(requested); } catch { /* invalid UUID */ }
+          if (request !== revision || !field.isConnected) return;
           if (actor?.documentName !== "Actor") {
             input.value = field.dataset.currentUuid ?? "";
             ui.notifications?.warn(game.i18n.localize("FESP.Sheet.ActorUuidInvalid"));
@@ -1230,14 +1243,12 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           uuid = actor.uuid ?? requested;
         }
 
-        committing = true;
         input.disabled = true;
         input.value = uuid;
         try {
           await onActor(field, uuid);
         } finally {
-          committing = false;
-          if (input.isConnected) input.disabled = false;
+          if (request === revision && input.isConnected) input.disabled = false;
         }
       };
 
@@ -1286,6 +1297,9 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   async #updateFaceLinkedActor(faceIndex, uuid) {
+    const locate = this.#trackFace(faceIndex);
+    const view = this.#previewViewFor(faceIndex);
+    const request = view.linkRequest = Symbol();
     let linked = null;
     if (uuid) {
       try { linked = await fromUuid(uuid); } catch { /* stale uuid */ }
@@ -1295,6 +1309,8 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
     // Clone after the awaits so other edits made while the document/image resolved
     // are retained. The linked actor still owns the requested uuid at commit time.
+    faceIndex = locate();
+    if (faceIndex < 0 || view.linkRequest !== request) return;
     const faces = this.#cloneFaces();
     const face = faces[faceIndex];
     if (!face) return;
@@ -1318,6 +1334,9 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   async #setFaceLinkMode(faceIndex, linkMode) {
     const current = this.document.system.faces?.[faceIndex];
     if (!current) return;
+    const locate = this.#trackFace(faceIndex);
+    const view = this.#previewViewFor(faceIndex);
+    const request = view.modeRequest = Symbol();
     const mode = linkMode === "linked" ? "linked" : "copy";
     let linked = null;
     if (mode === "linked" && current.linkedActorUuid) {
@@ -1326,6 +1345,8 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const target = linked ? (linked.img || linked.prototypeToken?.texture?.src || "") : "";
     const natural = target ? await feLoadNaturalImageSize(target) : null;
 
+    faceIndex = locate();
+    if (faceIndex < 0 || view.modeRequest !== request) return;
     const faces = this.#cloneFaces();
     const face = faces[faceIndex];
     if (!face || face.linkedActorUuid !== current.linkedActorUuid) return;
@@ -1340,12 +1361,15 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /** Re-snapshot the active face's copied attributes from its current linked actor. */
   async #recopyFaceAttrs(faceIndex) {
-    const faces = this.#cloneFaces();
-    const face = faces[faceIndex];
-    if (!face?.linkedActorUuid) return;
+    const uuid = this.document.system.faces?.[faceIndex]?.linkedActorUuid;
+    if (!uuid) return;
+    const locate = this.#trackFace(faceIndex);
     let linked = null;
-    try { linked = await fromUuid(face.linkedActorUuid); } catch { /* stale uuid */ }
+    try { linked = await fromUuid(uuid); } catch { /* stale uuid */ }
     if (!linked) return;
+    const faces = this.#cloneFaces();
+    const face = faces[locate()];
+    if (face?.linkedActorUuid !== uuid) return;
     face.attributes = this.#extractCopiedAttributes(linked);
     await this.#updateFaces(faces);
   }
@@ -1365,6 +1389,7 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!portrait && !token) return;
     if (portrait && !token) return this.#setFaceImage(faceIndex, portrait);
     if (!portrait && token) return this.#setFaceImage(faceIndex, token);
+    const locate = this.#trackFace(faceIndex);
     const L = (k) => game.i18n.localize(k);
     const esc = feEscapeHtml;
     await foundry.applications.api.DialogV2.wait({
@@ -1381,9 +1406,9 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       </div>`,
       buttons: [
         { action: "portrait", icon: "fa-solid fa-user", label: L("FESP.Sheet.ActorImagePortrait"),
-          callback: async () => this.#setFaceImage(faceIndex, portrait) },
+          callback: async () => this.#setFaceImage(locate(), portrait) },
         { action: "token", icon: "fa-solid fa-circle-user", label: L("FESP.Sheet.ActorImageToken"),
-          callback: async () => this.#setFaceImage(faceIndex, token) },
+          callback: async () => this.#setFaceImage(locate(), token) },
       ],
     });
   }
@@ -1408,6 +1433,7 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   async #setFaceImage(faceIndex, src) {
+    if (!this.document.system.faces?.[faceIndex]) return;
     const revision = ++this.#faceImageRevisionCounter;
     this.#faceImageRevision.set(faceIndex, revision);
     const natural = await feLoadNaturalImageSize(src);
@@ -1508,11 +1534,12 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       { inplace: false }
     );
     const prototype = new foundry.data.PrototypeToken(seed, { parent: this.document });
+    const locate = this.#trackFace(i);
     new Cls({
       prototype,
       feFaceIndex: i,
       feFaceLabel: face.name || game.i18n.format("FESP.Sheet.FaceN", { n: i + 1 }),
-      feCommit: (submitData) => this.#updateFaceToken(i, submitData),
+      feCommit: (submitData) => this.#updateFaceToken(locate(), submitData),
     }).render(true);
   }
 
@@ -1801,7 +1828,7 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
             boxHeight: Math.max(0, Math.round(Number(form.elements.boxHeight?.value) || 0)),
             bar: !!form.elements.bar?.checked,
             barMin: Number(form.elements.barMin?.value) || 0,
-            barMax: Number(form.elements.barMax?.value) || 100,
+            barMax: Number.isFinite(form.elements.barMax?.valueAsNumber) ? form.elements.barMax.valueAsNumber : 100,
             barMode: form.elements.barMode?.value === "inside" ? "inside" : "under",
             // 0 is a MEANINGFUL value here (auto-width), so `|| 0` is the fallback
             // rather than a bug — an empty/NaN field means "auto", same as typing 0.

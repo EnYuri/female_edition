@@ -17,7 +17,7 @@ import { MODULE_ID, S, FE_DEFAULTS } from "./fe-constants.js";
 import {
   MUSIC_SOCKET, MUSIC_MSG,
   isAnyGMOnline, pickSharedPlaylist, normalizeDataDir, sanitizeFileName, stripExt,
-  baseNameOf, getAudioHelper, extOf, getFilePicker, resolveUploadTarget, ensureDirectory, ensureTrack,
+  baseNameOf, getAudioHelper, extOf, uploadMusicFile, resolveUploadTarget, ensureDirectory, ensureTrack,
 } from "./fe-music-shared.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -466,7 +466,6 @@ export class FeMusicApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   // Direct path: write the file ourselves + add the PlaylistSound (we own the playlist).
   async _directUpload(file) {
-    const FP = getFilePicker();
     const dir = musicUploadDir();
     await ensureUploadDir(dir);
 
@@ -478,8 +477,7 @@ export class FeMusicApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const toUpload = target.name === file.name
         ? file
         : new File([file], target.name, { type: file.type });
-      const res = await FP.upload("data", dir, toUpload, {}, { notify: false });
-      path = res?.path ?? target.path;
+      path = await uploadMusicFile(dir, toUpload);
     }
 
     await ensureTrack(this.playlist, path, stripExt(baseNameOf(path)));

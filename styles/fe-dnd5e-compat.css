@@ -490,8 +490,8 @@ body.fe-retro-theme
   :is(.dnd5e, .dnd5e2, .dnd5e2-journal)
   :is(a.inline-roll, .roll-link) > i.fa-dice-d20 {
   background: var(--fe-ac-90, #e6e6e6) !important;
-  -webkit-mask: url("/icons/svg/d20-black.svg") center / contain no-repeat !important;
-  mask: url("/icons/svg/d20-black.svg") center / contain no-repeat !important;
+  -webkit-mask: url("../../../icons/svg/d20-black.svg") center / contain no-repeat !important;
+  mask: url("../../../icons/svg/d20-black.svg") center / contain no-repeat !important;
   filter: none !important;
 }
 

@@ -197,6 +197,7 @@ export const CONSTANTS = {
   TAB_ACTOR_SPELLBOOK: 'spellbook',
   TAB_CHARACTER_ATTRIBUTES: 'attributes',
   TAB_CHARACTER_BASTION: 'bastion',
+  TAB_RENOWN: 'renown',
   TAB_CHARACTER_FAVORITES: 'favorites',
   TAB_CHARACTER_FEATURES: 'features',
   TAB_CHARACTER_JOURNAL: 'journal',

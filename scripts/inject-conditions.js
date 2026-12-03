@@ -46,7 +46,7 @@ const FE_AE_MODE_OVERRIDE = 5;
 const FE_COND_MATING_ID = "condfemalemating";
 const FE_COND_MATING_FALLBACK_LABEL = "00";
 
-// Display name for the mating condition — user-configurable like the custom
+// Display name for the custom condition — user-configurable like the custom
 // damage-type labels. Empty input falls back to the neutral "00" marker.
 function feCondMatingLabel() {
   try {

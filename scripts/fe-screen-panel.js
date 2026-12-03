@@ -175,7 +175,7 @@ function feLoadImageSize(src) {
   const p = new Promise((resolve) => {
     const img = new Image();
     img.onload = () => { const r = { w: img.naturalWidth, h: img.naturalHeight }; feSetCachedImageSize(src, r); resolve(r); };
-    img.onerror = () => { feSetCachedImageSize(src, null); resolve(null); };
+    img.onerror = () => resolve(null);
     img.src = src;
   }).finally(() => _panelImgSizePending.delete(src));
   _panelImgSizePending.set(src, p);
@@ -229,11 +229,22 @@ async function feMigratePanelFaceSizes(actor) {
 
   _panelFaceSizeMigrations.add(actor);
   try {
-    const faces = foundry.utils.deepClone(current);
+    // Decode by image path, then apply the result to the latest faces. A user may
+    // have renamed, reordered, resized or deleted a face while the image loaded.
+    const sizes = new Map();
+    for (const face of current) {
+      if (face.width > 0 && face.height > 0) continue;
+      if (face.img && !sizes.has(face.img)) sizes.set(face.img, await feLoadImageSize(face.img));
+    }
+    if (game.user !== game.users.activeGM) return;
+    const faces = foundry.utils.deepClone(actor.system.faces ?? []);
     let changed = false;
     for (const face of faces) {
       if (face?.width > 0 && face?.height > 0) continue;
-      const nat = await feLoadImageSize(face?.img);
+      const nat = sizes.get(face.img);
+      // Unavailable artwork still uses the runtime fallback. Leave the legacy
+      // sentinel intact so a later load can recover the original aspect ratio.
+      if (face.img && !nat) continue;
       const size = feResolvedPanelFaceSize(actor, face, nat?.w, nat?.h);
       face.width = size.w;
       face.height = size.h;
@@ -631,9 +642,8 @@ function enforcePanelTileSize(tile, { concreteOnly = false } = {}) {
       // render gate rewrites locally — so consulting a CLIENT setting would draw the very
       // same panel at whole-cell size for one player and pixel-exact size for another,
       // throwing off the overlays and the hit test with it. The stored size is the shared
-      // truth (PLACE recorded the placing user's snap intent); infer the mode back out of
-      // it, so a face flip reshapes the token the same way on every client.
-      const storedSnapped = Number.isInteger(doc.width) && Number.isInteger(doc.height);
+      // truth. Only older placements lack the explicit snap choice.
+      const storedSnapped = flag.gridSnap ?? (Number.isInteger(doc.width) && Number.isInteger(doc.height));
       const size = feCompanionTokenSize(doc.parent, w, h, storedSnapped);
       // Tolerance in grid units: ±1px worth, so rounding cannot loop.
       const tol = 1 / (doc.parent?.grid?.size || canvas?.grid?.size || 100);
@@ -1289,13 +1299,15 @@ async function feScreenPanelPlaceOnScene(actor, center = {}) {
   // Each face owns its actual scene-pixel size. New image choices are seeded from
   // their natural dimensions; the async read here only serves a not-yet-persisted
   // legacy face whose old shared bounding box still needs aspect fitting.
-  const nat = await feLoadImageSize(face.img);
-  const { w, h } = feResolvedPanelFaceSize(actor, face, nat?.w, nat?.h);
+  const scene = canvas.scene;
   const pivot = canvas.stage.pivot;
   const cx = Number.isFinite(center.x) ? center.x : pivot.x;
   const cy = Number.isFinite(center.y) ? center.y : pivot.y;
+  const nat = face.width > 0 && face.height > 0 ? null : await feLoadImageSize(face.img);
+  if (!isPanelFeatureEnabled() || canvas.scene !== scene) return;
+  const { w, h } = feResolvedPanelFaceSize(actor, face, nat?.w, nat?.h);
   await feRelayPanelOp(FE_PANEL_SOCKET.PLACE, {
-    sceneId: canvas.scene.id,
+    sceneId: scene.id,
     actorId: actor.id,
     x: Math.round(cx - w / 2),
     y: Math.round(cy - h / 2),
@@ -1385,7 +1397,7 @@ function fePanelTileTextureData(img) {
  * `corner` is a TOP-LEFT in scene pixels (a Token's x,y is its top-left on every
  * version — unlike a Tile's, see feTileTopLeft).
  */
-async function fePanelTokenData(scene, actor, { corner, pxWidth, pxHeight, flag, hidden = false, snap = isGridSnapEnabled() }) {
+async function fePanelTokenData(scene, actor, { corner, pxWidth, pxHeight, flag, hidden = false, snap = flag?.gridSnap ?? isGridSnapEnabled() }) {
   const face = fePanelFace(actor, flag?.currentFace ?? 0);
   const { width, height } = feCompanionTokenSize(scene, pxWidth, pxHeight, snap);
   const tokenDoc = await actor.getTokenDocument({
@@ -1395,7 +1407,7 @@ async function fePanelTokenData(scene, actor, { corner, pxWidth, pxHeight, flag,
     // explicitly through core's TokenConfig. Position is NOT among them (stripped on save,
     // see feCleanFaceTokenData), so `corner` always stands.
     ...feCleanFaceTokenData(face.token),
-    flags: { [MODULE_ID]: { [FE_PANEL_TILE_FLAG]: { ...flag, actorId: actor.id } } },
+    flags: { [MODULE_ID]: { [FE_PANEL_TILE_FLAG]: { ...flag, actorId: actor.id, gridSnap: snap } } },
   }, { parent: scene });
   return tokenDoc.toObject();
 }
@@ -1428,18 +1440,26 @@ function fePanelFaceChanges(face, isToken) {
  *
  * GM-only (embedded writes); runs from the updateActor hook.
  */
+const feConvertingPanels = new WeakSet();
 async function feSyncPanelTokenization(panelActor) {
-  if (game.user !== game.users.activeGM) return;
-  const want = !!panelActor.system.tokenize;
-  for (const scene of game.scenes ?? []) {
-    const placements = fePanelPlacementsIn(scene, panelActor.id);
-    for (const { doc, isToken } of placements) {
-      if (isToken === want) continue; // already the right kind
-      try {
-        if (want) await feConvertPanelTileToToken(scene, doc, panelActor);
-        else await feConvertPanelTokenToTile(scene, doc, panelActor);
-      } catch (err) { console.warn(feFormat("FE.Diagnostics.ScreenPanel.feSyncPanelTokenization", { MODULE_ID: MODULE_ID }), err); }
-    }
+  if (game.user !== game.users.activeGM || feConvertingPanels.has(panelActor)) return;
+  feConvertingPanels.add(panelActor);
+  try {
+    let want;
+    do {
+      want = !!panelActor.system.tokenize;
+      for (const scene of game.scenes ?? []) {
+        for (const { doc, isToken } of fePanelPlacementsIn(scene, panelActor.id)) {
+          if (isToken === want) continue;
+          try {
+            const convert = want ? feConvertPanelTileToToken : feConvertPanelTokenToTile;
+            if (await convert(scene, doc, panelActor) === false) return;
+          } catch (err) { console.warn(feFormat("FE.Diagnostics.ScreenPanel.feSyncPanelTokenization", { MODULE_ID: MODULE_ID }), err); }
+        }
+      }
+    } while (want !== !!panelActor.system.tokenize && game.user === game.users.activeGM && isPanelFeatureEnabled());
+  } finally {
+    feConvertingPanels.delete(panelActor);
   }
 }
 
@@ -1466,6 +1486,42 @@ function feFilterPanelPlacementsIn(scene, keep) {
 /** Every placement of a panel actor in a scene, as Tiles AND Tokens. */
 function fePanelPlacementsIn(scene, actorId) {
   return feFilterPanelPlacementsIn(scene, (flag) => flag.actorId === actorId);
+}
+
+// Placements are scene documents. A player can be viewing a different scene
+// from the active GM, so the rendered-placeable index alone cannot sync artwork.
+const fePendingPanelImageSync = new WeakMap();
+async function feSyncPanelPlacementImages(actor) {
+  if (fePendingPanelImageSync.has(actor)) {
+    fePendingPanelImageSync.set(actor, true);
+    return;
+  }
+  try {
+    do {
+      fePendingPanelImageSync.set(actor, false);
+      if (!isPanelFeatureEnabled() || game.user !== game.users.activeGM) return;
+      await feWritePanelPlacementImages(actor);
+    } while (fePendingPanelImageSync.get(actor));
+  } finally {
+    fePendingPanelImageSync.delete(actor);
+  }
+}
+
+async function feWritePanelPlacementImages(actor) {
+  const writes = [];
+  for (const scene of game.scenes) {
+    const updates = { Tile: [], Token: [] };
+    for (const { doc, flag, isToken } of fePanelPlacementsIn(scene, actor.id)) {
+      const { img } = fePanelFace(actor, flag.currentFace ?? 0);
+      if ((doc.texture?.src ?? "") === img) continue;
+      updates[isToken ? "Token" : "Tile"].push({ _id: doc.id, "texture.src": img });
+    }
+    for (const [kind, batch] of Object.entries(updates)) {
+      if (batch.length) writes.push(scene.updateEmbeddedDocuments(kind, batch)
+        .catch(error => console.warn(MODULE_ID, scene.id, kind, error)));
+    }
+  }
+  await Promise.all(writes);
 }
 
 /**
@@ -1570,8 +1626,7 @@ async function feConvertPanelTileToToken(scene, tileDoc, actor) {
     pxWidth: tileDoc.width, pxHeight: tileDoc.height,
     flag, hidden: tileDoc.hidden,
   });
-  await scene.createEmbeddedDocuments("Token", [data]);
-  await scene.deleteEmbeddedDocuments("Tile", [tileDoc.id]);
+  return feReplacePanelPlacement(scene, tileDoc, "Token", data);
 }
 
 /** Token placement → Tile placement (same spot, same flag). GM-only. */
@@ -1579,15 +1634,41 @@ async function feConvertPanelTokenToTile(scene, tokenDoc, actor) {
   const flag = tokenDoc.getFlag(MODULE_ID, FE_PANEL_TILE_FLAG) ?? {};
   const face = fePanelFace(actor, flag.currentFace ?? 0);
   const gridSize = scene?.grid?.size || canvas?.grid?.size || 100;
-  await scene.createEmbeddedDocuments("Tile", [{
+  return feReplacePanelPlacement(scene, tokenDoc, "Tile", {
     ...fePanelTileTextureData(face.img),
     x: Math.round(tokenDoc.x), y: Math.round(tokenDoc.y),
     width: Math.max(1, Math.round(tokenDoc.width * gridSize)),
     height: Math.max(1, Math.round(tokenDoc.height * gridSize)),
     hidden: tokenDoc.hidden,
     flags: { [MODULE_ID]: { [FE_PANEL_TILE_FLAG]: { ...flag, actorId: actor.id } } },
-  }]);
-  await scene.deleteEmbeddedDocuments("Token", [tokenDoc.id]);
+  });
+}
+
+async function feReplacePanelPlacement(scene, original, type, data) {
+  const [replacement] = await scene.createEmbeddedDocuments(type, [data]);
+  if (!replacement) return;
+  let deletionError;
+  try {
+    await scene.deleteEmbeddedDocuments(original.documentName, [original.id]);
+  } catch (error) {
+    deletionError = error;
+  }
+  const originals = scene.getEmbeddedCollection(original.documentName);
+  if (originals.has(original.id)) {
+    // A preDelete hook can veto either operation without throwing.
+    try {
+      await scene.deleteEmbeddedDocuments(type, [replacement.id]);
+    } catch (error) {
+      deletionError ??= error;
+    }
+    if (originals.has(original.id) && scene.getEmbeddedCollection(type).has(replacement.id)) {
+      ui.notifications.error("FE.ScreenPanel.conversionCleanupFailed", {
+        format: { scene: scene.id, original: original.id, replacement: replacement.id }, permanent: true,
+      });
+      return false;
+    }
+  }
+  if (deletionError) throw deletionError;
 }
 
 async function applyPanelOp(type, data, requester) {
@@ -2071,6 +2152,7 @@ Hooks.on("updateActor", (actor, changes) => {
   // the canvas half stands down.
   if (!isPanelFeatureEnabled()) return;
   const isUpdatedPanelActor = actor.type === FE_PANEL_TYPE;
+  if (isGM && isUpdatedPanelActor && facesChanged) feSyncPanelPlacementImages(actor);
   const tiles = isUpdatedPanelActor
     ? feGetIndexedPanelTiles(actor.id)
     : feGetIndexedPanelTiles(actor.id, { linked: true });
@@ -2082,18 +2164,11 @@ Hooks.on("updateActor", (actor, changes) => {
     if ("ownership" in (changes ?? {}))
       tile.renderFlags?.set?.({ refreshState: true });
 
-    // Sync the texture from the active GM, and enforce the current face's edited
-    // dimensions locally on every client even when the image itself did not change.
-    if (facesChanged) {
-      const curFace = fePanelFace(panelActor, flag.currentFace ?? 0);
-      const tileSrc = tile.document.texture?.src ?? "";
-      if (isGM && tileSrc !== (curFace.img || "")) tile.document.update({ "texture.src": curFace.img || "" });
-      else enforcePanelTileSize(tile);
-    }
+    if (isUpdatedPanelActor && facesChanged) enforcePanelTileSize(tile);
 
     // Overlay rebuild: only when system data actually changed (skip pure
     // prototypeToken / img-only updates triggered by our own sync above).
-    if (changes.system !== undefined) {
+    if (isUpdatedPanelActor && changes.system !== undefined) {
       // A face/overlay edit may add or remove linked Actors; update the reverse
       // mapping before the next Actor update can arrive.
       feIndexPanelTile(tile);

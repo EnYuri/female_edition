@@ -60,7 +60,16 @@ test("every setting key and menu reset value has a central registration definiti
   }
 });
 
-test("centralized settings window registers synchronously and supplies shared defaults and ranges", async () => {
+test("numeric menu defaults fit the bounds and step shown in the form", () => {
+  for (const [key, { min, max, step }] of Object.entries(FE_MENU_RANGES)) {
+    const value = FE_MENU_DEFAULTS[key];
+    assert.ok(Number.isFinite(value) && value >= min && (max === undefined || value <= max), key);
+    const steps = (value - min) / step;
+    assert.ok(Math.abs(steps - Math.round(steps)) < 1e-8, key);
+  }
+});
+
+test("centralized settings window registers synchronously and supplies shared defaults and ranges", async t => {
   const previousGame = globalThis.game;
   const previousFoundry = globalThis.foundry;
   const previousHooks = globalThis.Hooks;
@@ -75,7 +84,7 @@ test("centralized settings window registers synchronously and supplies shared de
     settings: { registerMenu: (namespace, key, options) => { registered = { namespace, key, options }; } },
   };
   globalThis.foundry = { applications: { api: {
-    ApplicationV2: class { async _prepareContext() { return {}; } },
+    ApplicationV2: class { async _prepareContext() { return {}; } _onRender() {} },
     HandlebarsApplicationMixin: base => base,
   } } };
   try {
@@ -129,10 +138,11 @@ test("centralized settings window registers synchronously and supplies shared de
     globalThis.foundry.utils = { expandObject: object => object };
     globalThis.foundry.applications.settings = { SettingsConfig: { reloadConfirm: async () => {} } };
     let captures = 0;
+    let captureOk = true;
     const SaveMenu = feRegisterSettingsMenu({
       MODULE_ID: "female_edition", feIsDx3rdSystemId: id => id === "dx3rd-emanim",
       feIsLancerSystemId: id => id === "lancer",
-      feSetting: key => stored.get(key), feCaptureWorldSettings: async () => { captures++; },
+      feSetting: key => stored.get(key), feCaptureWorldSettings: async () => { captures++; return captureOk; },
       feRegisterModuleFolderFonts: async () => [{ family: "FEU My Font", url: "modules/female_edition/font/My-Font.woff2" }],
       feQueryLocalFonts: async () => [],
       feLocalFontsSupported: () => false, feListCorePriorityKeys: () => [],
@@ -187,6 +197,59 @@ test("centralized settings window registers synchronously and supplies shared de
     assert.ok(writes.every(key => !FE_FONT_SETTING_KEYS.has(key)), "a stale player form must preserve personal fonts");
     assert.ok(writes.length > 0);
     assert.ok(writes.every(key => FE_SETTING_DEFINITIONS[key].scope === "client"));
+
+    await t.test("rendered menu preserves concurrent changes, validates edits and supports retry", async () => {
+      game.user.isGM = true;
+      game.settings.settings.set("female_edition." + S.MUSIC_MAX_MB, FE_SETTING_DEFINITIONS[S.MUSIC_MAX_MB]);
+      const inputs = { [S.MUSIC_MAX_MB]: 25, [CP.SIZE]: 96, [S.MERGE_ENABLED]: true };
+      globalThis.FormDataExtended = class { constructor() { this.object = { ...inputs }; } };
+      const invalid = [];
+      let reports = 0, closed = 0, errors = 0, warnings = 0, infos = 0, renders = 0;
+      const form = {
+        setAttribute() {}, addEventListener() {}, querySelector: () => null,
+        querySelectorAll: selector => selector.includes(":invalid") ? invalid : [],
+      };
+      const dialog = new SaveMenu();
+      dialog.element = { querySelector: sel => sel === "form" ? form : null, querySelectorAll: () => [] };
+      dialog.close = async () => { closed++; };
+      dialog.render = async () => { renders++; };
+      ui.notifications = { error() { errors++; }, warn() { warnings++; }, info() { infos++; } };
+      const save = () => SaveMenu.DEFAULT_OPTIONS.actions.feSave.call(dialog, { preventDefault() {} });
+      dialog._onRender({}, {});
+      writes.length = 0;
+      stored.set(S.MUSIC_MAX_MB, 42);
+      inputs[CP.SIZE] = -1;
+      invalid.push({ name: CP.SIZE, validity: {}, closest: () => null, reportValidity() { reports++; } });
+      await save();
+      assert.deepEqual([reports, closed, writes.length], [1, 0, 0]);
+      invalid.pop();
+      inputs[CP.SIZE] = 80;
+      inputs[S.MERGE_ENABLED] = false;
+      captureOk = false;
+      await save();
+      assert.equal(closed, 0);
+      assert.equal(errors, 1);
+      assert.deepEqual(new Set(writes), new Set([CP.SIZE, S.MERGE_ENABLED]));
+      assert.equal(stored.get(S.MERGE_ENABLED), false);
+      assert.equal(stored.get(S.MUSIC_MAX_MB), 42);
+      inputs[S.MUSIC_MAX_MB] = null;
+      inputs[CP.SIZE] = 96;
+      captureOk = true;
+      await save();
+      assert.equal(closed, 1);
+      assert.equal(stored.get(CP.SIZE), 96);
+      assert.equal(stored.get(S.MUSIC_MAX_MB), 42);
+
+      foundry.applications.api.DialogV2 = { confirm: async () => true };
+      const write = game.settings.set;
+      game.settings.set = async (ns, key, value) => {
+        if (key === CP.SIZE) throw Error("simulated failed reset");
+        return write(ns, key, value);
+      };
+      await SaveMenu.DEFAULT_OPTIONS.actions.feResetDefaults.call(dialog, { preventDefault() {} });
+      assert.deepEqual([warnings, infos, renders], [1, 0, 1]);
+      assert.equal(stored.get(CP.SIZE), 96);
+    });
   } finally {
     globalThis.game = previousGame;
     globalThis.foundry = previousFoundry;

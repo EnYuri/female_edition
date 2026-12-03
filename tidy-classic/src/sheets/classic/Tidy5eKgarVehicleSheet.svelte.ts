@@ -19,7 +19,7 @@ import VehicleSheet from './vehicle/VehicleSheet.svelte';
 import { initTidy5eContextMenu } from 'src/context-menu/tidy5e-context-menu';
 import { mount } from 'svelte';
 import { debug } from 'src/utils/logging';
-import type { Item5e, ItemChatData } from 'src/types/item.types';
+import type { Item5e, ItemChatData, ItemMove } from 'src/types/item.types';
 import { actorUsesActionFeature } from 'src/features/actions/actions.svelte';
 import { CustomActorTraitsRuntime } from 'src/runtime/actor-traits/CustomActorTraitsRuntime';
 import { ItemTableToggleCacheService } from 'src/features/caching/ItemTableToggleCacheService';
@@ -525,7 +525,8 @@ export class Tidy5eVehicleSheet
 
   async _onDropSingleItem(
     itemData: any,
-    event: DragEvent & { target: HTMLElement; currentTarget: HTMLElement }
+    event: DragEvent & { target: HTMLElement; currentTarget: HTMLElement },
+    move?: ItemMove
   ) {
     const cargoTypes = Inventory.getInventoryTypes();
     const isCargo =
@@ -549,7 +550,7 @@ export class Tidy5eVehicleSheet
       return scroll?.toObject?.() ?? false;
     }
 
-    return await super._onDropSingleItem.call(this, itemData, event);
+    return await super._onDropSingleItem(itemData, event, move);
   }
 
   async _onDropActor(

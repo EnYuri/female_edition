@@ -14,6 +14,7 @@
 // header builder and the live-clone normalizer below go through it.
 import { feLocalize, feFormat } from "./fe-i18n.js";
 import {
+  S,
   feSetting,
   feFireChatUiUpdated,
   feApplyRenderedStateToMessageElement,
@@ -34,6 +35,8 @@ import {
   feMirrorLiveMessageStyles,
 } from "./fe-archive-clone.js";
 import {
+  feArchiveIsWhisperMessage,
+  feCanUserSeeChatMessage,
   feRestoreOriginalPortraitSources,
   feNormalizeExportNode,
   feNormalizeArchiveMessageLayout,
@@ -928,11 +931,15 @@ export async function feRenderMessagesIntoLog({
     await feMaybeYieldForUI(yieldWindow);
   };
 
+  const excludeWhispers = !!feSetting(S.EXPORT_EXCLUDE_WHISPERS);
+  const canExport = msg => feCanUserSeeChatMessage(msg, game.user)
+    && !(excludeWhispers && feArchiveIsWhisperMessage(msg));
   const renderOne = async (item) => {
     const msg = item?.msg ?? null;
+    if (!canExport(msg)) return null;
     const explicitLive = item?.liveEl ?? null;
     const msgId = String(item?.id ?? msg?.id ?? msg?._id ?? "");
-    const liveEl = explicitLive || (msgId && typeof liveMessageMap?.get === "function" ? liveMessageMap.get(msgId) : null) || null;
+    const liveEl = liveMessageMap?.get(msgId) || explicitLive;
     const node = await feRenderExportMessageNode(targetDoc, msg, { liveEl, renderProfile });
     if (!feIsElement(node)) return null;
 
@@ -970,17 +977,18 @@ export async function feRenderMessagesIntoLog({
     const nodes = await Promise.all(slice.map((msg) => renderOne(msg)));
 
     for (let i = 0; i < nodes.length; i += 1) {
-      renderedCount += 1;
-      if (metaEl && (renderedCount === 1 || renderedCount % FE_EXPORT_STATUS_EVERY === 0 || renderedCount === messages.length)) {
+      const processed = start + i + 1;
+      if (metaEl && (processed === 1 || processed % FE_EXPORT_STATUS_EVERY === 0 || processed === messages.length)) {
         try {
-          metaEl.textContent = feFormat("FE.ChatArchive.Status.Rendering", { rendered: renderedCount, total: messages.length });
+          metaEl.textContent = feFormat("FE.ChatArchive.Status.Rendering", { rendered: processed, total: messages.length });
         } catch {}
       }
 
       const node = nodes[i];
       const item = slice[i];
       const itemId = String(item?.id ?? item?.msg?.id ?? item?.msg?._id ?? "");
-      if (feIsElement(node)) {
+      if (feIsElement(node) && canExport(item?.msg)) {
+        renderedCount++;
         feOptimizeArchiveNodeImages(node, { targetDoc, renderProfile, imageRegistry });
         feCollapseRepeatedItemDescriptions(node, itemDescriptionRegistry);
         frag.appendChild(node);
@@ -1168,7 +1176,7 @@ export function feArchiveMessageLooksComplex(msg, liveEl = null) {
   try {
     // dnd5e 6 stores item/rest/usage cards in its data model, with empty content.
     // Detect the rendering contract rather than maintaining a list of subtypes.
-    if (typeof msg?.system?.getHTML === "function") return true;
+    if (typeof msg?.system?.getHTML === "function" || typeof msg?.system?.renderHTML === "function") return true;
   } catch {}
   try {
     const el = liveEl;
@@ -1331,6 +1339,18 @@ export function feFallbackRenderChatMessage(doc, msg) {
     content.innerHTML = String(msg?.content ?? "");
   } catch {
     content.textContent = String(msg?.content ?? "");
+  }
+  // This fast path skips TextEditor.enrichHTML. Apply core's unrevealed-section
+  // rule before appending the fallback body, including its OOC speaker exception.
+  const secrets = content.querySelectorAll("section.secret:not(.revealed)");
+  if (secrets.length) {
+    let allowed = false;
+    try {
+      const ooc = (CONST.CHAT_MESSAGE_STYLES ?? CONST.CHAT_MESSAGE_TYPES).OOC;
+      const speaker = (msg.style ?? msg.type) === ooc ? null : msg.speakerActor;
+      allowed = speaker?.isOwner ?? game.user.isGM;
+    } catch { /* Without a permission decision, omit unrevealed sections. */ }
+    if (!allowed) for (const secret of secrets) secret.remove();
   }
 
   li.appendChild(header);

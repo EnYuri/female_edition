@@ -206,13 +206,11 @@ export async function feWaitForFonts(doc, timeoutMs = 12000) {
 //
 // This is deliberately NOT folded into feCanUserSeeChatMessage: that predicate answers
 // "is this user allowed to see it", while this answers "does the user want it in the
-// output". A GM passes the visibility check for every whisper in the world, so without
-// this filter a GM-saved log carries every private conversation into a file that is
-// usually made in order to be shared.
+// output". The archive's existing GM policy includes whispers unless the user
+// enables the separate exclude-whispers preference.
 //
-// `liveEl` is a fallback for the harvest-only path, where a rendered <li> may be all we
-// have (no ChatMessage document). Both core and feFallbackRenderChatMessage put the
-// `whisper` class on whispered messages.
+// A rendered row can identify whisper styling for callers without a document.
+// The exporter checks document visibility separately before admitting any row.
 export function feArchiveIsWhisperMessage(msg, liveEl = null) {
   try {
     const whisper = msg?.whisper;
@@ -237,7 +235,12 @@ function feMessageAuthorId(msg) {
 
 export function feCanUserSeeChatMessage(msg, user) {
   try {
-    if (!msg) return false;
+    if (!msg || !user?.id) return false;
+    const whisper = msg.whisper ?? [];
+    if (!Array.isArray(whisper)) return false;
+    if (whisper.length && user.isGM) return true;
+    if (user.id === globalThis.game?.user?.id && (msg.visible === false || msg.isContentVisible === false)) return false;
+    if (msg.hidden && !user.isGM) return false;
 
     // Core shows the author a blind-roll placeholder, not its content
     // (ChatMessage#isContentVisible). The archive can rebuild from raw content,
@@ -245,23 +248,44 @@ export function feCanUserSeeChatMessage(msg, user) {
     // DB rows are filtered before lazy ChatMessage materialization.
     if (msg.blind && !user?.isGM && feMessageAuthorId(msg) === user?.id) return false;
 
-    // Whispers: visible to GM and recipients (and the author).
-    const whisper = msg.whisper ?? [];
-    if (Array.isArray(whisper) && whisper.length) {
-      if (user?.isGM) return true;
+    if (whisper.length) {
       if (whisper.includes(user?.id)) return true;
       const authorId = feMessageAuthorId(msg);
       if (authorId && authorId === user?.id) return true;
       return false;
     }
 
-    // Hidden messages are still visible to GMs.
-    if (msg.hidden && !user?.isGM) return false;
-
     return true;
   } catch {
-    return true;
+    return false;
   }
+}
+
+// An active <picture> source takes precedence over changes to img.src. Pin the
+// selected bitmap while exporting, then restore the original responsive markup.
+export function fePinArchivePictureSources(root, hideImage = () => false) {
+  const changed = [];
+  for (const img of root?.querySelectorAll?.("picture > img") ?? []) {
+    const sources = Array.from(img.parentElement.querySelectorAll(":scope > source[srcset]"));
+    if (!sources.length) continue;
+    const src = img.getAttribute("src");
+    const selected = img.currentSrc || src;
+    if (!selected && !hideImage(img)) continue;
+    const srcset = img.getAttribute("srcset");
+    changed.push({ img, src, srcset, candidates: sources.map(el => [el, el.getAttribute("srcset")]) });
+    if (selected) img.setAttribute("src", selected);
+    img.removeAttribute("srcset");
+    for (const source of sources) source.removeAttribute("srcset");
+  }
+  return () => {
+    for (const { img, src, srcset, candidates } of changed) {
+      for (const [el, value] of candidates) el.setAttribute("srcset", value);
+      if (srcset === null) img.removeAttribute("srcset");
+      else img.setAttribute("srcset", srcset);
+      if (src === null) img.removeAttribute("src");
+      else img.setAttribute("src", src);
+    }
+  };
 }
 
 export function feNormalizeExportNode(rootEl, { loading = "eager", decoding = "sync" } = {}) {

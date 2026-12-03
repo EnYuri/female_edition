@@ -28,7 +28,7 @@ import {
 import {
   MUSIC_SOCKET, MUSIC_MSG, SHARED_FLAG,
   isAnyGMOnline, pickSharedPlaylist, sanitizeFileName, stripExt, normalizeDataDir, allowedAudio,
-  resolveUploadTarget, ensureDirectory, ensureTrack, getFilePicker,
+  resolveUploadTarget, ensureDirectory, ensureTrack, uploadMusicFile,
 } from "./fe-music-shared.js";
 import {
   FeMusicApp, resendMissingChunks, clearLocalUpload, markInitAck, markUploadAck, markUploadError,
@@ -157,18 +157,20 @@ function listMissingIndices(rec) {
 async function gmHandleUploadFinish(rec) {
   const dir = musicUploadDir();
   const pl = pickSharedPlaylist();
-  if (!pl) throw new Error("NO_PLAYLIST");
+  if (!pl) throw new Error("FE.Music.reason3");
 
   const blob = new Blob(rec.chunks, { type: rec.type || "application/octet-stream" });
   const file = new File([blob], rec.targetName, { type: rec.type || "" });
 
   await ensureDirectory("data", dir);
-  const FP = getFilePicker();
-  const res = await FP.upload("data", dir, file, {}, { notify: false });
-  const path = res?.path ?? `${dir}/${rec.targetName}`;
+  const path = await uploadMusicFile(dir, file);
 
   const trackName = rec.displayName || stripExt(rec.targetName);
-  await ensureTrack(pl, path, trackName);
+  try {
+    await ensureTrack(pl, path, trackName);
+  } catch (cause) {
+    throw new Error("FE.MusicShared.trackFailed", { cause });
+  }
   return { trackName, playlistId: pl.id, reused: false };
 }
 
@@ -315,7 +317,8 @@ function registerSocket() {
       // Dedup on name + size: on a match, skip the chunk transfer and just ensure the track.
       const target = await resolveUploadTarget(dir, cleanName, size);
       if (target.reused) {
-        try { await ensureTrack(pl, target.path, displayName); } catch (_) {}
+        try { await ensureTrack(pl, target.path, displayName); }
+        catch { return void err(feLocalize("FE.MusicShared.trackFailed")); }
         game.socket.emit(MUSIC_SOCKET, { type: MUSIC_MSG.UP_INIT_ACK, authorityId: game.user.id, toUserId: fromUserId, uploadId, reused: true, trackName: displayName });
         return;
       }
@@ -402,7 +405,8 @@ function registerSocket() {
         const { trackName, playlistId } = await gmHandleUploadFinish(rec);
         game.socket.emit(MUSIC_SOCKET, { type: MUSIC_MSG.UP_ACK, authorityId: game.user.id, toUserId: rec.fromUserId, uploadId, trackName, playlistId, reused: false });
       } catch (e) {
-        const reason = e?.message === "NO_PLAYLIST" ? feLocalize("FE.Music.reason3") : feLocalize("FE.Music.reason4");
+        const key = ["FE.Music.reason3", "FE.MusicShared.trackFailed"].includes(e?.message) ? e.message : "FE.Music.reason4";
+        const reason = feLocalize(key);
         game.socket.emit(MUSIC_SOCKET, { type: MUSIC_MSG.UP_ERR, authorityId: game.user.id, toUserId: rec.fromUserId, uploadId, reason });
       } finally {
         cleanupUpload(uploadId);

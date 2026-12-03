@@ -16,6 +16,7 @@ import { getTabIdFromEvent } from 'src/utils/element';
 import { settings } from 'src/settings/settings.svelte';
 import ClassicTabSelectionFormApplication from 'src/applications/tab-selection/ClassicTabSelectionFormApplication.svelte';
 import { hasAdvancement } from 'src/utils/data';
+import { createMoveDocuments, createMovedItems, getDroppedGear, preparePlutoniumMoveData } from 'src/utils/move-items';
 import { warn } from 'src/utils/logging';
 
 export function Tidy5eActorSheetBaseMixin(BaseApplication: any) {
@@ -115,6 +116,7 @@ export function Tidy5eActorSheetBaseMixin(BaseApplication: any) {
     ): Promise<any> {
       this._currentDragEvent = event;
       const data = foundry.applications.ux.TextEditor.getDragEventData(event);
+      const behavior = data.type === 'Item' ? this._dropBehavior(event, data) : undefined;
       const actor = this.actor;
       // TODO: Extract hook call
       const allowed = Hooks.call('dropActorSheetData', actor, this, data);
@@ -144,7 +146,7 @@ export function Tidy5eActorSheetBaseMixin(BaseApplication: any) {
         case 'Actor':
           return this._onDropActor(event, data);
         case 'Item':
-          return this._onDropItem(event, data);
+          return this._onDropItem(event, data, behavior);
         case 'Folder':
           return this._onDropFolder(event, data);
       }
@@ -255,9 +257,9 @@ export function Tidy5eActorSheetBaseMixin(BaseApplication: any) {
 
     async _onDropItem(
       event: DragEvent & { currentTarget: HTMLElement },
-      data: unknown
+      data: unknown,
+      behavior = this._dropBehavior(event, data)
     ): Promise<object | boolean | undefined> {
-      const behavior = this._dropBehavior(event, data);
 
       if (!this.actor.isOwner || behavior === 'none') {
         return false;
@@ -318,27 +320,33 @@ export function Tidy5eActorSheetBaseMixin(BaseApplication: any) {
 
       items = items.filter((i) => !containers.has(i.system.container));
 
-      // Create the owned items & contents as normal
-      const toCreate = await dnd5e.documents.Item5e.createWithContents(items, {
-        transformFirst: (item: Item5e) =>
-          this._onDropSingleItem(item.toObject(), event),
-      });
-
-      const created = await dnd5e.documents.Item5e.createDocuments(toCreate, {
-        pack: this.actor.pack,
-        parent: this.actor,
-        keepId: true,
-      });
+      const createItems = async (sources: Item5e[]) => {
+        let transferred = false;
+        const gear = await Promise.all(sources.map(item => getDroppedGear(item, this.actor)));
+        const toCreate = await dnd5e.documents.Item5e.createWithContents(gear, {
+          transformFirst: (item: Item5e) => {
+            const data = item.toObject();
+            return this._onDropSingleItem(behavior === 'move' ? preparePlutoniumMoveData(data) : data,
+              event, () => { transferred = true; });
+          },
+        });
+        if (!toCreate?.length) return { documents: [], transferred };
+        const destination = { pack: this.actor.pack, parent: this.actor };
+        const documents = behavior === 'move'
+          ? await createMoveDocuments(sources[0], toCreate, destination)
+          : await dnd5e.documents.Item5e.createDocuments(toCreate, { ...destination, keepId: true });
+        return { documents };
+      };
 
       if (behavior === 'move') {
-        items.forEach((i) =>
-          fromUuid(i.uuid).then((d: Item5e) =>
-            d?.delete({ deleteContents: true })
-          )
+        return createMovedItems(
+          items,
+          (source: Item5e) => createItems([source]),
+          (source: Item5e) => source.delete({ deleteContents: true })
         );
       }
 
-      return created;
+      return (await createItems(items)).documents;
     }
 
     /**
@@ -346,7 +354,8 @@ export function Tidy5eActorSheetBaseMixin(BaseApplication: any) {
      */
     async _onDropSingleItem(
       itemData: any,
-      event: DragEvent
+      event: DragEvent,
+      onStacked?: () => void
     ): Promise<object | boolean> {
       const isSupportedItemType =
         this._supportedItemTypes.size === 0 ||
@@ -402,7 +411,10 @@ export function Tidy5eActorSheetBaseMixin(BaseApplication: any) {
 
       // Stack identical consumables
       const stacked = this._onDropStackConsumables(itemData, {});
-      if (stacked) return false;
+      if (stacked) {
+        if (await stacked) onStacked?.();
+        return false;
+      }
 
       // Bypass normal creation flow for any items with advancement
       if (

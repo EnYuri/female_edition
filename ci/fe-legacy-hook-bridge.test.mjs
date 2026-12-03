@@ -36,7 +36,10 @@ function makeHooks() {
       if (i >= 0) bucket.splice(i, 1);
     },
     callAll(hook, ...args) {
-      for (const entry of [...(events[hook] ?? [])]) entry.fn(...args);
+      for (const entry of [...(events[hook] ?? [])]) {
+        if (entry.once) this.off(hook, entry.id);
+        entry.fn(...args);
+      }
     },
   };
 }
@@ -78,6 +81,25 @@ test("off() with the original function unregisters the bridged listener", () => 
   assert.equal(hooks.events.renderChatMessageHTML.length, 1);
   hooks.off("renderChatMessage", fn);
   assert.equal(hooks.events.renderChatMessageHTML.length, 0);
+});
+
+test("legacy once survives system cards and unregisters before the eligible callback", () => {
+  for (const adopted of [true, false]) {
+    const hooks = makeHooks();
+    if (!adopted) loadBridge()(hooks);
+    let calls = 0;
+    const render = (...args) => hooks.callAll("renderChatMessageHTML", "msg", "html", ...args);
+    const register = fn => hooks.on("renderChatMessage", fn, { once: true });
+    register(() => { calls++; if (calls === 1) render({}); });
+    const cancelled = register(() => assert.fail("removed listener fired"));
+    if (adopted) loadBridge()(hooks);
+    hooks.off("renderChatMessage", cancelled);
+    render();
+    assert.equal(calls, 0);
+    render({});
+    render({});
+    assert.equal(calls, 1);
+  }
 });
 
 test("listeners registered before the bridge loads are adopted", () => {

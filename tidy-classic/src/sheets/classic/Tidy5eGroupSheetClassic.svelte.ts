@@ -103,6 +103,7 @@ export class Tidy5eGroupSheetClassic extends Tidy5eActorSheetBaseMixin(
 
     this._supportedItemTypes = new Set(Inventory.getInventoryTypes());
     this._supportedItemTypes.add(CONSTANTS.ITEM_TYPE_SPELL);
+    if (CONFIG.Item.dataModels.renown) this._supportedItemTypes.add('renown');
     this.itemFilterService = new ItemFilterService({}, this.actor);
 
     this.sectionExpansionTracker = new ExpansionTracker(
@@ -1082,7 +1083,7 @@ export class Tidy5eGroupSheetClassic extends Tidy5eActorSheetBaseMixin(
             order: facility.progress.order,
           },
           craft: facility.craft,
-          cost: Bastion.getOrderCost(facility),
+          cost: await Bastion.getOrderCost(facility),
         });
       }
     }
@@ -1544,7 +1545,6 @@ export class Tidy5eGroupSheetClassic extends Tidy5eActorSheetBaseMixin(
         dnd5e.documents.Item5e.createDocuments([itemData], {
           pack: member.pack,
           parent: member,
-          keepId: true,
         }),
     });
   }

@@ -2,6 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+test("both retro d20 masks resolve under Foundry's configured route prefix", () => {
+  const css = readFileSync(new URL("../styles/fe-dnd5e-compat.css", import.meta.url), "utf8");
+  const masks = [...css.matchAll(/(?:-webkit-)?mask:\s*url\("([^"]*d20-black\.svg)"\)/g)];
+  assert.equal(masks.length, 2);
+  for (const prefix of ["/", "/table/"]) {
+    const sheet = "https://example.invalid" + prefix + "modules/female_edition/styles/fe-dnd5e-compat.css";
+    for (const [, path] of masks) assert.equal(new URL(path, sheet).pathname, prefix + "icons/svg/d20-black.svg");
+  }
+});
+
 // fe-retro-theme.css §3 once set `transition-duration: 1ms !important` on every
 // element. Because `transition-property` defaults to `all`, that made every
 // restyle of every element diff all animatable properties: measured 2026-11-08,

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createMovedItems } from '../tidy-classic/src/utils/move-items.js';
+import { createMoveDocuments, createMovedItems, getDroppedGear, preparePlutoniumMoveData } from '../tidy-classic/src/utils/move-items.js';
 import { watchAdvancementMove } from '../tidy-classic/src/utils/advancement-move.js';
 import {
   canCopyActivity,
@@ -37,6 +37,161 @@ test('a failed creation never deletes its source', async () => {
     /creation failed/,
   );
   assert.equal(deleted, false);
+});
+
+test('Classic container drops convert NPC gear and remove only a confirmed move source', async () => {
+  const bundle = readFileSync(new URL('../tidy-classic/dist/tidy-classic.js', import.meta.url), 'utf8');
+  const body = bundle.slice(bundle.indexOf('class Tidy5eContainerSheetClassic extends'));
+  const method = name => body.match(new RegExp('^  async ' + name + '\\([^\\n]+\\n[\\s\\S]*?^  \\}', 'm'))[0];
+  const events = [];
+  let result;
+  const gear = { type: 'weapon', _id: 'gear' };
+  const source = {
+    actor: { system: { isNPC: true } },
+    system: { asGear: () => gear },
+    async delete() { events.push('delete source'); },
+  };
+  const docs = {
+    async createScrollFromSpell(item, options) {
+      assert.deepEqual(options.flags, item.flags);
+      events.push('cancel scroll');
+      return null;
+    },
+    async createWithContents([item], { transformAll }) {
+      assert.equal(item, gear);
+      const data = await transformAll(item, { container: 'bag' });
+      return data ? [data] : [];
+    },
+    async createDocuments() {
+      events.push('create');
+      if (result === 'reject') throw Error('creation failed');
+      return result;
+    },
+  };
+  let stack = null;
+  const Sheet = Function('getDroppedGear', 'Item', 'dnd5e', 'FoundryAdapter', 'CONSTANTS', 'ui', 'settings',
+    `${preparePlutoniumMoveData}
+    ${createMoveDocuments}
+    return class { ${method('_onDropItem')} ${method('_onDropSingleItem')} }`)(
+    getDroppedGear, { implementation: { fromDropData: async () => source } }, { documents: { Item5e: docs } },
+    { onDropStackConsumablesForActor: () => stack }, { ITEM_TYPE_SPELL: 'spell' },
+    { notifications: { warn: () => events.push('incomplete') } },
+    { value: { includeFlagsInSpellScrollCreation: true } });
+  const sheet = new Sheet();
+  sheet.item = { id: 'bag', uuid: 'Actor.to.Item.bag', isOwner: true, actor: {}, system: { allContainers: () => [] } };
+  const drop = behavior => sheet._onDropItem({}, {}, behavior);
+  result = 'reject';
+  await assert.rejects(drop('move'), /creation failed/);
+  result = [];
+  await drop('move');
+  result = [{ id: 'gear' }];
+  await drop('copy');
+  await drop('move');
+  assert.deepEqual(events.splice(0), ['create', 'create', 'create', 'create', 'delete source']);
+  stack = Promise.resolve(null);
+  await drop('move');
+  stack = Promise.resolve({});
+  await drop('copy');
+  await drop('move');
+  assert.deepEqual(events, ['delete source']);
+  assert.equal(getDroppedGear(source, source.actor), source);
+  assert.equal(getDroppedGear(source, null), source);
+  stack = null;
+  source.type = gear.type = 'container';
+  source.system.allContainedItems = new Set([{}]);
+  events.length = 0;
+  assert.deepEqual(await drop('move'), []);
+  assert.deepEqual(events, ['incomplete']);
+  gear.type = 'spell';
+  gear.flags = { dnd5e: {} };
+  events.length = 0;
+  assert.deepEqual(await drop('move'), []);
+  assert.deepEqual(events, ['cancel scroll']);
+});
+
+test('a cleanup veto stops the move batch and reports the copies remaining at the destination', async () => {
+  const errors = [];
+  const docs = {
+    createDocuments: async () => [{ id: 'bag' }],
+    deleteDocuments: async () => [],
+  };
+  const create = Function('dnd5e', 'ui', `return (${createMoveDocuments})`)(
+    { documents: { Item5e: docs } }, { notifications: { error: key => errors.push(key) } });
+  const source = { type: 'container', system: { allContainedItems: new Set(['child']) } };
+  await assert.rejects(createMovedItems([source], async item => ({
+    documents: await create(item, [{ _id: 'bag' }, { _id: 'child' }], {}),
+  }), () => assert.fail('source deleted')), /rollback/);
+  assert.deepEqual(errors, ['TIDY5E.ClassicMoveCleanupFailed']);
+});
+
+test('all Classic move targets preserve deep bags and roll back a child veto before a retry', async t => {
+  const bundle = readFileSync(new URL('../tidy-classic/dist/tidy-classic.js', import.meta.url), 'utf8');
+  const actorHandlers = [...bundle.matchAll(/^ {4}async _onDropItemCreate\([^\n]+\n[\s\S]*?^ {4}\}/gm)]
+    .map(match => match[0]).filter(body => body.includes('TidyHooks.dnd5eDropCreateItems'));
+  assert.equal(actorHandlers.length, 2);
+  const container = bundle.slice(bundle.indexOf('class Tidy5eContainerSheetClassic extends'));
+  const containerHandler = container.match(/^ {2}async _onDropItem\([^\n]+\n[\s\S]*?^ {2}\}/m)[0];
+  for (const [name, handler] of [
+    ['actor', actorHandlers[0]], ['group', actorHandlers[1]], ['container', containerHandler],
+  ]) {
+    await t.test(name, async () => {
+      const target = { pack: 'world.target' };
+      const stored = new Set(['unrelated']);
+      const warnings = [];
+      let deleted = false;
+      let attempt = 0;
+      let veto = true;
+      const source = {
+        _id: 'bag', uuid: 'Item.bag', type: 'container',
+        system: { container: null, allContainedItems: Promise.resolve(new Set([1, 2, 3])) },
+        delete() { deleted = true; },
+      };
+      const docs = {
+        createWithContents() {
+          attempt++;
+          return ['bag', 'inner', 'loot'].map(part => ({ _id: part + attempt }));
+        },
+        createDocuments(data, options) {
+          assert.deepEqual(options, { parent: target, pack: target.pack, keepId: true });
+          const created = data.filter(item => !veto || !item._id.startsWith('inner'));
+          for (const item of created) stored.add(item._id);
+          return created.map(item => ({ id: item._id }));
+        },
+        deleteDocuments(ids, options) {
+          assert.deepEqual(options, { parent: target, pack: target.pack, deleteContents: false });
+          for (const id of ids) assert.ok(stored.delete(id));
+          return ids.map(id => ({ id }));
+        },
+      };
+      const Sheet = Function('dnd5e', 'ui', 'Item', 'fromUuid', 'TidyHooks', 'hasAdvancement',
+        'createMovedItems', 'getDroppedGear', `${preparePlutoniumMoveData}
+        ${createMoveDocuments}
+        return class { ${handler} }`)(
+        { documents: { Item5e: docs } }, { notifications: { warn: key => warnings.push(key) } },
+        { implementation: { fromDropData: () => source } }, () => source,
+        { dnd5eDropCreateItems: () => true }, () => false, createMovedItems, getDroppedGear);
+      const app = new Sheet();
+      app.actor = target;
+      app.item = { actor: target, pack: target.pack, isOwner: true, uuid: 'Item.target', system: { allContainers: () => [] } };
+      const move = () => app._onDropItemCreate
+        ? app._onDropItemCreate(source, {}, 'move') : app._onDropItem({}, {}, 'move');
+
+      assert.deepEqual(await move(), []); // System omitted the deepest descendant.
+      assert.deepEqual([...stored], ['unrelated']);
+      assert.equal(deleted, false);
+
+      source.system.allContainedItems = new Set([1, 2]);
+      assert.deepEqual(await move(), []); // preCreateItem vetoed the inner bag only.
+      assert.deepEqual([...stored], ['unrelated']);
+      assert.equal(deleted, false);
+      assert.deepEqual(warnings, Array(2).fill('TIDY5E.ClassicContainerMoveIncomplete'));
+
+      veto = false;
+      assert.equal((await move()).length, 3);
+      assert.equal(deleted, true);
+      assert.deepEqual([...stored], ['unrelated', 'bag3', 'inner3', 'loot3']);
+    });
+  }
 });
 
 test('a cancelled document creation never deletes its source', async () => {
@@ -180,14 +335,14 @@ test('the Classic call sites use the guarded move, scroll, and enchantment paths
   const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
   const base = read('../tidy-classic/src/sheets/classic/Tidy5eActorSheetClassicV2Base.svelte.ts');
   assert.match(base, /return createMovedItems\(/);
-  assert.match(base, /if \(await stacked\) this\._markCompletedMoveWithoutCreation\(\)/);
+  assert.match(base, /if \(await stacked && move\) move\.transferred = true/);
   for (const sheet of ['Tidy5eCharacterSheet', 'Tidy5eNpcSheet', 'Tidy5eKgarVehicleSheet']) {
     assert.match(read(`../tidy-classic/src/sheets/classic/${sheet}.svelte.ts`),
       /return scroll\?\.toObject\?\.\(\) \?\? false/);
   }
   assert.match(read('../tidy-classic/src/sheets/classic/Tidy5eCharacterSheet.svelte.ts'),
-    /if \(updated\) this\._markCompletedMoveWithoutCreation\(\)/);
-  assert.match(base, /this\._watchAdvancementMove\(manager\)/);
+    /if \(updated && move\) move\.transferred = true/);
+  assert.match(base, /this\._watchAdvancementMove\(manager, move\)/);
   assert.match(read('../tidy-classic/src/sheets/classic/Tidy5eItemSheetClassic.svelte.ts'),
     /options\.dnd5e = prepareDroppedEnchantment\(/);
 });

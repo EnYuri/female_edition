@@ -113,7 +113,7 @@ async function feMigrateGmPriorityBackupToPerWorld() {
 // Whole-store read, normalized to the nested per-world shape. Does not migrate
 // (read-only); callers that write must re-derive from this so a pending legacy
 // migration is never clobbered by a stale flat write.
-function feGetGmPriorityBackupStoreRaw() {
+function feGetGmPriorityBackupStoreRaw({ strict = false } = {}) {
   try {
     const data = game.settings.get(MODULE_ID, FE_GM_PRIORITY_BACKUP_KEY);
     if (!data || typeof data !== "object" || Array.isArray(data)) return {};
@@ -122,22 +122,24 @@ function feGetGmPriorityBackupStoreRaw() {
       return worldId ? { [worldId]: data } : {};
     }
     return data;
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     return {};
   }
 }
 
-function feGetGmPriorityBackup() {
+function feGetGmPriorityBackup({ strict = false } = {}) {
   try {
     const worldId = feGetWorldId();
     if (!worldId) return {};
     if (feIsLegacyFlatGmPriorityBackup(game.settings.get(MODULE_ID, FE_GM_PRIORITY_BACKUP_KEY))) {
       void feMigrateGmPriorityBackupToPerWorld();
     }
-    const all = feGetGmPriorityBackupStoreRaw();
+    const all = feGetGmPriorityBackupStoreRaw({ strict });
     const slice = all[worldId];
     return (slice && typeof slice === "object" && !Array.isArray(slice)) ? slice : {};
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     return {};
   }
 }
@@ -233,7 +235,9 @@ async function feClearGmPriorityBackupKey(key) {
 
 async function feMirrorGmPrioritySetting(key, value) {
   try {
-    if (!game.user?.isGM) return false;
+    // The accent setting also calls this directly from onChange. A forced
+    // write must never be mirrored as a deliberate edit that clears its backup.
+    if (feSyncingLocalGmPrioritySettings || !game.user?.isGM) return false;
     if (!feIsGmPriorityEnabled()) return false;
     if (!feIsGmPrioritySettingKey(key)) return false;
     // A deliberate GM change makes any pre-force backup of this key obsolete: the
@@ -282,66 +286,46 @@ async function feSeedGmPriorityOverridesFromLocal({ force = false } = {}) {
 // be restored verbatim when enforcement is later turned off.
 async function feSyncLocalGmPrioritySettings({ keys = null, ownGmUpdate = false } = {}) {
   try {
-    if (!feIsGmPriorityEnabled()) return false;
-    const overrides = feGetGmPriorityOverrides();
-    const wanted = Array.isArray(keys)
-      ? keys.filter((key) => feIsGmPrioritySettingKey(key) && feHasOwn(overrides, key))
-      : Object.keys(overrides).filter((key) => feIsGmPrioritySettingKey(key));
-    if (!wanted.length) return false;
-
-    const backup = feGetGmPriorityBackup();
-    const newBackupEntries = {}; // keys recorded for the first time this call
-
-    feSyncingLocalGmPrioritySettings = true;
-    let changed = false;
-    try {
-      for (const key of wanted) {
-        // The GM publishes these values together from the font form. An echo
-        // from an earlier general-priority write must not undo that selection.
+    return await feWithStoreLock(async () => {
+      const worldId = feGetWorldId();
+      if (!worldId || !feIsGmPriorityEnabled()) return false;
+      const overrides = feGetGmPriorityOverrides();
+      const all = foundry.utils.deepClone(feGetGmPriorityBackupStoreRaw({ strict: true }));
+      const backup = all[worldId] ??= {};
+      const updates = [];
+      let needsBackup = false;
+      for (const key of keys ?? Object.keys(overrides)) {
+        if (!feIsGmPrioritySettingKey(key) || !feHasOwn(overrides, key)) continue;
         if (ownGmUpdate && FE_FONT_SETTING_KEYS.has(key)) continue;
-        const target = overrides[key];
         let current;
-        try {
-          current = game.settings.get(MODULE_ID, key);
-        } catch {
-          continue;
+        try { current = game.settings.get(MODULE_ID, key); }
+        catch { continue; }
+        if (feValuesEqual(current, overrides[key])) continue;
+        updates.push([key, overrides[key]]);
+        if (!feHasOwn(backup, key)) {
+          backup[key] = current;
+          needsBackup = true;
         }
-        if (feValuesEqual(current, target)) continue;
-        // Record the client's own value before the first overwrite of this key.
-        if (!feHasOwn(backup, key)) newBackupEntries[key] = current;
-        await game.settings.set(MODULE_ID, key, target);
-        changed = true;
       }
-    } finally {
-      feSyncingLocalGmPrioritySettings = false;
-    }
-
-    if (Object.keys(newBackupEntries).length) {
+      // Persist originals before the first forced write. A failed backup aborts the batch.
+      if (needsBackup) await game.settings.set(MODULE_ID, FE_GM_PRIORITY_BACKUP_KEY, all);
+      let changed = false;
+      feSyncingLocalGmPrioritySettings = true;
       try {
-        // Locked read-modify-MERGE: re-read the live backup inside the lock and
-        // add only keys not already present, so a concurrent feClearGmPriorityBackupKey
-        // (from a mirror) is never clobbered by a stale whole-object write. Merges into
-        // THIS WORLD's slice only — the other worlds' slices in the same store must be
-        // left untouched, or restoring here would blow away their own backups.
-        await feWithStoreLock(async () => {
-          const worldId = feGetWorldId();
-          if (!worldId) return;
-          const all = foundry.utils.deepClone(feGetGmPriorityBackupStoreRaw());
-          const cur = (all[worldId] && typeof all[worldId] === "object") ? foundry.utils.deepClone(all[worldId]) : {};
-          let merged = false;
-          for (const [k, v] of Object.entries(newBackupEntries)) {
-            if (!feHasOwn(cur, k)) { cur[k] = v; merged = true; }
+        for (const [key, target] of updates) {
+          if (!feIsGmPriorityEnabled()) break;
+          try {
+            await game.settings.set(MODULE_ID, key, target);
+            changed = true;
+          } catch (error) {
+            console.warn(feFormat("FE.Diagnostics.GmPriority.feSyncLocalGmPrioritySettings", { MODULE_ID }), key, error);
           }
-          if (merged) {
-            all[worldId] = cur;
-            await game.settings.set(MODULE_ID, FE_GM_PRIORITY_BACKUP_KEY, all);
-          }
-        });
-      } catch {
-        /* backup is best-effort; a failure only weakens restore, not safety */
+        }
+      } finally {
+        feSyncingLocalGmPrioritySettings = false;
       }
-    }
-    return changed;
+      return changed;
+    });
   } catch (err) {
     console.warn(feFormat("FE.Diagnostics.GmPriority.feSyncLocalGmPrioritySettings", { MODULE_ID: MODULE_ID }), err);
     return false;
@@ -353,47 +337,35 @@ async function feSyncLocalGmPrioritySettings({ keys = null, ownGmUpdate = false 
 // feature leaves nothing forced behind. Safe to call when the backup is empty.
 async function feRestoreLocalGmPrioritySettings() {
   try {
-    const backup = feGetGmPriorityBackup();
-    const keys = Object.keys(backup);
-    if (!keys.length) return false;
-
-    feSyncingLocalGmPrioritySettings = true;
-    try {
-      for (const key of keys) {
-        const target = backup[key];
-        let current;
-        try {
-          current = game.settings.get(MODULE_ID, key);
-        } catch {
-          continue;
+    return await feWithStoreLock(async () => {
+      const worldId = feGetWorldId();
+      if (!worldId || feIsGmPriorityEnabled()) return false;
+      const all = foundry.utils.deepClone(feGetGmPriorityBackupStoreRaw({ strict: true }));
+      const backup = all[worldId];
+      if (!backup) return false;
+      let restored = false;
+      feSyncingLocalGmPrioritySettings = true;
+      try {
+        for (const [key, target] of Object.entries(backup)) {
+          if (feIsGmPriorityEnabled()) break;
+          try {
+            const current = game.settings.get(MODULE_ID, key);
+            if (!feValuesEqual(current, target)) await game.settings.set(MODULE_ID, key, target);
+          } catch {
+            continue; // Keep this key for the next restore, including after a reload.
+          }
+          delete backup[key];
+          restored = true;
         }
-        if (feValuesEqual(current, target)) continue;
-        try {
-          await game.settings.set(MODULE_ID, key, target);
-        } catch {
-          /* skip unsettable key */
-        }
+      } finally {
+        feSyncingLocalGmPrioritySettings = false;
       }
-    } finally {
-      feSyncingLocalGmPrioritySettings = false;
-    }
-
-    try {
-      // Clear only THIS world's slice — other worlds on the same browser keep
-      // their own backups untouched.
-      await feWithStoreLock(async () => {
-        const worldId = feGetWorldId();
-        if (!worldId) return;
-        const all = foundry.utils.deepClone(feGetGmPriorityBackupStoreRaw());
-        if (feHasOwn(all, worldId)) {
-          delete all[worldId];
-          await game.settings.set(MODULE_ID, FE_GM_PRIORITY_BACKUP_KEY, all);
-        }
-      });
-    } catch {
-      /* no-op */
-    }
-    return true;
+      if (restored) {
+        if (!Object.keys(backup).length) delete all[worldId];
+        await game.settings.set(MODULE_ID, FE_GM_PRIORITY_BACKUP_KEY, all);
+      }
+      return restored;
+    });
   } catch (err) {
     console.warn(feFormat("FE.Diagnostics.GmPriority.feRestoreLocalGmPrioritySettings", { MODULE_ID: MODULE_ID }), err);
     return false;
@@ -437,12 +409,13 @@ function feIsPerWorldSettingKey(key) {
   }
 }
 
-function feGetAllWorldSettings() {
+function feGetAllWorldSettings({ strict = false } = {}) {
   try {
     const data = game.settings.get(MODULE_ID, FE_WORLD_SETTINGS_KEY);
     if (!data || typeof data !== "object" || Array.isArray(data)) return {};
     return data;
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     return {};
   }
 }
@@ -454,24 +427,12 @@ function feGetAllWorldSettings() {
 // hydrate (which would otherwise survive a restore).
 function feSnapshotPerWorldSettings() {
   const snap = {};
-  const backup = feGetGmPriorityBackup();
-  try {
-    for (const [fullKey] of game.settings.settings ?? []) {
-      if (!String(fullKey).startsWith(`${MODULE_ID}.`)) continue;
-      const key = String(fullKey).slice(MODULE_ID.length + 1);
-      if (!feIsPerWorldSettingKey(key)) continue;
-      if (feHasOwn(backup, key)) {
-        snap[key] = backup[key];
-        continue;
-      }
-      try {
-        snap[key] = game.settings.get(MODULE_ID, key);
-      } catch {
-        /* skip */
-      }
-    }
-  } catch {
-    /* no-op */
+  const backup = feGetGmPriorityBackup({ strict: true });
+  for (const [fullKey] of game.settings.settings) {
+    if (!String(fullKey).startsWith(`${MODULE_ID}.`)) continue;
+    const key = String(fullKey).slice(MODULE_ID.length + 1);
+    if (!feIsPerWorldSettingKey(key)) continue;
+    snap[key] = feHasOwn(backup, key) ? backup[key] : game.settings.get(MODULE_ID, key);
   }
   return snap;
 }
@@ -487,7 +448,7 @@ async function feCaptureWorldSettings() {
     if (feHydratingWorldSettings) return false;
     const worldId = feGetWorldId();
     if (!worldId) return false;
-    const all = foundry.utils.deepClone(feGetAllWorldSettings());
+    const all = foundry.utils.deepClone(feGetAllWorldSettings({ strict: true }));
     all[worldId] = feSnapshotPerWorldSettings();
     all[FE_WORLD_ACTIVE_KEY] = worldId; // localStorage now holds THIS world's values
     await game.settings.set(MODULE_ID, FE_WORLD_SETTINGS_KEY, all);
@@ -515,7 +476,7 @@ async function feHydrateWorldSettings() {
   if (!worldId) return false;
   feHydratingWorldSettings = true;
   try {
-    const all = foundry.utils.deepClone(feGetAllWorldSettings());
+    const all = foundry.utils.deepClone(feGetAllWorldSettings({ strict: true }));
     const slice = all[worldId];
     const activeWorld = typeof all[FE_WORLD_ACTIVE_KEY] === "string" ? all[FE_WORLD_ACTIVE_KEY] : null;
     // No active marker yet = a store written before this defense existed (or the very
@@ -545,12 +506,7 @@ async function feHydrateWorldSettings() {
     let changed = false;
     for (const [key, target] of Object.entries(slice)) {
       if (!feIsPerWorldSettingKey(key)) continue;
-      let current;
-      try {
-        current = game.settings.get(MODULE_ID, key);
-      } catch {
-        continue;
-      }
+      const current = game.settings.get(MODULE_ID, key);
       if (feValuesEqual(current, target)) continue;
       await game.settings.set(MODULE_ID, key, target);
       changed = true;

@@ -29,7 +29,7 @@ import {
   type ActivitySection,
 } from 'src/types/types';
 import { mount } from 'svelte';
-import type { Item5e, ItemChatData } from 'src/types/item.types';
+import type { Item5e, ItemChatData, ItemMove } from 'src/types/item.types';
 import CharacterSheetClassicRuntime from 'src/runtime/actor/CharacterSheetClassicRuntime.svelte';
 import {
   actorUsesActionFeature,
@@ -1577,7 +1577,8 @@ export class Tidy5eCharacterSheet
 
   async _onDropSingleItem(
     itemData: any,
-    event: DragEvent & { target: HTMLElement; currentTarget: HTMLElement }
+    event: DragEvent & { target: HTMLElement; currentTarget: HTMLElement },
+    move?: ItemMove
   ) {
     // Create a Consumable spell scroll on the Inventory tab
     if (
@@ -1628,7 +1629,7 @@ export class Tidy5eCharacterSheet
               itemData.system.levels
             );
           if (manager.steps.length) {
-            const unwatch = this._watchAdvancementMove(manager);
+            const unwatch = this._watchAdvancementMove(manager, move);
             try {
               await manager.render(true);
             } catch (error) {
@@ -1641,7 +1642,7 @@ export class Tidy5eCharacterSheet
         const updated = await cls.update({
           'system.levels': priorLevel + itemData.system.levels,
         });
-        if (updated) this._markCompletedMoveWithoutCreation();
+        if (updated && move) move.transferred = true;
         return false;
       }
     }
@@ -1674,7 +1675,7 @@ export class Tidy5eCharacterSheet
       }
     }
 
-    return await super._onDropSingleItem(itemData, event);
+    return await super._onDropSingleItem(itemData, event, move);
   }
 
   deleteOccupant(facilityId: string, prop: string, index: number) {

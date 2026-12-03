@@ -24,6 +24,20 @@ test("archive still includes public messages and authorized whispers", () => {
   assert.equal(feCanUserSeeChatMessage({ ...message, whisper: [], hidden: true }, player), false);
 });
 
+test("archive respects player document visibility and rejects failed permission reads", t => {
+  const previous = globalThis.game;
+  t.after(() => { globalThis.game = previous; });
+  const player = { id: "p", isGM: false };
+  globalThis.game = { user: player };
+  const whisper = { author: "a", whisper: ["b"] };
+  assert.equal(feCanUserSeeChatMessage(whisper, player), false);
+  assert.equal(feCanUserSeeChatMessage({ ...whisper, author: player.id }, player), true);
+  assert.equal(feCanUserSeeChatMessage({ ...whisper, whisper: [player.id], isContentVisible: false }, player), false);
+  assert.equal(feCanUserSeeChatMessage({ visible: false }, player), false);
+  assert.equal(feCanUserSeeChatMessage({ get visible() { throw Error("unavailable"); } }, player), false);
+  assert.equal(feCanUserSeeChatMessage({ whisper: "unknown" }, player), false);
+});
+
 test("archive output restores screen rendering after failure and releases its operation lock", async () => {
   const previousDocument = globalThis.document;
   const previousUi = globalThis.ui;

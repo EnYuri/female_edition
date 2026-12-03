@@ -1,5 +1,7 @@
 import type { GroupSheetClassicContext } from 'src/types/group.types';
 import { ActorSheetRuntime } from '../ActorSheetRuntime.svelte';
+import ActorRenownTab from 'src/sheets/classic/actor/tabs/ActorRenownTab.svelte';
+import { hasRenownTab } from 'src/features/renown';
 import { CONSTANTS } from 'src/constants';
 import type { RegisteredTab } from '../types';
 import GroupMembersTab from 'src/sheets/classic/group/tabs/GroupMembersTab.svelte';
@@ -58,6 +60,17 @@ const defaultGroupClassicTabs: RegisteredTab<GroupSheetClassicContext>[] = [
       component: ActorEffectsTab,
       type: 'svelte',
     },
+    layout: 'classic',
+  },
+  {
+    id: CONSTANTS.TAB_RENOWN,
+    title: 'TIDY5E.ClassicRenown',
+    content: {
+      component: ActorRenownTab,
+      type: 'svelte',
+    },
+    enabled: ({ actor }) => hasRenownTab(actor),
+    iconClass: 'fa-solid fa-wreath-laurel',
     layout: 'classic',
   },
   {

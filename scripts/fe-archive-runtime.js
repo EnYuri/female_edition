@@ -17,7 +17,6 @@ export const FE_EXPORT_RENDER_CONCURRENCY = 6;
 export const FE_EXPORT_STATUS_EVERY = 25;
 export const FE_EXPORT_WAIT_IMAGES_MAX = 800;
 export const FE_EXPORT_WAIT_IMAGES_TIMEOUT = 20000;
-export const FE_EXPORT_INLINE_WAIT_IMAGES_TIMEOUT = 15000;
 export const FE_EXPORT_WAIT_FONTS_TIMEOUT = 12000;
 // Ceiling on the two-paint-frame settle before win.print(). Generous next to the
 // ~33 ms two frames actually take when the popup is in front, and the only thing

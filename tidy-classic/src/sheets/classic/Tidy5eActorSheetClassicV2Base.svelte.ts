@@ -23,7 +23,7 @@ import type {
   ApplicationConfiguration,
   ApplicationRenderOptions,
 } from 'src/types/application.types';
-import type { Item5e } from 'src/types/item.types';
+import type { Item5e, ItemMove } from 'src/types/item.types';
 import type {
   ActorSaves,
   ActorSheetContextV1,
@@ -39,7 +39,7 @@ import { splitSemicolons } from 'src/utils/array';
 import { hasAdvancement, isNil } from 'src/utils/data';
 import { debug, error, warn } from 'src/utils/logging';
 import { firstOfSet } from 'src/utils/set';
-import { createMovedItems } from 'src/utils/move-items';
+import { createMoveDocuments, createMovedItems, getDroppedGear, preparePlutoniumMoveData } from 'src/utils/move-items';
 import { watchAdvancementMove } from 'src/utils/advancement-move';
 import { mount } from 'svelte';
 import AttachedInfoCard from 'src/components/info-card/AttachedInfoCard.svelte';
@@ -937,19 +937,9 @@ export function Tidy5eActorSheetClassicV2Base<
       super._onDragStart(event);
     }
 
-    #dropBehavior: DropEffectValue | null = null;
-    #completedMoveWithoutCreation = false;
-    #pendingMoveSource: Item5e | null = null;
-
-    _markCompletedMoveWithoutCreation() {
-      if (this.#dropBehavior === 'move') {
-        this.#completedMoveWithoutCreation = true;
-      }
-    }
-
-    _watchAdvancementMove(manager: any) {
-      if (this.#dropBehavior !== 'move' || !this.#pendingMoveSource) return;
-      return watchAdvancementMove(manager, this.#pendingMoveSource, {
+    _watchAdvancementMove(manager: any, move?: ItemMove) {
+      if (!move) return;
+      return watchAdvancementMove(manager, move.source, {
         hooks: Hooks,
         resolveSource: fromUuid,
         onSourceChanged: () => ui.notifications.warn(
@@ -971,7 +961,7 @@ export function Tidy5eActorSheetClassicV2Base<
       event: DragEvent & { currentTarget: HTMLElement; target: HTMLElement }
     ): Promise<any> {
       const data = foundry.applications.ux.TextEditor.getDragEventData(event);
-      this.#dropBehavior = classicActorDropBehavior(this, event, data);
+      const behavior = classicActorDropBehavior(this, event, data);
 
       try {
         this._currentDragEvent = event;
@@ -1002,9 +992,9 @@ export function Tidy5eActorSheetClassicV2Base<
           case CONSTANTS.DOCUMENT_NAME_ACTOR:
             return await this._onDropActor(event, data);
           case CONSTANTS.DOCUMENT_NAME_ITEM:
-            return await this._onDropItem(event, data);
+            return await this._onDropItem(event, data, behavior);
           case CONSTANTS.DOCUMENT_NAME_FOLDER:
-            return await this._onDropFolder(event, data);
+            return await this._onDropFolder(event, data, behavior);
           case CONSTANTS.DOCUMENT_NAME_ACTIVE_EFFECT: {
             const documentClass = foundry.utils.getDocumentClass(data.type);
             const document = await documentClass.fromDropData(data);
@@ -1015,7 +1005,7 @@ export function Tidy5eActorSheetClassicV2Base<
 
         return await super._onDrop(event);
       } finally {
-        this.#dropBehavior = null;
+        if (this._currentDragEvent === event) this._currentDragEvent = undefined;
       }
     }
 
@@ -1110,9 +1100,9 @@ export function Tidy5eActorSheetClassicV2Base<
 
     async _onDropItem(
       event: DragEvent & { currentTarget: HTMLElement; target: HTMLElement },
-      data: { uuid?: string }
+      data: { uuid?: string },
+      behavior = classicActorDropBehavior(this, event, data)
     ): Promise<object | boolean | undefined> {
-      const behavior = this.#dropBehavior ?? 'none';
 
       if (!this.actor.isOwner || behavior === 'none') {
         return false;
@@ -1128,6 +1118,23 @@ export function Tidy5eActorSheetClassicV2Base<
       }
 
       return this._onDropItemCreate(item, event, behavior);
+    }
+
+    /** A Quadrone group forwards drops on its member rows to the member's sheet. */
+    async _onDropCreateItems(
+      event: DragEvent & { _behavior?: DropEffectValue },
+      items: Item5e[],
+      options: { behavior?: DropEffectValue } = {}
+    ): Promise<Item5e[]> {
+      const behavior = options.behavior ?? event._behavior ?? 'copy';
+      if (!this.isEditable || !this.actor.isOwner || behavior === 'none') return [];
+      if (behavior === 'move') {
+        // The event's target is a row in the group, not a sort target on this actor.
+        items = items.filter(item => item.parent?.uuid !== this.actor.uuid);
+        if (items.some(item => !item.isOwner || (item.pack ?? null) !== (this.actor.pack ?? null) ||
+          (item.pack && game.packs.get(item.pack)?.locked))) return [];
+      }
+      return items.length ? this._onDropItemCreate(items, event, behavior) : [];
     }
 
     /**
@@ -1179,34 +1186,21 @@ export function Tidy5eActorSheetClassicV2Base<
         return createMovedItems(
           items,
           async (item: Item5e) => {
-            this.#completedMoveWithoutCreation = false;
-            this.#pendingMoveSource = item;
-            let toCreate;
-            try {
-              toCreate = await dnd5e.documents.Item5e.createWithContents(
-                [item],
-                {
-                  transformFirst: (source: Item5e) =>
-                    this._onDropSingleItem(source.toObject(), event),
-                }
-              );
-            } finally {
-              this.#pendingMoveSource = null;
-            }
+            const move = { source: item, transferred: false };
+            const toCreate = await dnd5e.documents.Item5e.createWithContents(
+              [await getDroppedGear(item, this.actor)],
+              { transformFirst: (source: Item5e) =>
+                this._onDropSingleItem(preparePlutoniumMoveData(source.toObject()), event, move) }
+            );
             if (!toCreate?.length) {
               return {
                 documents: [],
-                transferred: this.#completedMoveWithoutCreation,
+                transferred: move.transferred,
               };
             }
-            const documents = await dnd5e.documents.Item5e.createDocuments(
-              toCreate,
-              {
-                pack: this.actor.pack,
-                parent: this.actor,
-                keepId: true,
-              }
-            );
+            const documents = await createMoveDocuments(item, toCreate, {
+              pack: this.actor.pack, parent: this.actor,
+            });
             return { documents };
           },
           async (item: Item5e) => {
@@ -1217,7 +1211,8 @@ export function Tidy5eActorSheetClassicV2Base<
       }
 
       // Copy retains the original batch creation behavior.
-      const toCreate = await dnd5e.documents.Item5e.createWithContents(items, {
+      const gear = await Promise.all(items.map(item => getDroppedGear(item, this.actor)));
+      const toCreate = await dnd5e.documents.Item5e.createWithContents(gear, {
         transformFirst: (item: Item5e) =>
           this._onDropSingleItem(item.toObject(), event),
       });
@@ -1234,7 +1229,8 @@ export function Tidy5eActorSheetClassicV2Base<
      */
     async _onDropSingleItem(
       itemData: any,
-      event: DragEvent
+      event: DragEvent,
+      move?: ItemMove
     ): Promise<object | boolean> {
       const unsupportedItemTypes: Set<string> =
         //@ts-expect-error
@@ -1288,7 +1284,7 @@ export function Tidy5eActorSheetClassicV2Base<
       const stacked = this._onDropStackConsumables(itemData, {});
 
       if (stacked) {
-        if (await stacked) this._markCompletedMoveWithoutCreation();
+        if (await stacked && move) move.transferred = true;
         return false;
       }
 
@@ -1325,7 +1321,7 @@ export function Tidy5eActorSheetClassicV2Base<
           );
 
         if (manager.steps.length) {
-          const unwatch = this._watchAdvancementMove(manager);
+          const unwatch = this._watchAdvancementMove(manager, move);
           try {
             await manager.render(true);
           } catch (error) {
@@ -1370,7 +1366,8 @@ export function Tidy5eActorSheetClassicV2Base<
 
     async _onDropFolder(
       event: DragEvent & { currentTarget: HTMLElement },
-      data: Record<string, any>
+      data: Record<string, any>,
+      behavior = classicActorDropBehavior(this, event, data)
     ): Promise<object | boolean | undefined> {
       if (!this.actor.isOwner) {
         return [];
@@ -1392,7 +1389,7 @@ export function Tidy5eActorSheetClassicV2Base<
       return this._onDropItemCreate(
         droppedItemData,
         event,
-        this.#dropBehavior ?? 'none'
+        behavior
       );
     }
 

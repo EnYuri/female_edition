@@ -41,7 +41,7 @@
  * `globalThis.feInstallLegacyHookBridge` instead, which is what the test evaluates.
  *
  * A module that still beats us (a library module's script, priority 3) is handled by
- * `feLegacyHookBridgeAdopt`: it moves any already-registered listener across so it survives
+ * the bridge at installation: it moves any already-registered listener across so it survives
  * v15 — the warning is then unavoidable for that session, for the reason above.
  *
  * BEHAVIOUR IS PRESERVED EXACTLY, and the third argument is why. Core fires
@@ -59,94 +59,66 @@
 const FE_LEGACY_HOOK = "renderChatMessage";
 const FE_MODERN_HOOK = "renderChatMessageHTML";
 
-/**
- * Wrappers we created, keyed by the caller's original function, so `Hooks.off(hook, fn)`
- * with the original still finds something to remove. A function may be registered more
- * than once, so each entry holds a stack.
- * @type {Map<Function, Function[]>}
- */
-const _feLegacyWrappers = new Map();
-
-/**
- * @param {Function} fn  The legacy callback.
- * @returns {Function}   A `renderChatMessageHTML` listener that calls it the old way.
- */
-function feWrapLegacyChatListener(fn) {
-  const wrapper = (message, html, messageData) => {
-    // See the header: only the legacy render path passes messageData, and only that path
-    // used to reach this listener.
-    if ( messageData === undefined ) return;
-    // jQuery is still global in v13/v14; if it ever is not, the element is strictly better
-    // than throwing.
-    const jq = typeof globalThis.$ === "function" ? globalThis.$(html) : html;
-    return fn(message, jq, messageData);
-  };
-  const existing = _feLegacyWrappers.get(fn);
-  if ( existing ) existing.push(wrapper);
-  else _feLegacyWrappers.set(fn, [wrapper]);
-  return wrapper;
-}
-
-/** @param {Function} fn */
-function feTakeLegacyWrapper(fn) {
-  const stack = _feLegacyWrappers.get(fn);
-  if ( !stack?.length ) return null;
-  const wrapper = stack.pop();
-  if ( !stack.length ) _feLegacyWrappers.delete(fn);
-  return wrapper;
-}
-
-/**
- * @param {object} [hooks]  The Hooks class; injectable so the bridge can be unit-tested.
- */
 function feInstallLegacyHookBridge(hooks = globalThis.Hooks) {
-  if ( !hooks || hooks._feLegacyChatBridge ) return;
-
+  if (!hooks || hooks._feLegacyChatBridge) return;
   const on = hooks.on.bind(hooks);
   const off = hooks.off.bind(hooks);
+  const originals = new WeakMap();
+  const adoptedIds = new Map();
 
-  // Hooks.once delegates to `this.on`, so overriding `on` covers both.
+  function register(fn, options, oldId) {
+    const once = options?.once;
+    let consumed = false;
+    const wrapper = (message, html, messageData) => {
+      if (messageData === undefined || consumed) return;
+      if (once) {
+        consumed = true;
+        off(FE_MODERN_HOOK, wrapper);
+        adoptedIds.delete(oldId);
+      }
+      const jq = typeof globalThis.$ === "function" ? globalThis.$(html) : html;
+      return fn(message, jq, messageData);
+    };
+    originals.set(wrapper, fn);
+    // Core consumes once before invoking a callback. Wait for a legacy-eligible
+    // message before removing the wrapper, including on a recursive dispatch.
+    const id = on(FE_MODERN_HOOK, wrapper, { ...options, once: false });
+    if (oldId !== undefined) adoptedIds.set(oldId, wrapper);
+    return id;
+  }
+
   hooks.on = function feBridgedHooksOn(hook, fn, options) {
-    if ( (hook === FE_LEGACY_HOOK) && (typeof fn === "function") ) {
-      return on(FE_MODERN_HOOK, feWrapLegacyChatListener(fn), options);
-    }
+    if (hook === FE_LEGACY_HOOK && typeof fn === "function") return register(fn, options);
     return on(hook, fn, options);
   };
 
-  // Callers unregister with the function they handed us, which is not the one core knows.
-  // An ID-based off() needs no translation — the ID we returned is the wrapper's.
   hooks.off = function feBridgedHooksOff(hook, fn) {
-    if ( (hook === FE_LEGACY_HOOK) && (typeof fn === "function") ) {
-      const wrapper = feTakeLegacyWrapper(fn);
-      if ( wrapper ) return off(FE_MODERN_HOOK, wrapper);
+    if (hook === FE_LEGACY_HOOK) {
+      if (typeof fn === "number") {
+        const adopted = adoptedIds.get(fn);
+        adoptedIds.delete(fn);
+        return off(FE_MODERN_HOOK, adopted ?? fn);
+      }
+      // Match core's first live registration, including duplicate callbacks.
+      const entry = typeof fn === "function" && hooks.events?.[FE_MODERN_HOOK]?.find(e => originals.get(e.fn) === fn);
+      if (entry) {
+        for (const [id, wrapper] of adoptedIds) {
+          if (wrapper === entry.fn) adoptedIds.delete(id);
+        }
+        return off(FE_MODERN_HOOK, entry.fn);
+      }
     }
     return off(hook, fn);
   };
 
   hooks._feLegacyChatBridge = true;
-  feLegacyHookBridgeAdopt(hooks, on, off);
-}
-
-/**
- * Move listeners that were registered before this file was imported.
- * @param {object} hooks
- * @param {Function} on
- * @param {Function} off
- */
-function feLegacyHookBridgeAdopt(hooks, on, off) {
-  const registered = hooks.events?.[FE_LEGACY_HOOK];
-  if ( !registered?.length ) return;
-  // `registered` is the live bucket and off() splices it, so count before the loop.
-  const moved = registered.length;
-  for ( const entry of [...registered] ) {
-    if ( typeof entry?.fn !== "function" ) continue;
-    off(FE_LEGACY_HOOK, entry.fn);
-    on(FE_MODERN_HOOK, feWrapLegacyChatListener(entry.fn), { once: entry.once });
+  const earlier = [...(hooks.events?.[FE_LEGACY_HOOK] ?? [])];
+  for (const { fn, id, once } of earlier) {
+    off(FE_LEGACY_HOOK, id);
+    register(fn, { once }, id);
   }
-  console.warn(
-    `female_edition | moved ${moved} legacy ${FE_LEGACY_HOOK} listener(s) to `
-    + `${FE_MODERN_HOOK}; they were registered before this module loaded, so core's `
-    + `deprecation warning cannot be suppressed for this session.`
+  if (earlier.length) console.warn(
+    `female_edition | moved ${earlier.length} legacy chat hook listener(s) registered before the bridge loaded.`
   );
 }
 

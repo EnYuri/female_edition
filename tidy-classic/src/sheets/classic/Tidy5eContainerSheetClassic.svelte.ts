@@ -30,6 +30,7 @@ import { UserSheetPreferencesService } from 'src/features/user-preferences/Sheet
 import { DocumentTabSectionConfigApplication } from 'src/applications/section-config/DocumentTabSectionConfigApplication.svelte';
 import { TabManager } from 'src/runtime/tab/TabManager';
 import { TidyHooks } from 'src/foundry/TidyHooks';
+import { createMoveDocuments, getDroppedGear } from 'src/utils/move-items';
 import { settings } from 'src/settings/settings.svelte';
 import { ExpansionTracker } from 'src/features/expand-collapse/ExpansionTracker.svelte';
 import { TidyExtensibleDocumentSheetMixin } from 'src/mixins/TidyDocumentSheetMixin.svelte';
@@ -417,6 +418,7 @@ export class Tidy5eContainerSheetClassic extends TidyExtensibleDocumentSheetMixi
       return;
     }
 
+    const behavior = data.type === 'Item' ? this._dropBehavior(event, data) : undefined;
     // Confirm with system prompt before adding to an unidentified container.
     if (!((await this.item.system.canDropContents?.()) ?? true)) {
       return;
@@ -426,7 +428,7 @@ export class Tidy5eContainerSheetClassic extends TidyExtensibleDocumentSheetMixi
       return await this._onDropFolder(event, data);
     }
 
-    return await this._onDropItem(event, data);
+    return await this._onDropItem(event, data, behavior);
   }
 
   /* -------------------------------------------- */
@@ -464,11 +466,13 @@ export class Tidy5eContainerSheetClassic extends TidyExtensibleDocumentSheetMixi
     if (!items.length) return [];
 
     // Create any remaining items
-    const toCreate = await dnd5e.documents.Item5e.createWithContents(items, {
+    const gear = await Promise.all(items.map(item => getDroppedGear(item, this.item.actor)));
+    const toCreate = await dnd5e.documents.Item5e.createWithContents(gear, {
       container: this.item,
       transformAll: (itemData: any, options: any) =>
         this._onDropSingleItem(itemData, { ...options, event }),
     });
+    if (!toCreate?.length) return [];
     if (this.item.folder)
       toCreate.forEach((d: any) => (d.folder = this.item.folder.id));
     return dnd5e.documents.Item5e.createDocuments(toCreate, {
@@ -482,9 +486,9 @@ export class Tidy5eContainerSheetClassic extends TidyExtensibleDocumentSheetMixi
 
   async _onDropItem(
     event: DragEvent & { currentTarget: HTMLElement; target: HTMLElement },
-    data: any
+    data: any,
+    behavior = this._dropBehavior(event, data)
   ): Promise<Item5e[] | boolean | void> {
-    const behavior = this._dropBehavior(event, data);
     const item = await Item.implementation.fromDropData(data);
 
     if (!this.item.isOwner || !item || behavior === 'none') {
@@ -492,7 +496,8 @@ export class Tidy5eContainerSheetClassic extends TidyExtensibleDocumentSheetMixi
     }
 
     // If item already exists in this container, just adjust its sorting
-    if (behavior === 'move' && item.system.container === this.item.id) {
+    const sameCollection = item.actor === this.item.actor && item.pack === this.item.pack;
+    if (behavior === 'move' && sameCollection && item.system.container === this.item.id) {
       return this._onSortItem(event, item);
     }
 
@@ -506,11 +511,7 @@ export class Tidy5eContainerSheetClassic extends TidyExtensibleDocumentSheetMixi
     }
 
     // If item already exists in same DocumentCollection, just adjust its container property
-    if (
-      behavior === 'move' &&
-      item.actor === this.item.actor &&
-      item.pack === this.item.pack
-    ) {
+    if (behavior === 'move' && sameCollection) {
       return item.update({
         folder: this.item.folder,
         'system.container': this.item.id,
@@ -518,26 +519,35 @@ export class Tidy5eContainerSheetClassic extends TidyExtensibleDocumentSheetMixi
     }
 
     // Otherwise, create a new item & contents in this context
-    const toCreate = await dnd5e.documents.Item5e.createWithContents([item], {
+    const gear = await getDroppedGear(item, this.item.actor);
+    let stacked = false;
+    let declined = false;
+    const toCreate = await dnd5e.documents.Item5e.createWithContents([gear], {
       container: this.item,
-      transformAll: (itemData: any, options: any) =>
-        this._onDropSingleItem(itemData, { ...options, event }),
+      transformAll: async (itemData: any, options: any) => {
+        const data = await this._onDropSingleItem(itemData, {
+          ...options, event, onStacked: () => { stacked = true; },
+        });
+        if (!data && !stacked) declined = true;
+        return data;
+      },
     });
+    if (behavior === 'move' && declined) return [];
+    if (!toCreate?.length) {
+      if (behavior === 'move' && stacked) await item.delete({ deleteContents: true });
+      return [];
+    }
     if (this.item.folder) {
       toCreate.forEach((d: any) => (d.folder = this.item.folder.id));
     }
 
-    const created = dnd5e.documents.Item5e.createDocuments(toCreate, {
-      pack: this.item.pack,
-      parent: this.item.actor,
-      keepId: true,
-    });
-
+    const destination = { pack: this.item.pack, parent: this.item.actor };
     if (behavior === 'move') {
-      item.delete({ deleteContents: true });
+      const created = await createMoveDocuments(item, toCreate, destination);
+      if (created.length) await item.delete({ deleteContents: true });
+      return created;
     }
-
-    return created;
+    return dnd5e.documents.Item5e.createDocuments(toCreate, { ...destination, keepId: true });
   }
 
   /**
@@ -545,32 +555,31 @@ export class Tidy5eContainerSheetClassic extends TidyExtensibleDocumentSheetMixi
    * @param {object} itemData           The item data to create.
    * @param {object} options
    * @param {string} options.container  ID of the container to create the items.
-   * @param {number} options.depth      Current depth of the item being created.
-   * @param {DragEvent} options.event   The concluding DragEvent which provided the drop data.
+   * @param {Function} [options.onStacked] Called once the destination stack has been updated.
    * @returns {Promise<object|false>}   The item data to create after processing, or false if the item should not be
    *                                    created or creation has been otherwise handled.
    * @protected
    */
-  async _onDropSingleItem(itemData: any, { container, depth, event }: any) {
+  async _onDropSingleItem(itemData: any, { container, onStacked }: any) {
     if (itemData.type === CONSTANTS.ITEM_TYPE_SPELL) {
-      if (settings.value.includeFlagsInSpellScrollCreation) {
-        itemData.flags = itemData.flags;
-      }
-
+      const options = settings.value.includeFlagsInSpellScrollCreation ? { flags: itemData.flags } : {};
       const scroll = await dnd5e.documents.Item5e.createScrollFromSpell(
-        itemData
+        itemData, options
       );
 
       return scroll?.toObject?.() ?? false;
     }
 
     if (this.item.actor && container === this.item.id) {
-      const result = await FoundryAdapter.onDropStackConsumablesForActor(
+      const update = FoundryAdapter.onDropStackConsumablesForActor(
         this.item.actor,
         itemData,
         { container }
       );
-      if (result) return false;
+      if (update) {
+        if (await update) onStacked?.();
+        return false;
+      }
     }
 
     return itemData;

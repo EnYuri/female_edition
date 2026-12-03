@@ -40,7 +40,6 @@ import {
   feDownloadExportHTMLFromCurrentDocument,
 } from "./fe-archive-snapshot.js";
 import {
-  FE_EXPORT_INLINE_WAIT_IMAGES_TIMEOUT,
   FE_EXPORT_WAIT_FONTS_TIMEOUT,
   FE_EXPORT_WAIT_IMAGES_MAX,
   FE_EXPORT_WAIT_IMAGES_TIMEOUT,
@@ -74,7 +73,6 @@ import {
 import {
   feArchivePrint,
   feEnsurePrintCSSOverrides,
-  fePrepareImagesForPageBreaks,
 } from "./fe-archive-print.js";
 
 // ===========================================================================
@@ -114,7 +112,10 @@ function _feCreateExportAnchor() {
 }
 
 function feInjectExportButton(root = document) {
-  if (!feSetting(S.EXPORT_ENABLED)) return;
+  if (!feSetting(S.EXPORT_ENABLED)) {
+    root.querySelectorAll(".fe-export-pdf").forEach(button => button.remove());
+    return;
+  }
 
   // Primary: inject directly into the hamburger panel when it exists.
   // This avoids the inject-into-controls → move-to-panel race condition.
@@ -194,41 +195,15 @@ function feEnsureExportContainer() {
       <div id="fe-chat-export-title">Chat Log</div>
       <div id="fe-chat-export-meta"></div>
       <div class="fe-chat-export-actions">
-        <a class="fe-chat-export-action fe-chat-export-download" aria-label="${feLocalizeHTML("FE.Common.DownloadHtml")}" data-tooltip="${feLocalizeHTML("FE.ChatArchive.innerHTML.Text1")}">HTML</a>
-        <a class="fe-chat-export-action fe-chat-export-print" aria-label="${feLocalizeHTML("FE.Common.Print")}" data-tooltip="${feLocalizeHTML("FE.ChatArchive.innerHTML.Text2")}">🖨</a>
-        <a class="fe-chat-export-action fe-chat-export-close" aria-label="${feLocalizeHTML("FE.Common.Close")}" data-tooltip="${feLocalizeHTML("FE.Common.Close")}">✕</a>
+        <button type="button" class="fe-chat-export-action fe-chat-export-download" aria-label="${feLocalizeHTML("FE.Common.DownloadHtml")}" data-tooltip="${feLocalizeHTML("FE.ChatArchive.innerHTML.Text1")}">HTML</button>
+        <button type="button" class="fe-chat-export-action fe-chat-export-print" aria-label="${feLocalizeHTML("FE.Common.Print")}" data-tooltip="${feLocalizeHTML("FE.ChatArchive.innerHTML.Text2")}">🖨</button>
+        <button type="button" class="fe-chat-export-action fe-chat-export-close" aria-label="${feLocalizeHTML("FE.Common.Close")}" data-tooltip="${feLocalizeHTML("FE.Common.Close")}">✕</button>
       </div>
     </div>
     <ol id="fe-chat-export-log" class="chat-log"></ol>
   `;
 
   document.body.appendChild(container);
-
-  const close = container.querySelector(".fe-chat-export-close");
-  const printBtn = container.querySelector(".fe-chat-export-print");
-  const dlBtn = container.querySelector(".fe-chat-export-download");
-
-  const closeHandler = (ev) => {
-    ev?.preventDefault?.();
-    try {
-      container.remove();
-    } catch {}
-    document.body.classList.remove("fe-print-chatlog");
-  };
-
-  if (close) close.addEventListener("click", closeHandler);
-  if (printBtn) {
-    printBtn.addEventListener("click", (ev) => {
-      ev.preventDefault();
-      window.print();
-    });
-  }
-  if (dlBtn) {
-    dlBtn.addEventListener("click", async (ev) => {
-      ev.preventDefault();
-      await feDownloadExportHTMLFromCurrentDocument();
-    });
-  }
 
   return container;
 }
@@ -247,6 +222,7 @@ function feEnsureExportContainer() {
  *     window.print() uses the slow/unreliable OS printer route.
  */
 async function feExportChatLogToPDF() {
+  if (!feSetting(S.EXPORT_ENABLED)) return;
   if (feArchiveLaunchInProgress && !feArchiveLaunchIsAbandoned()) {
     ui.notifications?.warn(feLocalize("FE.ChatArchive.feExportChatLogToPDF"), { console: false });
     return;
@@ -387,17 +363,7 @@ async function feExportChatLogToPDFInline({ preCollectedMessages = null, preRang
   const prevBodyOverflow = document.body.style.overflow;
   const prevBodyHeight = document.body.style.height;
 
-  document.body.classList.add("fe-print-chatlog");
-  if (feSetting(S.EXPORT_OPTIMIZE)) document.body.classList.add("fe-export-optimized");
-
-    // Ensure print CSS beats Foundry's body.game print rules (multi-page PDF fix)
-    feEnsurePrintCSSOverrides();
-
-  // Ensure the document can extend beyond the viewport.
-  htmlEl.style.overflow = "visible";
-  htmlEl.style.height = "auto";
-  document.body.style.overflow = "visible";
-  document.body.style.height = "auto";
+  const wasOptimized = document.body.classList.contains("fe-export-optimized");
   const container = feEnsureExportContainer();
   const titleEl = container.querySelector("#fe-chat-export-title");
   const metaEl = container.querySelector("#fe-chat-export-meta");
@@ -412,32 +378,38 @@ async function feExportChatLogToPDFInline({ preCollectedMessages = null, preRang
   logEl.innerHTML = "";
 
   // Idempotent restore of the LIVE document (this fallback path mutates the live
-  // DOM directly, unlike the popup path). Defined here — before the try — so the
-  // catch handler can also reach it. Callable from afterprint, the post-print
-  // tick, the close button, and the catch; whichever fires first wins.
-  let restorePageBreaks = () => {};
+  // DOM directly, unlike the popup path). Closing during preparation cancels print.
+  const printBtn = container.querySelector(".fe-chat-export-print");
+  const dlBtn = container.querySelector(".fe-chat-export-download");
+  for (const button of [printBtn, dlBtn]) button.setAttribute("aria-disabled", "true");
   let cleaned = false;
   const cleanup = () => {
     if (cleaned) return;
     cleaned = true;
-    try { window.removeEventListener("afterprint", cleanup); } catch {}
-    try { restorePageBreaks(); } catch {}
     try { container.remove(); } catch {}
     document.body.classList.remove("fe-print-chatlog");
-    document.body.classList.remove("fe-export-optimized");
+    document.body.classList.toggle("fe-export-optimized", wasOptimized);
     htmlEl.style.overflow = prevHtmlOverflow;
     htmlEl.style.height = prevHtmlHeight;
     document.body.style.overflow = prevBodyOverflow;
     document.body.style.height = prevBodyHeight;
   };
-  // The container's built-in ✕ does only a partial teardown (container + one
-  // class); ensure the full idempotent cleanup also runs so overflow/height are
-  // always restored.
   try {
     container.querySelector(".fe-chat-export-close")?.addEventListener("click", cleanup);
   } catch {}
 
   try {
+    document.body.classList.add("fe-print-chatlog");
+    if (feSetting(S.EXPORT_OPTIMIZE)) document.body.classList.add("fe-export-optimized");
+
+    // Ensure print CSS beats Foundry's body.game print rules (multi-page PDF fix).
+    feEnsurePrintCSSOverrides();
+
+    // Ensure the document can extend beyond the viewport.
+    htmlEl.style.overflow = "visible";
+    htmlEl.style.height = "auto";
+    document.body.style.overflow = "visible";
+    document.body.style.height = "auto";
     const liveMessageMap = feBuildLiveChatMessageElementMap();
     let allMessages;
     if (Array.isArray(preCollectedMessages) && preCollectedMessages.length > 0) {
@@ -451,6 +423,7 @@ async function feExportChatLogToPDFInline({ preCollectedMessages = null, preRang
       });
     }
 
+    if (cleaned) return;
     let rangeSpec = preRangeSpec;
     if (rangeSpec == null) {
       rangeSpec = await feShowArchiveRangeDialog(allMessages.length);
@@ -459,6 +432,7 @@ async function feExportChatLogToPDFInline({ preCollectedMessages = null, preRang
         return;
       }
     }
+    if (cleaned) return;
     const messages = feApplyMessageRange(allMessages, rangeSpec);
     if (!messages.length) {
       ui.notifications?.warn(feLocalize("FE.ChatArchive.feExportChatLogToPDFInline"));
@@ -470,12 +444,10 @@ async function feExportChatLogToPDFInline({ preCollectedMessages = null, preRang
     // Header/meta
     const sceneName = canvas?.scene?.name ?? "";
     titleEl.textContent = feBuildArchiveTitleText();
-    const metaText = feFormat("FE.ChatArchive.MessageCount", { count: messages.length }) + (sceneName ? ` • ${sceneName}` : "");
-    metaEl.textContent = metaText;
 
     // Prefer cloning from the already-rendered live chat log DOM when possible.
 
-    await feRenderMessagesIntoLog({
+    const count = await feRenderMessagesIntoLog({
       targetDoc: document,
       logEl,
       messages,
@@ -485,6 +457,14 @@ async function feExportChatLogToPDFInline({ preCollectedMessages = null, preRang
       annotateExportMessage: false,
       renderProfile,
     });
+
+    if (cleaned) return;
+    if (!count) {
+      ui.notifications?.warn(feLocalize("FE.ChatArchive.feExportChatLogToPDFInline"));
+      cleanup();
+      return;
+    }
+    const metaText = feFormat("FE.ChatArchive.MessageCount", { count }) + (sceneName ? ` • ${sceneName}` : "");
 
     // This fallback lives in the real Foundry document. Restrict normalization
     // to the export subtree so the live sidebar/chat DOM is never left with
@@ -504,64 +484,31 @@ async function feExportChatLogToPDFInline({ preCollectedMessages = null, preRang
       feFireArchiveRenderUpdated(document, logEl);
     } catch {}
 
-    // Wait for images (portraits, item icons) to load so they actually print
-    metaEl.textContent = renderProfile.initialImageWaitMax < FE_EXPORT_WAIT_IMAGES_MAX ? feLocalize("FE.ChatArchive.Status.LoadingVisibleImages") : feLocalize("FE.ChatArchive.Status.LoadingImages");
-    const inlineImgTimeout = await feWaitForImages(logEl, FE_EXPORT_INLINE_WAIT_IMAGES_TIMEOUT, { maxImages: renderProfile.initialImageWaitMax });
-    if (inlineImgTimeout > 0) console.warn(feFormat("FE.Diagnostics.ChatArchive.feExportChatLogToPDFInline", { inlineImgTimeout: inlineImgTimeout }));
-
-    // IMPORTANT: Force a paginatable layout.
-    // If any part of the export UI remains a fixed/scroll container, Chromium printing will
-    // often clip to a single page.
-    try {
-      container.style.position = "static";
-      container.style.inset = "auto";
-      container.style.width = "auto";
-      container.style.height = "auto";
-      container.style.overflow = "visible";
-      logEl.style.display = "block";
-      logEl.style.height = "auto";
-      logEl.style.maxHeight = "none";
-      logEl.style.overflow = "visible";
-    } catch {}
-
-    // Force a synchronous reflow before printing.
-    // Avoid relying on timers here (background tabs clamp setTimeout).
-    try {
-      void container.offsetHeight;
-      void logEl.offsetHeight;
-    } catch {}
-
-    // Fonts must be SETTLED before window.print(). The popup path has always done this
-    // (feEnsureArchiveEmbeddedFonts + feWaitForFonts before win.print()); this inline
-    // fallback went straight from the image wait to print, so Chromium could capture the
-    // page while a webface was still loading and rasterize the fallback font into the
-    // PDF — the "PDF에 폰트가 임베드되지 않는다" (fonts not embedded in the PDF) symptom,
-    // even though the same document
-    // looked correct on screen a moment later.
-    //
-    // No font CSS is injected here, unlike the popup: this IS the live Foundry document,
-    // so ui-font.css and its @font-face rules are already loaded. Injecting the archive's
-    // embedded-font block would drop an UNLAYERED `html, body { font-family: … !important }`
-    // (plus :root --font-* overrides) onto the live UI — see feBuildEmbeddedCookieRunFontCSS.
-    metaEl.textContent = feLocalize("FE.ChatArchive.Status.LoadingFonts");
-    await feWaitForFonts(document, FE_EXPORT_WAIT_FONTS_TIMEOUT);
-
-    metaEl.textContent = feLocalize("FE.ChatArchive.Status.OpeningPrintDialog");
-
-    try {
-      restorePageBreaks = fePrepareImagesForPageBreaks(document, logEl);
-    } catch (err) {
-      console.warn(feLocalize("FE.Diagnostics.ChatArchive.feExportChatLogToPDFInline2"), err);
-    }
-
-    window.addEventListener("afterprint", cleanup, { once: true });
+    await feInlineDnd5eIcons(logEl, document);
+    if (cleaned) return;
     metaEl.textContent = metaText;
-    window.print();
-    // window.print() blocks in browsers until the dialog closes; some Electron
-    // builds return immediately and don't fire afterprint reliably. cleanup is
-    // idempotent, so a post-print tick guarantees the live document is restored
-    // even when afterprint never arrives.
-    setTimeout(cleanup, 0);
+
+    // Only a complete archive may be printed or saved. Both actions share the
+    // popup's document lock and use the same output settings.
+    const print = () => feRunArchiveDocumentOperation(document,
+      () => feArchivePrint(window, { inline: true, cancelled: () => cleaned }));
+    printBtn.addEventListener("click", async event => {
+      event.preventDefault();
+      try { await print(); }
+      catch (error) {
+        console.error(error);
+        ui.notifications?.error(feLocalize("FE.ChatArchive.Status.ExportFailed"));
+      }
+    });
+    dlBtn.addEventListener("click", async event => {
+      event.preventDefault();
+      await feDownloadExportHTMLFromCurrentDocument();
+    });
+    for (const button of [printBtn, dlBtn]) button.removeAttribute("aria-disabled");
+    if (feSetting(S.EXPORT_AUTO_PRINT)) {
+      await print();
+      cleanup();
+    }
   } catch (err) {
     console.error(err);
     ui.notifications?.error(feLocalize("FE.ChatArchive.Status.ExportFailed"));
@@ -640,7 +587,7 @@ async function feExportChatLogToDesktopHTML({ preCollectedMessages = null, preRa
   try {
     ui.notifications?.info(feLocalize("FE.ChatArchive.feExportChatLogToDesktopHTML"), { console: false });
 
-    await feRenderChatArchiveWindow(win, {
+    const rendered = await feRenderChatArchiveWindow(win, {
       autoPrint: false,
       optimize,
       // The HTML snapshot fetches/embeds its own assets below. Waiting for a
@@ -651,6 +598,7 @@ async function feExportChatLogToDesktopHTML({ preCollectedMessages = null, preRa
       preRangeSpec,
     });
 
+    if (!rendered) return false;
     const saved = await feDownloadArchiveHTML(win, titleText);
     if (saved) ui.notifications?.info(feLocalize("FE.ChatArchive.feExportChatLogToDesktopHTML2"), { console: false });
     return saved;
@@ -864,11 +812,6 @@ async function feRenderChatArchiveWindow(win, {
   // is the archive's own header and is serialized into the saved file, where an
   // internal performance mode is noise — the reader wants what this log IS, not how
   // it was produced.
-  const metaParts = [feFormat("FE.ChatArchive.MessageCount", { count: messages.length })];
-  if (sceneName) metaParts.push(sceneName);
-  const metaText = metaParts.join(" • ");
-  setStatus(metaText);
-
   // Render messages.
   logEl.innerHTML = "";
 
@@ -876,7 +819,7 @@ async function feRenderChatArchiveWindow(win, {
   // This avoids re-running render hooks from other modules (e.g. chat-portrait) which
   // can throw during automation-heavy sessions (midi-qol, tokenbar, etc.).
 
-  await feRenderMessagesIntoLog({
+  const count = await feRenderMessagesIntoLog({
     targetDoc: win.document,
     logEl,
     messages,
@@ -896,6 +839,13 @@ async function feRenderChatArchiveWindow(win, {
     console.debug(feLocalize("FE.Diagnostics.ChatArchive.feRenderChatArchiveWindow2"));
     return;
   }
+  if (!count) {
+    setStatus(feLocalize("FE.ChatArchive.feExportChatLogToPDFInline"));
+    return false;
+  }
+  const metaText = feFormat("FE.ChatArchive.MessageCount", { count }) + (sceneName ? ` • ${sceneName}` : "");
+  setStatus(metaText);
+
 
   // If texture stripping / export optimization is enabled, apply the same
   // sanitization logic used in the live chat log (chat-bg-stripper.js).
@@ -999,6 +949,7 @@ async function feRenderChatArchiveWindow(win, {
     } catch {}
     await feRunArchiveDocumentOperation(win.document, () => feArchivePrint(win));
   }
+  return true;
 }
 
 
