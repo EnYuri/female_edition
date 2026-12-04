@@ -34,14 +34,13 @@ import {
 
 // ── dynamic battle portrait (동적 배틀 포트레이트) ──────────────────────────
 //
-// A MOTHER-style status box covering the bottom 2/5 of the portrait frame:
+// A MOTHER-style status box at the bottom of the portrait frame:
 // row 1 the name, row 2 「HP dial / max HP」, row 3 status-effect and AE icons.
-// Drawn only for the vertical aspects (1.5 / 2) and, when drawn, it REPLACES the
-// ordinary .fe-ct-name caption.
+// When drawn, it replaces the ordinary .fe-ct-name caption.
 //
 // Two layouts, chosen by COMBAT_TRACKER_DYNAMIC_PORTRAIT_LAYOUT: "insert" (the
 // default) appends the panel under the artwork and lengthens the card, "overlay"
-// lays it over the bottom 2/5 of the frame. The markup is identical — only where
+// lays it over the bottom of the frame. The markup is identical — only where
 // the template emits it, and a handful of CSS rules, differ.
 //
 // When HP changes: (a) the artwork shakes as if hit, (b) the delta floats up out
@@ -125,7 +124,7 @@ const _dbpLastHp = new Map(); // combatantId → last observed HP (the delta bas
 let _dbpTickRaf = 0;
 
 // "insert" (default) appends the panel under the artwork and lengthens the card;
-// "overlay" lays it over the bottom 2/5 of the frame.
+// "overlay" lays it over the bottom of the frame.
 function feCtDbpInsertLayout() {
   return String(feCtSetting(S.COMBAT_TRACKER_DYNAMIC_PORTRAIT_LAYOUT) || "insert") !== "overlay";
 }

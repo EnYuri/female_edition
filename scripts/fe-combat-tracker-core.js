@@ -32,15 +32,9 @@ export function feCtEnabled() {
   return !!feCtSetting(S.COMBAT_TRACKER_ENABLED);
 }
 
-// The dynamic battle portrait, and whether it is available at all. Square (1) is
-// excluded: the overlay layout would swallow the artwork and the inserted one would
-// make a square portrait taller than it is wide — neither reads as a portrait any
-// more. It lives in the floor rather than in fe-combat-tracker-dbp.js because two
-// other modules need the answer (the entry, and the status panel's yield check)
-// and neither of them should have to import the dbp module's rAF ticker for it.
+// Shared by the tracker renderer, HP animations and status-panel visibility.
 export function feCtDbpEnabled() {
-  if (!feCtSetting(S.COMBAT_TRACKER_DYNAMIC_PORTRAIT)) return false;
-  return (Number(feCtSetting(S.COMBAT_TRACKER_ASPECT)) || 1) >= 1.5;
+  return !!feCtSetting(S.COMBAT_TRACKER_DYNAMIC_PORTRAIT);
 }
 
 // "dial" (default) rolls the odometer; "bar" draws a status-panel-style bar with a

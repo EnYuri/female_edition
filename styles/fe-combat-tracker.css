@@ -848,9 +848,7 @@ body.fe-retro-theme #fe-combat-tracker .fe-ct-combatants-wrap::after {
 
 /* ═════════════ dynamic battle portrait (MOTHER-style status box) ═════════════
  *
- * An overlay covering the bottom 2/5 of the frame. JS emits the markup only for
- * the vertical aspects (feCtDbpEnabled) and, when it does, the panel replaces the
- * ordinary name caption. Unlike the caption and the HP bar it lives INSIDE
+ * The overlay sits at the bottom of the frame and replaces the ordinary name caption. Unlike the caption and the HP bar it lives INSIDE
  * .fe-ct-frame — here the frame's overflow:hidden clipping to the rounded corners
  * is exactly what we want.
  *
@@ -867,6 +865,11 @@ body.fe-retro-theme #fe-combat-tracker .fe-ct-combatants-wrap::after {
   display: none;
 }
 
+.fe-ct-frame {
+  /* Give square overlays the same room for HP and effects as a 1.5:1 portrait. */
+  --fe-dbp-overlay-limit: max(40%, calc(var(--fe-ct-size, 90px) * 0.6));
+}
+
 .fe-dbp {
   position: absolute;
   /* Inset rather than flush with the frame: the panel is a piece of UI sitting ON
@@ -878,10 +881,10 @@ body.fe-retro-theme #fe-combat-tracker .fe-ct-combatants-wrap::after {
   bottom: 2px;
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 4px;
-  /* 2/5 of the frame is the CEILING, not a fixed height: a combatant with no
+  /* The overlay has a ceiling instead of a fixed height: a combatant with no
      status effects has one row fewer and should not pay for it in dead black. */
   height: auto;
-  max-height: 40%;
+  max-height: var(--fe-dbp-overlay-limit);
   z-index: 4;
   box-sizing: border-box;
   padding: 2px 3px;
@@ -1396,7 +1399,7 @@ body.fe-retro-theme #fe-combat-tracker .fe-ct-combatants-wrap::after {
   left: 50%;
   /* Anchored to the FRAME (the panel clips its overflow), starting on the band's
      ceiling so the number never travels across the name or the digits. */
-  bottom: 40%;
+  bottom: var(--fe-dbp-overlay-limit);
   z-index: 6;
   font-size: calc(var(--fe-ct-size, 90px) * 0.2);
   font-weight: bold;

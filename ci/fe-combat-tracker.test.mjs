@@ -17,6 +17,19 @@ const HPMASK = read("scripts/fe-hp-mask.js");
 const RUI = read("scripts/fe-dx3rd-resource-ui.js");
 const HBS = read("templates/fe-combat-tracker.hbs");
 
+test("dynamic portraits follow the toggle for every portrait shape", () => {
+  const fn = CORE.match(/export (function feCtDbpEnabled\(\) \{[\s\S]*?\n\})/)[1];
+  for (const aspect of [1, 1.5, 2]) {
+    for (const enabled of [true, false]) {
+      const S = { COMBAT_TRACKER_DYNAMIC_PORTRAIT: "enabled", COMBAT_TRACKER_ASPECT: "aspect" };
+      const result = runInNewContext(fn + "; feCtDbpEnabled()", {
+        S, feCtSetting: key => ({ enabled, aspect })[key],
+      });
+      assert.equal(result, enabled);
+    }
+  }
+});
+
 test("the fixed tracker stays viewport-clamped while combatants scroll", () => {
   const block = (sel) => {
     const i = CSS.indexOf(sel);
@@ -509,7 +522,7 @@ test("the status panel yields to the tracker through core, not through the entry
   // Every setting feCtDisplaysHp reads has to announce itself, or the panel's answer
   // goes stale until reload.
   for (const key of ["COMBAT_TRACKER_ENABLED", "COMBAT_TRACKER_SHOW_HP",
-    "COMBAT_TRACKER_DYNAMIC_PORTRAIT", "COMBAT_TRACKER_ASPECT"]) {
+    "COMBAT_TRACKER_DYNAMIC_PORTRAIT"]) {
     const at = ENTRY.indexOf(`feRegisterSetting(S.${key},`);
     assert.notEqual(at, -1, key);
     const next = ENTRY.indexOf("feRegisterSetting(", at + 1);

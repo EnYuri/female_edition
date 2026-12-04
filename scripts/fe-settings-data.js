@@ -1448,8 +1448,7 @@ const FE_SETTING_DEFINITIONS = {
     config: false,
     type: Boolean,
   },
-  // 동적 배틀 포트레이트 (dynamic battle portrait) — MOTHER-style status box over the lower 2/5 of a
-  // vertical portrait. No reload key: feCtRender rebuilds the strip wholesale.
+  // No reload key: feCtRender rebuilds the strip wholesale.
   "ceCombatTrackerDynamicPortrait": {
     name: "FECT.Settings.DynamicPortraitName",
     hint: "FECT.Settings.DynamicPortraitHint",

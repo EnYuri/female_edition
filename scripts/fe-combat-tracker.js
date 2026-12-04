@@ -455,8 +455,6 @@ function feCtPortraitData(c, active, canEndTurn, enterDelay = null, dbpOpts = nu
     // LANCER's activate button takes the same centre spot. `initiative ??= 0` there
     // already keeps canRollInit false, so the three are mutually exclusive.
     canActivate: !roundOffset && !canEndTurn && feCtCanActivate(c.parent, c),
-    // Dynamic battle portrait. dbpOpts only arrives for the vertical aspects, and
-    // when it does the name caption is hidden in CSS (.has-dbp .fe-ct-name).
     dbp: dbpOpts ? feDbpData(c, dbpOpts.size, dbpOpts.now, dbpOpts.insert, !roundOffset) : null,
     // The hit shake uses the same stamp scheme as the entrance: the REMAINING time
     // goes out as a negative delay, so an innerHTML rebuild never rewinds a shake
@@ -731,7 +729,6 @@ function feCtRender() {
   root.style.setProperty("--fe-ct-size", `${size}px`);
   root.style.setProperty("--fe-ct-h", `${Math.round(size * aspect)}px`);
   root.style.setProperty("--fe-ct-round", `${round}px`);
-  // The dynamic battle portrait is vertical-aspect only (feCtDbpEnabled).
   const dbpOn = feCtDbpEnabled();
   const dbpInsert = dbpOn && feCtDbpInsertLayout();
   root.classList.toggle("fe-ct-dbp", dbpOn);
@@ -1626,9 +1623,7 @@ Hooks.once("init", () => {
     Hooks.callAll(FE_CT_HP_DISPLAY_HOOK);
   });
   feRegisterSetting(S.COMBAT_TRACKER_PORTRAIT_SIZE, () => feCtScheduleRender());
-  // The aspect is part of feCtDbpEnabled — a square portrait has no status panel,
-  // so switching to one puts the tracker's HP readout away entirely.
-  feRegisterSetting(S.COMBAT_TRACKER_ASPECT, feCtHpDisplayChanged);
+  feRegisterSetting(S.COMBAT_TRACKER_ASPECT, () => feCtScheduleRender());
   feRegisterSetting(S.COMBAT_TRACKER_ROUNDNESS, () => feCtScheduleRender());
   feRegisterSetting(S.COMBAT_TRACKER_ALIGNMENT, () => feCtScheduleRender());
   feRegisterSetting(S.COMBAT_TRACKER_CENTER_TURN, () => {
