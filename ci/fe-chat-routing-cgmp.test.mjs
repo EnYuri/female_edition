@@ -102,6 +102,7 @@ test("our /desc and /as win before CGMP, while CGMP /ooc remains available", () 
   assert.deepEqual(h.handled, [["description", "test"], ["description", "formatted"], "cgmp"]);
   h.Hooks.call("preCreateChatMessage", { flags: { female_edition: { isNarrator: true } } });
   h.Hooks.call("preCreateChatMessage", { flags: { female_edition: { plainAlias: true } } });
+  h.Hooks.call("preCreateChatMessage", { flags: { female_edition: { stageSpeakAsSelf: true } } });
   h.Hooks.call("preCreateChatMessage", { flags: {} });
   assert.equal(h.handled.filter(value => value === "cgmp-precreate").length, 1);
 });
@@ -160,7 +161,7 @@ test("GM speak-as-self detects the selected token actor and excludes staged and 
     document: { querySelector: () => ({ value: "__none__" }) },
     game: {
       system: { id: "dnd5e" },
-      user: { id: "gm", isGM: true, name: "GM" },
+      user: { id: "gm", isGM: true, name: "GM", avatar: "gm.webp" },
       actors: new Map([["pc", { hasPlayerOwner: false }]]),
       scenes: new Map([["scene", { tokens: new Map([["token", { actor: { hasPlayerOwner: true } }]]) }]]),
     },
@@ -175,6 +176,7 @@ test("GM speak-as-self detects the selected token actor and excludes staged and 
   apply(msg, { speaker: msg.speaker, flags: {} }, "gm");
   assert.equal(msg.speaker.alias, "GM");
   assert.equal(msg.speaker.actor, null);
+  assert.equal(msg.flags.female_edition.portraitSrc, "gm.webp");
 
   for (const flags of [
     { "midi-qol": { enabled: true } },

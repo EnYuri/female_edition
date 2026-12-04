@@ -517,7 +517,7 @@ function _fnProtectCgmpSpeakers() {
   const original = getFn(cgmpPreCreate);
   const wrappedPreCreate = (message, ...args) => {
     const flags = message?.flags?.[_FN_MODULE];
-    if (flags?.isNarrator || flags?.plainAlias || flags?.stageId) return;
+    if (flags?.isNarrator || flags?.plainAlias || flags?.stageId || flags?.stageSpeakAsSelf) return;
     return original(message, ...args);
   };
   if (typeof cgmpPreCreate === "function") preCreate[preCreate.indexOf(cgmpPreCreate)] = wrappedPreCreate;

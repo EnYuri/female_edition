@@ -1450,6 +1450,11 @@ Hooks.on("preCreateChatMessage", (chatMessage, data, _options, userId) => {
         : { type: CONST.CHAT_MESSAGE_TYPES.OOC };
       chatMessage.updateSource({
         speaker: { scene: null, actor: null, token: null, alias: game.user.name },
+        // The portrait hook may already have captured the selected token.
+        flags: { [_FET_MODULE]: {
+          portraitSrc: game.user.avatar || "icons/svg/mystery-man.svg",
+          stageSpeakAsSelf: true,
+        } },
         ...oocStyle,
       });
     }

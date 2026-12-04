@@ -696,9 +696,13 @@ async function ciSendPending(root = document) {
 
   CI_STATE.busy = true;
   const textarea = ciGetTextarea(root);
-  const note = textarea?.value ? String(textarea.value) : "";
 
   try {
+    let note = textarea?.value ?? "";
+    if (note && textarea.localName === "prose-mirror") {
+      const doc = foundry.prosemirror.dom.parseString(note);
+      note = doc.textBetween(0, doc.content.size, "\n", node => node.type.name === "hard_break" ? "\n" : "");
+    }
     const resolved = [];
     for (const item of [...pending]) {
       const src = await ciResolvePendingSource(item);

@@ -205,7 +205,7 @@ test("theatre routing leaves vanilla and narrator messages alone, but styles its
     _fetExcludeSystemMessages: false,
     _fetCanSpeakAs: () => true,
     CONST: { CHAT_MESSAGE_STYLES: { IC: 1, OOC: 2 } },
-    game: { user: { id: "gm", isGM: true, name: "GM" } },
+    game: { user: { id: "gm", isGM: true, name: "GM", avatar: "gm.webp" } },
     Hooks: { on: (name, fn) => { handlers[name] = fn; } },
   });
   const hooks = [
@@ -222,7 +222,11 @@ test("theatre routing leaves vanilla and narrator messages alone, but styles its
   assert.deepEqual(updates, []);
   context._fet.speakingAs = null;
   handlers.preCreateChatMessage(message, data, {}, "gm");
-  assert.equal(updates.pop().style, 2);
+  const self = updates.pop();
+  assert.equal(self.style, 2);
+  assert.deepEqual({ ...self.speaker }, { scene: null, actor: null, token: null, alias: "GM" });
+  assert.equal(self.flags.female_edition.portraitSrc, "gm.webp");
+  assert.equal(self.flags.female_edition.stageSpeakAsSelf, true);
   context._fet.speakingAs = "stage-actor";
   handlers.preCreateChatMessage(message, { flags: { female_edition: { isNarrator: true } } }, {}, "gm");
   handlers.preCreateChatMessage(message, { flags: { female_edition: { plainAlias: true } } }, {}, "gm");

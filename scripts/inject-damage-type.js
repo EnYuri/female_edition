@@ -15,11 +15,6 @@ const _DMG_ENTRIES = [
   { key: "female_fire",        idx: 8, icon: "systems/dnd5e/icons/svg/sorcerer.svg"           },
 ];
 
-// Only `damageTypes` exists on dnd5e 6.0 — the three dr/di/dv tables were folded into it
-// (traits now read `damageTypes` through `CONFIG.DND5E.traits.<dr|di|dv>.configKey`), and
-// upstream Tidy 12.5.5 already had zero references to them on 5.2. They are kept for the
-// older dnd5e releases this module still supports; both loops below skip a missing table,
-// so an absent one costs nothing.
 const _DMG_TABLES = [
   "damageTypes",
   "damageResistanceTypes",
@@ -29,11 +24,9 @@ const _DMG_TABLES = [
 
 function _settingKey(idx) { return `dmgCustom${idx}`; }
 
-function _applyLabel(dmgKey, label) {
-  const config = CONFIG?.DND5E;
-  if (!config) return;
-  for (const tableName of _DMG_TABLES) {
-    const entry = config[tableName]?.[dmgKey];
+function _applyLabel(tables, dmgKey, label) {
+  for (const table of tables) {
+    const entry = table[dmgKey];
     if (entry) entry.label = label;
   }
 }
@@ -42,11 +35,17 @@ Hooks.once("init", () => {
   const config = CONFIG?.DND5E;
   if (!config) return;
 
+  // dnd5e 6.1 reuses damageResistanceTypes for special rules such as falling.
+  // calculateDamage calls filter.check on every entry in that table.
+  const specialTable = config.traits?.dr?.special?.configKey;
+  const tables = _DMG_TABLES.filter(name => name !== specialTable)
+    .map(name => config[name]).filter(table => table && typeof table === "object");
+
   feRegisterSetting("injectCustomDamageTypes");
 
   // 1. Register label settings first so get() works immediately after.
   for (const { key, idx } of _DMG_ENTRIES) {
-    feRegisterSetting(_settingKey(idx), (value) => _applyLabel(key, value.trim() || String(idx)));
+    feRegisterSetting(_settingKey(idx), (value) => _applyLabel(tables, key, value.trim() || String(idx)));
   }
 
   // 2. Register damage types into all CONFIG.DND5E tables using stored names (guarded).
@@ -56,9 +55,7 @@ Hooks.once("init", () => {
     const label  = (stored ?? "").trim() || String(idx);
     const entry  = { label, icon };
 
-    for (const tableName of _DMG_TABLES) {
-      const table = config[tableName];
-      if (!table || typeof table !== "object") continue;
+    for (const table of tables) {
       if (table[key]) continue; // never overwrite an existing registration
       table[key] = entry;
     }

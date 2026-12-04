@@ -539,15 +539,39 @@ test("custom condition selects the save disadvantage flags understood by the ins
   }
 });
 
-test("custom damage types register into every table dnd5e still offers", () => {
-  // dnd5e 6.0 has only `damageTypes`; dr/di/dv read it through
-  // CONFIG.DND5E.traits.<dr|di|dv>.configKey, so ONE registration covers all three —
-  // verified live on 6.0.1: all 8 female_* keys appear in each trait's choices.
-  // The three legacy tables are kept for older dnd5e and are guarded on both loops.
-  const body = read("scripts/inject-damage-type.js");
-  assert.match(body, /if \(!table \|\| typeof table !== "object"\) continue;/);
-  assert.match(body, /const entry = config\[tableName\]\?\.\[dmgKey\];/);
-  assert.match(body, /Only `damageTypes` exists on dnd5e 6\.0/);
+test("custom damage types support legacy trait tables and keep 6.1 filter rules executable", async () => {
+  const previous = { Hooks: globalThis.Hooks, CONFIG: globalThis.CONFIG, game: globalThis.game };
+  let init;
+  const settings = new Map();
+  try {
+    globalThis.Hooks = { once(name, fn) { if (name === "init") init = fn; } };
+    globalThis.game = { settings: {
+      register: (_module, key, definition) => settings.set(key, definition),
+      get: (_module, key) => key === "injectCustomDamageTypes" ? true : "",
+    } };
+    await import("../scripts/inject-damage-type.js");
+    const falling = { label: "Falling", filter: { check: d => d.properties.has("falling") } };
+    for (const special of [false, true]) {
+      const config = { damageTypes: { piercing: { label: "Piercing" } },
+        damageResistanceTypes: special ? { falling } : {} };
+      if (special) config.traits = { dr: { special: { configKey: "damageResistanceTypes" } } };
+      globalThis.CONFIG = { DND5E: config };
+      init();
+      settings.get("dmgCustom1").onChange("Venom");
+      assert.equal(config.damageTypes.female_poison.label, "Venom");
+      if (special) {
+        assert.deepEqual(Object.keys(config.damageResistanceTypes), ["falling"]);
+        const hit = { type: "piercing", properties: new Set() };
+        for (const { filter } of Object.values(config.damageResistanceTypes)) {
+          assert.equal(filter.check(hit), false);
+          hit.properties.add("falling");
+          assert.equal(filter.check(hit), true);
+        }
+      } else assert.equal(config.damageResistanceTypes.female_poison.label, "Venom");
+    }
+  } finally {
+    Object.assign(globalThis, previous);
+  }
 });
 
 test("retro keeps chat cards monochrome and unfilled", () => {

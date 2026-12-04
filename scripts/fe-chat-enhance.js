@@ -1269,7 +1269,10 @@ function feApplyGmSpeakAsSelf(message, data, userId) {
   }
   if (!actor && speaker?.actor) actor = game.actors?.get(speaker.actor) ?? null;
   if (!actor?.hasPlayerOwner) return;
-  message.updateSource({ speaker: { scene: null, actor: null, token: null, alias: game.user.name } });
+  message.updateSource({
+    speaker: { scene: null, actor: null, token: null, alias: game.user.name },
+    flags: { [MODULE_ID]: { portraitSrc: game.user.avatar || "icons/svg/mystery-man.svg" } },
+  });
 }
 
 Hooks.on("preCreateChatMessage", (message, data, _options, userId) => {
