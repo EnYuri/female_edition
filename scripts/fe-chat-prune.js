@@ -253,7 +253,7 @@ export function feInstallChatLogPrune() {
       if (log.children.length < max) return;
       // Removing/reclassifying changes scrollHeight — wrap so the at-bottom state
       // (auto-scroll) is reasserted afterward, per the module sticky-scroll contract.
-      const restoreStickyScroll = feSnapshotAndRestoreStickyScroll();
+      const restoreStickyScroll = feSnapshotAndRestoreStickyScroll({ log, app: this, deferPin: true });
       try {
         while (log.children.length >= max) {
           const el = log.firstElementChild;
@@ -295,23 +295,20 @@ export function feInstallChatLogPrune() {
       // everything visible+buffer intact, scrollTop stays valid and the reader does
       // not move at all. The kept tail messages become prunable later, once the user
       // scrolls further up and pushes them off-screen.
-      const scrollRect = scrollEl.getBoundingClientRect();
-      const keepBelowPx = scrollEl.clientHeight; // one viewport of look-ahead buffer
-      const restoreStickyScroll = feSnapshotAndRestoreStickyScroll();
+      const keepThrough = scrollEl.getBoundingClientRect().top + 2 * scrollEl.clientHeight;
+      const restoreStickyScroll = feSnapshotAndRestoreStickyScroll({ log, app: this, deferPin: true });
       let pruned = 0;
       try {
-        while (log.children.length > batchTarget) {
-          const el = log.lastElementChild;
-          if (!el) break;
-          // Only prune real chat messages. Other modules (e.g. typing indicators)
-          // inject into .chat-form, not .chat-log, but guard defensively: if a
-          // non-message element is ever the tail, stop rather than removing it.
+        // Measure the contiguous tail before removing anything. Interleaving a
+        // removal with the next geometry read forces a full style/layout pass per row.
+        const tail = [];
+        for (let i = log.children.length - 1; i >= batchTarget; i--) {
+          const el = log.children[i];
           if (!el.matches?.("li.chat-message") || !el.dataset?.messageId) break;
-          // Stop as soon as the tail element is within the viewport (or its buffer):
-          // elTop is the element's top relative to the scroll container's visible top;
-          // clientHeight is the bottom of the viewport. Removing below this is safe.
-          const elTop = el.getBoundingClientRect().top - scrollRect.top;
-          if (elTop <= scrollEl.clientHeight + keepBelowPx) break;
+          if (el.getBoundingClientRect().top <= keepThrough) break;
+          tail.push(el);
+        }
+        for (const el of tail) {
           const id = el.dataset.messageId;
           this.#renderedIds.delete(id);
           if (!this.isPopout) {

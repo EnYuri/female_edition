@@ -35,6 +35,7 @@ import {
   feCtDbpHpStyle,
   feCtEnabled,
   feCtGetCombat,
+  feCtHpMasked,
   feCtOriginalActive,
   feCtResolveHp,
   feCtCancelScheduledRender,
@@ -477,7 +478,7 @@ function feCtShowHpBar(actor) {
   // ratio, with a caption, inside the panel — this one would sit right under it saying
   // the same thing less precisely, so the panel's own reading wins.
   if (feCtDbpEnabled() && feCtDbpHpStyle() === "bar") return false;
-  if (!feHpMasked(actor)) return true;
+  if (!feCtHpMasked(actor)) return true;
   return feCtSetting(S.COMBAT_TRACKER_HIDDEN_PARTIAL) === true;
 }
 
@@ -1640,6 +1641,7 @@ Hooks.once("init", () => {
   feRegisterSetting(S.COMBAT_TRACKER_DBP_SPIN_SEC);
   feRegisterSetting(S.COMBAT_TRACKER_DBP_SPIN_JITTER_SEC);
   feRegisterSetting(S.COMBAT_TRACKER_DYNAMIC_PORTRAIT_LAYOUT, () => feCtScheduleRender());
+  feRegisterSetting(S.COMBAT_TRACKER_REVEAL_PC_HP, () => feCtScheduleRender());
   feRegisterSetting(S.COMBAT_TRACKER_HIDDEN_PARTIAL, () => feCtScheduleRender());
   feRegisterSetting(S.COMBAT_TRACKER_DYNAMIC_PORTRAIT, () => {
     // HP changes that happened while the panel was off went unobserved, so the

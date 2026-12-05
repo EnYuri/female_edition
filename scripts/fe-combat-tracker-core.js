@@ -20,6 +20,14 @@
  */
 import { MODULE_ID, S, FE_DEFAULTS } from "./fe-constants.js";
 
+import { feHpMasked } from "./fe-hp-mask.js";
+
+export function feCtHpMasked(actor) {
+  if (actor?.hasPlayerOwner && feCtSetting(S.COMBAT_TRACKER_HIDDEN_PARTIAL) === true
+    && feCtSetting(S.COMBAT_TRACKER_REVEAL_PC_HP) === true) return false;
+  return feHpMasked(actor);
+}
+
 export const TRACKER_DOM_ID = "fe-combat-tracker";
 export const CTD_ID = "combat-tracker-dock"; // original Carousel Combat Tracker — we yield to it
 

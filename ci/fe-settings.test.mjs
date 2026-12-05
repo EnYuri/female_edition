@@ -29,7 +29,8 @@ test("settings entry and its transitive imports exist and have no circular depen
 });
 
 test("every setting key and menu reset value has a central registration definition", () => {
-  assert.equal(Object.keys(FE_SETTING_DEFINITIONS).length, 190);
+  assert.equal(Object.keys(FE_SETTING_DEFINITIONS).length, 191);
+  assert.equal(FE_MENU_DEFAULTS[S.COMBAT_TRACKER_REVEAL_PC_HP], true);
   assert.equal(FE_MENU_DEFAULTS[S.GM_FONT_SETTINGS].enabled, false);
   assert.equal(FE_SETTING_DEFINITIONS[S.GM_FONT_SETTINGS].scope, "world");
   assert.equal(FE_SETTING_DEFINITIONS[S.GM_FONT_SETTINGS].restricted, true);
@@ -197,6 +198,45 @@ test("centralized settings window registers synchronously and supplies shared de
     assert.ok(writes.every(key => !FE_FONT_SETTING_KEYS.has(key)), "a stale player form must preserve personal fonts");
     assert.ok(writes.length > 0);
     assert.ok(writes.every(key => FE_SETTING_DEFINITIONS[key].scope === "client"));
+
+    await t.test("disabling partial HP reveal preserves an edited PC preference and skips untouched values", async () => {
+      game.user.isGM = true;
+      const partialKey = S.COMBAT_TRACKER_HIDDEN_PARTIAL;
+      const pcKey = S.COMBAT_TRACKER_REVEAL_PC_HP;
+      game.settings.settings.set("female_edition." + pcKey, FE_SETTING_DEFINITIONS[pcKey]);
+      let sync;
+      const partial = { checked: true, addEventListener: (_event, fn) => { sync = fn; } };
+      const row = { classList: { toggle: (_name, dimmed) => { row.dimmed = dimmed; } } };
+      const pc = { checked: true, closest: () => row };
+      const form = { elements: { [pcKey]: pc }, setAttribute() {}, addEventListener() {} };
+      globalThis.FormDataExtended = class {
+        constructor(_form, options) {
+          this.object = { [partialKey]: partial.checked };
+          if (options?.disabled || !pc.disabled) this.object[pcKey] = pc.checked;
+        }
+      };
+      const dialog = new SaveMenu();
+      const selectors = { form, [`[name="${partialKey}"]`]: partial, [`[name="${pcKey}"]`]: pc };
+      dialog.element = { querySelector: sel => selectors[sel], querySelectorAll: () => [] };
+      dialog.close = async () => {};
+      const save = () => SaveMenu.DEFAULT_OPTIONS.actions.feSave.call(dialog, { preventDefault() {} });
+      dialog._onRender({}, {});
+      assert.equal(pc.disabled, false);
+      pc.checked = partial.checked = false;
+      sync();
+      assert.equal(pc.disabled, true);
+      assert.equal(row.dimmed, true);
+      writes.length = 0;
+      await save();
+      assert.deepEqual(new Set(writes), new Set([partialKey, pcKey]));
+      assert.equal(stored.get(pcKey), false);
+      dialog._onRender({}, {});
+      stored.set(pcKey, true); // A different GM updated the world preference.
+      writes.length = 0;
+      await save();
+      assert.deepEqual(writes, []);
+      assert.equal(stored.get(pcKey), true);
+    });
 
     await t.test("rendered menu preserves concurrent changes, validates edits and supports retry", async () => {
       game.user.isGM = true;

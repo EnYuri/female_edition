@@ -56,6 +56,8 @@
 	"FECT.Settings.DbpHpStyleHint": "ステータスパネルのHPをオドメーターダイヤルで回すか、バー形式で表示するかを選びます。",
 	"FECT.Settings.DbpHpStyle.Dial": "ダイヤル",
 	"FECT.Settings.DbpHpStyle.Bar": "バー",
+	"FECT.Settings.RevealPcHpName": "PCのHPを自動公開",
+	"FECT.Settings.RevealPcHpHint": "一部公開が有効なとき、個別の非公開設定に優先してPCのHPを公開します。",
 	"FECT.Settings.HiddenPartialName": "バトルトラッカー：HP一部公開",
 	"FECT.Settings.HiddenPartialHint": "数値を隠したアクターのダイヤルで最上位の桁を公開し、HPバーも表示します。",
 	"FECT.Dbp.MoreEffects": "ほか {count} 個",

@@ -6,6 +6,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
+import { feCtHpMasked } from "../scripts/fe-combat-tracker-core.js";
+import { feHpMasked } from "../scripts/fe-hp-mask.js";
+import { S, FE_DEFAULTS, FE_SETTING_DEFINITIONS } from "../scripts/fe-settings-data.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
@@ -335,15 +338,39 @@ test("per-frame dial state stays out of the template", () => {
 // One bit, one flag. The dbp module owning a second actor flag is what let the same
 // actor be secret in the tracker and public in the status panel, and the failure is
 // silent in the worst way: HP the GM believes is hidden is on screen.
-test("hidden HP rides on the shared mask flag, and absent means masked", () => {
+test("the tracker and status panel share explicit HP visibility", () => {
   assert.ok(!/(?:get|set|unset)Flag/.test(DBP), "the dbp module must not own an actor flag");
-  assert.match(DBP, /import \{ feHpMasked \} from "\.\/fe-hp-mask\.js"/);
+  assert.match(CORE, /import \{ feHpMasked \} from "\.\/fe-hp-mask\.js"/);
   assert.match(RUI, /from "\.\/fe-hp-mask\.js"/);
   // Absent → masked. A `!!getFlag(...)` reader, or revealing by unsetting the flag,
   // would make every untouched actor public.
-  assert.match(HPMASK, /getFlag\?\.\(MODULE_ID, FE_HP_MASK_FLAG\) !== false/);
+  assert.match(HPMASK, /getFlag\?\.\(MODULE_ID, FE_HP_MASK_FLAG\)/);
   assert.ok(!HPMASK.includes("unsetFlag"), "revealing must write an explicit false");
   assert.match(HPMASK, /setFlag\(MODULE_ID, FE_HP_MASK_FLAG, next\)/);
+});
+
+test("PC auto-reveal overrides the stored mask only while partial reveal is enabled", () => {
+  const key = S.COMBAT_TRACKER_REVEAL_PC_HP;
+  assert.equal(FE_SETTING_DEFINITIONS[key].scope, "world");
+  assert.equal(FE_DEFAULTS[key], true);
+  const previous = globalThis.game;
+  try {
+    for (const partial of [true, false, undefined]) {
+      for (const enabled of [true, false]) {
+        globalThis.game = { settings: { get: (_module, setting) =>
+          ({ [key]: enabled, [S.COMBAT_TRACKER_HIDDEN_PARTIAL]: partial })[setting] } };
+        for (const hasPlayerOwner of [true, false]) {
+          for (const flag of [true, false, undefined]) {
+            const actor = { hasPlayerOwner, getFlag: () => flag };
+            assert.equal(feCtHpMasked(actor), partial && enabled && hasPlayerOwner ? false : flag !== false);
+            assert.equal(feHpMasked(actor), flag !== false);
+          }
+        }
+      }
+    }
+  } finally {
+    globalThis.game = previous;
+  }
 });
 
 // The hidden dial's drums are parked on characters the data chooses (all "?", or a
@@ -407,7 +434,7 @@ test("the plain HP bar respects the per-actor mask", () => {
   assert.match(ENTRY, /hp: feCtShowHpBar\(c\.actor\) \?/);
   const fn = ENTRY.slice(ENTRY.indexOf("function feCtShowHpBar("));
   const body = fn.slice(0, fn.indexOf("\n}"));
-  assert.match(body, /feHpMasked\(actor\)/);
+  assert.match(body, /feCtHpMasked\(actor\)/);
   assert.match(body, /S\.COMBAT_TRACKER_HIDDEN_PARTIAL/);
 });
 
@@ -722,7 +749,7 @@ test("the entrance cascade runs left to right across previews too", () => {
 // The floating delta belongs to the card that took the hit, like the shake.
 test("floating damage numbers ride only on the current-round card", () => {
   assert.match(DBP, /function feDbpData\(c, size, now, insert, withPops = true\)/);
-  assert.match(DBP, /for \(const pop of withPops \? _dbpPops\.get\(c\.id\) \?\? \[\] : \[\]\)/);
+  assert.match(DBP, /for \(const pop of withPops && revealed \? _dbpPops\.get\(c\.id\) \?\? \[\] : \[\]\)/);
   assert.match(ENTRY, /feDbpData\(c, dbpOpts\.size, dbpOpts\.now, dbpOpts\.insert, !roundOffset\)/);
 });
 

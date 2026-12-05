@@ -19,13 +19,13 @@
  */
 import { feFormat } from "./fe-i18n.js";
 import { S } from "./fe-constants.js";
-import { feHpMasked } from "./fe-hp-mask.js";
 import {
   TRACKER_DOM_ID,
   feCtDbpEnabled,
   feCtDbpHpStyle,
   feCtEnabled,
   feCtGetCombat,
+  feCtHpMasked,
   feCtOriginalActive,
   feCtResolveHp,
   feCtScheduleRender,
@@ -134,7 +134,7 @@ function feCtDbpInsertLayout() {
 // where absent means masked. The tracker's updateActor hook already reschedules a
 // render for any flag change on a combatant, so the toggle is visible immediately.
 function feDbpRevealed(actor) {
-  return !feHpMasked(actor);
+  return !feCtHpMasked(actor);
 }
 
 function feDbpDigits(max) {
@@ -446,9 +446,9 @@ function feDbpData(c, size, now, insert, withPops = true) {
   const actor = c.actor;
   const anim = _dbpAnim.get(c.id);
   const raw = feCtResolveHp(actor);
+  const revealed = feDbpRevealed(actor);
   let hp = null;
   if (raw) {
-    const revealed = feDbpRevealed(actor);
     // The bar style short-circuits the whole dial apparatus — no reels, no glyph
     // cells, no cell count to size the type against.
     if (feCtDbpHpStyle() === "bar") hp = feDbpBarHp(raw, revealed, anim);
@@ -502,7 +502,7 @@ function feDbpData(c, size, now, insert, withPops = true) {
   }
 
   const pops = [];
-  for (const pop of withPops ? _dbpPops.get(c.id) ?? [] : []) {
+  for (const pop of withPops && revealed ? _dbpPops.get(c.id) ?? [] : []) {
     const delay = pop.start - now;
     if (delay > -DBP_POP_MS) pops.push({ text: pop.text, heal: pop.heal, delay: Math.round(delay) });
   }

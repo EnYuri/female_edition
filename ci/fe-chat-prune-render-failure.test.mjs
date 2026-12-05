@@ -31,7 +31,7 @@ function makeChatLog(messages, initialId, failId) {
     CONFIG: { ui: { chat: BaseChatLog } },
     game: {
       settings: { get: () => true },
-      messages: { contents: messages },
+      messages: { contents: messages, get: id => messages.find(message => message.id === id) },
     },
     Hooks: { onError: (_where, error) => errors.push(error) },
     foundry: { utils: {
@@ -40,6 +40,8 @@ function makeChatLog(messages, initialId, failId) {
     } },
     feIsActiveModuleFeatureEnabled: () => false,
     feSetting: () => false,
+    feSnapshotAndRestoreStickyScroll: () => () => {},
+    feApplyChatMergeAroundElement() {},
     feFormat: key => key,
     MODULE_ID: "female_edition",
     S: { PRUNE_ENABLED: "prune", PRUNE_MAX_MESSAGES: "max" },
@@ -85,4 +87,34 @@ test("forward batch retries a failed message without crossing the gap", async ()
   assert.deepEqual(ids(log), ["m0", "m1", "m2", "m3"]);
   assert.equal(attempts.get("m2"), 2);
   assert.equal(errors.length, 1);
+});
+
+test("history prune measures the contiguous tail before removal and keeps the viewport buffer", async () => {
+  const messages = Array.from({ length: 20 }, (_, i) => ({ id: `m${i}`, visible: true }));
+  const { app, log } = makeChatLog(messages);
+  log.clientHeight = 100;
+  log.getBoundingClientRect = () => ({ top: 10 });
+  await app.renderBatch(10);
+
+  const removed = [];
+  for (const [index, row] of log.children.entries()) {
+    row.matches = selector => selector === "li.chat-message";
+    row.getBoundingClientRect = () => {
+      assert.equal(removed.length, 0, "reading geometry after removal forces layout");
+      return { top: 130 + 20 * index }; // m14 is exactly at the buffer edge (210).
+    };
+    row.remove = () => {
+      removed.push(row.dataset.messageId);
+      log.children.splice(log.children.indexOf(row), 1);
+    };
+  }
+
+  await app.renderBatch(10);
+  assert.deepEqual(removed, ["m19", "m18", "m17", "m16", "m15"]);
+  assert.deepEqual(ids(log), messages.slice(0, 15).map(message => message.id));
+  assert.ok(messages.slice(15).every(message => message.logged === false));
+  assert.equal(app.isBrowsingHistory, true);
+
+  await app.renderBatchForward(2);
+  assert.deepEqual(ids(log), messages.slice(0, 17).map(message => message.id));
 });

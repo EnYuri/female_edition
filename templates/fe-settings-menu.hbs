@@ -1372,6 +1372,16 @@
       </div>
       <p class="notes">{{localize "FE.SettingsMenu.ceCombatTrackerHiddenPartial.Text2"}}</p>
     </div>
+
+    {{#if isGM}}
+    <div class="form-group{{#unless values.ceCombatTrackerHiddenPartial}} fe-setting-dependent-disabled{{/unless}}">
+      <label>{{localize "FECT.Settings.RevealPcHpName"}}</label>
+      <div class="form-fields">
+        <input type="checkbox" name="ceCombatTrackerRevealPcHp" data-dtype="Boolean" {{checked values.ceCombatTrackerRevealPcHp}} {{#unless values.ceCombatTrackerHiddenPartial}}disabled{{/unless}} />
+      </div>
+      <p class="notes">{{localize "FECT.Settings.RevealPcHpHint"}}</p>
+    </div>
+    {{/if}}
   </section>
 
   <section class="fe-settings__section" data-fe-settings-tab="combat-tracker">

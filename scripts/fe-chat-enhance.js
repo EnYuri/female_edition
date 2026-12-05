@@ -79,7 +79,6 @@ import {
   feIsNarratorToolsMessage, feIsRoundMarkerMessage, feIsUntouchedSpecialMessage,
   feApplyUserColorBgToMessageElement, feApplyUserColorBgToAllLogs,
   feUserColorBgFeatureActive,
-  feStampRenderedStateAttributes,
   feMessageMergeInfo, feMergeKey,
   feGetMessageUserColor, feGetSpeakerActorFromMessage,
 } from "./fe-render-state.js";
@@ -94,6 +93,7 @@ import {
 
 import { feStripChatTexturesInWindow } from "./fe-texture.js";
 import { feInstallChatLogPrune } from "./fe-chat-prune.js";
+import { feProtectProseMirrorInput } from "./fe-prosemirror.js";
 
 // Wire the merge retry back-reference so fe-merge.js can call feScheduleRenderedLogRefresh
 // without a circular import.
@@ -717,6 +717,7 @@ function feInstallChatPlainTextPaste() {
 Hooks.once("setup", () => {
   feInstallChatMenuTypingFastPath();
   feInstallChatPlainTextPaste();
+  feProtectProseMirrorInput();
   feApplyGmFolderFont(feSetting(S.GM_FONT_SETTINGS));
   try { feApplyVisualSettingsToDocument(document); } catch { /* no-op */ }
 });
@@ -808,7 +809,7 @@ function feApplyRenderedStateToMessageElement(message, messageEl, { allowNarrato
     if (!el) return;
     feBindMessageToElement(message, el);
     if (feIsNotificationMessageElement(el)) feClearMergeClassesFromMessageElement(el);
-    feStampRenderedStateAttributes(message, el);
+    // The color pass stamps render state even when tinting is disabled.
     feApplyUserColorBgToMessageElement(message, el);
   } catch {
     /* no-op */
@@ -820,13 +821,14 @@ function feApplyRenderedStateToMessageElement(message, messageEl, { allowNarrato
 // export range into a "continues outside the file" render. That archive call is
 // the ONLY direct one; every live path arrives via feScheduleRenderedLogRefresh,
 // which supplies `true` by default — see the note on that function.
-function feApplyRenderedStateToLog(logEl, { allowNarratorMerge = false, edgeLookahead = false } = {}) {
+function feApplyRenderedStateToLog(logEl, { allowNarratorMerge = false, edgeLookahead = false, messageIds = null } = {}) {
   try {
     if (!feHasRenderedStateWork()) return;
     if (!feIsElementNode(logEl)) return;
     const nodes = Array.from(logEl.querySelectorAll?.("li.chat-message") ?? []);
     for (const li of nodes) {
       const msgId = feGetMessageIdFromElement(li);
+      if (messageIds && !messageIds.has(msgId ?? li.__feMessage?.id)) continue;
       const msg = feGetMessageFromElementOrCollection(li) || (msgId ? game?.messages?.get?.(msgId) : null);
       if (!msg) continue;
       feApplyRenderedStateToMessageElement(msg, li, { allowNarratorMerge });
@@ -883,7 +885,9 @@ function feQueueMergeForRAF(messageOrId, { allowNarratorMerge = false } = {}) {
 }
 
 function feFlushRenderedLogsForWindow(win = window) {
-  const restoreStickyScroll = feSnapshotAndRestoreStickyScroll();
+  // A merge may enqueue a missing-document retry while we're flushing.
+  fePendingRenderedLogFrames.delete(win);
+  const restoreStickyScroll = feSnapshotAndRestoreStickyScroll({ deferPin: true });
   try {
     const pending = Array.from(fePendingRenderedLogs).filter((log) => (log?.ownerDocument?.defaultView ?? window) === win);
     for (const log of pending) {
@@ -900,7 +904,6 @@ function feFlushRenderedLogsForWindow(win = window) {
     }
   } finally {
     restoreStickyScroll();
-    fePendingRenderedLogFrames.delete(win);
   }
 }
 
@@ -918,11 +921,15 @@ function feFlushRenderedLogsForWindow(win = window) {
 // so fe-merge.js's retry keeps forwarding the archive's OFF verdict intact. And if
 // an export log ever does reach here (feGetChatLogs also finds the inline export
 // container), feApplyChatMerge's own feIsExportLogElement guard is the backstop.
-function feScheduleRenderedLogRefresh(logEl, { delay = 24, allowNarratorMerge = false, edgeLookahead = true } = {}) {
+function feScheduleRenderedLogRefresh(logEl, { delay = 24, allowNarratorMerge = false, edgeLookahead = true, messageId = null } = {}) {
   try {
     if (!feHasRenderedStateWork()) return;
     if (!feIsElementNode(logEl)) return;
-    const opts = fePendingRenderedLogOptions.get(logEl) ?? { allowNarratorMerge: false, edgeLookahead: false };
+    const opts = fePendingRenderedLogOptions.get(logEl) ?? { allowNarratorMerge: false, edgeLookahead: false, messageIds: new Set() };
+    // A create refresh only restamps the new messages. Settings, deletions and
+    // other whole-log requests supersede all pending IDs in either arrival order.
+    if (messageId) opts.messageIds?.add(messageId);
+    else opts.messageIds = null;
     opts.allowNarratorMerge = opts.allowNarratorMerge || !!allowNarratorMerge;
     opts.edgeLookahead = opts.edgeLookahead || !!edgeLookahead;
     fePendingRenderedLogOptions.set(logEl, opts);
@@ -1005,7 +1012,7 @@ function feScheduleRenderedStateRefreshForMessageId(messageId, { delay = 24, all
       feScheduleRenderedStateRefreshForAllLogs({ delay, allowNarratorMerge, edgeLookahead });
       return;
     }
-    for (const log of logs) feScheduleRenderedLogRefresh(log, { delay, allowNarratorMerge, edgeLookahead });
+    for (const log of logs) feScheduleRenderedLogRefresh(log, { delay, allowNarratorMerge, edgeLookahead, messageId: id });
   } catch {
     feScheduleRenderedStateRefreshForAllLogs({ delay, allowNarratorMerge, edgeLookahead });
   }
@@ -1023,7 +1030,7 @@ function feFlushQueuedRenderedMessageRefreshes() {
       return;
     }
 
-    const restoreStickyScroll = feSnapshotAndRestoreStickyScroll();
+    const restoreStickyScroll = feSnapshotAndRestoreStickyScroll({ deferPin: true });
     const logs = feGetChatLogs();
     // Escape once, not per (log × id). An unescaped id that is not a valid CSS
     // identifier makes querySelector THROW, and the outer catch would silently drop
@@ -1038,7 +1045,12 @@ function feFlushQueuedRenderedMessageRefreshes() {
         const anchors = new Set();
         for (const id of escapedIds) {
           const el = log.querySelector?.(`li.chat-message[data-message-id="${id}"], li.chat-message[data-document-id="${id}"]`);
-          if (!el) { missing = true; continue; }
+          if (!el) {
+            // v14 also uses ol.chat-log for its transient notifications. Messages
+            // may never appear there, even when the sidebar rendered immediately.
+            if (!missing && !log.closest?.("#chat-notifications")) missing = true;
+            continue;
+          }
           anchors.add(el);
         }
         for (const el of anchors) {

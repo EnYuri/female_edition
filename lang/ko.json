@@ -56,6 +56,8 @@
 	"FECT.Settings.DbpHpStyleHint": "스테이터스 패널의 HP를 오도미터 다이얼로 굴릴지, 바 형태로 표시할지 고릅니다.",
 	"FECT.Settings.DbpHpStyle.Dial": "다이얼",
 	"FECT.Settings.DbpHpStyle.Bar": "바",
+	"FECT.Settings.RevealPcHpName": "PC의 HP 자동 공개",
+	"FECT.Settings.RevealPcHpHint": "일부 공개가 켜져 있으면 PC의 HP를 개별 숨김 설정보다 우선해 공개합니다.",
 	"FECT.Settings.HiddenPartialName": "배틀 트래커: HP 일부 공개",
 	"FECT.Settings.HiddenPartialHint": "수치 값을 숨긴 액터의 다이얼에서 가장 큰 자릿수를 공개하고, HP 바도 표시합니다.",
 	"FECT.Dbp.MoreEffects": "그 외 {count}개",

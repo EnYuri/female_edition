@@ -8,11 +8,8 @@
  * `dbpRevealHp`) with opposite polarity, so the same actor could be secret in one UI
  * and public in the other — one toggle, one flag.
  *
- * ABSENT MEANS MASKED, and that is the load-bearing part. Both features exist to keep
- * an enemy's numbers secret, so the safe state has to be the default one: a flag that
- * was never written must not disclose anything. Revealing is therefore the EXPLICIT
- * state, written as a literal `false` — do not go back to unsetting the flag to
- * reveal, or every actor would silently re-open on the next read.
+ * Absent flags default to masked. The tracker applies its PC visibility policy
+ * separately, without changing the individual flag.
  *
  * Imports fe-constants.js only, so both consumers can depend on it without either
  * depending on the other.
@@ -22,7 +19,10 @@ import { MODULE_ID } from "./fe-constants.js";
 export const FE_HP_MASK_FLAG = "maskResourceValues";
 
 export function feHpMasked(actor) {
-  try { return actor?.getFlag?.(MODULE_ID, FE_HP_MASK_FLAG) !== false; }
+  try {
+    const flag = actor?.getFlag?.(MODULE_ID, FE_HP_MASK_FLAG);
+    return flag !== false;
+  }
   catch { return true; }
 }
 

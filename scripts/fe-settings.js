@@ -261,6 +261,7 @@ function feRegisterSettingsMenu({
         [S.COMBAT_TRACKER_SHOW_HP]:         feRead(S.COMBAT_TRACKER_SHOW_HP),
         [S.COMBAT_TRACKER_DYNAMIC_PORTRAIT]: feRead(S.COMBAT_TRACKER_DYNAMIC_PORTRAIT),
         [S.COMBAT_TRACKER_DYNAMIC_PORTRAIT_LAYOUT]: feRead(S.COMBAT_TRACKER_DYNAMIC_PORTRAIT_LAYOUT),
+        [S.COMBAT_TRACKER_REVEAL_PC_HP]: feRead(S.COMBAT_TRACKER_REVEAL_PC_HP),
         [S.COMBAT_TRACKER_HIDDEN_PARTIAL]: feRead(S.COMBAT_TRACKER_HIDDEN_PARTIAL),
         [S.COMBAT_TRACKER_DBP_HP_STYLE]: feRead(S.COMBAT_TRACKER_DBP_HP_STYLE),
         [S.COMBAT_TRACKER_DBP_SPIN_SEC]: feRead(S.COMBAT_TRACKER_DBP_SPIN_SEC),
@@ -541,6 +542,7 @@ function feRegisterSettingsMenu({
         sync();
       };
 
+      wire(S.COMBAT_TRACKER_HIDDEN_PARTIAL, [S.COMBAT_TRACKER_REVEAL_PC_HP]);
       wire(S.ATTR_PATH_HELPER, [S.ATTR_PATH_HELPER_SOURCE]);
       wire("stageAutoDecay", ["stageDecayTime"]);
       wire(S.TOKEN_SYNC_NAME, [S.TOKEN_SYNC_PLACED_NAME]);
@@ -586,6 +588,10 @@ function feRegisterSettingsMenu({
       const form = this.element?.querySelector?.("form");
       if (!form || this.#saving) return;
       const fields = this.#readForm(form);
+      // A GM can edit this preference, then disable partial reveal before saving.
+      // The field is now disabled, but its edited checkbox value still matters next time.
+      const pcReveal = form.elements?.[S.COMBAT_TRACKER_REVEAL_PC_HP];
+      if (pcReveal?.disabled) fields[S.COMBAT_TRACKER_REVEAL_PC_HP] = pcReveal.checked;
       const edits = Object.fromEntries(Object.entries(fields).filter(([key, value]) =>
         !Object.hasOwn(this.#initialFields, key) || !feValuesEqual(this.#initialFields[key], value)));
       for (const field of form.querySelectorAll?.("input:invalid, select:invalid, textarea:invalid") ?? []) {
@@ -805,7 +811,7 @@ function feRegisterSettingsMenu({
           // Combat Tracker — world/GM (enabled[FE_RELOAD_REQUIRED_KEYS] + hide-defeated) gated;
           // client display prefs always saved (GM-priority forces them automatically).
           ...(game.user?.isGM ? [
-            bool(S.COMBAT_TRACKER_ENABLED), bool(S.COMBAT_TRACKER_HIDE_DEFEATED),
+            bool(S.COMBAT_TRACKER_ENABLED), bool(S.COMBAT_TRACKER_HIDE_DEFEATED), bool(S.COMBAT_TRACKER_REVEAL_PC_HP),
           ] : []),
           num(S.COMBAT_TRACKER_PORTRAIT_SIZE),
           str(S.COMBAT_TRACKER_ASPECT), str(S.COMBAT_TRACKER_ROUNDNESS),

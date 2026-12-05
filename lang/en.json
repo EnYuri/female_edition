@@ -56,6 +56,8 @@
 	"FECT.Settings.DbpHpStyleHint": "Choose whether the status panel's HP spins on an odometer dial or shows as a bar.",
 	"FECT.Settings.DbpHpStyle.Dial": "Dial",
 	"FECT.Settings.DbpHpStyle.Bar": "Bar",
+	"FECT.Settings.RevealPcHpName": "Show player-owned actors’ HP",
+	"FECT.Settings.RevealPcHpHint": "While partial reveal is on, show full HP for player-owned actors, including those individually hidden.",
 	"FECT.Settings.HiddenPartialName": "Battle Tracker: Partial HP reveal",
 	"FECT.Settings.HiddenPartialHint": "For actors with hidden numeric values, reveals the most significant digit on the dial and also shows the HP bar.",
 	"FECT.Dbp.MoreEffects": "+{count} more",

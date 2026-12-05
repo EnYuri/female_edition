@@ -827,9 +827,47 @@ function feInjectPanelBarAttributes(app, html) {
   }
 }
 
+// v14 renders the prototype's raw detection modes. Only scene TokenDocuments
+// prepare the implicit sight modes and apply D&D5e's actor senses.
+function fePreviewPrototypeDetection(app, root) {
+  const actor = app.actor;
+  if (game.system.id !== "dnd5e" || !actor?.system?.attributes?.senses
+    || typeof CONFIG.Token.documentClass.computeSenseOverrides !== "function") return;
+  const vision = root.querySelector?.('[data-tab="vision"] input[name="sight.enabled"]')?.closest('[data-tab="vision"]');
+  if (!vision) return;
+
+  function refresh() {
+    const { sight, detectionModes } = game.settings.get("dnd5e", "senseVisionSync")
+      ? CONFIG.Token.documentClass.computeSenseOverrides(actor.system.attributes.senses)
+      : { sight: {}, detectionModes: {} };
+    const ranges = { ...detectionModes };
+    if (vision.querySelector('[name="sight.enabled"]').checked) {
+      ranges.lightPerception = Infinity;
+      ranges.basicSight = sight.range ?? Number(vision.querySelector('[name="sight.range"]').value);
+    }
+    for (const row of vision.querySelectorAll(".detection-mode[data-id]")) {
+      const enabled = row.querySelector('input[type="checkbox"]');
+      const range = row.querySelector('[name$=".range"]');
+      // Editable rows are explicit overrides and must round-trip as entered.
+      if (!enabled?.disabled || !range?.disabled) continue;
+      const value = ranges[row.dataset.id];
+      if (value === undefined && !["lightPerception", "basicSight"].includes(row.dataset.id)) continue;
+      enabled.checked = value !== undefined;
+      range.value = value === Infinity ? "" : String(value ?? 0);
+    }
+  }
+  refresh();
+  if (vision.dataset.feDetectionPreview) return;
+  vision.dataset.feDetectionPreview = "true";
+  vision.addEventListener("change", event => {
+    if (["sight.enabled", "sight.range"].includes(event.target.name)) refresh();
+  });
+}
+
 Hooks.once("init", feRegisterTokenPreviewSettings);
 
 Hooks.on("renderPrototypeTokenConfig", (app, html) => {
+  fePreviewPrototypeDetection(app, html?.[0] ?? html);
   if (feTokenPreviewEnabled()) { feInjectTokenPreview(app, html); feWirePreviewUpdates(app, html); }
   feHideVisionTabForPanel(app, html);
   feInjectPanelBarAttributes(app, html);

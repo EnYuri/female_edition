@@ -466,7 +466,7 @@ function feApplyChatMerge(logEl, { allowNarratorMerge = false, preNodes = null, 
 }
 
 function feApplyChatMergeToAllLogs() {
-  const restoreStickyScroll = feSnapshotAndRestoreStickyScroll();
+  const restoreStickyScroll = feSnapshotAndRestoreStickyScroll({ deferPin: true });
   try {
     for (const log of feGetChatLogs()) {
       // Live logs only — feGetChatLogs also reaches the INLINE export container

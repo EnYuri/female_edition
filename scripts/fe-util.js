@@ -385,6 +385,8 @@ const _feStickyFollowUntil = new WeakMap(); // scrollEl → timestamp through wh
 const _feStickyLastTop     = new WeakMap(); // scrollEl → last observed scrollTop
 const _feStickyPinTs       = new WeakMap(); // scrollEl → timestamp of our last programmatic pin
 const _feStickyWatched     = new WeakSet(); // scrollEls that already have the user-scroll watcher
+const _feStickyChecks = new WeakSet(); // one pending bottom check per scroll container
+const _feStickyRestores = new WeakSet(); // synchronous mutations sharing a restore
 const FE_STICKY_FOLLOW_MS      = 1500;      // how long "following" persists after the last bottom contact
 const FE_STICKY_PIN_IGNORE_MS  = 160;       // ignore scrollTop drops this soon after our own pin (prune clamp)
 
@@ -422,9 +424,9 @@ function _feStickyEnsureWatcher(scrollEl) {
         // keeping us at the bottom (gap stays ~0) — that is NOT a user gesture and
         // must not drop the follow lock. A genuine upward gesture grows the gap
         // past the bottom band.
-        const curGap = scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight;
-        if (cur < last - 4 && curGap > FE_STICKY_PIXEL_TOLERANCE_SAFETY
-            && (_feStickyNow() - (_feStickyPinTs.get(scrollEl) ?? 0)) > FE_STICKY_PIN_IGNORE_MS) {
+        if (cur < last - 4
+            && (_feStickyNow() - (_feStickyPinTs.get(scrollEl) ?? -Infinity)) > FE_STICKY_PIN_IGNORE_MS
+            && scrollEl.scrollHeight - cur - scrollEl.clientHeight > FE_STICKY_PIXEL_TOLERANCE_SAFETY) {
           _feStickyFollowUntil.set(scrollEl, 0); // user scrolled up → stop following
         }
       } catch { /* no-op */ }
@@ -472,13 +474,33 @@ function _feStickyPin(scrollEl, app) {
   _feStickyFollowUntil.set(scrollEl, t + FE_STICKY_FOLLOW_MS); // keep following while actively pinned
 }
 
-function feSnapshotAndRestoreStickyScroll() {
-  const logToApp = _feBuildChatLogAppMap();
+function _feCheckStickyGap(scrollEl, app) {
+  if (scrollEl.isConnected === false || app?.isBrowsingHistory === true) return;
+  if (_feStickyNow() >= (_feStickyFollowUntil.get(scrollEl) ?? 0)) return;
+  if (scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight > 0) {
+    _feStickyPin(scrollEl, app);
+  }
+}
+
+function _feQueueStickyCheck(scrollEl, app, pending, schedule) {
+  if (pending.has(scrollEl)) return;
+  pending.add(scrollEl);
+  schedule(() => {
+    pending.delete(scrollEl);
+    try { _feCheckStickyGap(scrollEl, app); } catch { /* window closed */ }
+  });
+}
+
+function feSnapshotAndRestoreStickyScroll({ log: targetLog, app: targetApp, deferPin = false } = {}) {
+  const logToApp = targetLog ? null : _feBuildChatLogAppMap();
 
   const now = _feStickyNow();
-  const states = feGetChatLogs().map((log) => {
+  const states = (targetLog ? [targetLog] : feGetChatLogs()).map((log) => {
     if (!feIsElementNode(log)) return null;
-    const app = logToApp.get(log) ?? null;
+    // Merge refreshes only touch existing messages. In v14 an empty secondary
+    // log can lack a scroll ancestor; probing its parents would force layout.
+    if (deferPin && !log.firstElementChild) return null;
+    const app = targetLog ? targetApp : logToApp.get(log);
     const scrollEl = feFindScrollContainer(log);
     _feStickyEnsureWatcher(scrollEl);
     // When the DOM-pruning ChatLog has forward-pruned its tail, the user is
@@ -492,14 +514,12 @@ function feSnapshotAndRestoreStickyScroll() {
     // stickily) reads false even when the user is following — see the follow-lock
     // note above. We OR it with a pixel-gap safety net for the at-bottom check, then
     // fall back to our own follow window so a burst doesn't strand the newest message.
-    const pixelGap = scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight;
     // While hidden (display:none) the gap is a meaningless 0 — trust only the
     // persistent intent so a scrolled-up reader is not later yanked to bottom.
-    const atBottom = !_feElementVisible(scrollEl)
-      ? (app?.isAtBottom === true)
-      : ((app && typeof app.isAtBottom === "boolean")
-          ? (app.isAtBottom || pixelGap <= FE_STICKY_PIXEL_TOLERANCE_SAFETY)
-          : (pixelGap <= FE_STICKY_PIXEL_TOLERANCE));
+    const coreAtBottom = app?.isAtBottom;
+    const tolerance = typeof coreAtBottom === "boolean" ? FE_STICKY_PIXEL_TOLERANCE_SAFETY : FE_STICKY_PIXEL_TOLERANCE;
+    const atBottom = coreAtBottom === true || (_feElementVisible(scrollEl)
+      && scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight <= tolerance);
     if (atBottom) _feStickyFollowUntil.set(scrollEl, now + FE_STICKY_FOLLOW_MS);
     const follow = atBottom || now < (_feStickyFollowUntil.get(scrollEl) ?? 0);
     return { log, scrollEl, follow, app };
@@ -507,25 +527,21 @@ function feSnapshotAndRestoreStickyScroll() {
 
   return function feRestoreStickyScroll() {
     for (const { scrollEl, follow, app } of states) {
-      if (!follow) continue;
-      const pin = () => _feStickyPin(scrollEl, app);
-      pin();
-
-      // Re-pin on the next frame to catch layout that settles AFTER our mutation
-      // (merge-class reflow, follow-up render passes, pruning). Gate on the follow
-      // window — the scroll watcher clears it the instant the user scrolls up, so a
-      // genuine upward gesture aborts the re-pin (no "yanked back to bottom").
+      // An async MIDI/asset refresh may finish after the reader moved away.
+      if (!follow || scrollEl.isConnected === false || app?.isBrowsingHistory === true
+          || _feStickyFollowUntil.get(scrollEl) === 0) continue;
+      // Core or browser scroll anchoring often already kept the live log at bottom.
+      // Prune/merge share a check after their writes. Other callers keep the
+      // synchronous restore as well, including unregistered archive views.
+      // Reconcile before the browser dispatches the scroll event for a removed
+      // head. If the tail also grew, anchoring can lower scrollTop AND leave a
+      // gap; waiting until rAF would let the watcher mistake this for user input.
+      if (deferPin && app) _feQueueStickyCheck(scrollEl, app, _feStickyRestores, queueMicrotask);
+      else _feStickyPin(scrollEl, app);
       const win = scrollEl.ownerDocument?.defaultView ?? window;
-      const raf = win?.requestAnimationFrame ?? globalThis.requestAnimationFrame;
-      if (typeof raf !== "function") continue;
-      raf.call(win ?? globalThis, () => {
-        try {
-          if (app?.isBrowsingHistory === true) return;
-          if (_feStickyNow() >= (_feStickyFollowUntil.get(scrollEl) ?? 0)) return; // user scrolled up
-          const gap = scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight;
-          if (gap > 0) pin();
-        } catch { /* no-op */ }
-      });
+      if (win.requestAnimationFrame) {
+        _feQueueStickyCheck(scrollEl, app, _feStickyChecks, fn => win.requestAnimationFrame(fn));
+      }
     }
   };
 }
