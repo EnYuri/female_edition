@@ -1,4 +1,6 @@
 {
+	"FE.Antimagic.Name": "［実験的］アンティマジックへの脆弱性",
+	"FE.Antimagic.Hint": "Midi-QOL が必要です。反魔法フィールドの10フィート以内にいる脆弱性の特徴を持つクリーチャーに無力状態を適用し、範囲外で解除します。",
 	"FE.ScreenPanel.conversionCleanupFailed": "パネルの変換を中断しました。シーン {scene} に元の配置 {original} と新しい配置 {replacement} が両方残っています。再度変換する前に両方を確認してください。",
 	"MYCOND.CondFemaleMating": "カスタムコンディション",
 	"MYCOND.Mark": "マーク",

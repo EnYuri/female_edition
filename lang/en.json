@@ -1,4 +1,6 @@
 {
+	"FE.Antimagic.Name": "[Experimental] Antimagic susceptibility",
+	"FE.Antimagic.Hint": "Requires Midi-QOL. Incapacitates creatures with the susceptibility feature within 10 feet of an Antimagic Field and removes the effect when they leave.",
 	"FE.ScreenPanel.conversionCleanupFailed": "Panel conversion stopped. Scene {scene} still contains the original placement {original} and its replacement {replacement}. Check both before converting again.",
 	"MYCOND.CondFemaleMating": "Custom condition",
 	"MYCOND.Mark": "Mark",

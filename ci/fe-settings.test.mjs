@@ -29,7 +29,9 @@ test("settings entry and its transitive imports exist and have no circular depen
 });
 
 test("every setting key and menu reset value has a central registration definition", () => {
-  assert.equal(Object.keys(FE_SETTING_DEFINITIONS).length, 191);
+  assert.equal(Object.keys(FE_SETTING_DEFINITIONS).length, 192);
+  assert.equal(FE_MENU_DEFAULTS[S.ANTIMAGIC_FIELD], false);
+  assert.equal(FE_SETTING_DEFINITIONS[S.ANTIMAGIC_FIELD].scope, "world");
   assert.equal(FE_MENU_DEFAULTS[S.COMBAT_TRACKER_REVEAL_PC_HP], true);
   assert.equal(FE_MENU_DEFAULTS[S.GM_FONT_SETTINGS].enabled, false);
   assert.equal(FE_SETTING_DEFINITIONS[S.GM_FONT_SETTINGS].scope, "world");

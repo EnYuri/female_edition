@@ -110,6 +110,7 @@ function feRegisterSettingsMenu({
         [S.CORE_UI_FILEPICKER_UPLOAD_CURRENT]: feRead(S.CORE_UI_FILEPICKER_UPLOAD_CURRENT),
         [S.CORE_UI_FILEPICKER_UPLOAD_LOCATION]: feRead(S.CORE_UI_FILEPICKER_UPLOAD_LOCATION),
         [S.CORE_UI_SCENE_CONFIG_TABS]: feRead(S.CORE_UI_SCENE_CONFIG_TABS),
+        [S.ANTIMAGIC_FIELD]: feRead(S.ANTIMAGIC_FIELD),
         [S.DND5E_ITEM_RARITY_SELECT]: feRead(S.DND5E_ITEM_RARITY_SELECT),
         [S.DND5E_ITEM_SHEET_FLAT]: feRead(S.DND5E_ITEM_SHEET_FLAT),
         [S.LANCER_CHAT_HEADER_USER_COLOR]: feRead(S.LANCER_CHAT_HEADER_USER_COLOR),
@@ -690,6 +691,7 @@ function feRegisterSettingsMenu({
           ] : []),
           bool(S.CORE_UI_SCENE_CONFIG_TABS),
           ...(feIsDnd5eSystem() ? [
+            ...(game.user?.isGM ? [bool(S.ANTIMAGIC_FIELD)] : []),
             bool(S.DND5E_ITEM_RARITY_SELECT), bool(S.DND5E_ITEM_SHEET_FLAT),
           ] : []),
           ...(feIsLancerSystem() ? [bool(S.LANCER_CHAT_HEADER_USER_COLOR)] : []),

@@ -97,6 +97,7 @@ const S = {
   CORE_UI_FILEPICKER_UPLOAD_CURRENT: "ceCoreUiFilepickerUploadCurrent",
   CORE_UI_FILEPICKER_UPLOAD_LOCATION: "ceCoreUiFilepickerUploadLocation",
   CORE_UI_SCENE_CONFIG_TABS: "ceCoreUiSceneConfigTabs",
+  ANTIMAGIC_FIELD: "experimentalAntimagicField",
   DND5E_ITEM_RARITY_SELECT: "ceDnd5eItemRaritySelect",
   DND5E_ITEM_SHEET_FLAT: "ceDnd5eItemSheetFlat",
   LANCER_CHAT_HEADER_USER_COLOR: "ceLancerChatHeaderUserColor",
@@ -352,6 +353,7 @@ const FE_DEFAULTS = {
     }
   },
   "ceCoreUiSceneConfigTabs": true,
+  "experimentalAntimagicField": false,
   "ceDnd5eItemRaritySelect": false,
   "ceDnd5eItemSheetFlat": false,
   "ceLancerChatHeaderUserColor": false,
@@ -629,6 +631,7 @@ const FE_MENU_DEFAULTS = Object.freeze(Object.fromEntries(
   "ceCoreUiFilepickerUploadCurrent",
   "ceCoreUiFilepickerUploadLocation",
   "ceCoreUiSceneConfigTabs",
+  "experimentalAntimagicField",
   "ceDnd5eItemRaritySelect",
   "ceDnd5eItemSheetFlat",
   "ceLancerChatHeaderUserColor",
@@ -1806,6 +1809,10 @@ const FE_SETTING_DEFINITIONS = {
   },
 
   // fe-dnd5e-item-sheet.js
+  experimentalAntimagicField: {
+    name: "FE.Antimagic.Name", hint: "FE.Antimagic.Hint", restricted: true,
+    scope: "world", config: false, type: Boolean,
+  },
   "ceDnd5eItemRaritySelect": {
     name: "FE.SettingsData.ceDnd5eItemRaritySelect.name",
     hint: "FE.SettingsData.ceDnd5eItemRaritySelect.hint",

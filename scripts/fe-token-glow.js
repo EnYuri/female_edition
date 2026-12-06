@@ -474,6 +474,21 @@ const FE_TG_SOCKET_REQUEST = "fe-token-sightline-request";
 // userId -> { sceneId, color (hex string), pairs:[{ o:originTokenId, t:targetTokenId, self:bool }] }
 // Includes our OWN id (kept in sync locally so the draw loop is uniform).
 const FE_TG_REMOTE_SIGHTLINES = new Map();
+const feTgSightEndpoints = new Set();
+
+function feTgSyncSightEndpoints() {
+  feTgSightEndpoints.clear();
+  if (feTgEnabled() && feTgSetting(S.TOKEN_GLOW_SIGHTLINE)) {
+    for (const entry of FE_TG_REMOTE_SIGHTLINES.values()) {
+      if (entry.sceneId !== canvas?.scene?.id) continue;
+      for (const pair of entry.pairs) {
+        feTgSightEndpoints.add(pair.o);
+        feTgSightEndpoints.add(pair.t);
+      }
+    }
+  }
+  feTgScheduleSightlines();
+}
 
 // Build this client's own controlled->target pairs (token ids only; centers are
 // resolved per-client at draw time). No vision/LOS guard is needed: a token you can't
@@ -518,7 +533,7 @@ function feTgUpdateLocalSightlines({ force = false } = {}) {
       });
     } catch { /* no-op */ }
   }
-  feTgScheduleSightlines();
+  feTgSyncSightEndpoints();
 }
 
 function feTgOnSightlineSocket(data) {
@@ -537,7 +552,7 @@ function feTgOnSightlineSocket(data) {
   } else {
     FE_TG_REMOTE_SIGHTLINES.delete(data.userId);
   }
-  feTgScheduleSightlines();
+  feTgSyncSightEndpoints();
 }
 
 // Resolve the module's active custom UI font to a concrete font-family stack for the
@@ -703,7 +718,7 @@ function feTgGetSightLayer() {
 
 let feTgSightScheduled = false;
 function feTgScheduleSightlines() {
-  if (feTgSightScheduled) return;
+  if (feTgSightScheduled || (!feTgSightEndpoints.size && !canvas?.primary?.feSightLayer?.visible)) return;
   feTgSightScheduled = true;
   requestAnimationFrame(() => {
     feTgSightScheduled = false;
@@ -747,8 +762,8 @@ function feTgAddOccluder(occlude, token) {
 // with a faint blurred glow underneath. Coordinates are scene pixels (token.center),
 // which align because canvas.tokens shares the stage world transform.
 function feTgRedrawSightlines() {
-  const layer = feTgGetSightLayer();
-  if (!layer) return;
+  const layer = feTgSightEndpoints.size ? feTgGetSightLayer() : canvas?.primary?.feSightLayer;
+  if (!layer || layer.destroyed) return;
   const glow = layer._glow;
   const core = layer._core;
   const occlude = layer._occlude;
@@ -758,7 +773,7 @@ function feTgRedrawSightlines() {
   feTgClearOcclude(occlude);
   feTgClearLabels(labels);
 
-  if (!feTgEnabled() || !feTgSetting(S.TOKEN_GLOW_SIGHTLINE)) {
+  if (!feTgSightEndpoints.size) {
     layer.visible = false; if (labels) labels.visible = false; return;
   }
 
@@ -874,7 +889,7 @@ Hooks.on("refreshToken", (token) => {
   feTgRefreshTargetGlow(token);
   // Geometry/visibility only — the pair set depends on control/target, not movement;
   // peers redraw from their own canvas and endpoint visibility re-evaluates at draw time.
-  feTgScheduleSightlines();
+  if (feTgSightEndpoints.has(token?.id)) feTgScheduleSightlines();
 });
 // The viewer's own vision recompute (fog reveal, lighting change, their token moving)
 // changes which endpoints are visible -> re-evaluate the both-endpoints-visible gate,
@@ -904,5 +919,5 @@ Hooks.on("deleteToken", (doc) => {
 });
 Hooks.on("userConnected", (user, connected) => {
   if (connected) return;
-  if (FE_TG_REMOTE_SIGHTLINES.delete(user?.id)) feTgScheduleSightlines();
+  if (FE_TG_REMOTE_SIGHTLINES.delete(user?.id)) feTgSyncSightEndpoints();
 });

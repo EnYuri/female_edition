@@ -1,4 +1,6 @@
 {
+	"FE.Antimagic.Name": "[실험적] 반마법장 취약성",
+	"FE.Antimagic.Hint": "Midi-QOL이 필요합니다. 반마법장 10피트 안의 취약성 피처 소유자에게 행동불능을 적용하고, 범위를 벗어나면 해제합니다.",
 	"FE.ScreenPanel.conversionCleanupFailed": "패널 전환을 중단했습니다. 씬 {scene}에 원본 {original}과 새 배치 {replacement}가 모두 남아 있습니다. 다시 전환하기 전에 두 배치를 확인하세요.",
 	"MYCOND.CondFemaleMating": "커스텀 컨디션",
 	"MYCOND.Mark": "표식",

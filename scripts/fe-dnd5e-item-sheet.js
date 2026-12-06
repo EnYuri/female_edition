@@ -1,3 +1,4 @@
+import "./fe-antimagic-field.js";
 import { feRegisterSetting } from "./fe-settings-data.js";
 /**
  * fe-dnd5e-item-sheet.js — two opt-in fixes for dnd5e's OWN item sheet.

@@ -682,6 +682,15 @@
 
   {{#if isDnd5e}}
   <section class="fe-settings__section" data-fe-settings-tab="system">
+    {{#if isGM}}
+    <div class="form-group">
+      <label>{{localize "FE.Antimagic.Name"}}</label>
+      <div class="form-fields">
+        <input type="checkbox" name="experimentalAntimagicField" data-dtype="Boolean" {{checked values.experimentalAntimagicField}} />
+      </div>
+      <p class="notes">{{localize "FE.Antimagic.Hint"}}</p>
+    </div>
+    {{/if}}
     <h3 class="fe-settings__section-title">{{localize "FE.SettingsMenu.Dnd5eItemSheet.Title"}}</h3>
 
     <div class="form-group">

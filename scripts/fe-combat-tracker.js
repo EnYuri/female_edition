@@ -1694,7 +1694,9 @@ Hooks.once("ready", () => {
   });
   // Only tokens in the encounter: this fires for every token move on the scene, and a
   // render for an unrelated one is wasted work (the markup comes out identical).
-  Hooks.on("updateToken", (token) => {
+  Hooks.on("updateToken", (token, changes) => {
+    // Position is not displayed in the strip. Mixed updates can still change its contents.
+    if (changes && Object.keys(changes).every(key => ["_id", "x", "y", "elevation", "_movementHistory"].includes(key))) return;
     if (feCtGetCombat()?.combatants?.some((c) => c.tokenId === token?.id)) feCtScheduleRender();
   });
   // Old HP baselines mean nothing once the encounter is gone.

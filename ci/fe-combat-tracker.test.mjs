@@ -776,9 +776,22 @@ test("move up/down crosses the neighbour on screen", () => {
   assert.match(body, /\.filter\(\(t\) => t\.id === c\.id \|\| !\(hideDefeated && t\.isDefeated\)\)/);
 });
 
-test("updateToken rerenders only for tokens in the encounter", () => {
-  assert.ok(!ENTRY.includes('Hooks.on("updateToken", () => feCtScheduleRender())'));
-  assert.match(ENTRY, /Hooks\.on\("updateToken", \(token\) => \{\s*if \(feCtGetCombat\(\)\?\.combatants\?\.some\(\(c\) => c\.tokenId === token\?\.id\)\) feCtScheduleRender\(\);/);
+test("updateToken skips movement but keeps mixed and other encounter updates", () => {
+  const hook = ENTRY.match(/Hooks\.on\("updateToken", [\s\S]*?\n  \}\);/)[0];
+  let update, renders = 0;
+  runInNewContext(hook, {
+    Hooks: { on: (_event, fn) => { update = fn; } },
+    feCtGetCombat: () => ({ combatants: [{ tokenId: "participant" }] }),
+    feCtScheduleRender: () => { renders++; },
+  });
+  const token = { id: "participant" };
+  update(token, { _id: token.id, x: 100, y: 200, _movementHistory: [] });
+  update({ id: "other" }, { hidden: true });
+  assert.equal(renders, 0);
+  update(token, { x: 100, hidden: true });
+  update(token, { name: "New name" });
+  update(token, { delta: { system: { attributes: { hp: { value: 1 } } } } });
+  assert.equal(renders, 3);
 });
 
 // A tie between the two new neighbours has no value strictly between them, so the

@@ -216,7 +216,7 @@ function feAtAttach(tile, src, anim) {
 
   const entry = {
     tile, src, anim, ctx, surface, texture, baseTexture, original,
-    index: -1, elapsed: 0,
+    index: 0, paintedIndex: -1, elapsed: 0,
     ...feAtPlaybackOf(tile.document),
   };
   _feAtActive.set(tile, entry);
@@ -225,7 +225,7 @@ function feAtAttach(tile, src, anim) {
   tile.texture = texture;
   mesh.texture = texture;
 
-  feAtEnsureTicker();
+  if (entry.playing) feAtEnsureTicker();
 }
 
 function feAtDetach(tile) {
@@ -265,10 +265,10 @@ function feAtPlaybackOf(doc) {
 }
 
 function feAtPaintFrame(entry, index) {
-  if (entry.index === index) return;
+  if (entry.paintedIndex === index) return;
   const bitmap = entry.anim.frames[index];
   if (!bitmap) return;
-  entry.index = index;
+  entry.paintedIndex = index;
   entry.ctx.clearRect(0, 0, entry.anim.width, entry.anim.height);
   entry.ctx.drawImage(bitmap, 0, 0);
   entry.baseTexture.update();
@@ -305,6 +305,7 @@ function feAtTick() {
   _feAtLastTime = now;
   if (!_feAtActive.size) { feAtReleaseTicker(); return; }
 
+  let stillPlaying = false;
   for (const [tile, entry] of _feAtActive) {
     if (tile.destroyed) { _feAtActive.delete(tile); continue; }
     // An off-screen or hidden tile still accumulates time (so it stays in sync with visible
@@ -316,7 +317,7 @@ function feAtTick() {
     entry.elapsed += dt;
     const { delays } = entry.anim;
     const last = delays.length - 1;
-    let index = entry.index < 0 ? 0 : entry.index;
+    let index = entry.index;
     let guard = delays.length + 1;
     while (entry.elapsed >= delays[index] && guard-- > 0) {
       entry.elapsed -= delays[index];
@@ -329,9 +330,12 @@ function feAtTick() {
       index = (index + 1) % delays.length;
     }
     if (guard <= 0) entry.elapsed = 0;  // pathologically long frame: resync instead of spinning
-    if (visible) feAtPaintFrame(entry, index);
-    else entry.index = index;           // keep the cursor without touching the texture
+    entry.index = index;
+    // Upload a finished clip's final frame even if hidden: no further ticker will paint it.
+    if (visible || !entry.playing) feAtPaintFrame(entry, index);
+    if (entry.playing) stillPlaying = true;
   }
+  if (!stillPlaying) feAtReleaseTicker();
 }
 
 /* -------------------------------------------- */
@@ -424,6 +428,7 @@ Hooks.on("updateTile", (doc, changed) => {
   if ("autoplay" in changed.video) {
     entry.playing = next.playing;
     if (entry.playing) entry.elapsed = 0;
+    else feAtPaintFrame(entry, entry.index);
   }
   if (entry.playing) feAtEnsureTicker();
 });
