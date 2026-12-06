@@ -621,6 +621,32 @@ Hooks.on("clientSettingChanged", (fullKey, value) => {
   }
 });
 
+// The v14 menu observer handles horizontal fit, but also receives height changes
+// when collapsing buttons adds or removes the chat toolbar's scrollbar. Reusing
+// the same width for another collapse pass can toggle the same buttons back.
+function feInstallChatToolbarResizeGuard() {
+  if (game.release?.generation !== 14) return;
+  const proto = foundry.prosemirror?.ProseMirrorMenu?.prototype;
+  const original = proto?._onResize;
+  if (typeof original !== "function" || original._feChatWidthGuard) return;
+  // Core replaces the menu element on render; the replacement gets a fresh measurement.
+  const widths = new WeakMap();
+  function onResize(entries) {
+    const entry = entries[0];
+    const menu = entry?.target;
+    const width = entry?.borderBoxSize?.[0]?.inlineSize;
+    if (!Number.isFinite(width) || !menu?.closest("prose-mirror#chat-message")) {
+      return original.call(this, entries);
+    }
+    if (widths.get(menu) === width) return;
+    const result = original.call(this, entries);
+    widths.set(menu, width);
+    return result;
+  }
+  onResize._feChatWidthGuard = true;
+  proto._onResize = onResize;
+}
+
 // Core rebuilds and measures the entire chat formatting menu on every v14
 // ProseMirror text edit, even when none of its active items changed.
 function feInstallChatMenuTypingFastPath() {
@@ -717,6 +743,7 @@ function feInstallChatPlainTextPaste() {
 Hooks.once("setup", () => {
   feInstallChatMenuTypingFastPath();
   feInstallChatPlainTextPaste();
+  feInstallChatToolbarResizeGuard();
   feProtectProseMirrorInput();
   feApplyGmFolderFont(feSetting(S.GM_FONT_SETTINGS));
   try { feApplyVisualSettingsToDocument(document); } catch { /* no-op */ }

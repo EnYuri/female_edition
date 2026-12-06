@@ -99,3 +99,26 @@ test("older Foundry generations are not patched", () => {
   h.update();
   assert.equal(h.originalCalls, 1);
 });
+
+test("chat toolbar fits once per width even when the scrollbar changes its height", () => {
+  const guard = source.match(/^function feInstallChatToolbarResizeGuard\(\) \{[\s\S]*?^\}/m)[0];
+  const calls = [];
+  class Menu { _onResize(entries) { calls.push(entries[0].target); } }
+  const context = { game: { release: { generation: 14 } }, foundry: { prosemirror: { ProseMirrorMenu: Menu } } };
+  vm.runInNewContext(guard + ";feInstallChatToolbarResizeGuard();feInstallChatToolbarResizeGuard()", context);
+  const host = new Menu();
+  const chat = { closest: () => true };
+  const replacement = { closest: () => true };
+  const journal = { closest: () => false };
+  const resize = (target, inlineSize, blockSize) => host._onResize([{ target, borderBoxSize: [{ inlineSize, blockSize }] }]);
+  resize(chat, 320, 42);
+  resize(chat, 320, 30);
+  resize(chat, 320, 42);
+  resize(chat, 400, 42);
+  resize(chat, 0, 0);
+  resize(chat, 400, 42);
+  resize(replacement, 400, 42);
+  resize(journal, 320, 42);
+  resize(journal, 320, 30);
+  assert.deepEqual(calls, [chat, chat, chat, chat, replacement, journal, journal]);
+});

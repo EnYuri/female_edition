@@ -8,6 +8,7 @@ prose-mirror#chat-message > .menu-container {
 
 prose-mirror#chat-message > .menu-container > .editor-menu {
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 @container fe-chat-toolbar (max-width: 360px) {
