@@ -349,3 +349,17 @@
   clip-path: polygon(100% 0%, 100% 100%, 0% 100%);
 }
 .fe-tp-resize-handle:hover { opacity: 0.9; }
+
+/* Make a derived, enabled mode legible even when the theme dims disabled controls. */
+[data-fe-detection-preview] .detection-mode input[type="checkbox"]:disabled:checked {
+  opacity: 1;
+}
+[data-fe-detection-preview] .detection-mode input[type="checkbox"]:disabled:checked::before {
+  content: "\2713";
+  position: static;
+  color: var(--color-text-primary);
+  font: bold 1em/1 sans-serif;
+}
+[data-fe-detection-preview] .detection-mode input[type="checkbox"]:disabled:checked::after {
+  content: none;
+}

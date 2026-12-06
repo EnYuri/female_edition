@@ -820,25 +820,69 @@ function feInjectPanelBarAttributes(app, html) {
       const opt = document.createElement("option");
       opt.value = `customAttributes.${i}`;
       opt.textContent = attr.name;
-      if (sel.value === opt.value) opt.selected = true;
+      if (app.token?.[sel.name.split(".")[0]]?.attribute === opt.value) opt.selected = true;
       group.appendChild(opt);
     }
     if (group.children.length) sel.appendChild(group);
   }
 }
 
-// v14 renders the prototype's raw detection modes. Only scene TokenDocuments
-// prepare the implicit sight modes and apply D&D5e's actor senses.
-function fePreviewPrototypeDetection(app, root) {
-  const actor = app.actor;
-  if (game.system.id !== "dnd5e" || !actor?.system?.attributes?.senses
-    || typeof CONFIG.Token.documentClass.computeSenseOverrides !== "function") return;
+// Core's v14 resource selects are named "barN.attribute", but the scene sheet's
+// change handler checks for "barN". PrototypeToken also lacks getBarAttribute.
+function fePreviewTokenResources(app, root) {
+  let prototypeResolver;
+  for (const bar of ["bar1", "bar2"]) {
+    const select = root.querySelector(`select[name="${bar}.attribute"]`);
+    const current = root.querySelector(`[data-${bar}-value]`);
+    // v14's resource template labels both bar2 inputs data-bar2-value.
+    const maximum = root.querySelector(`[data-${bar}-max]`) ?? current?.parentElement.querySelectorAll(`[data-${bar}-value]`)[1];
+    if (!select || !current || !maximum) continue;
+    if (select._feRefreshBar) {
+      select._feRefreshBar();
+      continue;
+    }
+
+    // A system may omit an existing path from its choice list. Preserve that selection on submit.
+    const saved = app.token?.[bar]?.attribute;
+    if (saved && !Array.from(select.options).some(option => option.value === saved)) {
+      const option = select.ownerDocument.createElement("option");
+      option.textContent = option.value = saved;
+      select.append(option);
+      select.value = saved;
+    }
+    function refresh() {
+      let resolver = app.token;
+      if (select.value && !resolver?.getBarAttribute && app.actor) {
+        // Reuse the system's bar resolver (including item uses and temporary HP)
+        // without registering this transient document as a dependent of a world actor.
+        if (!prototypeResolver) {
+          prototypeResolver = new CONFIG.Token.documentClass({ name: app.actor.name, actorLink: true });
+          Object.defineProperty(prototypeResolver, "actor", { get: () => app.actor });
+        }
+        resolver = prototypeResolver;
+      }
+      const data = select.value ? resolver?.getBarAttribute?.(bar, { alternative: select.value }) : null;
+      current.value = data?.value ?? "";
+      maximum.value = data?.type === "bar" ? data.max ?? "" : "";
+    }
+    refresh();
+    select._feRefreshBar = refresh;
+    select.addEventListener("change", refresh);
+  }
+}
+
+// Keep derived, read-only detection rows consistent in both token configuration windows.
+function fePreviewTokenDetection(app, root) {
   const vision = root.querySelector?.('[data-tab="vision"] input[name="sight.enabled"]')?.closest('[data-tab="vision"]');
   if (!vision) return;
 
-  function refresh() {
-    const { sight, detectionModes } = game.settings.get("dnd5e", "senseVisionSync")
-      ? CONFIG.Token.documentClass.computeSenseOverrides(actor.system.attributes.senses)
+  function refresh(fromForm = false) {
+    const senses = app.actor?.system?.attributes?.senses;
+    const tokenClass = CONFIG.Token.documentClass;
+    const syncSenses = game.system.id === "dnd5e" && senses && typeof tokenClass.computeSenseOverrides === "function"
+      && game.settings.settings.has("dnd5e.senseVisionSync") && game.settings.get("dnd5e", "senseVisionSync");
+    const { sight, detectionModes } = syncSenses
+      ? tokenClass.computeSenseOverrides(senses)
       : { sight: {}, detectionModes: {} };
     const ranges = { ...detectionModes };
     if (vision.querySelector('[name="sight.enabled"]').checked) {
@@ -850,9 +894,13 @@ function fePreviewPrototypeDetection(app, root) {
       const range = row.querySelector('[name$=".range"]');
       // Editable rows are explicit overrides and must round-trip as entered.
       if (!enabled?.disabled || !range?.disabled) continue;
-      const value = ranges[row.dataset.id];
-      if (value === undefined && !["lightPerception", "basicSight"].includes(row.dataset.id)) continue;
-      enabled.checked = value !== undefined;
+      const id = row.dataset.id;
+      // A scene sheet without a live preview keeps the original document while editing.
+      const useForm = fromForm && !app.options?.preview && ["lightPerception", "basicSight"].includes(id);
+      const prepared = app.isPrototype === false && !useForm ? app.token?.detectionModes?.[id] : undefined;
+      const value = prepared ? prepared.range : ranges[id];
+      if (!prepared && value === undefined && !["lightPerception", "basicSight"].includes(id)) continue;
+      enabled.checked = prepared ? prepared.enabled : value !== undefined;
       range.value = value === Infinity ? "" : String(value ?? 0);
     }
   }
@@ -860,19 +908,24 @@ function fePreviewPrototypeDetection(app, root) {
   if (vision.dataset.feDetectionPreview) return;
   vision.dataset.feDetectionPreview = "true";
   vision.addEventListener("change", event => {
-    if (["sight.enabled", "sight.range"].includes(event.target.name)) refresh();
+    // The change bubbles from this tab to core's form listener, which updates the preview.
+    if (["sight.enabled", "sight.range"].includes(event.target.name)) queueMicrotask(() => refresh(true));
   });
 }
 
 Hooks.once("init", feRegisterTokenPreviewSettings);
 
 Hooks.on("renderPrototypeTokenConfig", (app, html) => {
-  fePreviewPrototypeDetection(app, html?.[0] ?? html);
+  fePreviewTokenDetection(app, html?.[0] ?? html);
   if (feTokenPreviewEnabled()) { feInjectTokenPreview(app, html); feWirePreviewUpdates(app, html); }
   feHideVisionTabForPanel(app, html);
   feInjectPanelBarAttributes(app, html);
+  fePreviewTokenResources(app, html?.[0] ?? html);
 });
 
 Hooks.on("renderTokenConfig", (app, html) => {
+  fePreviewTokenDetection(app, html?.[0] ?? html);
+  feInjectPanelBarAttributes(app, html);
+  fePreviewTokenResources(app, html?.[0] ?? html);
   if (feTokenPreviewEnabled()) { feInjectTokenPreview(app, html); feWirePreviewUpdates(app, html); }
 });
