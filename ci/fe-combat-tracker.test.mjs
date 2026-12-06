@@ -777,7 +777,7 @@ test("move up/down crosses the neighbour on screen", () => {
 });
 
 test("updateToken skips movement but keeps mixed and other encounter updates", () => {
-  const hook = ENTRY.match(/Hooks\.on\("updateToken", [\s\S]*?\n  \}\);/)[0];
+  const hook = ENTRY.match(/Hooks\.on\("updateToken", [\s\S]*?\n {2}\}\);/)[0];
   let update, renders = 0;
   runInNewContext(hook, {
     Hooks: { on: (_event, fn) => { update = fn; } },
