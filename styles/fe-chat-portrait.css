@@ -198,7 +198,11 @@ body.fe-chat-portrait-name-align-left :is(li.chat-message, #chat-notifications .
   justify-items: stretch !important;
 }
 
-@media (max-width: 380px) {
+:is(li.chat-message, #chat-notifications .message).fe-has-chat-portrait {
+  container: fe-portrait-message / inline-size;
+}
+
+@container fe-portrait-message (max-width: 380px) {
   :is(li.chat-message, #chat-notifications .message).fe-has-chat-portrait > .message-header {
     grid-template-columns: var(--fe-chat-portrait-size, 64px) minmax(0, 1fr) !important;
     grid-template-rows: auto auto !important;

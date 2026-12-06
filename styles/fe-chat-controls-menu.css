@@ -50,11 +50,14 @@ form.chat-form:has(#chat-controls.fe-ctrl-menu-active) > .fe-export-pdf {
 }
 
 /* ── Dropdown panel ──────────────────────────────────────── */
-/* bottom/right are set in JS when the panel opens, so the panel always
-   anchors to the actual toggle-button coords regardless of how tall the
-   wrapper or #chat-controls happens to be in different Foundry versions. */
 #fe-ctrl-menu-panel {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-height: calc(100dvh - 8px);
+  overflow: auto;
   z-index: 200;
 
   display: flex;

@@ -26,6 +26,41 @@ const FE_CTRL_TARGETS = [
 
 let _docListenerAdded = false;
 
+const panelFrames = new WeakMap();
+
+function feCloseCtrlPanel(panel) {
+  const win = panel.ownerDocument.defaultView;
+  win.cancelAnimationFrame(panelFrames.get(panel));
+  panelFrames.delete(panel);
+  if (panel.isConnected) panel.hidePopover?.();
+  panel.hidden = true;
+  panel.parentElement?.querySelector("button")?.setAttribute("aria-expanded", "false");
+}
+
+function feOpenCtrlPanel(toggle, panel) {
+  const doc = toggle.ownerDocument;
+  const win = doc.defaultView;
+  panel.hidden = false;
+  panel.showPopover?.(); // Position against the viewport even inside a transformed Foundry window.
+  toggle.setAttribute("aria-expanded", "true");
+  function position() {
+    if (!toggle.isConnected || !toggle.getClientRects().length || panel.hidden) {
+      feCloseCtrlPanel(panel);
+      return;
+    }
+    const anchor = toggle.getBoundingClientRect();
+    const box = panel.getBoundingClientRect();
+    const viewport = doc.documentElement;
+    const x = Math.max(4, Math.min(anchor.right - box.width, viewport.clientWidth - box.width - 4));
+    const above = anchor.top - box.height - 6;
+    const y = above >= 4 ? above : Math.max(4, Math.min(anchor.bottom + 6, viewport.clientHeight - box.height - 4));
+    if (panel.style.left !== x + "px") panel.style.left = x + "px";
+    if (panel.style.top !== y + "px") panel.style.top = y + "px";
+    panelFrames.set(panel, win.requestAnimationFrame(position));
+  }
+  position();
+}
+
 function feCtrlAddDocListener() {
   if (_docListenerAdded) return;
   _docListenerAdded = true;
@@ -36,7 +71,7 @@ function feCtrlAddDocListener() {
     if (!panel || panel.hidden) return;
     const wrapper = document.getElementById(FE_CTRL_WRAPPER_ID);
     if (wrapper?.contains(ev.target)) return;
-    panel.hidden = true;
+    feCloseCtrlPanel(panel);
   });
 
   // Close on Escape — capture phase so we intercept before Foundry's KeyboardManager.
@@ -47,7 +82,7 @@ function feCtrlAddDocListener() {
     const panel = document.getElementById(FE_CTRL_PANEL_ID);
     if (!panel || panel.hidden) return;
     ev.stopPropagation();
-    panel.hidden = true;
+    feCloseCtrlPanel(panel);
     const chatInput =
       document.querySelector("#chat-message") ||
       document.querySelector("#chat-form textarea[name='message']") ||
@@ -86,6 +121,7 @@ function feUncollapseCtrlMenu(controls) {
   if (!panel) return;
   const wrapper = document.getElementById(FE_CTRL_WRAPPER_ID);
   const ref = (wrapper && wrapper.parentElement === controls) ? wrapper : null;
+  if (!panel.hidden) feCloseCtrlPanel(panel);
   for (const el of Array.from(panel.children)) {
     if (el.matches?.("#message-modes, .control-buttons")) {
       try { controls.insertBefore(el, ref); } catch { /* no-op */ }
@@ -121,25 +157,17 @@ function feRebuildCtrlMenu() {
     toggle.className = "ui-control icon fa-solid fa-bars";
     toggle.dataset.tooltip = feLocalize("FE.ChatControlsMenu.tooltip");
     toggle.ariaLabel = feLocalize("FE.ChatControlsMenu.tooltip");
-    toggle.addEventListener("click", () => {
-      const p = document.getElementById(FE_CTRL_PANEL_ID);
-      if (!p) return;
-      if (p.hidden) {
-        // Anchor the panel just above the toggle button using fixed coords so the
-        // panel position is independent of how tall the wrapper or #chat-controls is.
-        const rect = toggle.getBoundingClientRect();
-        p.style.bottom = (window.innerHeight - rect.top + 6) + "px";
-        p.style.right  = (window.innerWidth  - rect.right)  + "px";
-        p.style.left   = "auto";
-        p.hidden = false;
-      } else {
-        p.hidden = true;
-      }
-    });
-
+    toggle.setAttribute("aria-controls", FE_CTRL_PANEL_ID);
+    toggle.setAttribute("aria-expanded", "false");
     panel = document.createElement("div");
     panel.id = FE_CTRL_PANEL_ID;
+    panel.setAttribute("popover", "manual");
     panel.hidden = true;
+
+    toggle.addEventListener("click", () => {
+      if (panel.hidden) feOpenCtrlPanel(toggle, panel);
+      else feCloseCtrlPanel(panel);
+    });
 
     wrapper.append(toggle, panel);
     feCtrlAddDocListener();
