@@ -204,11 +204,9 @@ body.fe-chat-portrait-name-align-left :is(li.chat-message, #chat-notifications .
 
 @container fe-portrait-message (max-width: 380px) {
   :is(li.chat-message, #chat-notifications .message).fe-has-chat-portrait > .message-header {
-    grid-template-columns: var(--fe-chat-portrait-size, 64px) minmax(0, 1fr) !important;
-    grid-template-rows: auto auto !important;
-    grid-template-areas:
-      "portrait sender"
-      "portrait flavor" !important;
+    /* An auto track collapses when metadata is hidden. When a font or tray
+       rule displays the controls, they occupy the existing top-right area. */
+    grid-template-rows: auto 1fr auto !important;
   }
   :is(li.chat-message, #chat-notifications .message).fe-has-chat-portrait > .message-header .message-metadata {
     display: none !important;
