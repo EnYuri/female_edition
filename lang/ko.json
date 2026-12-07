@@ -268,6 +268,8 @@
 	"FE.Common.SwitchSpeaker": "발화 전환",
 	"FE.AnimatedTile.textContent": "애니메이션 재생",
 	"FE.ArchiveOutput.feRunArchiveDocumentOperation": "female_edition | 이 아카이브에서 다른 인쇄/저장 작업이 진행 중입니다.",
+	"FE.ChatArchive.FirefoxPdfSizeNotice": "firefox 환경에서는 pdf 저장시 pdf 파일의 용량이 클 수 있습니다.",
+	"FE.ChatArchive.PdfDedup": "저장한 PDF 중복 제거",
 	"FE.ChatArchive.content.Text1": "총 메시지 수:",
 	"FE.ChatArchive.content.Text3": "전체 저장",
 	"FE.ChatArchive.content.Text4": "범위 지정:",

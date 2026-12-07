@@ -26,6 +26,7 @@ import {
 } from "./fe-chat-enhance.js";
 import { feSnapshotAndRestoreStickyScroll } from "./fe-util.js";
 import {
+  // feGetFoundryBaseHref,
   feArchiveIsWhisperMessage,
   feCanUserSeeChatMessage,
   feIsElement,
@@ -77,6 +78,9 @@ export async function feShowArchiveRangeDialog(totalCount = 0) {
   };
 
   try {
+    const firefox = /\b(?:Firefox|FxiOS)\//i.test(globalThis.navigator?.userAgent ?? "");
+    // Disabled PDF deduplication link (range dialog):
+    // <a href="${feGetFoundryBaseHref()}modules/female_edition/assets/archive-pdf/index.html" target="_blank" rel="noopener">${feLocalizeHTML("FE.ChatArchive.PdfDedup")}</a>
     const content = `
 <div style="display:flex;flex-direction:column;gap:12px;padding:4px 0;">
   <p style="margin:0;font-size:0.95em;">
@@ -100,6 +104,7 @@ export async function feShowArchiveRangeDialog(totalCount = 0) {
   <p style="margin:0;font-size:0.82em;color:var(--color-text-secondary,#888);">
     ${feLocalizeHTML("FE.ChatArchive.content.Text7")}
   </p>
+  ${firefox ? `<p>${feLocalizeHTML("FE.ChatArchive.FirefoxPdfSizeNotice")}</p>` : ""}
 </div>`;
 
     const DialogV2 = foundry?.applications?.api?.DialogV2;

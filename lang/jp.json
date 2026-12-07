@@ -268,6 +268,8 @@
 	"FE.Common.SwitchSpeaker": "発言者を切り替え",
 	"FE.AnimatedTile.textContent": "アニメーション再生",
 	"FE.ArchiveOutput.feRunArchiveDocumentOperation": "female_edition | このアーカイブで別の印刷/保存処理が進行中です。",
+	"FE.ChatArchive.FirefoxPdfSizeNotice": "FirefoxでPDFとして保存すると、ファイルサイズが大きくなる場合があります。",
+	"FE.ChatArchive.PdfDedup": "保存したPDFの重複画像を削除",
 	"FE.ChatArchive.content.Text1": "メッセージ総数：",
 	"FE.ChatArchive.content.Text3": "すべて保存",
 	"FE.ChatArchive.content.Text4": "範囲指定：",

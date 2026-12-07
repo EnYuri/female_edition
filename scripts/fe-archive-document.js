@@ -76,6 +76,7 @@ export function feBuildArchiveDocument(win, { titleText = "", optimized = false 
     labels: {
       collecting: feLocalize("FE.ChatArchive.feCollectVisibleChatMessages"),
       downloadTooltip: feLocalize("FE.ChatArchive.innerHTML.Text1"),
+      // pdfDedup: feLocalize("FE.ChatArchive.PdfDedup"),
       printTooltip: feLocalize("FE.ChatArchive.innerHTML.Text2"),
       print: feLocalize("FE.Common.Print"),
       close: feLocalize("FE.Common.Close"),
