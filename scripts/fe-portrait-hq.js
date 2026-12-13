@@ -65,12 +65,16 @@ async function _viaImageBitmap(url, tw, th) {
   let bmp;
   try { bmp = await createImageBitmap(blob, { resizeWidth: fw, resizeHeight: fh, resizeQuality: "high" }); }
   catch { bmp = await createImageBitmap(blob); }        // no resize support → drawImage
+  return _encodeBitmap(bmp, fw, fh);
+}
+
+function _encodeBitmap(bmp, fw, fh) {
   const c = document.createElement("canvas");
   c.width = fw; c.height = fh;
   const x = c.getContext("2d");
   x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
-  x.drawImage(bmp, 0, 0, fw, fh);
-  bmp.close?.();
+  try { x.drawImage(bmp, 0, 0, fw, fh); }
+  finally { bmp.close?.(); }
   try { return c.toDataURL("image/webp", 0.92); }
   catch { try { return c.toDataURL("image/png"); } catch { return null; } }
 }
@@ -345,43 +349,131 @@ Hooks.on("renderActorSheet", (app, html) => _processSheetPortraits(html));
 Hooks.on("renderActorSheetV2", (app, html) => _processSheetPortraits(html));
 
 // ─── Sidebar directory thumbnails (deferred) ─────────────────────────────────
-// Actor.thumbnail === actor.img (full resolution), so directory thumbnails alias the same
-// way. With dozens of lazy-loaded actors, an IntersectionObserver processes only what is
-// actually on screen rather than decoding every large image at once. Results are cached.
+// Use Foundry's already loaded image. The general HQ path fetches the original and
+// decodes a second bitmap just to discover dimensions we already have here.
+const _pendingThumbs = new Map();
+let _thumbBusy = false;
 let _thumbObserver = null;
+
+// Chrome's native lazy loading can still request several screens of full-size
+// portraits. Keep the real src for other modules, masking it until the row is visible.
+const _blankPixel = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const _blankThumb = _blankPixel + " 1x";
+const _visibleActors = new Map();
+let _actorFrame = null;
+
+function _thumbSize(rect) {
+  const k = 2 * Math.min(3, window.devicePixelRatio || 1);
+  return [Math.ceil(rect.width * k), Math.ceil(rect.height * k)];
+}
+
+function _startActorImages() {
+  _actorFrame = null;
+  let starts = 0;
+  for (const [img, rect] of _visibleActors) {
+    _visibleActors.delete(img);
+    if (!img.isConnected || img.srcset !== _blankThumb) continue;
+    const url = img.getAttribute("src");
+    const [tw, th] = _thumbSize(rect);
+    const cached = _hqValue.get(`${url}|${tw}x${th}`);
+    if (cached && !img.hasAttribute("data-edit")) {
+      img.dataset.feHqSrc = url;
+      img.src = cached;
+      _thumbObserver.unobserve(img);
+    } else {
+      img.addEventListener("load", _thumbLoaded, { once: true });
+      starts++;
+    }
+    img.removeAttribute("srcset");
+    if (starts === 2) break;
+  }
+  if (_visibleActors.size) _actorFrame = requestAnimationFrame(_startActorImages);
+}
+
+async function _resizeThumb(img, rect) {
+  const url = img.getAttribute("src");
+  if (!img.isConnected || !_canDownscaleUrl(url) || img.hasAttribute("data-edit")) return;
+  const [tw, th] = _thumbSize(rect);
+  const w = img.naturalWidth, h = img.naturalHeight;
+  if (!tw || !th || w <= tw || h <= th) return;
+  const key = `${url}|${tw}x${th}`;
+  let value = _hqValue.get(key);
+  if (value === undefined) {
+    if (_hqCache.has(key)) value = await _hqCache.get(key);
+    else {
+      const scale = Math.max(tw / w, th / h);
+      const resizeWidth = Math.round(w * scale), resizeHeight = Math.round(h * scale);
+      const bmp = await createImageBitmap(img, { resizeWidth, resizeHeight, resizeQuality: "high" });
+      if (!img.isConnected || img.getAttribute("src") !== url) { bmp.close(); return; }
+      value = _encodeBitmap(bmp, resizeWidth, resizeHeight);
+      if (value && !_hqCache.has(key)) {
+        _hqCache.set(key, Promise.resolve(value));
+        _hqValue.set(key, value);
+        _hqEvict();
+      }
+    }
+  }
+  if (!value || !img.isConnected || img.getAttribute("src") !== url || img.hasAttribute("data-edit")) return;
+  img.dataset.feHqSrc = url;
+  img.src = value;
+}
+
+function _scheduleThumb() {
+  if (_thumbBusy || !_pendingThumbs.size) return;
+  _thumbBusy = true;
+  const run = async () => {
+    try {
+      for (const [img, rect] of _pendingThumbs) {
+        _pendingThumbs.delete(img);
+        _thumbObserver.unobserve(img);
+        if (!img.isConnected) continue;
+        await _resizeThumb(img, rect);
+        break;
+      }
+    } catch { /* Unsupported bitmap source or decode failure: keep the original. */ }
+    finally { _thumbBusy = false; _scheduleThumb(); }
+  };
+  if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 500 });
+  else setTimeout(run, 32);
+}
+
+function _thumbLoaded(event) {
+  // Re-observe for current visibility and dimensions after lazy loading.
+  const img = event.target;
+  _thumbObserver.unobserve(img);
+  if (img.isConnected) _thumbObserver.observe(img);
+}
+
 function _thumbIO() {
   if (_thumbObserver) return _thumbObserver;
   _thumbObserver = new IntersectionObserver(entries => {
     for (const e of entries) {
-      if (!e.isIntersecting) continue;
       const img = e.target;
-      _thumbObserver.unobserve(img);
-      const run = () => {
-        if (!img.isConnected) return;
-        const url = img.dataset.feThumbSrc || img.getAttribute("src");
-        if (!url || url.startsWith("data:")) return;
-        const { w, h } = _displaySize(img);
-        feApplyHQPortrait(img, url, w, h);
-      };
-      // naturalWidth > 0 means pixels are available. Do NOT test `complete`: a loaded lazy
-      // image can still report false, and `load` will not fire again.
-      if (img.naturalWidth > 0) run();
-      else img.addEventListener("load", run, { once: true });
+      if (!e.isIntersecting) {
+        _visibleActors.delete(img);
+        _pendingThumbs.delete(img);
+        img.removeEventListener("load", _thumbLoaded);
+      } else if (img.srcset === _blankThumb) _visibleActors.set(img, e.boundingClientRect);
+      else if (img.naturalWidth > 0 && img.currentSrc !== _blankPixel) _pendingThumbs.set(img, e.boundingClientRect);
+      else img.addEventListener("load", _thumbLoaded, { once: true });
     }
-  }, { rootMargin: "200px" });   // viewport-relative; IO accounts for the sidebar's own clipping
+    if (_visibleActors.size && _actorFrame === null) _actorFrame = requestAnimationFrame(_startActorImages);
+    _scheduleThumb();
+  });
   return _thumbObserver;
 }
 
-function _processDirectoryThumbs(html) {
+function _processDirectoryThumbs(html, actors) {
   const root = _rootEl(html);
   if (!root?.querySelectorAll) return;
   const io = _thumbIO();
   for (const img of root.querySelectorAll("img.thumbnail")) {
     if (img.dataset.feThumbObs) continue;          // already observed in this render
     img.dataset.feThumbObs = "1";
-    if (!img.dataset.feThumbSrc) {                 // preserve the pre-swap original path
-      const s = img.getAttribute("src");
-      if (s && !s.startsWith("data:")) img.dataset.feThumbSrc = s;
+    img.decoding = "async";
+    if (actors && img.loading === "lazy" && !img.naturalWidth && !img.srcset
+      && !img.hasAttribute("data-edit") && _canDownscaleUrl(img.getAttribute("src"))) {
+      img.srcset = _blankThumb;
     }
     io.observe(img);
   }
@@ -393,5 +485,5 @@ function _processDirectoryThumbs(html) {
 // zero needed downscaling — so observing them would register thousands of useless
 // IntersectionObservers and burn work on every scroll.
 for (const hook of ["renderActorDirectory", "renderSceneDirectory"]) {
-  Hooks.on(hook, (app, html) => _processDirectoryThumbs(html));
+  Hooks.on(hook, (app, html) => _processDirectoryThumbs(html, hook === "renderActorDirectory"));
 }
