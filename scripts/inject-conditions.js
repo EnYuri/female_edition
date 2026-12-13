@@ -89,6 +89,21 @@ function feMovementKey(type) {
     : `system.attributes.movement.${type}`;
 }
 
+// DAE 14.6.11 enumerates the indices of dnd5e's movement keys when building actor AE suggestions.
+Hooks.on("dae.modifyBaseValues", (_actorType, baseValues) => {
+  if (game.system.id !== "dnd5e") return;
+  const path = "system.attributes.movement.speeds";
+  const speeds = baseValues[path]?.[0]?.initialKeys;
+  if (!Array.isArray(speeds)) return;
+
+  for (const [index, speed] of speeds.entries()) {
+    const indexedKey = `${path}.${index}`;
+    if (!Object.hasOwn(baseValues, indexedKey)) continue;
+    baseValues[`${path}.${speed}`] ??= baseValues[indexedKey];
+    delete baseValues[indexedKey];
+  }
+});
+
 function feBuildConditions() {
   const mkOverride = (key, value) => feBuildAEChange(key, FE_AE_MODE_OVERRIDE, value, 20);
   // midi-qol renamed the save flags in 13.0.38 and removed the aliases in 13.0.49.

@@ -513,11 +513,39 @@ test("custom conditions spell their movement AE keys for the running dnd5e", () 
   assert.deepEqual(offenders, [], "a hard-coded pre-6.0 movement AE key is back");
 });
 
+test("DAE autocomplete uses the actor's named movement speeds and preserves existing specs", async () => {
+  const previous = { Hooks: globalThis.Hooks, game: globalThis.game };
+  const hooks = new Map();
+  try {
+    globalThis.Hooks = { on: (name, fn) => hooks.set(name, fn), once() {} };
+    globalThis.game = { system: { id: "dnd5e" } };
+    await import("../scripts/inject-conditions.js?dae-movement");
+    const apply = hooks.get("dae.modifyBaseValues");
+    const path = "system.attributes.movement.speeds";
+    const names = ["walk", "burrow", "climb", "fly", "swim", "glide"];
+    const specs = { [path]: [{ initialKeys: names }, ""] };
+    const entries = names.map(label => [{ label }, ""]);
+    for (const [i, entry] of entries.entries()) specs[`${path}.${i}`] = entry;
+    const existing = specs[`${path}.swim`] = [{ label: "Swim" }, "override"];
+    apply("npc", specs);
+    apply("npc", specs);
+    for (const [i, name] of names.entries()) {
+      assert.equal(specs[`${path}.${name}`], name === "swim" ? existing : entries[i]);
+      assert.ok(!Object.hasOwn(specs, `${path}.${i}`));
+    }
+    const legacy = { "system.attributes.movement.fly": entries[3] };
+    apply("character", legacy);
+    assert.deepEqual(Object.keys(legacy), ["system.attributes.movement.fly"]);
+  } finally {
+    Object.assign(globalThis, previous);
+  }
+});
+
 test("custom condition selects the save disadvantage flags understood by the installed midi-qol", async () => {
   const previous = { Hooks: globalThis.Hooks, CONFIG: globalThis.CONFIG, game: globalThis.game, foundry: globalThis.foundry };
   let init;
   try {
-    globalThis.Hooks = { once(name, fn) { if (name === "init") init = fn; } };
+    globalThis.Hooks = { on() {}, once(name, fn) { if (name === "init") init = fn; } };
     globalThis.foundry = { utils: { isNewerVersion: (a, b) => a.localeCompare(b, "en", { numeric: true }) > 0 } };
     await import("../scripts/inject-conditions.js");
     for (const [version, group] of [

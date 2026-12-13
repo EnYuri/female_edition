@@ -8,6 +8,56 @@ import { applyTidySheetClasses } from '../tidy-classic/src/utils/sheet-classes.j
 const root = fileURLToPath(new URL('../tidy-classic/src/', import.meta.url));
 const read = (p) => readFileSync(join(root, p), 'utf8');
 
+test('Tidy 15 sibling invalidation fix reaches nested imports before Classic opens', () => {
+  const hooks = {};
+  const game = { modules: new Map([['tidy5e-sheet', { active: false }]]) };
+  const secret = ':is(:is(.tidy5e-sheet secret-block, .tidy5e-sheet .secret-block) .reveal, :is(.tidy5e-sheet secret-block, .tidy5e-sheet .secret-block) .gm-only) + *';
+  const ability = ':is(.tidy5e-sheet:where(.application) .ability-roll-button:hover, .tidy5e-sheet:where(.application) .ability-roll-button:active, .tidy5e-sheet:where(.application) .ability-roll-button:focus, .tidy5e-sheet:where(.application) .ability-roll-button:focus-within) ~ *';
+  const selectors = [secret, ability, '.tidy5e-sheet .other + *',
+    ':is(.unrelated, .tidy5e-sheet .ability-roll-button:focus-within) ~ *',
+    ':is(.tidy5e-sheet, .tidy5e-sheet .ability-roll-button:focus-within) ~ *'];
+  const makeSheet = id => ({
+    href: `https://example.test/game/modules/${id}/main.css?v=15`,
+    cssRules: selectors.map(selectorText => ({ type: 1, selectorText })),
+  });
+  const imported = sheet => ({ type: 3, styleSheet: sheet });
+  const main = makeSheet('tidy5e-sheet'), other = makeSheet('other');
+  const entry = { href: main.href.replace('main.css', 'tidy5e-sheet.css'), cssRules: [imported(main)] };
+  const doc = { styleSheets: [{ get cssRules() { throw new Error('cross-origin'); } },
+    { cssRules: [imported(other), imported(entry)] }] };
+  const register = (name, callback) => { hooks[name] = callback; };
+  Function('game', 'document', 'Hooks', read('../../scripts/fe-tidy-override.js'))(
+    game, doc, { once: register, on: register });
+  const get = sheet => sheet.cssRules.map(rule => rule.selectorText);
+  hooks.setup();
+  assert.deepEqual(get(main), selectors);
+  game.modules.get('tidy5e-sheet').active = true;
+  hooks.setup();
+  const expected = selectors.map((s, i) => i < 2 ? s.slice(0, -1) + ':where(.tidy5e-sheet *)' : s);
+  assert.deepEqual(get(main), expected);
+  hooks.ready();
+  assert.deepEqual(get(main), expected);
+  assert.deepEqual(get(other), selectors);
+  const detached = makeSheet('tidy5e-sheet');
+  hooks.openDetachedWindow('id', { document: { styleSheets: [detached] } });
+  assert.deepEqual(get(detached), expected);
+
+  const pending = imported(null);
+  const late = makeSheet('tidy5e-sheet');
+  let onLoad;
+  hooks.openDetachedWindow('late', {
+    document: { readyState: 'interactive', styleSheets: [{ cssRules: [pending] }] },
+    addEventListener(name, callback, options) {
+      assert.equal(name, 'load');
+      assert.equal(options.once, true);
+      onLoad = callback;
+    },
+  });
+  pending.styleSheet = late;
+  onLoad();
+  assert.deepEqual(get(late), expected);
+});
+
 test('Classic frames and detached menus opt out of the official Quadrone CSS root', (t) => {
   const modules = new Map();
   const previous = globalThis.game;
