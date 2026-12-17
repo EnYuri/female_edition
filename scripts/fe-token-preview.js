@@ -12,7 +12,7 @@ import { MODULE_ID, S, FE_DEFAULTS } from "./fe-constants.js";
 const _FE_TP_PREVIEW_DEFAULT = 300;
 const _FE_TP_PREVIEW_MIN = 150;
 const _FE_TP_ZOOM_MIN = 0.25;
-const _FE_TP_ZOOM_MAX = 4;
+const _FE_TP_ZOOM_MAX = 8;
 const _FE_TP_SHEET_BASE_WIDTH = 544;
 const _FE_TP_SHEET_MIN_HEIGHT = 720;
 const _FE_TP_STORAGE_KEY = "fe-tp-preview-size";
@@ -43,6 +43,7 @@ const _FE_TP_RING_THICKNESS = 0.1269848;
 // anchor outside the art, tight enough that the slider stays precise where it matters.
 const _FE_TP_ANCHOR_MIN = -1.5;
 const _FE_TP_ANCHOR_MAX = 2.5;
+const _FE_TP_ANCHOR_STEP = 0.001;
 
 // Widened replacements for core's appearance-tab range pickers. Core hard-codes
 // `scale` as min 0.2 / max 3 (templates/scene/token/appearance.hbs) and passes
@@ -52,8 +53,8 @@ const _FE_TP_ANCHOR_MAX = 2.5;
 // That schema minimum is a real validation floor, so the ring subject scale widens at
 // the top end only; going below 0.5 there would throw on submit.
 const _FE_TP_RANGE_OVERRIDES = [
-  { name: "scale", min: 0.1, max: 6, step: 0.05 },
-  { name: "ring.subject.scale", min: 0.5, max: 6, step: 0.02 },
+  { name: "scale", min: 0.1, max: 8, step: 0.05 },
+  { name: "ring.subject.scale", min: 0.5, max: 8, step: 0.02 },
 ];
 
 // Appearance-tab fields whose change alters what the canvas paints.
@@ -619,8 +620,7 @@ function feInjectTokenPreview(app, html) {
   if (!tab) return;
 
   const form = app.form ?? root.querySelector("form");
-  const vals = feReadAppearanceValues(form);
-  if (!vals) return;
+  if (!form) return;
 
   // Restructure: wrap tab contents in a two-column layout
   let layout = tab.querySelector(".fe-tp-layout");
@@ -639,14 +639,14 @@ function feInjectTokenPreview(app, html) {
   feNormalizeAppearanceLayout(tab);
   feApplyPreviewSheetSize(app, root);
 
+  feInjectAnchorSliders(tab, form);
+  feWidenAppearanceRanges(tab);
+
   const panel = layout.querySelector(".fe-tp-panel");
+  const vals = feReadAppearanceValues(form);
   // The natural-size / anchor-pixel readout must describe the texture that is actually
   // painted, which is the ring subject when one overrides the base image.
   feLoadImage(_feTPResolveArt(vals).src).then((natSize) => feRenderGridPreview(panel, vals, natSize));
-
-  // Inject range sliders next to anchor X/Y number inputs
-  feInjectAnchorSliders(tab, form);
-  feWidenAppearanceRanges(tab);
 }
 
 /**
@@ -667,7 +667,8 @@ function feWidenAppearanceRanges(tab) {
       : foundry.applications.elements?.HTMLRangePickerElement;
     if (typeof cls?.create !== "function") continue;
 
-    const current = Number(old.value ?? old.getAttribute("value"));
+    // Core already clamped .value to its own bounds. The template attribute retains the saved scale.
+    const current = Number(old.getAttribute("value") ?? old.value);
     const picker = cls.create({
       name, value: Number.isFinite(current) ? current : 1, min, max, step,
     });
@@ -703,7 +704,8 @@ function feInjectAnchorSliders(tab, form) {
     range.className = "fe-tp-anchor-range";
     range.min = String(_FE_TP_ANCHOR_MIN);
     range.max = String(_FE_TP_ANCHOR_MAX);
-    range.step = "0.01";
+    numInput.step = String(_FE_TP_ANCHOR_STEP);
+    range.step = numInput.step;
     range.value = numInput.value || "0.5";
 
     row.appendChild(lbl);
@@ -716,7 +718,20 @@ function feInjectAnchorSliders(tab, form) {
       numInput.value = range.value;
       numInput.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    numInput.addEventListener("input", () => { range.value = numInput.value; });
+    numInput.addEventListener("input", () => {
+      range.value = numInput.value;
+      // HTML uses the original value as the step base. A saved 0.12345 would reject 0.124.
+      numInput.step = range.step;
+      if (numInput.validity.stepMismatch) numInput.step = "any";
+    });
+    numInput.addEventListener("wheel", (e) => {
+      if (!e.deltaY) return;
+      e.preventDefault();
+      const step = e.shiftKey ? 0.1 : _FE_TP_ANCHOR_STEP;
+      const cur = _feTPParseOr(numInput.value, 0.5);
+      numInput.value = Math.round((cur - Math.sign(e.deltaY) * step) * 1000) / 1000;
+      numInput.dispatchEvent(new Event("input", { bubbles: true }));
+    }, { passive: false });
   }
 }
 
@@ -768,20 +783,6 @@ function feWirePreviewUpdates(app, html) {
     };
     form.addEventListener("input", onFieldEvent);
     form.addEventListener("change", onFieldEvent);
-
-    // Scroll-wheel adjustment on anchor X/Y inputs
-    for (const name of ["texture.anchorX", "texture.anchorY"]) {
-      const input = form.elements[name];
-      if (!input) continue;
-      input.addEventListener("wheel", (e) => {
-        e.preventDefault();
-        const step = e.shiftKey ? 0.1 : 0.01;
-        const cur = parseFloat(input.value) || 0.5;
-        const next = Math.round((cur + (e.deltaY < 0 ? step : -step)) * 1000) / 1000;
-        input.value = next;
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-      }, { passive: false });
-    }
   }
 }
 

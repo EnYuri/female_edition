@@ -38,9 +38,9 @@
         {#each section.entries as { item, value } (item.id)}
           <ItemTableRow {item}>
             <ItemTableCell primary={true}>
-              <button type="button" class="transparent-button truncate"
+              <button type="button" class="transparent-button renown-name" title={item.name}
                 onclick={() => item.sheet.render({ force: true, mode: editable ? item.sheet.constructor.MODES?.EDIT : undefined })}>
-                {item.name}
+                <span class="truncate">{item.name}</span>
               </button>
             </ItemTableCell>
             <ItemTableCell baseWidth="3rem">{section.faction ? score.format(value) : ''}</ItemTableCell>
@@ -52,7 +52,7 @@
       {/snippet}
     </ItemTable>
   {:else}
-    <p>{localize('TIDY5E.ClassicRenownEmpty')}</p>
+    <p class="renown-empty-note">{localize('TIDY5E.ClassicRenownEmpty')}</p>
   {/each}
   {#if editable}
     <button type="button" class="item-list-footer-button" onclick={addRenown}>

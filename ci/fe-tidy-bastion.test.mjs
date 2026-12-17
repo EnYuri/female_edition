@@ -6,6 +6,45 @@ const root = new URL('../tidy-classic/', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
 const bundle = read('dist/tidy-classic.js');
 
+test('Classic bastion rows match their table grids and retain facility drop and menu targets', () => {
+  const group = 'src/sheets/classic/group/';
+  for (const [parent, row, columns] of [
+    ['tabs/GroupBastionsTab', 'GroupBastionOrderRow', 'orderColumns'],
+    ['parts/bastions/GroupBastionMemberSection', 'GroupBastionFacilityRow', 'facilityColumns'],
+  ]) {
+    const table = read(group + parent + '.svelte');
+    const cells = read(group + 'parts/bastions/' + row + '.svelte');
+    const grid = bundle.match(new RegExp('const ' + columns + ' = (\\[[^;]+\\]);'));
+    assert.ok(grid, columns);
+    assert.equal(Function('return ' + grid[1])().length, cells.match(/<TidyTableCell\b/g).length);
+    assert.ok(table.includes('gridTemplateColumns={' + columns + '}'));
+    assert.doesNotMatch(cells, /baseWidth=|class="bastion-\w+-row flex-row/);
+    const attributes = table.match(/<TidyTableRow\s[^>]*rowAttributes=\{\{([^}]+)\}\}/)?.[1];
+    for (const attribute of ['data-member-uuid', 'data-facility-id', 'data-context-menu']) {
+      assert.ok(attributes?.includes(attribute), row + ' ' + attribute);
+    }
+  }
+});
+
+test('detached summaries follow Classic sheet isolation without changing Quadrone tooltips', () => {
+  const source = bundle.match(/^class Tooltip \{[\s\S]*?^\}/m)[0];
+  let classes;
+  const tooltip = Function('game', 'return ' + source)({
+    tooltip: { activate(_, options) { classes = options.cssClass.split(' '); } },
+  });
+  for (const [classic, legacy] of [[true, false], [true, true], [false, true]]) {
+    const target = { closest(selector) {
+      assert.equal(selector, '.fe-tidy-sheet.classic');
+      return classic ? { classList: { contains: key => legacy && key === 'tidy5e-sheet' } } : null;
+    } };
+    tooltip.show(target, '', 'dark');
+    assert.equal(classes.includes('classic'), classic);
+    assert.equal(classes.includes('quadrone'), !classic);
+    assert.equal(classes.includes('tidy5e-sheet'), legacy);
+    assert.ok(classes.includes('fe-tidy-sheet') && classes.includes('theme-dark'));
+  }
+});
+
 test('a GM can open Bastions on a new Classic group while player level and world settings still apply', () => {
   const groupTab = bundle.slice(bundle.indexOf('component: GroupBastionsTab,'));
   const enabled = groupTab.match(/enabled: (\(context\) => \{[\s\S]*?\n {4}\}),/);

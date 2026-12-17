@@ -61,7 +61,7 @@
     <!-- A real button so header-row toggle handlers recognize it as interactable. -->
     <button
       type="button"
-      class={['unbutton bastion-occupancy interactive']}
+      class="inline-transparent-button bastion-occupancy interactive"
       data-occupant-slot={occupancy.slot}
       data-member-uuid={memberUuid}
       onclick={addOccupant}
@@ -89,7 +89,7 @@
   {/if}
 {:else}
   <!-- Basic facilities have no slots and will always use this. -->
-  <span class="color-text-lightest">&mdash;</span>
+  <span class="text-body-tertiary">&mdash;</span>
 {/if}
 
 <style lang="less">

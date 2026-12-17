@@ -13170,9 +13170,9 @@ class SvelteMap extends Map {
   }
 }
 var root_1$4C = /* @__PURE__ */ from_html(`<div class="classic-antimagic-notice" role="status"><i class="fa-solid fa-ban" aria-hidden="true"></i> </div>`);
-var root_4$25 = /* @__PURE__ */ from_html(`<i></i>`);
+var root_4$26 = /* @__PURE__ */ from_html(`<i></i>`);
 var root_5$1y = /* @__PURE__ */ from_html(`<span class="tab-title-count font-label-medium theme-dark"> </span>`);
-var root_3$2u = /* @__PURE__ */ from_html(`<a role="tab"><!> <span class="tab-title"> </span> <!></a>`);
+var root_3$2w = /* @__PURE__ */ from_html(`<a role="tab"><!> <span class="tab-title"> </span> <!></a>`);
 var root$7n = /* @__PURE__ */ from_html(`<!> <div role="tablist"><!> <!></div>`, 1);
 function Tabs($$anchor, $$props) {
   push($$props, true);
@@ -13270,11 +13270,11 @@ function Tabs($$anchor, $$props) {
         const tabIsSelected = /* @__PURE__ */ user_derived(() => get(tab).id === selectedTabId() || $$props.extraTabs?.has(get(tab).id));
         const tabindex = /* @__PURE__ */ user_derived(() => get(tabIsSelected) ? 0 : -1);
         const itemCount = /* @__PURE__ */ user_derived(() => get(tab).itemCount?.(get(itemCountContext)) ?? 0);
-        var a = root_3$2u();
+        var a = root_3$2w();
         var node_3 = child(a);
         {
           var consequent_1 = ($$anchor4) => {
-            var i_1 = root_4$25();
+            var i_1 = root_4$26();
             template_effect(() => set_class(i_1, 1, clsx(["tab-icon", get(tab).iconClass])));
             append($$anchor4, i_1);
           };
@@ -14071,10 +14071,10 @@ function ActionsListSettingsTab($$anchor, $$props) {
   pop();
 }
 var root_1$4B = /* @__PURE__ */ from_html(`<option> </option>`);
-var root_2$3G = /* @__PURE__ */ from_html(`<option> </option>`);
-var root_6$1q = /* @__PURE__ */ from_html(`<hr/>`);
+var root_2$3E = /* @__PURE__ */ from_html(`<option> </option>`);
+var root_6$1p = /* @__PURE__ */ from_html(`<hr/>`);
 var optgroup_content$1 = /* @__PURE__ */ from_html(`<!>`, 1);
-var root_8$12 = /* @__PURE__ */ from_html(`<optgroup><!></optgroup>`);
+var root_8$10 = /* @__PURE__ */ from_html(`<optgroup><!></optgroup>`);
 var root$7g = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 function SelectOptions($$anchor, $$props) {
   push($$props, true);
@@ -14118,7 +14118,7 @@ function SelectOptions($$anchor, $$props) {
   var node = first_child(fragment);
   {
     var consequent = ($$anchor2) => {
-      var option_1 = root_2$3G();
+      var option_1 = root_2$3E();
       var text_1 = child(option_1, true);
       reset(option_1);
       option_1.value = option_1.__value = "";
@@ -14148,7 +14148,7 @@ function SelectOptions($$anchor, $$props) {
           var node_4 = first_child(fragment_3);
           {
             var consequent_1 = ($$anchor5) => {
-              var hr = root_6$1q();
+              var hr = root_6$1p();
               append($$anchor5, hr);
             };
             var alternate = ($$anchor5) => {
@@ -14164,7 +14164,7 @@ function SelectOptions($$anchor, $$props) {
         append($$anchor3, fragment_2);
       };
       var alternate_1 = ($$anchor3) => {
-        var optgroup = root_8$12();
+        var optgroup = root_8$10();
         customizable_select(optgroup, () => {
           var anchor = child(optgroup);
           var fragment_5 = optgroup_content$1();
@@ -14840,7 +14840,7 @@ function crossfade({ fallback: fallback2, ...defaults }) {
   }
   return [transition2(to_send, to_receive, false), transition2(to_receive, to_send, true)];
 }
-var root_2$3F = /* @__PURE__ */ from_html(`<i class="drag-grip fa-solid fa-grip-lines fa-fw"></i>`);
+var root_2$3D = /* @__PURE__ */ from_html(`<i class="drag-grip fa-solid fa-grip-lines fa-fw"></i>`);
 var root_1$4A = /* @__PURE__ */ from_html(`<li role="option"><!> <!></li>`);
 var root$7b = /* @__PURE__ */ from_html(`<ul role="listbox" tabindex="0"></ul>`);
 function Listbox($$anchor, $$props) {
@@ -14881,7 +14881,7 @@ function Listbox($$anchor, $$props) {
     var node = child(li);
     {
       var consequent = ($$anchor3) => {
-        var i_1 = root_2$3F();
+        var i_1 = root_2$3D();
         append($$anchor3, i_1);
       };
       if_block(node, ($$render) => {
@@ -15039,8 +15039,8 @@ function* iterateReversed(arr) {
     yield arr[i];
   }
 }
-var root_4$24 = /* @__PURE__ */ from_html(`<i class="fa-solid fa-square-check"></i> `, 1);
-var root_8$11 = /* @__PURE__ */ from_html(`<i class="fa-regular fa-square"></i> `, 1);
+var root_4$25 = /* @__PURE__ */ from_html(`<i class="fa-solid fa-square-check"></i> `, 1);
+var root_8$$ = /* @__PURE__ */ from_html(`<i class="fa-regular fa-square"></i> `, 1);
 var root$79 = /* @__PURE__ */ from_html(`<div><div class="flexcol"><!> <!></div> <!> <div class="flexcol"><!> <!></div></div>`);
 function SelectionListbox($$anchor, $$props) {
   push($$props, true);
@@ -15205,7 +15205,7 @@ function SelectionListbox($$anchor, $$props) {
           append($$anchor3, fragment_2);
         };
         var alternate = ($$anchor3) => {
-          var fragment_3 = root_4$24();
+          var fragment_3 = root_4$25();
           var text2 = sibling(first_child(fragment_3));
           template_effect(() => set_text(text2, ` ${item()[$$props.labelProp] ?? ""}`));
           append($$anchor3, fragment_3);
@@ -15318,7 +15318,7 @@ function SelectionListbox($$anchor, $$props) {
           append($$anchor3, fragment_6);
         };
         var alternate_1 = ($$anchor3) => {
-          var fragment_7 = root_8$11();
+          var fragment_7 = root_8$$();
           var text_1 = sibling(first_child(fragment_7));
           template_effect(() => set_text(text_1, ` ${item()[$$props.labelProp] ?? ""}`));
           append($$anchor3, fragment_7);
@@ -15373,7 +15373,7 @@ function SelectionListbox($$anchor, $$props) {
   pop();
 }
 var root_1$4z = /* @__PURE__ */ from_html(`<h3> </h3>`);
-var root_2$3E = /* @__PURE__ */ from_html(`<h3> </h3>`);
+var root_2$3C = /* @__PURE__ */ from_html(`<h3> </h3>`);
 var root$78 = /* @__PURE__ */ from_html(`<article class="setting group"><div class="description flex-1"><b> </b> <p> </p> <div class="flex-column small-gap"><!> <!></div></div></article>`);
 function ListboxSetting($$anchor, $$props) {
   push($$props, true);
@@ -15398,7 +15398,7 @@ function ListboxSetting($$anchor, $$props) {
       append($$anchor2, h3);
     };
     const rightHeader = ($$anchor2) => {
-      var h3_1 = root_2$3E();
+      var h3_1 = root_2$3C();
       var text_3 = child(h3_1, true);
       reset(h3_1);
       template_effect(($0) => set_text(text_3, $0), [() => localize(rightHeaderText())]);
@@ -15836,8 +15836,8 @@ function ItemWorldSettingsTab($$anchor, $$props) {
 }
 var select_content$3 = /* @__PURE__ */ from_html(`<!>`, 1);
 var root_1$4v = /* @__PURE__ */ from_html(`<p class="tidy5e-notes"> </p>`);
-var root_4$23 = /* @__PURE__ */ from_html(`<article class="setting group"><section><div class="description"><label class="flex-row small-gap align-items-center"> <i class="fas fa-info-circle"></i></label> <p class="tidy5e-notes"> </p></div> <div class="settings-group"><input type="text"/></div></section></article>`);
-var root_2$3D = /* @__PURE__ */ from_html(`<article class="setting group"><section><div class="description"><label> </label> <p class="tidy5e-notes"> </p></div> <div class="settings-group"><input type="number" min="1"/></div></section></article> <!>`, 1);
+var root_4$24 = /* @__PURE__ */ from_html(`<article class="setting group"><section><div class="description"><label class="flex-row small-gap align-items-center"> <i class="fas fa-info-circle"></i></label> <p class="tidy5e-notes"> </p></div> <div class="settings-group"><input type="text"/></div></section></article>`);
+var root_2$3B = /* @__PURE__ */ from_html(`<article class="setting group"><section><div class="description"><label> </label> <p class="tidy5e-notes"> </p></div> <div class="settings-group"><input type="number" min="1"/></div></section></article> <!>`, 1);
 var root$73 = /* @__PURE__ */ from_html(`<article class="setting group"><section><div class="description"><label> </label> <p class="tidy5e-notes"> </p></div> <div class="settings-group"><select><!></select> <!></div></section></article> <!>`, 1);
 function ExhaustionSetting($$anchor, $$props) {
   push($$props, true);
@@ -15891,7 +15891,7 @@ function ExhaustionSetting($$anchor, $$props) {
   var node_2 = sibling(article, 2);
   {
     var consequent_2 = ($$anchor2) => {
-      var fragment_2 = root_2$3D();
+      var fragment_2 = root_2$3B();
       var article_1 = first_child(fragment_2);
       var section_1 = child(article_1);
       var div_2 = child(section_1);
@@ -15915,7 +15915,7 @@ function ExhaustionSetting($$anchor, $$props) {
           var node_4 = first_child(fragment_3);
           each$1(node_4, 17, () => get(levelsIterator), index$1, ($$anchor4, _, i, $$array) => {
             const hint = /* @__PURE__ */ user_derived(() => localize(coalesce(config().hints[i], "TIDY5E.ExhaustionLevelTooltip"), { level: i }));
-            var article_2 = root_4$23();
+            var article_2 = root_4$24();
             var section_2 = child(article_2);
             var div_4 = child(section_2);
             var label_2 = child(div_4);
@@ -17863,11 +17863,11 @@ function RechargeControl($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_4$22 = /* @__PURE__ */ from_html(`<span class="inline-activity-arrow"><i class="fa-solid fa-turn-up fa-fw"></i></span> <a class="inline-activity-roll-button highlight-on-hover"><!> <!> </a>`, 1);
+var root_4$23 = /* @__PURE__ */ from_html(`<span class="inline-activity-arrow"><i class="fa-solid fa-turn-up fa-fw"></i></span> <a class="inline-activity-roll-button highlight-on-hover"><!> <!> </a>`, 1);
 var root_11$G = /* @__PURE__ */ from_html(`<span> </span>`);
-var root_10$L = /* @__PURE__ */ from_html(`<!> <i class="fas fa-bolt"></i>`, 1);
+var root_10$M = /* @__PURE__ */ from_html(`<!> <i class="fas fa-bolt"></i>`, 1);
 var root_13$r = /* @__PURE__ */ from_html(`<span class="text-body-tertiary">&mdash;</span>`);
-var root_3$2t = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
+var root_3$2v = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
 var root$6N = /* @__PURE__ */ from_html(`<div class="inline-activities-container"><!></div>`);
 function InlineActivitiesList($$anchor, $$props) {
   push($$props, true);
@@ -17908,12 +17908,12 @@ function InlineActivitiesList($$anchor, $$props) {
             rowClass: "activity",
             onmousedown: (event2) => FoundryAdapter.editOnMiddleClick(event2, get(ctx).activity),
             children: ($$anchor4, $$slotProps) => {
-              var fragment_2 = root_3$2t();
+              var fragment_2 = root_3$2v();
               var node_2 = first_child(fragment_2);
               TidyTableCell$1(node_2, {
                 primary: true,
                 children: ($$anchor5, $$slotProps2) => {
-                  var fragment_3 = root_4$22();
+                  var fragment_3 = root_4$23();
                   var a = sibling(first_child(fragment_3), 2);
                   var node_3 = child(a);
                   {
@@ -17981,7 +17981,7 @@ function InlineActivitiesList($$anchor, $$props) {
                         };
                         var consequent_3 = ($$anchor7) => {
                           const remaining = /* @__PURE__ */ user_derived(() => get(ctx).activity.uses.max - get(ctx).activity.uses.spent);
-                          var fragment_9 = root_10$L();
+                          var fragment_9 = root_10$M();
                           var node_8 = first_child(fragment_9);
                           {
                             var consequent_2 = ($$anchor8) => {
@@ -18096,9 +18096,9 @@ function getSpellItemProperties(item) {
   return entries;
 }
 var root_1$4m = /* @__PURE__ */ from_html(`<span class="value"> </span>`);
-var root_3$2s = /* @__PURE__ */ from_html(`<span class="label"> </span>`);
-var root_4$21 = /* @__PURE__ */ from_html(`<span class="parenthetical"> </span>`);
-var root_2$3C = /* @__PURE__ */ from_html(`<!> <span class="value"> </span> <!>`, 1);
+var root_3$2u = /* @__PURE__ */ from_html(`<span class="label"> </span>`);
+var root_4$22 = /* @__PURE__ */ from_html(`<span class="parenthetical"> </span>`);
+var root_2$3A = /* @__PURE__ */ from_html(`<!> <span class="value"> </span> <!>`, 1);
 var root$6M = /* @__PURE__ */ from_html(`<span><!></span>`);
 function PropertyTag($$anchor, $$props) {
   push($$props, true);
@@ -18114,11 +18114,11 @@ function PropertyTag($$anchor, $$props) {
       append($$anchor2, span_1);
     };
     var alternate = ($$anchor2) => {
-      var fragment = root_2$3C();
+      var fragment = root_2$3A();
       var node_1 = first_child(fragment);
       {
         var consequent_1 = ($$anchor3) => {
-          var span_2 = root_3$2s();
+          var span_2 = root_3$2u();
           var text_1 = child(span_2, true);
           reset(span_2);
           template_effect(() => set_text(text_1, $$props.prop.label));
@@ -18134,7 +18134,7 @@ function PropertyTag($$anchor, $$props) {
       var node_2 = sibling(span_3, 2);
       {
         var consequent_2 = ($$anchor3) => {
-          var span_4 = root_4$21();
+          var span_4 = root_4$22();
           var text_3 = child(span_4);
           reset(span_4);
           template_effect(() => set_text(text_3, `(${$$props.prop.parenthetical ?? ""})`));
@@ -18260,10 +18260,10 @@ function FieldToggle($$anchor, $$props) {
   template_effect(() => classes = set_class(label, 1, "field-toggle", null, classes, { disabled: disabled() }));
   append($$anchor, label);
 }
-var root_2$3B = /* @__PURE__ */ from_html(`<i class="fas fa-bolt effect-pill-image svelte-r9as1n"></i>`);
-var root_3$2r = /* @__PURE__ */ from_html(`<img class="effect-pill-image svelte-r9as1n"/>`);
+var root_2$3z = /* @__PURE__ */ from_html(`<i class="fas fa-bolt effect-pill-image svelte-r9as1n"></i>`);
+var root_3$2t = /* @__PURE__ */ from_html(`<img class="effect-pill-image svelte-r9as1n"/>`);
 var root_1$4l = /* @__PURE__ */ from_html(`<!> <span class="truncate"> </span> <span class="effect-pill-category svelte-r9as1n"> </span>`, 1);
-var root_4$20 = /* @__PURE__ */ from_html(`<span class="tag effect-pill disabled svelte-r9as1n"><!></span>`);
+var root_4$21 = /* @__PURE__ */ from_html(`<span class="tag effect-pill disabled svelte-r9as1n"><!></span>`);
 var root_5$1x = /* @__PURE__ */ from_html(`<label class="tag effect-pill effect-pill-switch interactive svelte-r9as1n"><span class="effect-pill-contents svelte-r9as1n"><!></span> <!></label>`);
 function EffectPillSwitch($$anchor, $$props) {
   push($$props, true);
@@ -18272,11 +18272,11 @@ function EffectPillSwitch($$anchor, $$props) {
     var node = first_child(fragment);
     {
       var consequent = ($$anchor3) => {
-        var i = root_2$3B();
+        var i = root_2$3z();
         append($$anchor3, i);
       };
       var alternate = ($$anchor3) => {
-        var img_1 = root_3$2r();
+        var img_1 = root_3$2t();
         template_effect(() => {
           set_attribute(img_1, "src", get(img));
           set_attribute(img_1, "alt", $$props.effect.name ?? "");
@@ -18316,7 +18316,7 @@ function EffectPillSwitch($$anchor, $$props) {
   var node_1 = first_child(fragment_1);
   {
     var consequent_1 = ($$anchor2) => {
-      var span_2 = root_4$20();
+      var span_2 = root_4$21();
       var node_2 = child(span_2);
       contents(node_2);
       reset(span_2);
@@ -18485,11 +18485,11 @@ async function unassignCrewMember(item, memberUuid) {
   assigned.splice(index2, 1);
   return await item.update({ "system.crew.value": assigned });
 }
-var root_3$2q = /* @__PURE__ */ from_html(`<button type="button" class="crew-slot-button svelte-18vw5gr"><i class="fas fa-link-slash"></i></button>`);
-var root_4$1$ = /* @__PURE__ */ from_html(`<button type="button" class="crew-slot-button crew-member svelte-18vw5gr"><img class="svelte-18vw5gr"/></button>`);
+var root_3$2s = /* @__PURE__ */ from_html(`<button type="button" class="crew-slot-button svelte-18vw5gr"><i class="fas fa-link-slash"></i></button>`);
+var root_4$20 = /* @__PURE__ */ from_html(`<button type="button" class="crew-slot-button crew-member svelte-18vw5gr"><img class="svelte-18vw5gr"/></button>`);
 var root_5$1w = /* @__PURE__ */ from_html(`<button type="button" class="crew-slot-button empty-slot svelte-18vw5gr"><i class="fas fa-plus"></i></button>`);
-var root_6$1p = /* @__PURE__ */ from_html(`<button type="button" class="crew-slot-unassign svelte-18vw5gr"><i class="fas fa-xmark"></i></button>`);
-var root_2$3A = /* @__PURE__ */ from_html(`<li><!> <!></li>`);
+var root_6$1o = /* @__PURE__ */ from_html(`<button type="button" class="crew-slot-unassign svelte-18vw5gr"><i class="fas fa-xmark"></i></button>`);
+var root_2$3y = /* @__PURE__ */ from_html(`<li><!> <!></li>`);
 var root_1$4j = /* @__PURE__ */ from_html(`<div class="vehicle-item-crew svelte-18vw5gr" data-tidy-sheet-part="vehicle-item-crew"><span class="vehicle-item-crew-label svelte-18vw5gr"> </span> <ul class="unlist flex-row extra-small-gap flex-wrap"></ul></div>`);
 function VehicleItemCrew($$anchor, $$props) {
   push($$props, true);
@@ -18535,17 +18535,17 @@ function VehicleItemCrew($$anchor, $$props) {
       reset(span);
       var ul = sibling(span, 2);
       each$1(ul, 23, () => get(slots), (slot2, index2) => slot2.uuid ?? `empty-${index2}`, ($$anchor3, slot2) => {
-        var li = root_2$3A();
+        var li = root_2$3y();
         var node_1 = child(li);
         {
           var consequent = ($$anchor4) => {
-            var button = root_3$2q();
+            var button = root_3$2s();
             template_effect(($0) => set_attribute(button, "title", $0), [() => localize("TIDY5E.BrokenLink")]);
             delegated("click", button, () => get(context).editable && browseForActor(get(slot2).uuid));
             append($$anchor4, button);
           };
           var consequent_1 = ($$anchor4) => {
-            var button_1 = root_4$1$();
+            var button_1 = root_4$20();
             var img = child(button_1);
             reset(button_1);
             template_effect(() => {
@@ -18579,7 +18579,7 @@ function VehicleItemCrew($$anchor, $$props) {
         var node_2 = sibling(node_1, 2);
         {
           var consequent_2 = ($$anchor4) => {
-            var button_3 = root_6$1p();
+            var button_3 = root_6$1o();
             template_effect(($0) => set_attribute(button_3, "title", $0), [() => localize("TIDY5E.ContextMenuActionUnassign")]);
             delegated("click", button_3, () => unassignCrewMember($$props.item, get(slot2).uuid));
             append($$anchor4, button_3);
@@ -18617,14 +18617,14 @@ function VehicleItemCrew($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$4i = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_3$2p = /* @__PURE__ */ from_html(`<div class="item-summary-linked-source"></div>`);
-var root_2$3z = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_4$1_ = /* @__PURE__ */ from_html(`<span class="unidentified-notice svelte-bziew4"> </span>`);
+var root_3$2r = /* @__PURE__ */ from_html(`<div class="item-summary-linked-source"></div>`);
+var root_2$3x = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_4$1$ = /* @__PURE__ */ from_html(`<span class="unidentified-notice svelte-bziew4"> </span>`);
 var root_5$1v = /* @__PURE__ */ from_html(`<div><!></div>`);
-var root_7$11 = /* @__PURE__ */ from_html(`<div class="gm-only svelte-bziew4"> </div>`);
-var root_9$W = /* @__PURE__ */ from_html(`<!> <div class="inline-wrapped-elements"><!></div>`, 1);
+var root_7$10 = /* @__PURE__ */ from_html(`<div class="gm-only svelte-bziew4"> </div>`);
+var root_9$U = /* @__PURE__ */ from_html(`<!> <div class="inline-wrapped-elements"><!></div>`, 1);
 var root_11$F = /* @__PURE__ */ from_html(`<span class="tag"><span class="value"> </span></span>`);
-var root_10$K = /* @__PURE__ */ from_html(`<!> <div><!> <!></div>`, 1);
+var root_10$L = /* @__PURE__ */ from_html(`<!> <div><!> <!></div>`, 1);
 var root_13$q = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root$6K = /* @__PURE__ */ from_html(`<!> <div class="item-summary"><!> <div><!> <!> <div data-target="system.description.value"><!> <!></div></div> <!> <!> <!> <!></div> <!>`, 1);
 function ItemSummary($$anchor, $$props) {
@@ -18676,10 +18676,10 @@ function ItemSummary($$anchor, $$props) {
   var node_3 = child(div);
   {
     var consequent_1 = ($$anchor2) => {
-      var fragment_2 = root_2$3z();
+      var fragment_2 = root_2$3x();
       var node_4 = first_child(fragment_2);
       await_block(node_4, () => FoundryAdapter.enrichHtml(Enrichers.reference(get(linked).uuid, get(linked).name)), null, ($$anchor3, enriched) => {
-        var div_1 = root_3$2p();
+        var div_1 = root_3$2r();
         html(div_1, () => localize("TIDY5E.Activities.Cast.SourceHintText", { itemName: get(enriched) }), true);
         reset(div_1);
         append($$anchor3, div_1);
@@ -18696,7 +18696,7 @@ function ItemSummary($$anchor, $$props) {
   var node_6 = child(div_2);
   {
     var consequent_2 = ($$anchor2) => {
-      var span = root_4$1_();
+      var span = root_4$1$();
       var text2 = child(span, true);
       reset(span);
       template_effect(($0) => set_text(text2, $0), [() => localize("DND5E.Unidentified.Notice")]);
@@ -18737,7 +18737,7 @@ function ItemSummary($$anchor, $$props) {
   var node_10 = child(div_4);
   {
     var consequent_4 = ($$anchor2) => {
-      var div_5 = root_7$11();
+      var div_5 = root_7$10();
       var text_1 = child(div_5, true);
       reset(div_5);
       template_effect(($0) => set_text(text_1, $0), [
@@ -18775,7 +18775,7 @@ function ItemSummary($$anchor, $$props) {
   var node_14 = sibling(node_13, 2);
   {
     var consequent_6 = ($$anchor2) => {
-      var fragment_5 = root_9$W();
+      var fragment_5 = root_9$U();
       var node_15 = first_child(fragment_5);
       HorizontalLineSeparator(node_15, {});
       var div_6 = sibling(node_15, 2);
@@ -18795,7 +18795,7 @@ function ItemSummary($$anchor, $$props) {
   var node_17 = sibling(node_14, 2);
   {
     var consequent_7 = ($$anchor2) => {
-      var fragment_6 = root_10$K();
+      var fragment_6 = root_10$L();
       var node_18 = first_child(fragment_6);
       HorizontalLineSeparator(node_18, {});
       var div_7 = sibling(node_18, 2);
@@ -19033,12 +19033,12 @@ function prepareRenownSections(items) {
     return a.label.localeCompare(b.label, game.i18n.lang);
   });
 }
-var root_4$1Z = /* @__PURE__ */ from_html(`<span class="faction-name svelte-16km8p"> </span>`);
-var root_3$2o = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
-var root_10$J = /* @__PURE__ */ from_html(`<button type="button" class="transparent-button truncate"> </button>`);
-var root_9$V = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
-var root_14$s = /* @__PURE__ */ from_html(`<p> </p>`);
-var root_15$m = /* @__PURE__ */ from_html(`<button type="button" class="item-list-footer-button"><i class="fas fa-plus-circle" aria-hidden="true"></i> </button>`);
+var root_4$1_ = /* @__PURE__ */ from_html(`<span class="faction-name svelte-16km8p"> </span>`);
+var root_3$2q = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
+var root_10$K = /* @__PURE__ */ from_html(`<button type="button" class="transparent-button renown-name"><span class="truncate"> </span></button>`);
+var root_9$T = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
+var root_14$s = /* @__PURE__ */ from_html(`<p class="renown-empty-note"> </p>`);
+var root_15$l = /* @__PURE__ */ from_html(`<button type="button" class="item-list-footer-button"><i class="fas fa-plus-circle" aria-hidden="true"></i> </button>`);
 var root$6I = /* @__PURE__ */ from_html(`<div class="scroll-container flex-column small-gap"><!> <!></div>`);
 function ActorRenownTab($$anchor, $$props) {
   push($$props, true);
@@ -19064,12 +19064,12 @@ function ActorRenownTab($$anchor, $$props) {
         const header = ($$anchor3) => {
           ItemTableHeaderRow($$anchor3, {
             children: ($$anchor4, $$slotProps) => {
-              var fragment_2 = root_3$2o();
+              var fragment_2 = root_3$2q();
               var node_1 = first_child(fragment_2);
               ItemTableColumn(node_1, {
                 primary: true,
                 children: ($$anchor5, $$slotProps2) => {
-                  var span = root_4$1Z();
+                  var span = root_4$1_();
                   var text2 = child(span, true);
                   reset(span);
                   template_effect(() => set_text(text2, get(section).label));
@@ -19115,15 +19115,20 @@ function ActorRenownTab($$anchor, $$props) {
                 return item();
               },
               children: ($$anchor5, $$slotProps) => {
-                var fragment_7 = root_9$V();
+                var fragment_7 = root_9$T();
                 var node_5 = first_child(fragment_7);
                 ItemTableCell(node_5, {
                   primary: true,
                   children: ($$anchor6, $$slotProps2) => {
-                    var button = root_10$J();
-                    var text_2 = child(button, true);
+                    var button = root_10$K();
+                    var span_1 = child(button);
+                    var text_2 = child(span_1, true);
+                    reset(span_1);
                     reset(button);
-                    template_effect(() => set_text(text_2, item().name));
+                    template_effect(() => {
+                      set_attribute(button, "title", item().name);
+                      set_text(text_2, item().name);
+                    });
                     delegated("click", button, () => item().sheet.render({
                       force: true,
                       mode: get(editable) ? item().sheet.constructor.MODES?.EDIT : void 0
@@ -19191,7 +19196,7 @@ function ActorRenownTab($$anchor, $$props) {
   var node_8 = sibling(node, 2);
   {
     var consequent_2 = ($$anchor2) => {
-      var button_1 = root_15$m();
+      var button_1 = root_15$l();
       var text_5 = sibling(child(button_1));
       reset(button_1);
       template_effect(($0) => set_text(text_5, ` ${$0 ?? ""}`), [() => localize("DND5E.Add")]);
@@ -19394,8 +19399,8 @@ function ButtonMenuItem($$anchor, $$props) {
   template_effect(() => set_class(li, 1, `button-menu-item ${cssClass() ?? ""}`));
   append($$anchor, li);
 }
-var root_3$2n = /* @__PURE__ */ from_html(`<i role="presentation"></i>`);
-var root_2$3y = /* @__PURE__ */ from_html(`<span class="icon-container"><!></span>`);
+var root_3$2p = /* @__PURE__ */ from_html(`<i role="presentation"></i>`);
+var root_2$3w = /* @__PURE__ */ from_html(`<span class="icon-container"><!></span>`);
 var root_1$4g = /* @__PURE__ */ from_html(`<button type="button"><!> <span class="command-text"><!></span></button>`);
 function ButtonMenuCommand($$anchor, $$props) {
   push($$props, true);
@@ -19412,11 +19417,11 @@ function ButtonMenuCommand($$anchor, $$props) {
       var node = child(button);
       {
         var consequent_1 = ($$anchor3) => {
-          var span = root_2$3y();
+          var span = root_2$3w();
           var node_1 = child(span);
           {
             var consequent = ($$anchor4) => {
-              var i = root_3$2n();
+              var i = root_3$2p();
               template_effect(() => set_class(i, 1, clsx(iconClass())));
               append($$anchor4, i);
             };
@@ -19495,13 +19500,13 @@ function InlineTextDropdownList($$anchor, $$props) {
   });
   pop();
 }
-var root_3$2m = /* @__PURE__ */ from_html(`<button type="button" class="configure-proficiency inline-icon-button svelte-1qjh9ub"><i class="fas fa-cog"></i></button> <button type="button" class="skill-proficiency-toggle inline-icon-button svelte-1qjh9ub"></button>`, 1);
-var root_4$1Y = /* @__PURE__ */ from_html(`<span class="skill-proficiency svelte-1qjh9ub"></span>`);
+var root_3$2o = /* @__PURE__ */ from_html(`<button type="button" class="configure-proficiency inline-icon-button svelte-1qjh9ub"><i class="fas fa-cog"></i></button> <button type="button" class="skill-proficiency-toggle inline-icon-button svelte-1qjh9ub"></button>`, 1);
+var root_4$1Z = /* @__PURE__ */ from_html(`<span class="skill-proficiency svelte-1qjh9ub"></span>`);
 var root_5$1u = /* @__PURE__ */ from_html(`<button type="button" class="tidy5e-skill-name transparent-button rollable svelte-1qjh9ub"> </button>`);
-var root_6$1o = /* @__PURE__ */ from_html(`<span class="tidy5e-skill-name svelte-1qjh9ub"> </span>`);
-var root_8$10 = /* @__PURE__ */ from_html(`<span class="skill-ability"> </span>`);
-var root_2$3x = /* @__PURE__ */ from_html(`<li data-tooltip-direction="RIGHT"><!> <!> <!> <span class="skill-mod svelte-1qjh9ub"> </span> <span class="skill-passive svelte-1qjh9ub"> </span></li>`);
-var root_9$U = /* @__PURE__ */ from_html(`<div style="text-align:center;"><a class="toggle-proficient svelte-1qjh9ub"><!></a></div>`);
+var root_6$1n = /* @__PURE__ */ from_html(`<span class="tidy5e-skill-name svelte-1qjh9ub"> </span>`);
+var root_8$_ = /* @__PURE__ */ from_html(`<span class="skill-ability"> </span>`);
+var root_2$3v = /* @__PURE__ */ from_html(`<li data-tooltip-direction="RIGHT"><!> <!> <!> <span class="skill-mod svelte-1qjh9ub"> </span> <span class="skill-passive svelte-1qjh9ub"> </span></li>`);
+var root_9$S = /* @__PURE__ */ from_html(`<div style="text-align:center;"><a class="toggle-proficient svelte-1qjh9ub"><!></a></div>`);
 var root$6F = /* @__PURE__ */ from_html(`<div class="skills-list-container svelte-1qjh9ub"><ul class="skills-list svelte-1qjh9ub"></ul> <!></div>`);
 function SkillsList($$anchor, $$props) {
   push($$props, true);
@@ -19548,13 +19553,13 @@ function SkillsList($$anchor, $$props) {
     {
       var consequent_3 = ($$anchor3) => {
         const reference = /* @__PURE__ */ user_derived(() => settings.value.referenceTooltipSkill && get(skillRef).skill ? CONFIG.DND5E.skills[get(skillRef).key]?.reference : void 0);
-        var li = root_2$3x();
+        var li = root_2$3v();
         let classes;
         var node_1 = child(li);
         {
           var consequent = ($$anchor4) => {
             const activeEffectApplied = /* @__PURE__ */ user_derived(() => ActiveEffectsHelper.isActiveEffectAppliedToField(get(context).actor, `system.skills.${get(skillRef).key}.value`));
-            var fragment_1 = root_3$2m();
+            var fragment_1 = root_3$2o();
             var button = first_child(fragment_1);
             var button_1 = sibling(button, 2);
             html(button_1, () => get(skillRef).skill.icon, true);
@@ -19581,7 +19586,7 @@ function SkillsList($$anchor, $$props) {
             append($$anchor4, fragment_1);
           };
           var alternate = ($$anchor4) => {
-            var span = root_4$1Y();
+            var span = root_4$1Z();
             html(span, () => get(skillRef).skill.icon, true);
             reset(span);
             template_effect(() => set_attribute(span, "title", get(skillRef).skill.hover));
@@ -19608,7 +19613,7 @@ function SkillsList($$anchor, $$props) {
             append($$anchor4, button_2);
           };
           var alternate_1 = ($$anchor4) => {
-            var span_1 = root_6$1o();
+            var span_1 = root_6$1n();
             var text_1 = child(span_1, true);
             reset(span_1);
             template_effect(() => {
@@ -19647,7 +19652,7 @@ function SkillsList($$anchor, $$props) {
             }
           };
           var alternate_2 = ($$anchor4) => {
-            var span_2 = root_8$10();
+            var span_2 = root_8$_();
             var text_2 = child(span_2, true);
             reset(span_2);
             template_effect(() => {
@@ -19695,7 +19700,7 @@ function SkillsList($$anchor, $$props) {
   var node_4 = sibling(ul, 2);
   {
     var consequent_5 = ($$anchor2) => {
-      var div_1 = root_9$U();
+      var div_1 = root_9$S();
       var a = child(div_1);
       var node_5 = child(a);
       {
@@ -19733,9 +19738,9 @@ function SkillsList($$anchor, $$props) {
   pop();
 }
 delegate(["click", "contextmenu"]);
-var root_2$3w = /* @__PURE__ */ from_html(`<i></i>`);
-var root_3$2l = /* @__PURE__ */ from_html(`<span class="trait-label"> </span>`);
-var root_4$1X = /* @__PURE__ */ from_html(`<button type="button" class="trait-editor inline-icon-button flex-row align-items-flex-start justify-content-center"><i class="fas fa-pencil-alt"></i></button>`);
+var root_2$3u = /* @__PURE__ */ from_html(`<i></i>`);
+var root_3$2n = /* @__PURE__ */ from_html(`<span class="trait-label"> </span>`);
+var root_4$1Y = /* @__PURE__ */ from_html(`<button type="button" class="trait-editor inline-icon-button flex-row align-items-flex-start justify-content-center"><i class="fas fa-pencil-alt"></i></button>`);
 var root_1$4f = /* @__PURE__ */ from_html(`<div><span class="trait-icon"><!> <!></span> <div class="trait-label-and-list"><!> <!></div> <!></div>`);
 function TraitSection($$anchor, $$props) {
   push($$props, true);
@@ -19750,7 +19755,7 @@ function TraitSection($$anchor, $$props) {
       var node_1 = child(span);
       {
         var consequent = ($$anchor3) => {
-          var i = root_2$3w();
+          var i = root_2$3u();
           template_effect(() => set_class(i, 1, clsx(iconCssClass())));
           append($$anchor3, i);
         };
@@ -19765,7 +19770,7 @@ function TraitSection($$anchor, $$props) {
       var node_3 = child(div_1);
       {
         var consequent_1 = ($$anchor3) => {
-          var span_1 = root_3$2l();
+          var span_1 = root_3$2n();
           var text2 = child(span_1, true);
           reset(span_1);
           template_effect(() => set_text(text2, $$props.title));
@@ -19781,7 +19786,7 @@ function TraitSection($$anchor, $$props) {
       var node_5 = sibling(div_1, 2);
       {
         var consequent_2 = ($$anchor3) => {
-          var button = root_4$1X();
+          var button = root_4$1Y();
           template_effect(() => {
             set_attribute(button, "title", $$props.configureButtonTitle);
             set_attribute(button, "data-action", $$props.configureButtonAction);
@@ -19816,11 +19821,11 @@ function TraitSection($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$3v = /* @__PURE__ */ from_html(`<button type="button" class="tool-proficiency-toggle inline-transparent-button"></button>`);
-var root_3$2k = /* @__PURE__ */ from_html(`<span class="tool-proficiency-readonly"></span>`);
-var root_4$1W = /* @__PURE__ */ from_html(`<button type="button" class="tool-check-roller inline-transparent-button rollable"> </button>`);
+var root_2$3t = /* @__PURE__ */ from_html(`<button type="button" class="tool-proficiency-toggle inline-transparent-button"></button>`);
+var root_3$2m = /* @__PURE__ */ from_html(`<span class="tool-proficiency-readonly"></span>`);
+var root_4$1X = /* @__PURE__ */ from_html(`<button type="button" class="tool-check-roller inline-transparent-button rollable"> </button>`);
 var root_5$1t = /* @__PURE__ */ from_html(`<span class="tool-check-roller"> </span>`);
-var root_6$1n = /* @__PURE__ */ from_html(`<button type="button" class="tool-proficiency-editor inline-icon-button"><i class="fas fa-cog"></i></button>`);
+var root_6$1m = /* @__PURE__ */ from_html(`<button type="button" class="tool-proficiency-editor inline-icon-button"><i class="fas fa-cog"></i></button>`);
 var root_1$4e = /* @__PURE__ */ from_html(`<li class="tool" data-tooltip-direction="RIGHT"><!> <!> <!></li>`);
 var root$6E = /* @__PURE__ */ from_html(`<ul class="trait-list tools"></ul>`);
 function TraitSectionTools($$anchor, $$props) {
@@ -19849,7 +19854,7 @@ function TraitSectionTools($$anchor, $$props) {
     {
       var consequent = ($$anchor3) => {
         const activeEffectApplied = /* @__PURE__ */ user_derived(() => ActiveEffectsHelper.isActiveEffectAppliedToField(get(context).actor, `system.tools.${key2()}.value`));
-        var button = root_2$3v();
+        var button = root_2$3t();
         html(button, () => tool().icon, true);
         reset(button);
         template_effect(
@@ -19877,7 +19882,7 @@ function TraitSectionTools($$anchor, $$props) {
         append($$anchor3, button);
       };
       var alternate = ($$anchor3) => {
-        var span = root_3$2k();
+        var span = root_3$2m();
         html(span, () => tool().icon, true);
         reset(span);
         template_effect(() => set_attribute(span, "title", tool().hover));
@@ -19891,7 +19896,7 @@ function TraitSectionTools($$anchor, $$props) {
     var node_1 = sibling(node, 2);
     {
       var consequent_1 = ($$anchor3) => {
-        var button_1 = root_4$1W();
+        var button_1 = root_4$1X();
         var text2 = child(button_1, true);
         reset(button_1);
         template_effect(() => {
@@ -19917,7 +19922,7 @@ function TraitSectionTools($$anchor, $$props) {
     var node_2 = sibling(node_1, 2);
     {
       var consequent_2 = ($$anchor3) => {
-        var button_2 = root_6$1n();
+        var button_2 = root_6$1m();
         template_effect(
           ($0) => {
             set_attribute(button_2, "title", $0);
@@ -19989,7 +19994,7 @@ function TraitSectionTags($$anchor, $$props) {
   append($$anchor, ul);
   pop();
 }
-var root_2$3u = /* @__PURE__ */ from_html(`<i></i>`);
+var root_2$3s = /* @__PURE__ */ from_html(`<i></i>`);
 var root_1$4c = /* @__PURE__ */ from_html(`<li><!> </li>`);
 var root$6C = /* @__PURE__ */ from_html(`<ul class="damage-modifications"></ul>`);
 function TraitSectionModifications($$anchor, $$props) {
@@ -20002,7 +20007,7 @@ function TraitSectionModifications($$anchor, $$props) {
     var node = child(li);
     each$1(node, 17, () => get(modification).icons ?? [], index$1, ($$anchor3, icon) => {
       const propertyLabel = /* @__PURE__ */ user_derived(() => get(context).config.itemProperties[get(icon)]?.label ?? "");
-      var i = root_2$3u();
+      var i = root_2$3s();
       template_effect(
         ($0) => {
           set_class(i, 1, `damage-modification-icon ${get(icon) ?? ""}`);
@@ -20026,11 +20031,11 @@ function TraitSectionModifications($$anchor, $$props) {
   append($$anchor, ul);
   pop();
 }
-var root_3$2j = /* @__PURE__ */ from_html(`<button type="button" class="hit-dice-counter transparent-button"> </button>`);
-var root_4$1V = /* @__PURE__ */ from_html(`<span class="hit-dice-counter"> </span>`);
+var root_3$2l = /* @__PURE__ */ from_html(`<button type="button" class="hit-dice-counter transparent-button"> </button>`);
+var root_4$1W = /* @__PURE__ */ from_html(`<span class="hit-dice-counter"> </span>`);
 var root_11$E = /* @__PURE__ */ from_html(`<span class="text-secondary svelte-zixfuy">|</span> `, 1);
-var root_10$I = /* @__PURE__ */ from_html(`<li class="trait-tag"> <!></li>`);
-var root_9$T = /* @__PURE__ */ from_html(`<ul class="trait-list"></ul>`);
+var root_10$J = /* @__PURE__ */ from_html(`<li class="trait-tag"> <!></li>`);
+var root_9$R = /* @__PURE__ */ from_html(`<ul class="trait-list"></ul>`);
 var root_23$5 = /* @__PURE__ */ from_svg(`<svg x="0px" y="0px" viewBox="0 0 512 512" xml:space="preserve" class="svelte-zixfuy"><path d="M443.7,2.6c-2.2-2.5-5.8-3.3-8.8-1.8C417.9,9,358.8,36.1,304.4,43.5c-4.1,0.6-8-0.3-11.3-2.1c-1.5-0.8-2.4-2.5-2.4-4.2v0
           c0-10.7-8.7-19.4-19.5-19.4h-30.5c-10.7,0-19.5,8.7-19.5,19.4v0c0,1.7-0.9,3.4-2.4,4.2c-3.3,1.8-7.2,2.7-11.3,2.1
           C153.2,36.1,94.2,9,77.1,0.7c-3-1.5-6.6-0.7-8.8,1.8C56.3,16.4,21,64.9,21,154.9c0,83.4,30.3,143.6,44.3,166.9
@@ -20081,7 +20086,7 @@ function Traits($$anchor, $$props) {
             var node_1 = first_child(fragment_1);
             {
               var consequent = ($$anchor4) => {
-                var button = root_3$2j();
+                var button = root_3$2l();
                 var text2 = child(button);
                 reset(button);
                 template_effect(
@@ -20099,7 +20104,7 @@ function Traits($$anchor, $$props) {
                 append($$anchor4, button);
               };
               var alternate = ($$anchor4) => {
-                var span = root_4$1V();
+                var span = root_4$1W();
                 var text_1 = child(span);
                 reset(span);
                 template_effect(() => set_text(text_1, `${get(context).system.attributes.hd.value ?? ""}/${get(context).system.attributes.hd.max ?? ""}`));
@@ -20214,11 +20219,11 @@ function Traits($$anchor, $$props) {
             return get(context).editable;
           },
           children: ($$anchor3, $$slotProps) => {
-            var ul = root_9$T();
+            var ul = root_9$R();
             each$1(ul, 21, () => get(context).traits.languages, index$1, ($$anchor4, $$item) => {
               let label = () => get($$item).label;
               let value = () => get($$item).value;
-              var li = root_10$I();
+              var li = root_10$J();
               var text_2 = child(li);
               var node_5 = sibling(text_2);
               {
@@ -20890,7 +20895,7 @@ class ActorItemRuntime {
   }
 }
 var root_5$1s = /* @__PURE__ */ from_html(`<i></i>`);
-var root_4$1U = /* @__PURE__ */ from_html(`<button type="button" class="item-list-footer-button"><!> </button>`);
+var root_4$1V = /* @__PURE__ */ from_html(`<button type="button" class="item-list-footer-button"><!> </button>`);
 var root$6z = /* @__PURE__ */ from_html(`<footer class="item-table-footer-row svelte-1gu0rk7"><!> <!></footer>`);
 function ItemTableFooter($$anchor, $$props) {
   push($$props, true);
@@ -20970,7 +20975,7 @@ function ItemTableFooter($$anchor, $$props) {
   }
   var node_2 = sibling(node, 2);
   each$1(node_2, 17, () => customCommands, index$1, ($$anchor2, command) => {
-    var button = root_4$1U();
+    var button = root_4$1V();
     var node_3 = child(button);
     {
       var consequent_2 = ($$anchor3) => {
@@ -21919,8 +21924,8 @@ class Inventory {
     return Object.values(inventory);
   }
 }
-var root_2$3t = /* @__PURE__ */ from_html(`<a class="tidy-table-button"><i></i></a>`);
-var root_3$2i = /* @__PURE__ */ from_html(`<i></i>`);
+var root_2$3r = /* @__PURE__ */ from_html(`<a class="tidy-table-button"><i></i></a>`);
+var root_3$2k = /* @__PURE__ */ from_html(`<i></i>`);
 function SpellButton($$anchor, $$props) {
   push($$props, true);
   let config = /* @__PURE__ */ user_derived(() => FoundryAdapter.getSpellMethodConfig($$props.doc));
@@ -21948,7 +21953,7 @@ function SpellButton($$anchor, $$props) {
       var node_1 = first_child(fragment_1);
       {
         var consequent = ($$anchor3) => {
-          var a = root_2$3t();
+          var a = root_2$3r();
           var i = child(a);
           reset(a);
           template_effect(() => {
@@ -21960,7 +21965,7 @@ function SpellButton($$anchor, $$props) {
         };
         var d = /* @__PURE__ */ user_derived(() => FoundryAdapter.canPrepareSpell($$props.doc));
         var alternate = ($$anchor3) => {
-          var i_1 = root_3$2i();
+          var i_1 = root_3$2k();
           template_effect(() => {
             set_attribute(i_1, "data-tooltip", get(tooltip));
             set_class(i_1, 1, clsx(get(iconClasses)));
@@ -21983,7 +21988,7 @@ function SpellButton($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$4a = /* @__PURE__ */ from_html(`<i class="fa-solid fa-hand-fist equip-icon color-text-default"></i>`);
-var root_2$3s = /* @__PURE__ */ from_html(`<i class="fa-regular fa-hand color-text-lightest"></i>`);
+var root_2$3q = /* @__PURE__ */ from_html(`<i class="fa-regular fa-hand color-text-lightest"></i>`);
 var root$6t = /* @__PURE__ */ from_html(`<a class="tidy-table-button"><!></a>`);
 function EquipButton($$anchor, $$props) {
   push($$props, true);
@@ -22000,7 +22005,7 @@ function EquipButton($$anchor, $$props) {
       append($$anchor2, i);
     };
     var alternate = ($$anchor2) => {
-      var i_1 = root_2$3s();
+      var i_1 = root_2$3q();
       append($$anchor2, i_1);
     };
     if_block(node, ($$render) => {
@@ -22016,7 +22021,7 @@ function EquipButton($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$49 = /* @__PURE__ */ from_html(`<i class="fa-solid fa-bookmark fa-fw color-text-default"></i>`);
-var root_2$3r = /* @__PURE__ */ from_html(`<i class="fa-regular fa-bookmark fa-fw color-text-lightest"></i>`);
+var root_2$3p = /* @__PURE__ */ from_html(`<i class="fa-regular fa-bookmark fa-fw color-text-lightest"></i>`);
 var root$6s = /* @__PURE__ */ from_html(`<a class="tidy-table-button"><!></a>`);
 function CharacterSheetTabToggleButton($$anchor, $$props) {
   push($$props, true);
@@ -22034,7 +22039,7 @@ function CharacterSheetTabToggleButton($$anchor, $$props) {
       append($$anchor2, i);
     };
     var alternate = ($$anchor2) => {
-      var i_1 = root_2$3r();
+      var i_1 = root_2$3p();
       append($$anchor2, i_1);
     };
     if_block(node, ($$render) => {
@@ -22110,7 +22115,7 @@ function OpenActivityButton($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$47 = /* @__PURE__ */ from_html(`<a class="tidy-table-button"><!></a>`);
-var root_2$3q = /* @__PURE__ */ from_html(`<a><i></i></a>`);
+var root_2$3o = /* @__PURE__ */ from_html(`<a><i></i></a>`);
 function EffectToggleButton($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
@@ -22134,7 +22139,7 @@ function EffectToggleButton($$anchor, $$props) {
       append($$anchor2, a);
     };
     var alternate = ($$anchor2) => {
-      var a_1 = root_2$3q();
+      var a_1 = root_2$3o();
       var i = child(a_1);
       reset(a_1);
       template_effect(() => {
@@ -22164,7 +22169,7 @@ function EffectToggleButton($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$46 = /* @__PURE__ */ from_html(`<i class="fa-solid fa-toggle-large-on enabled"></i>`);
-var root_2$3p = /* @__PURE__ */ from_html(`<i class="fa-solid fa-toggle-off"></i>`);
+var root_2$3n = /* @__PURE__ */ from_html(`<i class="fa-solid fa-toggle-off"></i>`);
 var root$6p = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" class="tidy-table-button tidy-table-toggle action-include-in-combat" data-tooltip=""><!></a>`);
 function EncounterCombatInclusionToggle($$anchor, $$props) {
   push($$props, true);
@@ -22179,7 +22184,7 @@ function EncounterCombatInclusionToggle($$anchor, $$props) {
       append($$anchor2, i);
     };
     var alternate = ($$anchor2) => {
-      var i_1 = root_2$3p();
+      var i_1 = root_2$3n();
       append($$anchor2, i_1);
     };
     if_block(node, ($$render) => {
@@ -22329,7 +22334,7 @@ function Select($$anchor, $$props) {
   append($$anchor, select);
   pop();
 }
-var root_2$3o = /* @__PURE__ */ from_html(`<option> </option>`);
+var root_2$3m = /* @__PURE__ */ from_html(`<option> </option>`);
 var root_1$45 = /* @__PURE__ */ from_html(`<multi-select></multi-select>`, 2);
 function ItemRarityInput($$anchor, $$props) {
   push($$props, true);
@@ -22360,7 +22365,7 @@ function ItemRarityInput($$anchor, $$props) {
       set_class(multi_select, 1, "item-rarity");
       template_effect(() => set_custom_element_data(multi_select, "disabled", !$$props.context.editable));
       each$1(multi_select, 21, () => get(rarityOptions), index$1, ($$anchor3, option) => {
-        var option_1 = root_2$3o();
+        var option_1 = root_2$3m();
         var text2 = child(option_1, true);
         reset(option_1);
         var option_1_value = {};
@@ -22502,8 +22507,8 @@ function TextInput($$anchor, $$props) {
   append($$anchor, input2);
   pop();
 }
-var root_2$3n = /* @__PURE__ */ from_html(`<span class="source-label truncate svelte-j7l2z4"> </span>`);
-var root_3$2h = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button config-button svelte-j7l2z4"><i class="fas fa-cog"></i></button>`);
+var root_2$3l = /* @__PURE__ */ from_html(`<span class="source-label truncate svelte-j7l2z4"> </span>`);
+var root_3$2j = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button config-button svelte-j7l2z4"><i class="fas fa-cog"></i></button>`);
 var root$6k = /* @__PURE__ */ from_html(`<div class="source-container flex-row extra-small-gap align-items-center svelte-j7l2z4"><!> <!></div>`);
 function Source($$anchor, $$props) {
   push($$props, true);
@@ -22535,7 +22540,7 @@ function Source($$anchor, $$props) {
       }
     };
     var alternate = ($$anchor2) => {
-      var span = root_2$3n();
+      var span = root_2$3l();
       var text2 = child(span, true);
       reset(span);
       template_effect(() => {
@@ -22552,7 +22557,7 @@ function Source($$anchor, $$props) {
   var node_1 = sibling(node, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var button = root_3$2h();
+      var button = root_3$2j();
       template_effect(() => set_attribute(button, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1));
       delegated("click", button, () => FoundryAdapter.renderSourceConfig($$props.document, $$props.keyPath));
       append($$anchor2, button);
@@ -22700,7 +22705,7 @@ function TidySwitch($$anchor, $$props) {
   pop();
 }
 delegate(["change"]);
-var root_3$2g = /* @__PURE__ */ from_html(`<i></i>`);
+var root_3$2i = /* @__PURE__ */ from_html(`<i></i>`);
 var root_1$43 = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
 function PropertyToggle($$anchor, $$props) {
   push($$props, true);
@@ -22750,7 +22755,7 @@ function PropertyToggle($$anchor, $$props) {
         var node_1 = sibling(node, 2);
         {
           var consequent_1 = ($$anchor3) => {
-            var i = root_3$2g();
+            var i = root_3$2i();
             template_effect(() => set_class(i, 1, clsx(iconClass())));
             append($$anchor3, i);
           };
@@ -22768,7 +22773,7 @@ function PropertyToggle($$anchor, $$props) {
   pop();
 }
 var root_1$42 = /* @__PURE__ */ from_html(`<div> </div>`);
-var root_3$2f = /* @__PURE__ */ from_html(`<div> </div>`);
+var root_3$2h = /* @__PURE__ */ from_html(`<div> </div>`);
 var root$6i = /* @__PURE__ */ from_html(`<div class="flex-row extra-small-gap flex-wrap"><!> <!></div>`);
 function ItemHeaderToggles($$anchor, $$props) {
   push($$props, true);
@@ -22836,7 +22841,7 @@ function ItemHeaderToggles($$anchor, $$props) {
           },
           iconClass: "fas fa-magnifying-glass fa-fw",
           children: ($$anchor3, $$slotProps) => {
-            var div_2 = root_3$2f();
+            var div_2 = root_3$2h();
             var text_1 = child(div_2, true);
             reset(div_2);
             template_effect(
@@ -23028,13 +23033,13 @@ function ContentConcealer($$anchor, $$props) {
   });
   append($$anchor, div);
 }
-var root_4$1T = /* @__PURE__ */ from_html(`<button type="button" class="active-effect-control inline-icon-button"><i class="fas fa-plus"></i> </button>`);
-var root_6$1m = /* @__PURE__ */ from_html(`<li class="notification info"> </li>`);
+var root_4$1U = /* @__PURE__ */ from_html(`<button type="button" class="active-effect-control inline-icon-button"><i class="fas fa-plus"></i> </button>`);
+var root_6$1l = /* @__PURE__ */ from_html(`<li class="notification info"> </li>`);
 var root_5$1r = /* @__PURE__ */ from_html(`<ol class="info"></ol>`);
-var root_9$S = /* @__PURE__ */ from_html(`<button type="button" class="active-effect-control inline-icon-button"><i></i></button>`);
-var root_8$$ = /* @__PURE__ */ from_html(`<!> <button type="button" class="active-effect-control inline-icon-button"><i class="fas fa-edit"></i></button> <button type="button" class="active-effect-control inline-icon-button"><i class="fas fa-trash"></i></button>`, 1);
-var root_7$10 = /* @__PURE__ */ from_html(`<li class="item effect flexrow" data-tidy-always-draggable="" data-info-card="effect"><div class="item-name effect-name flexrow"><img class="item-image"/> <span class="truncate"> </span></div> <div class="effect-source truncate"> </div> <div class="effect-duration truncate"> </div> <div class="item-controls active-effect-controls flexrow"><!></div></li>`);
-var root_3$2e = /* @__PURE__ */ from_html(`<li class="items-header flexrow"><h3 class="item-name effect-name flexrow"> </h3> <div class="effect-source"> </div> <div class="effect-source"> </div> <div class="item-controls active-effect-controls flexrow"><!></div></li> <!> <ol class="item-list"></ol>`, 1);
+var root_9$Q = /* @__PURE__ */ from_html(`<button type="button" class="active-effect-control inline-icon-button"><i></i></button>`);
+var root_8$Z = /* @__PURE__ */ from_html(`<!> <button type="button" class="active-effect-control inline-icon-button"><i class="fas fa-edit"></i></button> <button type="button" class="active-effect-control inline-icon-button"><i class="fas fa-trash"></i></button>`, 1);
+var root_7$$ = /* @__PURE__ */ from_html(`<li class="item effect flexrow" data-tidy-always-draggable="" data-info-card="effect"><div class="item-name effect-name flexrow"><img class="item-image"/> <span class="truncate"> </span></div> <div class="effect-source truncate"> </div> <div class="effect-duration truncate"> </div> <div class="item-controls active-effect-controls flexrow"><!></div></li>`);
+var root_3$2g = /* @__PURE__ */ from_html(`<li class="items-header flexrow"><h3 class="item-name effect-name flexrow"> </h3> <div class="effect-source"> </div> <div class="effect-source"> </div> <div class="item-controls active-effect-controls flexrow"><!></div></li> <!> <ol class="item-list"></ol>`, 1);
 var root_1$40 = /* @__PURE__ */ from_html(`<ol class="items-list effects-list"></ol>`);
 function ItemActiveEffectsTab($$anchor, $$props) {
   push($$props, true);
@@ -23076,7 +23081,7 @@ function ItemActiveEffectsTab($$anchor, $$props) {
           var node = first_child(fragment_1);
           {
             var consequent_4 = ($$anchor4) => {
-              var fragment_2 = root_3$2e();
+              var fragment_2 = root_3$2g();
               var li = first_child(fragment_2);
               var h3 = child(li);
               var text2 = child(h3, true);
@@ -23091,7 +23096,7 @@ function ItemActiveEffectsTab($$anchor, $$props) {
               var node_1 = child(div_2);
               {
                 var consequent = ($$anchor5) => {
-                  var button = root_4$1T();
+                  var button = root_4$1U();
                   var text_3 = sibling(child(button));
                   reset(button);
                   template_effect(
@@ -23119,7 +23124,7 @@ function ItemActiveEffectsTab($$anchor, $$props) {
                 var consequent_1 = ($$anchor5) => {
                   var ol_1 = root_5$1r();
                   each$1(ol_1, 21, () => section().info, index$1, ($$anchor6, info) => {
-                    var li_1 = root_6$1m();
+                    var li_1 = root_6$1l();
                     var text_4 = child(li_1, true);
                     reset(li_1);
                     template_effect(() => set_text(text_4, get(info) ?? ""));
@@ -23135,7 +23140,7 @@ function ItemActiveEffectsTab($$anchor, $$props) {
               var ol_2 = sibling(node_2, 2);
               each$1(ol_2, 21, () => get(effectEntries), index$1, ($$anchor5, $$item2) => {
                 let effect2 = () => get($$item2).effect;
-                var li_2 = root_7$10();
+                var li_2 = root_7$$();
                 var div_3 = child(li_2);
                 var img = child(div_3);
                 var span = sibling(img, 2);
@@ -23152,11 +23157,11 @@ function ItemActiveEffectsTab($$anchor, $$props) {
                 var node_3 = child(div_6);
                 {
                   var consequent_3 = ($$anchor6) => {
-                    var fragment_3 = root_8$$();
+                    var fragment_3 = root_8$Z();
                     var node_4 = first_child(fragment_3);
                     {
                       var consequent_2 = ($$anchor7) => {
-                        var button_1 = root_9$S();
+                        var button_1 = root_9$Q();
                         var i = child(button_1);
                         let classes;
                         reset(button_1);
@@ -23246,20 +23251,20 @@ function ItemActiveEffectsTab($$anchor, $$props) {
   pop();
 }
 delegate(["click", "mousedown"]);
-var root_3$2d = /* @__PURE__ */ from_html(`<i class="fas fa-lock-open"></i> `, 1);
-var root_4$1S = /* @__PURE__ */ from_html(`<i class="fas fa-lock"></i> `, 1);
-var root_2$3m = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button"><!></button>`);
+var root_3$2f = /* @__PURE__ */ from_html(`<i class="fas fa-lock-open"></i> `, 1);
+var root_4$1T = /* @__PURE__ */ from_html(`<i class="fas fa-lock"></i> `, 1);
+var root_2$3k = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button"><!></button>`);
 var root_5$1q = /* @__PURE__ */ from_html(`<div class="item-controls add-button"><button type="button" class="inline-icon-button"><i class="fas fa-plus"></i> </button></div>`);
-var root_6$1l = /* @__PURE__ */ from_html(`<div role="presentation"></div>`);
+var root_6$1k = /* @__PURE__ */ from_html(`<div role="presentation"></div>`);
 var root_1$3$ = /* @__PURE__ */ from_html(`<li class="items-header main-controls advancement flex-row justify-content-space-between"><div class="item-controls configuration-mode-control"><!></div> <!></li>`);
 var root_11$D = /* @__PURE__ */ from_html(`<div><button type="button" class="inline-transparent-button"> </button></div>`);
-var root_12$F = /* @__PURE__ */ from_html(`<div class="item-checkmark"><i class="fas fa-check-circle"></i></div>`);
+var root_12$D = /* @__PURE__ */ from_html(`<div class="item-checkmark"><i class="fas fa-check-circle"></i></div>`);
 var root_13$p = /* @__PURE__ */ from_html(`<div class="item-warning"><i class="fas fa-exclamation-triangle"></i></div>`);
-var root_15$l = /* @__PURE__ */ from_html(`<div class="flexrow"><!></div>`);
+var root_15$k = /* @__PURE__ */ from_html(`<div class="flexrow"><!></div>`);
 var root_18$g = /* @__PURE__ */ from_html(`<div class="item-controls flexrow"><button type="button" class="inline-icon-button"><i class="fas fa-edit"></i></button> <button type="button" class="inline-icon-button"><i class="fas fa-trash"></i></button></div>`);
-var root_19$g = /* @__PURE__ */ from_html(`<div class="item-summary"></div>`);
+var root_19$h = /* @__PURE__ */ from_html(`<div class="item-summary"></div>`);
 var root_14$r = /* @__PURE__ */ from_html(`<li class="advancement-item item flexrow" data-tidy-always-draggable=""><div class="item-name flexrow"><div><img alt=""/></div> <span class="title truncate"></span></div> <!> <!> <!></li>`);
-var root_7$$ = /* @__PURE__ */ from_html(`<li class="items-header flexrow"><h3 class="item-name flexrow"><!></h3> <!> <!></li> <ol class="item-list"></ol>`, 1);
+var root_7$_ = /* @__PURE__ */ from_html(`<li class="items-header flexrow"><h3 class="item-name flexrow"><!></h3> <!> <!></li> <ol class="item-list"></ol>`, 1);
 var root$6e = /* @__PURE__ */ from_html(`<ol class="items-list flex-1"><!> <!></ol>`);
 function ItemAdvancementTab$1($$anchor, $$props) {
   push($$props, true);
@@ -23292,17 +23297,17 @@ function ItemAdvancementTab$1($$anchor, $$props) {
       var node_1 = child(div);
       {
         var consequent_1 = ($$anchor3) => {
-          var button = root_2$3m();
+          var button = root_2$3k();
           var node_2 = child(button);
           {
             var consequent = ($$anchor4) => {
-              var fragment = root_3$2d();
+              var fragment = root_3$2f();
               var text2 = sibling(first_child(fragment));
               template_effect(($0) => set_text(text2, ` ${$0 ?? ""}`), [() => localize("DND5E.AdvancementConfigurationModeEnabled")]);
               append($$anchor4, fragment);
             };
             var alternate = ($$anchor4) => {
-              var fragment_1 = root_4$1S();
+              var fragment_1 = root_4$1T();
               var text_1 = sibling(first_child(fragment_1));
               template_effect(($0) => set_text(text_1, ` ${$0 ?? ""}`), [() => localize("DND5E.AdvancementConfigurationModeDisabled")]);
               append($$anchor4, fragment_1);
@@ -23355,7 +23360,7 @@ function ItemAdvancementTab$1($$anchor, $$props) {
           append($$anchor3, div_1);
         };
         var alternate_1 = ($$anchor3) => {
-          var div_2 = root_6$1l();
+          var div_2 = root_6$1k();
           append($$anchor3, div_2);
         };
         if_block(node_3, ($$render) => {
@@ -23375,7 +23380,7 @@ function ItemAdvancementTab$1($$anchor, $$props) {
     var $$array = /* @__PURE__ */ user_derived(() => to_array(get($$item), 2));
     let level = () => get($$array)[0];
     let data = () => get($$array)[1];
-    var fragment_2 = root_7$$();
+    var fragment_2 = root_7$_();
     var li_1 = first_child(fragment_2);
     var h3 = child(li_1);
     var node_5 = child(h3);
@@ -23429,7 +23434,7 @@ function ItemAdvancementTab$1($$anchor, $$props) {
     var node_7 = sibling(node_6, 2);
     {
       var consequent_7 = ($$anchor3) => {
-        var div_4 = root_12$F();
+        var div_4 = root_12$D();
         template_effect(($0) => set_attribute(div_4, "title", $0), [() => localize("DND5E.AdvancementConfiguredComplete")]);
         append($$anchor3, div_4);
       };
@@ -23460,7 +23465,7 @@ function ItemAdvancementTab$1($$anchor, $$props) {
       var node_8 = sibling(div_6, 2);
       {
         var consequent_11 = ($$anchor4) => {
-          var div_8 = root_15$l();
+          var div_8 = root_15$k();
           var node_9 = child(div_8);
           {
             var consequent_9 = ($$anchor5) => {
@@ -23519,7 +23524,7 @@ function ItemAdvancementTab$1($$anchor, $$props) {
       var node_11 = sibling(node_10, 2);
       {
         var consequent_13 = ($$anchor4) => {
-          var div_10 = root_19$g();
+          var div_10 = root_19$h();
           html(div_10, () => get(advancement).summary, true);
           reset(div_10);
           append($$anchor4, div_10);
@@ -23741,7 +23746,7 @@ function NumberInput($$anchor, $$props) {
   pop();
 }
 var root_1$3Z = /* @__PURE__ */ from_html(`<formula-input></formula-input>`, 2);
-var root_2$3l = /* @__PURE__ */ from_html(`<input type="text"/>`);
+var root_2$3j = /* @__PURE__ */ from_html(`<input type="text"/>`);
 function FormulaInput($$anchor, $$props) {
   push($$props, true);
   let value = prop($$props, "value", 3, null), placeholder = prop($$props, "placeholder", 3, null), tooltip = prop($$props, "tooltip", 3, null), id = prop($$props, "id", 3, null), disabled = prop($$props, "disabled", 3, false);
@@ -23799,7 +23804,7 @@ function FormulaInput($$anchor, $$props) {
       append($$anchor2, formula_input);
     };
     var alternate = ($$anchor2) => {
-      var input2 = root_2$3l();
+      var input2 = root_2$3j();
       remove_input_defaults(input2);
       template_effect(() => {
         set_attribute(input2, "id", id());
@@ -23988,7 +23993,7 @@ const options = ($$anchor, options2 = noop) => {
   var fragment = comment();
   var node = first_child(fragment);
   each$1(node, 17, options2, index$1, ($$anchor2, option) => {
-    var option_1 = root_2$3k();
+    var option_1 = root_2$3i();
     var text2 = child(option_1, true);
     reset(option_1);
     var option_1_value = {};
@@ -24002,7 +24007,7 @@ const options = ($$anchor, options2 = noop) => {
   });
   append($$anchor, fragment);
 };
-var root_2$3k = /* @__PURE__ */ from_html(`<option> </option>`);
+var root_2$3i = /* @__PURE__ */ from_html(`<option> </option>`);
 var optgroup_content = /* @__PURE__ */ from_html(`<!>`, 1);
 var root_5$1p = /* @__PURE__ */ from_html(`<optgroup><!></optgroup>`);
 var root$69 = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div></div> <div class="form-group"><label> </label> <div class="form-fields"><!></div></div> <div class="form-group"><label> </label> <div class="form-fields"><!> <a class="spell-method-search inline-icon-button"><i class="fa-solid fa-search fa-fw"></i></a></div></div>`, 1);
@@ -24206,7 +24211,7 @@ function mapSystemDamageTypesToSave$1(context, prefix, source2, ev) {
   };
 }
 var root_1$3X = /* @__PURE__ */ from_html(`<input/>`);
-var root_2$3j = /* @__PURE__ */ from_html(`<label><!> <!></label>`);
+var root_2$3h = /* @__PURE__ */ from_html(`<label><!> <!></label>`);
 function Checkbox($$anchor, $$props) {
   push($$props, true);
   const checkboxInput = ($$anchor2) => {
@@ -24251,7 +24256,7 @@ function Checkbox($$anchor, $$props) {
   var node = first_child(fragment);
   {
     var consequent = ($$anchor2) => {
-      var label = root_2$3j();
+      var label = root_2$3h();
       var node_1 = child(label);
       checkboxInput(node_1);
       var node_2 = sibling(node_1, 2);
@@ -24276,7 +24281,7 @@ function Checkbox($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$3i = /* @__PURE__ */ from_html(`<option> </option>`);
+var root_2$3g = /* @__PURE__ */ from_html(`<option> </option>`);
 var root_5$1o = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!> <p class="hint"> </p></div>`);
 var root$68 = /* @__PURE__ */ from_html(`<h3 class="form-header"> </h3> <div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"><!> </p></div> <div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <!></div> <div class="form-group label-top"><label> </label> <!></div></div></div> <div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div> <h3 class="form-header"> </h3> <div class="form-group stacked primary-abilities"><label for=""> </label> <!> <p class="hint"> </p></div> <!> <h3 class="form-header"> </h3> <!> <!>`, 1);
 function ItemClassDetailsTab$1($$anchor, $$props) {
@@ -24353,7 +24358,7 @@ function ItemClassDetailsTab$1($$anchor, $$props) {
         var fragment_1 = comment();
         var node_3 = first_child(fragment_1);
         each$1(node_3, 17, () => get(context).config.hitDieTypes, index$1, ($$anchor3, type2) => {
-          var option = root_2$3i();
+          var option = root_2$3g();
           var text_5 = child(option, true);
           reset(option);
           var option_value = {};
@@ -24612,8 +24617,8 @@ function ItemProperties$1($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$3h = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <!></div> <div class="form-group label-top"><label> </label> <!></div> <div class="form-group label-top"><label> </label> <!></div></div></div>`);
-var root_4$1R = /* @__PURE__ */ from_html(`<div class="form-group stacked damage-types"><label for=""> </label> <!></div>`);
+var root_2$3f = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <!></div> <div class="form-group label-top"><label> </label> <!></div> <div class="form-group label-top"><label> </label> <!></div></div></div>`);
+var root_4$1S = /* @__PURE__ */ from_html(`<div class="form-group stacked damage-types"><label for=""> </label> <!></div>`);
 var root$67 = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label>Formula</label> <div class="form-fields"><!> <!></div></div> <!> <!>`, 1);
 function FieldDamage$1($$anchor, $$props) {
   push($$props, true);
@@ -24681,7 +24686,7 @@ function FieldDamage$1($$anchor, $$props) {
   var node_2 = sibling(div, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var div_2 = root_2$3h();
+      var div_2 = root_2$3f();
       var label_2 = child(div_2);
       var text2 = child(label_2, true);
       reset(label_2);
@@ -24809,7 +24814,7 @@ function FieldDamage$1($$anchor, $$props) {
   var node_6 = sibling(node_2, 2);
   {
     var consequent_2 = ($$anchor2) => {
-      var div_7 = root_4$1R();
+      var div_7 = root_4$1S();
       var label_6 = child(div_7);
       var text_4 = child(label_6, true);
       reset(label_6);
@@ -24866,17 +24871,17 @@ function FieldDamage$1($$anchor, $$props) {
   pop();
 }
 var root_1$3W = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!> <p class="hint"> </p></div>`);
-var root_3$2c = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button create-recovery-button" data-tooltip="DND5E.USES.Recovery.Action.Create"><i class="fas fa-plus"></i></button>`);
+var root_3$2e = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button create-recovery-button" data-tooltip="DND5E.USES.Recovery.Action.Create"><i class="fas fa-plus"></i></button>`);
 var select_content$1 = /* @__PURE__ */ from_html(`<!>`, 1);
 var select_content_1 = /* @__PURE__ */ from_html(`<!>`, 1);
 var root_5$1n = /* @__PURE__ */ from_html(`<div class="form-group label-top"><label> </label> <select><!></select></div>`);
 var select_content_2 = /* @__PURE__ */ from_html(`<!>`, 1);
-var root_7$_ = /* @__PURE__ */ from_html(`<select><!></select>`);
-var root_6$1k = /* @__PURE__ */ from_html(`<div class="form-group label-top"><label> </label> <!></div>`);
-var root_9$R = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button align-self-stretch" data-action="deleteRecovery"><i class="fas fa-minus"></i></button>`);
-var root_4$1Q = /* @__PURE__ */ from_html(`<div class="form-group split-group full-width card"><div class="form-fields"><div class="form-group label-top"><label> </label> <select><!></select></div> <!> <!> <!></div></div>`);
-var root_10$H = /* @__PURE__ */ from_html(`<div class="empty"> </div>`);
-var root_2$3g = /* @__PURE__ */ from_html(`<h3 class="form-header"><span> </span> <!></h3> <!>`, 1);
+var root_7$Z = /* @__PURE__ */ from_html(`<select><!></select>`);
+var root_6$1j = /* @__PURE__ */ from_html(`<div class="form-group label-top"><label> </label> <!></div>`);
+var root_9$P = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button align-self-stretch" data-action="deleteRecovery"><i class="fas fa-minus"></i></button>`);
+var root_4$1R = /* @__PURE__ */ from_html(`<div class="form-group split-group full-width card"><div class="form-fields"><div class="form-group label-top"><label> </label> <select><!></select></div> <!> <!> <!></div></div>`);
+var root_10$I = /* @__PURE__ */ from_html(`<div class="empty"> </div>`);
+var root_2$3e = /* @__PURE__ */ from_html(`<h3 class="form-header"><span> </span> <!></h3> <!>`, 1);
 var root$66 = /* @__PURE__ */ from_html(`<h3 class="form-header"> </h3> <div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <!></div> <div class="form-group label-top"><label> </label> <!></div></div></div> <!> <!>`, 1);
 function FieldUses$1($$anchor, $$props) {
   push($$props, true);
@@ -24992,7 +24997,7 @@ function FieldUses$1($$anchor, $$props) {
   var node_4 = sibling(node_2, 2);
   {
     var consequent_7 = ($$anchor2) => {
-      var fragment_1 = root_2$3g();
+      var fragment_1 = root_2$3e();
       var h3_1 = first_child(fragment_1);
       var span = child(h3_1);
       var text_6 = child(span, true);
@@ -25000,7 +25005,7 @@ function FieldUses$1($$anchor, $$props) {
       var node_5 = sibling(span, 2);
       {
         var consequent_1 = ($$anchor3) => {
-          var button = root_3$2c();
+          var button = root_3$2e();
           template_effect(
             ($0) => {
               set_attribute(button, "aria-label", $0);
@@ -25023,7 +25028,7 @@ function FieldUses$1($$anchor, $$props) {
         () => get(context).usesRecovery,
         index$1,
         ($$anchor3, recovery, index2) => {
-          var div_5 = root_4$1Q();
+          var div_5 = root_4$1R();
           set_attribute(div_5, "data-index", index2);
           var div_6 = child(div_5);
           var div_7 = child(div_6);
@@ -25097,14 +25102,14 @@ function FieldUses$1($$anchor, $$props) {
           var node_10 = sibling(node_8, 2);
           {
             var consequent_5 = ($$anchor4) => {
-              var div_9 = root_6$1k();
+              var div_9 = root_6$1j();
               var label_6 = child(div_9);
               var text_9 = child(label_6, true);
               reset(label_6);
               var node_11 = sibling(label_6, 2);
               {
                 var consequent_3 = ($$anchor5) => {
-                  var select_2 = root_7$_();
+                  var select_2 = root_7$Z();
                   set_attribute(select_2, "data-tidy-field", `system.uses.recovery.${index2}.formula`);
                   customizable_select(select_2, () => {
                     var anchor_2 = child(select_2);
@@ -25177,7 +25182,7 @@ function FieldUses$1($$anchor, $$props) {
           var node_13 = sibling(node_10, 2);
           {
             var consequent_6 = ($$anchor4) => {
-              var button_1 = root_9$R();
+              var button_1 = root_9$P();
               template_effect(
                 ($0, $1) => {
                   set_attribute(button_1, "title", $0);
@@ -25216,7 +25221,7 @@ function FieldUses$1($$anchor, $$props) {
           append($$anchor3, div_5);
         },
         ($$anchor3) => {
-          var div_10 = root_10$H();
+          var div_10 = root_10$I();
           var text_10 = child(div_10, true);
           reset(div_10);
           template_effect(($0) => set_text(text_10, $0), [() => localize("DND5E.USES.Recovery.Never")]);
@@ -25251,10 +25256,10 @@ function FieldUses$1($$anchor, $$props) {
   pop();
 }
 delegate(["click", "change"]);
-var root_2$3f = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
-var root_4$1P = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!></div>`);
-var root_9$Q = /* @__PURE__ */ from_html(`<div class="form-group label-top"><label> </label> <!></div>`);
-var root_6$1j = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top no-gap"><label> </label> <div class="form-fields"><!> <!></div></div> <!></div></div>`);
+var root_2$3d = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
+var root_4$1Q = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!></div>`);
+var root_9$O = /* @__PURE__ */ from_html(`<div class="form-group label-top"><label> </label> <!></div>`);
+var root_6$1i = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top no-gap"><label> </label> <div class="form-fields"><!> <!></div></div> <!></div></div>`);
 var root_1$3V = /* @__PURE__ */ from_html(`<h3 class="form-header"> </h3> <!> <div class="form-group"><label> </label> <!></div> <!> <div class="form-group stacked consumable-properties"><label for=""> </label> <!></div> <!> <h3 class="form-header"> </h3> <div class="form-group"><label> </label> <!> <p class="hint"> </p></div> <!> <!>`, 1);
 function ItemConsumableDetailsTab$1($$anchor, $$props) {
   push($$props, true);
@@ -25273,7 +25278,7 @@ function ItemConsumableDetailsTab$1($$anchor, $$props) {
       var node = sibling(h3, 2);
       {
         var consequent = ($$anchor3) => {
-          var div = root_2$3f();
+          var div = root_2$3d();
           var label = child(div);
           var text_1 = child(label, true);
           reset(label);
@@ -25363,7 +25368,7 @@ function ItemConsumableDetailsTab$1($$anchor, $$props) {
           const consumableSubTypeLabel = /* @__PURE__ */ user_derived(() => localize("DND5E.ItemConsumableSubtype", {
             category: get(context).config.consumableTypes[get(context).system.type.value]?.label
           }));
-          var div_3 = root_4$1P();
+          var div_3 = root_4$1Q();
           var label_2 = child(div_3);
           var text_4 = child(label_2, true);
           reset(label_2);
@@ -25416,7 +25421,7 @@ function ItemConsumableDetailsTab$1($$anchor, $$props) {
       var node_6 = sibling(div_4, 2);
       {
         var consequent_4 = ($$anchor3) => {
-          var div_5 = root_6$1j();
+          var div_5 = root_6$1i();
           var label_4 = child(div_5);
           var text_6 = child(label_4, true);
           reset(label_4);
@@ -25495,7 +25500,7 @@ function ItemConsumableDetailsTab$1($$anchor, $$props) {
           var node_9 = sibling(div_7, 2);
           {
             var consequent_3 = ($$anchor4) => {
-              var div_9 = root_9$Q();
+              var div_9 = root_9$O();
               var label_6 = child(div_9);
               var text_8 = child(label_6, true);
               reset(label_6);
@@ -25632,7 +25637,7 @@ function ItemConsumableDetailsTab$1($$anchor, $$props) {
   });
   pop();
 }
-var root_2$3e = /* @__PURE__ */ from_html(`<span> </span>`);
+var root_2$3c = /* @__PURE__ */ from_html(`<span> </span>`);
 var root_1$3U = /* @__PURE__ */ from_html(`<span class="capacity-label svelte-11jr6li"><span> </span> <span>/</span> <span> </span> <!></span>`);
 var root$65 = /* @__PURE__ */ from_html(`<div role="meter" aria-valuemin="0"><!></div>`);
 function CapacityBar$1($$anchor, $$props) {
@@ -25658,7 +25663,7 @@ function CapacityBar$1($$anchor, $$props) {
       var node_1 = sibling(span_2, 2);
       {
         var consequent = ($$anchor3) => {
-          var span_3 = root_2$3e();
+          var span_3 = root_2$3c();
           var text_2 = child(span_3, true);
           reset(span_3);
           template_effect(() => set_text(text_2, $$props.capacity.units));
@@ -25941,7 +25946,7 @@ function ButtonMenuDivider($$anchor) {
   var li = root$5$();
   append($$anchor, li);
 }
-var root_2$3d = /* @__PURE__ */ from_html(`<section class="filter-group"><h4 class="filter-group-header"> </h4> <div class="filters"></div></section>`);
+var root_2$3b = /* @__PURE__ */ from_html(`<section class="filter-group"><h4 class="filter-group-header"> </h4> <div class="filters"></div></section>`);
 var root_5$1m = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_1$3Q = /* @__PURE__ */ from_html(`<!> <!> <!> <section class="filter-footer flex-row justify-content-center"><button type="button" class="clear-all-button pill-button flex-row extra-small-gap align-items-center"><i class="fas fa-filter-slash"></i> </button></section>`, 1);
 var root$5_ = /* @__PURE__ */ from_html(`<div role="presentation" class="filter-menu"><!></div>`);
@@ -25984,7 +25989,7 @@ function FilterButton($$anchor, $$props) {
           var $$array = /* @__PURE__ */ user_derived(() => to_array(get($$item), 2));
           let category = () => get($$array)[0];
           let filters = () => get($$array)[1];
-          var section = root_2$3d();
+          var section = root_2$3b();
           var h4 = child(section);
           var text$1 = child(h4, true);
           reset(h4);
@@ -27719,7 +27724,7 @@ function getSearchResultsContext() {
 function setSearchResultsContext(value) {
   setContext(searchKey, value);
 }
-var root_2$3c = /* @__PURE__ */ from_html(`<div class="empty-container"><span class="empty-container-text"> </span></div>`);
+var root_2$3a = /* @__PURE__ */ from_html(`<div class="empty-container"><span class="empty-container-text"> </span></div>`);
 var root_1$3O = /* @__PURE__ */ from_html(`<div class="flex-column extra-small-gap flex-1 inline-container-view"><!> <!> <!></div>`);
 function InlineContainerView$1($$anchor, $$props) {
   push($$props, true);
@@ -27783,7 +27788,7 @@ function InlineContainerView$1($$anchor, $$props) {
         var node_2 = sibling(node_1, 2);
         {
           var consequent = ($$anchor3) => {
-            var div_1 = root_2$3c();
+            var div_1 = root_2$3a();
             var span = child(div_1);
             var text2 = child(span, true);
             reset(span);
@@ -27864,17 +27869,17 @@ class ItemVisibility {
   }
 }
 var root_1$3N = /* @__PURE__ */ from_html(`<p class="unidentified-notice svelte-15wh4a2"> </p>`);
-var root_7$Z = /* @__PURE__ */ from_html(` <span class="item-table-count"> </span>`, 1);
-var root_8$_ = /* @__PURE__ */ from_html(`<i class="fas fa-bolt"></i>`);
-var root_6$1i = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
+var root_7$Y = /* @__PURE__ */ from_html(` <span class="item-table-count"> </span>`, 1);
+var root_8$Y = /* @__PURE__ */ from_html(`<i class="fas fa-bolt"></i>`);
+var root_6$1h = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
 var root_17$g = /* @__PURE__ */ from_html(`<span class="truncate flex-1"> </span>`);
-var root_19$f = /* @__PURE__ */ from_html(`<i style="margin-left: auto; align-self: center;"></i>`);
-var root_15$k = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
+var root_19$g = /* @__PURE__ */ from_html(`<i style="margin-left: auto; align-self: center;"></i>`);
+var root_15$j = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
 var root_23$4 = /* @__PURE__ */ from_html(`<span class="text-body-tertiary">&mdash;</span>`);
 var root_24$4 = /* @__PURE__ */ from_html(`<span class="truncate"> </span>`);
 var root_14$q = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
 var root_13$o = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_4$1O = /* @__PURE__ */ from_html(`<section class="container-contents-list-section"><!></section>`);
+var root_4$1P = /* @__PURE__ */ from_html(`<section class="container-contents-list-section"><!></section>`);
 function ContainerContentsSections($$anchor, $$props) {
   push($$props, true);
   let unlocked = prop($$props, "unlocked", 3, true);
@@ -27929,19 +27934,19 @@ function ContainerContentsSections($$anchor, $$props) {
           var consequent_9 = ($$anchor4) => {
             const itemEntries = /* @__PURE__ */ user_derived(() => get(section).items.map((item) => ({ item, ctx: $$props.itemContext[item.id] })));
             const visibleItemCount = /* @__PURE__ */ user_derived(() => ItemVisibility.countVisibleItems(get(section).items, searchResults.uuids));
-            var section_1 = root_4$1O();
+            var section_1 = root_4$1P();
             var node_3 = child(section_1);
             {
               const header = ($$anchor5) => {
                 TidyTableHeaderRow$1($$anchor5, {
                   children: ($$anchor6, $$slotProps) => {
-                    var fragment_4 = root_6$1i();
+                    var fragment_4 = root_6$1h();
                     var node_4 = first_child(fragment_4);
                     TidyTableHeaderCell$1(node_4, {
                       primary: true,
                       children: ($$anchor7, $$slotProps2) => {
                         next();
-                        var fragment_5 = root_7$Z();
+                        var fragment_5 = root_7$Y();
                         var text_1 = first_child(fragment_5);
                         var span = sibling(text_1);
                         var text_2 = child(span, true);
@@ -27965,7 +27970,7 @@ function ContainerContentsSections($$anchor, $$props) {
                           return get($02);
                         },
                         children: ($$anchor7, $$slotProps2) => {
-                          var i_1 = root_8$_();
+                          var i_1 = root_8$Y();
                           append($$anchor7, i_1);
                         },
                         $$slots: { default: true }
@@ -28023,7 +28028,7 @@ function ContainerContentsSections($$anchor, $$props) {
                         class: "flex-row extra-small-gap",
                         primary: true,
                         children: ($$anchor8, $$slotProps) => {
-                          var fragment_12 = root_15$k();
+                          var fragment_12 = root_15$j();
                           var node_12 = first_child(fragment_12);
                           {
                             let $03 = /* @__PURE__ */ user_derived(() => !FoundryAdapter.canUseItem(item()));
@@ -28080,7 +28085,7 @@ function ContainerContentsSections($$anchor, $$props) {
                               var node_16 = first_child(fragment_14);
                               {
                                 var consequent_3 = ($$anchor10) => {
-                                  var i_2 = root_19$f();
+                                  var i_2 = root_19$g();
                                   template_effect(
                                     ($03) => {
                                       set_class(i_2, 1, `item-state-icon fas ${get(attunementContext).icon ?? ""} ${get(attunementContext).cls ?? ""} fa-fw`, "svelte-15wh4a2");
@@ -28306,9 +28311,9 @@ function ContainerContentsSections($$anchor, $$props) {
 }
 var root_1$3M = /* @__PURE__ */ from_html(`<button type="button" class="transfer-currency highlight-on-hover svelte-srmykt" data-action="transfer-currency"><i class="fas fa-person-arrow-up-from-line"></i> </button>`);
 var root_5$1l = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_2$3b = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
-var root_8$Z = /* @__PURE__ */ from_html(`<div class="tidy-container-contents scroll-container flex-column small-gap svelte-srmykt"><!></div> <footer class="container-contents-footer svelte-srmykt"><!></footer>`, 1);
-var root_9$P = /* @__PURE__ */ from_html(`<p class="unidentified-notice svelte-srmykt"> </p>`);
+var root_2$39 = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
+var root_8$X = /* @__PURE__ */ from_html(`<div class="tidy-container-contents scroll-container flex-column small-gap svelte-srmykt"><!></div> <footer class="container-contents-footer svelte-srmykt"><!></footer>`, 1);
+var root_9$N = /* @__PURE__ */ from_html(`<p class="unidentified-notice svelte-srmykt"> </p>`);
 var root$5U = /* @__PURE__ */ from_html(`<div class="container-contents-wrapper svelte-srmykt"><div role="presentation" class="currency-wrapper svelte-srmykt"><!> <!></div> <!> <!></div>`);
 function ItemContainerContentsTab($$anchor, $$props) {
   push($$props, true);
@@ -28369,7 +28374,7 @@ function ItemContainerContentsTab($$anchor, $$props) {
   var node_2 = sibling(div_1, 2);
   UtilityToolbar(node_2, {
     children: ($$anchor2, $$slotProps) => {
-      var fragment = root_2$3b();
+      var fragment = root_2$39();
       var node_3 = first_child(fragment);
       Search$1(node_3, {
         get value() {
@@ -28493,7 +28498,7 @@ function ItemContainerContentsTab($$anchor, $$props) {
   var node_10 = sibling(node_2, 2);
   {
     var consequent_2 = ($$anchor2) => {
-      var fragment_6 = root_8$Z();
+      var fragment_6 = root_8$X();
       var div_2 = first_child(fragment_6);
       var node_11 = child(div_2);
       ContainerContentsSections(node_11, {
@@ -28535,7 +28540,7 @@ function ItemContainerContentsTab($$anchor, $$props) {
       append($$anchor2, fragment_6);
     };
     var alternate = ($$anchor2) => {
-      var p = root_9$P();
+      var p = root_9$N();
       var text_3 = child(p, true);
       reset(p);
       template_effect(($0) => set_text(text_3, $0), [() => localize("DND5E.Unidentified.Notice")]);
@@ -28550,7 +28555,7 @@ function ItemContainerContentsTab($$anchor, $$props) {
   append($$anchor, div);
   pop();
 }
-var root_2$3a = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!> <!></div></div>`);
+var root_2$38 = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!> <!></div></div>`);
 var root_1$3L = /* @__PURE__ */ from_html(`<h3 class="form-header"> </h3> <div class="form-group stacked container-properties"><label for=""> </label> <!></div> <!> <h3 class="form-header"> </h3> <div class="form-group"><label> </label> <div class="form-fields"><!></div></div> <div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <div class="form-fields"><!></div></div> <div class="form-group label-top"><label> </label> <div class="form-fields"><!></div></div></div></div> <div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <div class="form-fields"><!></div></div> <div class="form-group label-top"><label> </label> <div class="form-fields"><!></div></div></div></div>`, 1);
 function ItemContainerDetailsTab($$anchor, $$props) {
   push($$props, true);
@@ -28576,7 +28581,7 @@ function ItemContainerDetailsTab($$anchor, $$props) {
       var node_1 = sibling(div, 2);
       {
         var consequent_1 = ($$anchor3) => {
-          var div_1 = root_2$3a();
+          var div_1 = root_2$38();
           var label_1 = child(div_1);
           var text_2 = child(label_1, true);
           reset(label_1);
@@ -28940,10 +28945,10 @@ function AccordionItem($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_6$1h = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button edit-item-description svelte-tw5uxs"><i class="fas fa-feather"></i></button>`);
+var root_6$1g = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button edit-item-description svelte-tw5uxs"><i class="fas fa-feather"></i></button>`);
 var root_5$1k = /* @__PURE__ */ from_html(`<span class="flex-1 flex-row justify-content-space-between"> <!></span>`);
-var root_7$Y = /* @__PURE__ */ from_html(`<div class="item-editor-descriptions-html-container user-select-text"></div>`);
-var root_4$1N = /* @__PURE__ */ from_html(`<div><!></div>`);
+var root_7$X = /* @__PURE__ */ from_html(`<div class="item-editor-descriptions-html-container user-select-text"></div>`);
+var root_4$1O = /* @__PURE__ */ from_html(`<div><!></div>`);
 var root_1$3J = /* @__PURE__ */ from_html(`<div class="item-descriptions-container svelte-tw5uxs"><!></div>`);
 function ItemDescriptions$1($$anchor, $$props) {
   push($$props, true);
@@ -28985,7 +28990,7 @@ function ItemDescriptions$1($$anchor, $$props) {
             var fragment_2 = comment();
             var node_4 = first_child(fragment_2);
             key(node_4, () => get(itemDescription).content, ($$anchor5) => {
-              var div_1 = root_4$1N();
+              var div_1 = root_4$1O();
               var node_5 = child(div_1);
               {
                 const header = ($$anchor6) => {
@@ -28994,7 +28999,7 @@ function ItemDescriptions$1($$anchor, $$props) {
                   var node_6 = sibling(text2);
                   {
                     var consequent = ($$anchor7) => {
-                      var button = root_6$1h();
+                      var button = root_6$1g();
                       template_effect(() => set_attribute(button, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1));
                       delegated("click", button, (event2) => {
                         event2.stopPropagation();
@@ -29024,7 +29029,7 @@ function ItemDescriptions$1($$anchor, $$props) {
                   },
                   header,
                   children: ($$anchor6, $$slotProps2) => {
-                    var div_2 = root_7$Y();
+                    var div_2 = root_7$X();
                     html(div_2, () => get(itemDescription).enriched, true);
                     reset(div_2);
                     template_effect(() => set_attribute(div_2, "data-field", get(itemDescription).field));
@@ -29054,7 +29059,7 @@ function ItemDescriptions$1($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$39 = /* @__PURE__ */ from_html(`<article class="editor-container"><!></article>`);
+var root_2$37 = /* @__PURE__ */ from_html(`<article class="editor-container"><!></article>`);
 var root$5Q = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 function ItemDescriptionTab($$anchor, $$props) {
   push($$props, true);
@@ -29089,7 +29094,7 @@ function ItemDescriptionTab($$anchor, $$props) {
       var fragment_1 = comment();
       var node_2 = first_child(fragment_1);
       key(node_2, () => get(contentToEdit), ($$anchor3) => {
-        var article = root_2$39();
+        var article = root_2$37();
         var node_3 = child(article);
         {
           let $0 = /* @__PURE__ */ user_derived(() => ({ editable: get(context).editable, toggled: false }));
@@ -29223,8 +29228,8 @@ function Search($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$3H = /* @__PURE__ */ from_html(`<i class="fa-solid fa-check"></i>`);
-var root_3$2b = /* @__PURE__ */ from_html(`<i class="fa-solid fa-check"></i>`);
-var root_2$38 = /* @__PURE__ */ from_html(`<button type="button"><!> </button>`);
+var root_3$2d = /* @__PURE__ */ from_html(`<i class="fa-solid fa-check"></i>`);
+var root_2$36 = /* @__PURE__ */ from_html(`<button type="button"><!> </button>`);
 var root$5M = /* @__PURE__ */ from_html(`<div class="dialog-content-container flexcol"><h2> </h2> <form><fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <div class="flexrow button-bar"><input type="text" class="flex2"/> <button type="submit" class="button flex1"> </button></div></fieldset></form> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <section class="existing-sections"><button type="button"><!> </button> <!></section></fieldset></div>`, 2);
 function SectionSelector($$anchor, $$props) {
   push($$props, true);
@@ -29301,12 +29306,12 @@ function SectionSelector($$anchor, $$props) {
   var node_2 = sibling(button_1, 2);
   each$1(node_2, 16, () => get(filteredResults), (section) => section, ($$anchor2, section) => {
     const isSelected = /* @__PURE__ */ user_derived(() => $$props.context.data?.currentSection === section);
-    var button_2 = root_2$38();
+    var button_2 = root_2$36();
     let classes;
     var node_3 = child(button_2);
     {
       var consequent_1 = ($$anchor3) => {
-        var i_1 = root_3$2b();
+        var i_1 = root_3$2d();
         append($$anchor3, i_1);
       };
       if_block(node_3, ($$render) => {
@@ -29456,9 +29461,9 @@ class SectionSelectorApplication extends DocumentSheetDialog() {
   }
 }
 var root_1$3G = /* @__PURE__ */ from_html(`<span class="condition"> </span>`);
-var root_2$37 = /* @__PURE__ */ from_html(`<li><label> </label> <span class="value"> </span></li>`);
-var root_3$2a = /* @__PURE__ */ from_html(`<span class="materials"> </span>`);
-var root_4$1M = /* @__PURE__ */ from_html(`<li class="paragraph"><label> </label> <span class="value"> </span></li>`);
+var root_2$35 = /* @__PURE__ */ from_html(`<li><label> </label> <span class="value"> </span></li>`);
+var root_3$2c = /* @__PURE__ */ from_html(`<span class="materials"> </span>`);
+var root_4$1N = /* @__PURE__ */ from_html(`<li class="paragraph"><label> </label> <span class="value"> </span></li>`);
 var root_5$1j = /* @__PURE__ */ from_html(`<li class="paragraph"><label> </label> <span class="value"> </span></li>`);
 var root$5L = /* @__PURE__ */ from_html(`<ul><li><label> </label> <span class="value"> <!></span></li> <li><label> </label> <span class="value"> </span></li> <!> <li><label> </label> <span class="value"> <!></span></li> <li><label> </label> <span class="value"> </span></li> <!> <!></ul>`);
 function SpellBlock($$anchor, $$props) {
@@ -29502,7 +29507,7 @@ function SpellBlock($$anchor, $$props) {
   var node_1 = sibling(li_1, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var li_2 = root_2$37();
+      var li_2 = root_2$35();
       var label_2 = child(li_2);
       var text_5 = child(label_2);
       reset(label_2);
@@ -29532,7 +29537,7 @@ function SpellBlock($$anchor, $$props) {
   var node_2 = sibling(text_8);
   {
     var consequent_2 = ($$anchor2) => {
-      var span_5 = root_3$2a();
+      var span_5 = root_3$2c();
       var text_9 = child(span_5);
       reset(span_5);
       template_effect(() => set_text(text_9, `(${$$props.context.labels.materials ?? ""})`));
@@ -29555,7 +29560,7 @@ function SpellBlock($$anchor, $$props) {
   var node_3 = sibling(li_4, 2);
   {
     var consequent_3 = ($$anchor2) => {
-      var li_5 = root_4$1M();
+      var li_5 = root_4$1N();
       var label_5 = child(li_5);
       var text_12 = child(label_5);
       reset(label_5);
@@ -29623,18 +29628,18 @@ function SpellBlock($$anchor, $$props) {
   append($$anchor, ul);
   pop();
 }
-var root_2$36 = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!></div> <!>`, 1);
-var root_4$1L = /* @__PURE__ */ from_html(`<span> </span>`);
+var root_2$34 = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!></div> <!>`, 1);
+var root_4$1M = /* @__PURE__ */ from_html(`<span> </span>`);
 var root_5$1i = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_1$3F = /* @__PURE__ */ from_html(`<!> <div class="form-group stacked"><label> </label> <!> <!></div> <!> <div class="form-group stacked"><label> </label> <!></div>`, 1);
-var root_9$O = /* @__PURE__ */ from_html(`<li> </li>`);
-var root_10$G = /* @__PURE__ */ from_html(`<li> </li>`);
+var root_9$M = /* @__PURE__ */ from_html(`<li> </li>`);
+var root_10$H = /* @__PURE__ */ from_html(`<li> </li>`);
 var root_11$C = /* @__PURE__ */ from_html(`<li> </li>`);
-var root_8$Y = /* @__PURE__ */ from_html(`<h4 class="properties-header"> </h4> <ol><!> <!> <!></ol>`, 1);
+var root_8$W = /* @__PURE__ */ from_html(`<h4 class="properties-header"> </h4> <ol><!> <!> <!></ol>`, 1);
 var root_14$p = /* @__PURE__ */ from_html(`<li><!></li>`);
-var root_12$E = /* @__PURE__ */ from_html(`<section class="concealed-content-animation-container"><h4 class="properties-header"> </h4> <ol></ol></section>`);
+var root_12$C = /* @__PURE__ */ from_html(`<section class="concealed-content-animation-container"><h4 class="properties-header"> </h4> <ol></ol></section>`);
 var root_17$f = /* @__PURE__ */ from_html(`<article class="editor-container svelte-ygdue0"><!></article>`);
-var root_19$e = /* @__PURE__ */ from_html(`<article class="editor-container svelte-ygdue0"><!></article>`);
+var root_19$f = /* @__PURE__ */ from_html(`<article class="editor-container svelte-ygdue0"><!></article>`);
 var root$5K = /* @__PURE__ */ from_html(`<div><div class="item-properties svelte-ygdue0"><!> <!> <!> <!> <div class="flex-column small-gap"><div class="form-group section stretch"><div class="properties-header flex-grow-1 flex-row extra-small-gap justify-content-space-between align-items-center"><label> </label> <a class="inline-icon-button"><i class="fa-solid fa-search"></i></a></div> <!></div> <div class="form-group section stretch"><div class="properties-header flex-grow-1 flex-row extra-small-gap justify-content-space-between align-items-center"><label> </label> <a class="inline-icon-button"><i class="fa-solid fa-search"></i></a></div> <!></div></div></div> <!> <!></div> <!>`, 1);
 function ItemDescriptionWithSidebarTab($$anchor, $$props) {
   push($$props, true);
@@ -29665,7 +29670,7 @@ function ItemDescriptionWithSidebarTab($$anchor, $$props) {
       var node_1 = first_child(fragment_1);
       {
         var consequent = ($$anchor3) => {
-          var fragment_2 = root_2$36();
+          var fragment_2 = root_2$34();
           var div_2 = first_child(fragment_2);
           var label_1 = child(div_2);
           var text2 = child(label_1, true);
@@ -29762,7 +29767,7 @@ function ItemDescriptionWithSidebarTab($$anchor, $$props) {
       var node_7 = sibling(label_3, 2);
       {
         var consequent_1 = ($$anchor3) => {
-          var span = root_4$1L();
+          var span = root_4$1M();
           var text_3 = child(span, true);
           reset(span);
           template_effect(($0) => set_text(text_3, $0), [() => localize("DND5E.Unidentified.Value")]);
@@ -29859,7 +29864,7 @@ function ItemDescriptionWithSidebarTab($$anchor, $$props) {
   var node_11 = sibling(node_10, 2);
   {
     var consequent_6 = ($$anchor2) => {
-      var fragment_7 = root_8$Y();
+      var fragment_7 = root_8$W();
       var h4 = first_child(fragment_7);
       var text_4 = child(h4);
       reset(h4);
@@ -29868,7 +29873,7 @@ function ItemDescriptionWithSidebarTab($$anchor, $$props) {
       var node_12 = child(ol);
       {
         var consequent_4 = ($$anchor3) => {
-          var li = root_9$O();
+          var li = root_9$M();
           var text_5 = child(li, true);
           reset(li);
           template_effect(() => set_text(text_5, get(context).labels.save));
@@ -29881,7 +29886,7 @@ function ItemDescriptionWithSidebarTab($$anchor, $$props) {
       var node_13 = sibling(node_12, 2);
       {
         var consequent_5 = ($$anchor3) => {
-          var li_1 = root_10$G();
+          var li_1 = root_10$H();
           var text_6 = child(li_1);
           reset(li_1);
           template_effect(
@@ -29924,7 +29929,7 @@ function ItemDescriptionWithSidebarTab($$anchor, $$props) {
   var node_15 = sibling(node_11, 2);
   {
     var consequent_8 = ($$anchor2) => {
-      var section = root_12$E();
+      var section = root_12$C();
       var h4_1 = child(section);
       var text_8 = child(h4_1, true);
       reset(h4_1);
@@ -30109,7 +30114,7 @@ function ItemDescriptionWithSidebarTab($$anchor, $$props) {
       var fragment_11 = comment();
       var node_25 = first_child(fragment_11);
       key(node_25, () => get(contentToEdit), ($$anchor3) => {
-        var article_1 = root_19$e();
+        var article_1 = root_19$f();
         var node_26 = child(article_1);
         {
           let $0 = /* @__PURE__ */ user_derived(() => ({ editable: get(context).editable, toggled: false }));
@@ -30178,7 +30183,7 @@ function ItemDescriptionWithSidebarTab($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_4$1K = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <!></div></div> <!></div>`);
+var root_4$1L = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <!></div></div> <!></div>`);
 var root$5J = /* @__PURE__ */ from_html(`<h3 class="form-header"><!></h3> <div class="form-group"><label> </label> <!></div> <div class="form-group"><label> </label> <!> <p class="hint"> </p></div> <div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <!></div> <div class="form-group label-top"><label> </label> <!></div> <div class="form-group label-top"><label> </label> <!></div></div> <!></div> <!>`, 1);
 function DetailsMountable$1($$anchor, $$props) {
   push($$props, true);
@@ -30384,7 +30389,7 @@ function DetailsMountable$1($$anchor, $$props) {
   var node_7 = sibling(div_2, 2);
   {
     var consequent_2 = ($$anchor2) => {
-      var div_7 = root_4$1K();
+      var div_7 = root_4$1L();
       var label_6 = child(div_7);
       var text_9 = child(label_6, true);
       reset(label_6);
@@ -30487,12 +30492,12 @@ function DetailsMountable$1($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$35 = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
-var root_4$1J = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!></div>`);
-var root_8$X = /* @__PURE__ */ from_html(`<div class="form-group label-top"><label> </label> <!></div>`);
-var root_7$X = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <!></div> <!> <div class="form-group label-top"><label> </label> <!></div></div></div>`);
-var root_10$F = /* @__PURE__ */ from_html(`<div class="form-group label-top no-gap"><label> </label> <div class="form-fields"><!> <!></div></div>`);
-var root_9$N = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label> </label> <div class="form-fields"><!> <div class="form-group label-top"><label> </label> <!></div></div></div>`);
+var root_2$33 = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
+var root_4$1K = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!></div>`);
+var root_8$V = /* @__PURE__ */ from_html(`<div class="form-group label-top"><label> </label> <!></div>`);
+var root_7$W = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <!></div> <!> <div class="form-group label-top"><label> </label> <!></div></div></div>`);
+var root_10$G = /* @__PURE__ */ from_html(`<div class="form-group label-top no-gap"><label> </label> <div class="form-fields"><!> <!></div></div>`);
+var root_9$L = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label> </label> <div class="form-fields"><!> <div class="form-group label-top"><label> </label> <!></div></div></div>`);
 var root_1$3E = /* @__PURE__ */ from_html(`<h3 class="form-header"> </h3> <!> <div class="form-group"><label> </label> <!></div> <!> <div class="form-group"><label> </label> <!></div> <!> <div class="form-group stacked equipment-properties"><label for=""> </label> <!></div> <!> <!> <!>`, 1);
 function ItemEquipmentDetailsTab$1($$anchor, $$props) {
   push($$props, true);
@@ -30511,7 +30516,7 @@ function ItemEquipmentDetailsTab$1($$anchor, $$props) {
       var node = sibling(h3, 2);
       {
         var consequent = ($$anchor3) => {
-          var div = root_2$35();
+          var div = root_2$33();
           var label = child(div);
           var text_1 = child(label, true);
           reset(label);
@@ -30599,7 +30604,7 @@ function ItemEquipmentDetailsTab$1($$anchor, $$props) {
       var node_3 = sibling(div_2, 2);
       {
         var consequent_1 = ($$anchor3) => {
-          var div_3 = root_4$1J();
+          var div_3 = root_4$1K();
           var label_2 = child(div_3);
           var text_4 = child(label_2, true);
           reset(label_2);
@@ -30693,7 +30698,7 @@ function ItemEquipmentDetailsTab$1($$anchor, $$props) {
       var node_6 = sibling(div_4, 2);
       {
         var consequent_3 = ($$anchor3) => {
-          var div_5 = root_7$X();
+          var div_5 = root_7$W();
           var label_4 = child(div_5);
           var text_6 = child(label_4, true);
           reset(label_4);
@@ -30726,7 +30731,7 @@ function ItemEquipmentDetailsTab$1($$anchor, $$props) {
           var node_8 = sibling(div_7, 2);
           {
             var consequent_2 = ($$anchor4) => {
-              var div_8 = root_8$X();
+              var div_8 = root_8$V();
               var label_6 = child(div_8);
               var text_8 = child(label_6, true);
               reset(label_6);
@@ -30824,7 +30829,7 @@ function ItemEquipmentDetailsTab$1($$anchor, $$props) {
       var node_12 = sibling(div_10, 2);
       {
         var consequent_6 = ($$anchor3) => {
-          var div_11 = root_9$N();
+          var div_11 = root_9$L();
           var label_9 = child(div_11);
           var text_11 = child(label_9, true);
           reset(label_9);
@@ -30832,7 +30837,7 @@ function ItemEquipmentDetailsTab$1($$anchor, $$props) {
           var node_13 = child(div_12);
           {
             var consequent_5 = ($$anchor4) => {
-              var div_13 = root_10$F();
+              var div_13 = root_10$G();
               var label_10 = child(div_13);
               var text_12 = child(label_10, true);
               reset(label_10);
@@ -30996,8 +31001,8 @@ function ItemEquipmentDetailsTab$1($$anchor, $$props) {
   });
   pop();
 }
-var root_3$29 = /* @__PURE__ */ from_html(`<option> </option>`);
-var root_2$34 = /* @__PURE__ */ from_html(`<optgroup></optgroup>`);
+var root_3$2b = /* @__PURE__ */ from_html(`<option> </option>`);
+var root_2$32 = /* @__PURE__ */ from_html(`<optgroup></optgroup>`);
 var root_1$3D = /* @__PURE__ */ from_html(`<option></option> <!>`, 1);
 var root$5I = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!></div>`);
 function FeatureOriginFormGroup$1($$anchor, $$props) {
@@ -31050,9 +31055,9 @@ function FeatureOriginFormGroup$1($$anchor, $$props) {
         var fragment = root_1$3D();
         var node_1 = sibling(first_child(fragment), 2);
         each$1(node_1, 17, () => get(optionGroups), index$1, ($$anchor3, group) => {
-          var optgroup = root_2$34();
+          var optgroup = root_2$32();
           each$1(optgroup, 21, () => get(group).options, index$1, ($$anchor4, option) => {
-            var option_1 = root_3$29();
+            var option_1 = root_3$2b();
             var text_1 = child(option_1, true);
             reset(option_1);
             var option_1_value = {};
@@ -31085,9 +31090,9 @@ function FeatureOriginFormGroup$1($$anchor, $$props) {
   pop();
 }
 var root_1$3C = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
-var root_4$1I = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!></div>`);
-var root_6$1g = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!> <p class="hint"> </p></div>`);
-var root_8$W = /* @__PURE__ */ from_html(`<h3 class="form-header"> </h3> <div class="form-group"><label> </label> <!> <p class="hint"> </p></div> <div class="form-group"><label> </label> <!> <p class="hint"> </p></div>`, 1);
+var root_4$1J = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!></div>`);
+var root_6$1f = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!> <p class="hint"> </p></div>`);
+var root_8$U = /* @__PURE__ */ from_html(`<h3 class="form-header"> </h3> <div class="form-group"><label> </label> <!> <p class="hint"> </p></div> <div class="form-group"><label> </label> <!> <p class="hint"> </p></div>`, 1);
 var root$5H = /* @__PURE__ */ from_html(`<h3 class="form-header"> </h3> <!> <div class="form-group"><label> </label> <!></div> <!> <!> <!> <div class="form-group"><label> </label> <!> <p class="hint"> </p></div> <div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div> <div class="form-group stacked feature-properties"><label for=""> </label> <!></div> <!> <!>`, 1);
 function ItemFeatDetailsTab$1($$anchor, $$props) {
   push($$props, true);
@@ -31197,7 +31202,7 @@ function ItemFeatDetailsTab$1($$anchor, $$props) {
   {
     var consequent_2 = ($$anchor2) => {
       const category = /* @__PURE__ */ user_derived(() => get(context).config.featureTypes[get(context).system.type.value]?.label);
-      var div_3 = root_4$1I();
+      var div_3 = root_4$1J();
       var label_2 = child(div_3);
       var text_4 = child(label_2, true);
       reset(label_2);
@@ -31248,7 +31253,7 @@ function ItemFeatDetailsTab$1($$anchor, $$props) {
   var node_6 = sibling(node_4, 2);
   {
     var consequent_3 = ($$anchor2) => {
-      var div_4 = root_6$1g();
+      var div_4 = root_6$1f();
       var label_3 = child(div_4);
       var text_5 = child(label_3, true);
       reset(label_3);
@@ -31364,7 +31369,7 @@ function ItemFeatDetailsTab$1($$anchor, $$props) {
   var node_11 = sibling(div_8, 2);
   {
     var consequent_4 = ($$anchor2) => {
-      var fragment_5 = root_8$W();
+      var fragment_5 = root_8$U();
       var h3_1 = first_child(fragment_5);
       var text_12 = child(h3_1, true);
       reset(h3_1);
@@ -31491,8 +31496,8 @@ function ItemFeatDetailsTab$1($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$33 = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
-var root_4$1H = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!></div>`);
+var root_2$31 = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
+var root_4$1I = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!></div>`);
 var root_1$3B = /* @__PURE__ */ from_html(`<h3 class="form-header"> </h3> <!> <div class="form-group"><label> </label> <!></div> <!> <div class="form-group stacked loot-properties"><label for=""> </label> <!></div>`, 1);
 function ItemLootDetailsTab$1($$anchor, $$props) {
   push($$props, true);
@@ -31511,7 +31516,7 @@ function ItemLootDetailsTab$1($$anchor, $$props) {
       var node = sibling(h3, 2);
       {
         var consequent = ($$anchor3) => {
-          var div = root_2$33();
+          var div = root_2$31();
           var label = child(div);
           var text_1 = child(label, true);
           reset(label);
@@ -31600,7 +31605,7 @@ function ItemLootDetailsTab$1($$anchor, $$props) {
           const subtypeLabel = /* @__PURE__ */ user_derived(() => localize("DND5E.ItemLootSubtype", {
             category: get(context).config.lootTypes[get(context).system.type.value]?.label ?? ""
           }));
-          var div_3 = root_4$1H();
+          var div_3 = root_4$1I();
           var label_2 = child(div_3);
           var text_4 = child(label_2, true);
           reset(label_2);
@@ -31670,12 +31675,12 @@ function ItemLootDetailsTab$1($$anchor, $$props) {
   pop();
 }
 var root_1$3A = /* @__PURE__ */ from_html(`<button class="inline-icon-button hidden-config-button" type="button"><i class="fas fa-cog"></i></button>`);
-var root_2$32 = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button hidden-config-button" data-action="movement"><i class="fas fa-cog"></i></button>`);
-var root_3$28 = /* @__PURE__ */ from_html(`<li> </li>`);
-var root_4$1G = /* @__PURE__ */ from_html(`<li> </li>`);
+var root_2$30 = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button hidden-config-button" data-action="movement"><i class="fas fa-cog"></i></button>`);
+var root_3$2a = /* @__PURE__ */ from_html(`<li> </li>`);
+var root_4$1H = /* @__PURE__ */ from_html(`<li> </li>`);
 var root_5$1h = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button hidden-config-button" data-action="senses"><i class="fas fa-cog"></i></button>`);
-var root_6$1f = /* @__PURE__ */ from_html(`<li> </li>`);
-var root_7$W = /* @__PURE__ */ from_html(`<li> </li>`);
+var root_6$1e = /* @__PURE__ */ from_html(`<li> </li>`);
+var root_7$V = /* @__PURE__ */ from_html(`<li> </li>`);
 var root$5G = /* @__PURE__ */ from_html(`<div class="item-description flexrow align-items-stretch small-gap"><div class="item-properties svelte-nxyh62"><h4 class="properties-header flex-row justify-content-space-between"> <!></h4> <ol class="properties-list"><li> </li></ol> <h4 class="properties-header flex-row justify-content-space-between"> <!></h4> <ol class="properties-list"></ol> <h4 class="properties-header flex-row justify-content-space-between"> <!></h4> <ol class="properties-list"></ol></div> <!> <!></div>`);
 function ItemSpeciesDescriptionTab($$anchor, $$props) {
   push($$props, true);
@@ -31710,7 +31715,7 @@ function ItemSpeciesDescriptionTab($$anchor, $$props) {
   var node_1 = sibling(text_2);
   {
     var consequent_1 = ($$anchor2) => {
-      var button_1 = root_2$32();
+      var button_1 = root_2$30();
       template_effect(() => set_attribute(button_1, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1));
       delegated("click", button_1, () => FoundryAdapter.renderMovementSensesConfig(get(context).item, "movement"));
       append($$anchor2, button_1);
@@ -31727,14 +31732,14 @@ function ItemSpeciesDescriptionTab($$anchor, $$props) {
     () => get(movementLabels),
     index$1,
     ($$anchor2, label) => {
-      var li_1 = root_3$28();
+      var li_1 = root_3$2a();
       var text_3 = child(li_1, true);
       reset(li_1);
       template_effect(() => set_text(text_3, get(label)));
       append($$anchor2, li_1);
     },
     ($$anchor2) => {
-      var li_2 = root_4$1G();
+      var li_2 = root_4$1H();
       var text_4 = child(li_2, true);
       reset(li_2);
       template_effect(($0) => set_text(text_4, $0), [() => localize("DND5E.None")]);
@@ -31764,14 +31769,14 @@ function ItemSpeciesDescriptionTab($$anchor, $$props) {
     () => get(sensesLabels),
     index$1,
     ($$anchor2, label) => {
-      var li_3 = root_6$1f();
+      var li_3 = root_6$1e();
       var text_6 = child(li_3, true);
       reset(li_3);
       template_effect(() => set_text(text_6, get(label)));
       append($$anchor2, li_3);
     },
     ($$anchor2) => {
-      var li_4 = root_7$W();
+      var li_4 = root_7$V();
       var text_7 = child(li_4, true);
       reset(li_4);
       template_effect(($0) => set_text(text_7, $0), [() => localize("DND5E.None")]);
@@ -31804,11 +31809,11 @@ function ItemSpeciesDescriptionTab($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$3z = /* @__PURE__ */ from_html(`<div class="form-group label-top"><label> </label> <!></div>`);
-var root_4$1F = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!> <p class="hint"> </p></div>`);
-var root_7$V = /* @__PURE__ */ from_html(`<div class="form-group label-top"><label> </label> <!></div>`);
-var root_8$V = /* @__PURE__ */ from_html(`<div class="form-group label-top"><label> </label> <!></div>`);
-var root_10$E = /* @__PURE__ */ from_html(`<div class="form-group checkbox"><label> </label> <!></div>`);
-var root_6$1e = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label for=""> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <!></div> <!> <!> <div class="form-group label-top"><label> </label> <!></div></div></div> <div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-field label-top"><label> </label> <!></div> <!></div></div>`, 1);
+var root_4$1G = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!> <p class="hint"> </p></div>`);
+var root_7$U = /* @__PURE__ */ from_html(`<div class="form-group label-top"><label> </label> <!></div>`);
+var root_8$T = /* @__PURE__ */ from_html(`<div class="form-group label-top"><label> </label> <!></div>`);
+var root_10$F = /* @__PURE__ */ from_html(`<div class="form-group checkbox"><label> </label> <!></div>`);
+var root_6$1d = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label for=""> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <!></div> <!> <!> <div class="form-group label-top"><label> </label> <!></div></div></div> <div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-field label-top"><label> </label> <!></div> <!></div></div>`, 1);
 var root$5F = /* @__PURE__ */ from_html(`<h3 class="form-header"> </h3> <div class="form-group split-group"><label> </label> <div class="form-fields"><!> <div class="form-group label-top"><label> </label> <!></div></div> <!></div> <!> <h3 class="form-header"> </h3> <div class="form-group"><label> </label> <!></div> <!>`, 1);
 function FieldTargets$1($$anchor, $$props) {
   push($$props, true);
@@ -31938,7 +31943,7 @@ function FieldTargets$1($$anchor, $$props) {
   var node_4 = sibling(div, 2);
   {
     var consequent_2 = ($$anchor2) => {
-      var div_4 = root_4$1F();
+      var div_4 = root_4$1G();
       var label_3 = child(div_4);
       var text_4 = child(label_3, true);
       reset(label_3);
@@ -32023,7 +32028,7 @@ function FieldTargets$1($$anchor, $$props) {
   var node_7 = sibling(div_5, 2);
   {
     var consequent_6 = ($$anchor2) => {
-      var fragment_4 = root_6$1e();
+      var fragment_4 = root_6$1d();
       var div_6 = first_child(fragment_4);
       var label_5 = child(div_6);
       var text_8 = child(label_5, true);
@@ -32056,7 +32061,7 @@ function FieldTargets$1($$anchor, $$props) {
       var node_9 = sibling(div_8, 2);
       {
         var consequent_3 = ($$anchor3) => {
-          var div_9 = root_7$V();
+          var div_9 = root_7$U();
           var label_7 = child(div_9);
           var text_10 = child(label_7, true);
           reset(label_7);
@@ -32096,7 +32101,7 @@ function FieldTargets$1($$anchor, $$props) {
       var node_11 = sibling(node_9, 2);
       {
         var consequent_4 = ($$anchor3) => {
-          var div_10 = root_8$V();
+          var div_10 = root_8$T();
           var label_8 = child(div_10);
           var text_11 = child(label_8, true);
           reset(label_8);
@@ -32201,7 +32206,7 @@ function FieldTargets$1($$anchor, $$props) {
       var node_15 = sibling(div_14, 2);
       {
         var consequent_5 = ($$anchor3) => {
-          var div_15 = root_10$E();
+          var div_15 = root_10$F();
           var label_12 = child(div_15);
           var text_15 = child(label_12, true);
           reset(label_12);
@@ -32684,10 +32689,10 @@ function FieldDuration$1($$anchor, $$props) {
   pop();
 }
 var root_1$3v = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
-var root_4$1E = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label for=""> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <!></div> <div class="form-group label-top"><label class="label-icon currency gp"> </label> <div class="form-fields"><!></div></div> <div class="form-group checkbox"><label> </label> <!></div></div> <!></div>`);
-var root_6$1d = /* @__PURE__ */ from_html(`<div class="form-group label-top"><label> </label> <div class="form-fields"><!></div></div>`);
-var root_10$D = /* @__PURE__ */ from_html(`<p class="hint"> </p>`);
-var root_8$U = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <!></div>`);
+var root_4$1F = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label for=""> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <!></div> <div class="form-group label-top"><label class="label-icon currency gp"> </label> <div class="form-fields"><!></div></div> <div class="form-group checkbox"><label> </label> <!></div></div> <!></div>`);
+var root_6$1c = /* @__PURE__ */ from_html(`<div class="form-group label-top"><label> </label> <div class="form-fields"><!></div></div>`);
+var root_10$E = /* @__PURE__ */ from_html(`<p class="hint"> </p>`);
+var root_8$S = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <!></div>`);
 var root_11$B = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div></div> <div class="form-group"><label> </label> <div class="form-fields"><!></div></div>`, 1);
 var root_14$o = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div></div>`);
 var root$5B = /* @__PURE__ */ from_html(`<h3 class="form-header"> </h3> <!> <div class="form-group"><label> </label> <!></div> <div class="form-group"><label> </label> <!></div> <div class="form-group spell-components stacked"><label for=""> </label> <!></div> <!> <div class="form-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <div class="form-fields"><!></div></div> <!></div></div> <!> <h3 class="form-header"> </h3> <!> <!> <!> <!> <!>`, 1);
@@ -32837,7 +32842,7 @@ function ItemSpellDetailsTab$1($$anchor, $$props) {
   var node_5 = sibling(div_4, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var div_5 = root_4$1E();
+      var div_5 = root_4$1F();
       var label_4 = child(div_5);
       var text_6 = child(label_4, true);
       reset(label_4);
@@ -33010,7 +33015,7 @@ function ItemSpellDetailsTab$1($$anchor, $$props) {
   var node_11 = sibling(div_13, 2);
   {
     var consequent_2 = ($$anchor2) => {
-      var div_15 = root_6$1d();
+      var div_15 = root_6$1c();
       var label_10 = child(div_15);
       var text_12 = child(label_10, true);
       reset(label_10);
@@ -33064,7 +33069,7 @@ function ItemSpellDetailsTab$1($$anchor, $$props) {
   var node_13 = sibling(div_11, 2);
   {
     var consequent_4 = ($$anchor2) => {
-      var div_17 = root_8$U();
+      var div_17 = root_8$S();
       var label_11 = child(div_17);
       var text_13 = child(label_11, true);
       reset(label_11);
@@ -33104,7 +33109,7 @@ function ItemSpellDetailsTab$1($$anchor, $$props) {
       var node_15 = sibling(div_18, 2);
       {
         var consequent_3 = ($$anchor3) => {
-          var p_1 = root_10$D();
+          var p_1 = root_10$E();
           var text_14 = child(p_1, true);
           reset(p_1);
           template_effect(($0) => set_text(text_14, $0), [() => localize("DND5E.SourceItem.LockedHint")]);
@@ -33396,9 +33401,9 @@ function ItemSubclassDetailsTab$1($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$31 = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
-var root_4$1D = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div></div>`);
-var root_8$T = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields no-gap"><!> <!></div></div>`);
+var root_2$2$ = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
+var root_4$1E = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div></div>`);
+var root_8$R = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields no-gap"><!> <!></div></div>`);
 var root_1$3u = /* @__PURE__ */ from_html(`<!> <div class="form-group"><label> </label> <div class="form-fields"><!></div></div> <!> <div class="form-group stacked tool-properties"><label for=""> </label> <!></div> <div class="form-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label for=""> </label> <div class="form-fields"><!></div></div> <div class="form-group label-top"><label> </label> <div class="form-fields"><!></div></div></div></div> <div class="form-group"><label> </label> <div class="form-fields"><!></div></div> <!> <!>`, 1);
 function ItemToolDetailsTab$1($$anchor, $$props) {
   push($$props, true);
@@ -33414,7 +33419,7 @@ function ItemToolDetailsTab$1($$anchor, $$props) {
       var node = first_child(fragment_1);
       {
         var consequent = ($$anchor3) => {
-          var div = root_2$31();
+          var div = root_2$2$();
           var label = child(div);
           var text2 = child(label, true);
           reset(label);
@@ -33501,7 +33506,7 @@ function ItemToolDetailsTab$1($$anchor, $$props) {
       var node_3 = sibling(div_2, 2);
       {
         var consequent_1 = ($$anchor3) => {
-          var div_4 = root_4$1D();
+          var div_4 = root_4$1E();
           var label_2 = child(div_4);
           var text_3 = child(label_2, true);
           reset(label_2);
@@ -33675,7 +33680,7 @@ function ItemToolDetailsTab$1($$anchor, $$props) {
       var node_9 = sibling(div_13, 2);
       {
         var consequent_3 = ($$anchor3) => {
-          var div_15 = root_8$T();
+          var div_15 = root_8$R();
           var label_8 = child(div_15);
           var text_9 = child(label_8, true);
           reset(label_8);
@@ -33788,13 +33793,13 @@ function ItemToolDetailsTab$1($$anchor, $$props) {
   });
   pop();
 }
-var root_2$30 = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
-var root_4$1C = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!></div>`);
-var root_6$1c = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!></div>`);
-var root_10$C = /* @__PURE__ */ from_html(`<div class="form-group label-top no-gap"><label> </label> <div class="form-fields"><!> <!></div></div>`);
-var root_9$M = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label> </label> <div class="form-fields"><!> <div class="form-group label-top"><label> </label> <!></div></div></div>`);
-var root_12$D = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!></div>`);
-var root_15$j = /* @__PURE__ */ from_html(`<div class="form-group label-top"><label> </label> <!></div>`);
+var root_2$2_ = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
+var root_4$1D = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!></div>`);
+var root_6$1b = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!></div>`);
+var root_10$D = /* @__PURE__ */ from_html(`<div class="form-group label-top no-gap"><label> </label> <div class="form-fields"><!> <!></div></div>`);
+var root_9$K = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label> </label> <div class="form-fields"><!> <div class="form-group label-top"><label> </label> <!></div></div></div>`);
+var root_12$B = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <!></div>`);
+var root_15$i = /* @__PURE__ */ from_html(`<div class="form-group label-top"><label> </label> <!></div>`);
 var root_14$n = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label for=""> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <!></div> <div class="form-group label-top"><label> </label> <!></div> <!></div></div> <div class="form-group"><label> </label> <!></div>`, 1);
 var root_18$f = /* @__PURE__ */ from_html(`<div class="form-group label-top"><label> </label> <!></div>`);
 var root_17$e = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label for=""> </label> <div class="form-fields"><!> <div class="form-group label-top"><label> </label> <!></div></div></div>`);
@@ -33817,7 +33822,7 @@ function ItemWeaponDetailsTab$1($$anchor, $$props) {
       var node = sibling(h3, 2);
       {
         var consequent = ($$anchor3) => {
-          var div = root_2$30();
+          var div = root_2$2_();
           var label = child(div);
           var text_1 = child(label, true);
           reset(label);
@@ -33903,7 +33908,7 @@ function ItemWeaponDetailsTab$1($$anchor, $$props) {
       var node_3 = sibling(div_2, 2);
       {
         var consequent_1 = ($$anchor3) => {
-          var div_3 = root_4$1C();
+          var div_3 = root_4$1D();
           var label_2 = child(div_3);
           var text_4 = child(label_2, true);
           reset(label_2);
@@ -33953,7 +33958,7 @@ function ItemWeaponDetailsTab$1($$anchor, $$props) {
       var node_5 = sibling(node_3, 2);
       {
         var consequent_2 = ($$anchor3) => {
-          var div_4 = root_6$1c();
+          var div_4 = root_6$1b();
           var label_3 = child(div_4);
           var text_5 = child(label_3, true);
           reset(label_3);
@@ -34052,7 +34057,7 @@ function ItemWeaponDetailsTab$1($$anchor, $$props) {
       var node_9 = sibling(div_6, 2);
       {
         var consequent_4 = ($$anchor3) => {
-          var div_7 = root_9$M();
+          var div_7 = root_9$K();
           var label_6 = child(div_7);
           var text_9 = child(label_6, true);
           reset(label_6);
@@ -34060,7 +34065,7 @@ function ItemWeaponDetailsTab$1($$anchor, $$props) {
           var node_10 = child(div_8);
           {
             var consequent_3 = ($$anchor4) => {
-              var div_9 = root_10$C();
+              var div_9 = root_10$D();
               var label_7 = child(div_9);
               var text_10 = child(label_7, true);
               reset(label_7);
@@ -34187,7 +34192,7 @@ function ItemWeaponDetailsTab$1($$anchor, $$props) {
       var node_14 = sibling(node_9, 2);
       {
         var consequent_5 = ($$anchor3) => {
-          var div_12 = root_12$D();
+          var div_12 = root_12$B();
           var label_9 = child(div_12);
           var text_12 = child(label_9, true);
           reset(label_9);
@@ -34299,7 +34304,7 @@ function ItemWeaponDetailsTab$1($$anchor, $$props) {
           var node_19 = sibling(div_16, 2);
           {
             var consequent_6 = ($$anchor4) => {
-              var div_17 = root_15$j();
+              var div_17 = root_15$i();
               var label_13 = child(div_17);
               var text_17 = child(label_13, true);
               reset(label_13);
@@ -34590,9 +34595,9 @@ function ItemWeaponDetailsTab$1($$anchor, $$props) {
   pop();
 }
 var root_1$3s = /* @__PURE__ */ from_html(`<button type="button" class="add-activity-button w-100 svelte-57ypnl"><i class="fas fa-plus"></i> </button>`);
-var root_4$1B = /* @__PURE__ */ from_html(`<img class="activity-icon svelte-57ypnl"/>`);
+var root_4$1C = /* @__PURE__ */ from_html(`<img class="activity-icon svelte-57ypnl"/>`);
 var root_5$1g = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button"><i class="fas fa-trash"></i></button>`);
-var root_2$2$ = /* @__PURE__ */ from_html(`<div class="activity card svelte-57ypnl" data-tidy-always-draggable="" data-info-card="activity"><div><!></div> <button type="button" class="transparent-button highlight-on-hover name svelte-57ypnl"><!> </button> <!></div>`);
+var root_2$2Z = /* @__PURE__ */ from_html(`<div class="activity card svelte-57ypnl" data-tidy-always-draggable="" data-info-card="activity"><div><!></div> <button type="button" class="transparent-button highlight-on-hover name svelte-57ypnl"><!> </button> <!></div>`);
 var root$5z = /* @__PURE__ */ from_html(`<section class="flex-1 flex-column extra-small-gap"><header class="header"><!></header> <div class="scroll-container activities svelte-57ypnl"></div></section>`);
 function ItemActivitiesTab$1($$anchor, $$props) {
   push($$props, true);
@@ -34630,7 +34635,7 @@ function ItemActivitiesTab$1($$anchor, $$props) {
   reset(header);
   var div = sibling(header, 2);
   each$1(div, 21, () => get(context).activities, (activity) => activity.id, ($$anchor2, activity) => {
-    var div_1 = root_2$2$();
+    var div_1 = root_2$2Z();
     var div_2 = child(div_1);
     let classes;
     var node_1 = child(div_2);
@@ -34643,7 +34648,7 @@ function ItemActivitiesTab$1($$anchor, $$props) {
         });
       };
       var alternate = ($$anchor3) => {
-        var img = root_4$1B();
+        var img = root_4$1C();
         template_effect(() => {
           set_attribute(img, "src", get(activity).img.src);
           set_attribute(img, "alt", get(activity).name);
@@ -34727,14 +34732,14 @@ function FoundryFormInput($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$2_ = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
-var root_6$1b = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div></div>`);
-var root_7$U = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <div class="form-fields"><!></div></div> <div class="form-group label-top"><label> </label> <div class="form-fields"><!></div></div></div></div> <div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <div class="form-fields"><!></div></div> <div class="form-group label-top"><label> </label> <div class="form-fields"><div class="form-fields"><!></div></div></div></div></div> <div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div> <div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div> <div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`, 1);
-var root_9$L = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
-var root_12$C = /* @__PURE__ */ from_html(`<div class="details flexrow"><img/> <!> <div class="list-controls flexrow"><button type="button" class="icon-button"><i class="fa-solid fa-trash"></i></button></div></div>`);
+var root_2$2Y = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
+var root_6$1a = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div></div>`);
+var root_7$T = /* @__PURE__ */ from_html(`<div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <div class="form-fields"><!></div></div> <div class="form-group label-top"><label> </label> <div class="form-fields"><!></div></div></div></div> <div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <div class="form-fields"><!></div></div> <div class="form-group label-top"><label> </label> <div class="form-fields"><div class="form-fields"><!></div></div></div></div></div> <div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div> <div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div> <div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`, 1);
+var root_9$J = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
+var root_12$A = /* @__PURE__ */ from_html(`<div class="details flexrow"><img/> <!> <div class="list-controls flexrow"><button type="button" class="icon-button"><i class="fa-solid fa-trash"></i></button></div></div>`);
 var root_14$m = /* @__PURE__ */ from_html(`<div class="quantity"><span class="separator">&times;</span> <!></div>`);
 var root_11$A = /* @__PURE__ */ from_html(`<h3 class="form-header"> </h3> <p class="hint"> </p> <div><ul class="separated-list single-item facility-craft"><li><!></li></ul> <!></div>`, 1);
-var root_15$i = /* @__PURE__ */ from_html(`<h3 class="form-header"> </h3> <div class="form-group"><label> </label> <div class="form-fields"><!></div></div> <div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <div class="form-fields"><div class="form-fields"><!></div></div></div> <div class="form-group label-top"><label> </label> <div class="form-fields"><div class="form-fields"><!></div></div></div></div></div> <div class="form-group"><label> </label> <div class="form-fields"><!></div></div> <div class="form-group"><label> </label> <div class="form-fields"><!> <span class="sep unit">&percnt;</span></div></div>`, 1);
+var root_15$h = /* @__PURE__ */ from_html(`<h3 class="form-header"> </h3> <div class="form-group"><label> </label> <div class="form-fields"><!></div></div> <div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <div class="form-fields"><div class="form-fields"><!></div></div></div> <div class="form-group label-top"><label> </label> <div class="form-fields"><div class="form-fields"><!></div></div></div></div></div> <div class="form-group"><label> </label> <div class="form-fields"><!></div></div> <div class="form-group"><label> </label> <div class="form-fields"><!> <span class="sep unit">&percnt;</span></div></div>`, 1);
 var root_1$3r = /* @__PURE__ */ from_html(`<h3 class="form-header"> </h3> <!> <div class="form-group"><label> </label> <div class="form-fields"><!></div></div> <div class="form-group"><label> </label> <div class="form-fields"><!></div></div> <div class="form-group"><label> </label> <div class="form-fields"><!></div></div> <!> <!> <h3 class="form-header"> </h3> <div class="form-group"><label> </label> <div class="form-fields"><!></div></div> <div class="form-group split-group"><label> </label> <div class="form-fields"><div class="form-group label-top"><label> </label> <div class="form-fields"><div class="form-fields"><!></div></div></div> <div class="form-group label-top"><label> </label> <div class="form-fields"><div class="form-fields"><!></div></div></div></div></div> <!> <!>`, 1);
 function ItemFacilityDetailsTab$1($$anchor, $$props) {
   push($$props, true);
@@ -34754,7 +34759,7 @@ function ItemFacilityDetailsTab$1($$anchor, $$props) {
       var node = sibling(h3, 2);
       {
         var consequent = ($$anchor3) => {
-          var div = root_2$2_();
+          var div = root_2$2Y();
           var label = child(div);
           var text_1 = child(label, true);
           reset(label);
@@ -34900,7 +34905,7 @@ function ItemFacilityDetailsTab$1($$anchor, $$props) {
       var node_5 = sibling(div_6, 2);
       {
         var consequent_1 = ($$anchor3) => {
-          var div_8 = root_6$1b();
+          var div_8 = root_6$1a();
           var label_4 = child(div_8);
           var text_6 = child(label_4, true);
           reset(label_4);
@@ -34939,7 +34944,7 @@ function ItemFacilityDetailsTab$1($$anchor, $$props) {
       var node_7 = sibling(node_5, 2);
       {
         var consequent_2 = ($$anchor3) => {
-          var fragment_5 = root_7$U();
+          var fragment_5 = root_7$T();
           var div_10 = first_child(fragment_5);
           var label_5 = child(div_10);
           var text_7 = child(label_5, true);
@@ -35172,7 +35177,7 @@ function ItemFacilityDetailsTab$1($$anchor, $$props) {
           append($$anchor3, fragment_5);
         };
         var alternate = ($$anchor3) => {
-          var div_29 = root_9$L();
+          var div_29 = root_9$J();
           var label_14 = child(div_29);
           var text_19 = child(label_14, true);
           reset(label_14);
@@ -35326,7 +35331,7 @@ function ItemFacilityDetailsTab$1($$anchor, $$props) {
           var node_20 = child(li);
           {
             var consequent_3 = ($$anchor4) => {
-              var div_42 = root_12$C();
+              var div_42 = root_12$A();
               var img = child(div_42);
               var node_21 = sibling(img, 2);
               html(node_21, () => get(context).craft.contentLink);
@@ -35415,7 +35420,7 @@ function ItemFacilityDetailsTab$1($$anchor, $$props) {
       var node_24 = sibling(node_19, 2);
       {
         var consequent_6 = ($$anchor3) => {
-          var fragment_10 = root_15$i();
+          var fragment_10 = root_15$h();
           var h3_3 = first_child(fragment_10);
           var text_28 = child(h3_3, true);
           reset(h3_3);
@@ -36072,7 +36077,7 @@ function ClassSheet$1($$anchor, $$props) {
   pop();
 }
 var root_1$3q = /* @__PURE__ */ from_html(`<span class="item-status"> </span>`);
-var root_2$2Z = /* @__PURE__ */ from_html(`<span> </span>`);
+var root_2$2X = /* @__PURE__ */ from_html(`<span> </span>`);
 var root$5w = /* @__PURE__ */ from_html(`<header class="sheet-header flexrow gap"><!> <div class="header-details flexrow small-gap"><h1 class="charname"><!></h1> <div class="item-subtitle"><h4 class="item-type"> </h4> <!></div> <ul class="summary flexrow"><li> </li> <li><!></li> <li class="flex-row"><!></li></ul> <!></div></header> <!> <section class="tidy-sheet-body"><!></section>`, 1);
 function ConsumableSheet$1($$anchor, $$props) {
   push($$props, true);
@@ -36115,7 +36120,7 @@ function ConsumableSheet$1($$anchor, $$props) {
   var node_3 = child(li_1);
   {
     var consequent_1 = ($$anchor2) => {
-      var span_1 = root_2$2Z();
+      var span_1 = root_2$2X();
       var text_3 = child(span_1, true);
       reset(span_1);
       template_effect(($0) => set_text(text_3, $0), [() => localize("DND5E.Unidentified.Title")]);
@@ -36576,7 +36581,7 @@ function FeatSheet$1($$anchor, $$props) {
   pop();
 }
 var root_1$3n = /* @__PURE__ */ from_html(`<span> </span>`);
-var root_4$1A = /* @__PURE__ */ from_html(`<div> </div>`);
+var root_4$1B = /* @__PURE__ */ from_html(`<div> </div>`);
 var root$5s = /* @__PURE__ */ from_html(`<header class="sheet-header loot-header flexrow gap"><!> <div class="header-details flexrow small-gap"><h1 class="charname"><!></h1> <div class="item-subtitle"><h4 class="item-type"> </h4> <span class="item-status"> </span></div> <ul class="summary flexrow"><li><!></li> <li class="flex-row"><!></li></ul> <div class="flex-row no-gap"><!></div></div></header> <!> <section class="tidy-sheet-body"><!></section>`, 1);
 function LootSheet$1($$anchor, $$props) {
   push($$props, true);
@@ -36671,7 +36676,7 @@ function LootSheet$1($$anchor, $$props) {
           },
           iconClass: "fas fa-magnifying-glass fa-fw",
           children: ($$anchor3, $$slotProps) => {
-            var div_3 = root_4$1A();
+            var div_3 = root_4$1B();
             var text_3 = child(div_3, true);
             reset(div_3);
             template_effect(
@@ -37360,12 +37365,12 @@ function ItemImageBorder($$anchor) {
   var div = root$5l();
   append($$anchor, div);
 }
-var root_2$2Y = /* @__PURE__ */ from_html(`<i></i>`);
-var root_4$1z = /* @__PURE__ */ from_html(`<i></i>`);
+var root_2$2W = /* @__PURE__ */ from_html(`<i></i>`);
+var root_4$1A = /* @__PURE__ */ from_html(`<i></i>`);
 var root_1$3k = /* @__PURE__ */ from_html(`<label><span class="icon-and-label-container"><span><!> <!></span> <span><!> <!></span> <span class="truncate"><!></span></span> <!></label>`);
-var root_7$T = /* @__PURE__ */ from_html(`<i></i>`);
-var root_8$S = /* @__PURE__ */ from_html(`<i></i>`);
-var root_6$1a = /* @__PURE__ */ from_html(`<span><!> <!> <!></span>`);
+var root_7$S = /* @__PURE__ */ from_html(`<i></i>`);
+var root_8$Q = /* @__PURE__ */ from_html(`<i></i>`);
+var root_6$19 = /* @__PURE__ */ from_html(`<span><!> <!> <!></span>`);
 function PillSwitch($$anchor, $$props) {
   push($$props, true);
   let checked = prop($$props, "checked", 11, false), disabled = prop($$props, "disabled", 3, false);
@@ -37381,7 +37386,7 @@ function PillSwitch($$anchor, $$props) {
       var node_1 = child(span_1);
       {
         var consequent = ($$anchor3) => {
-          var i = root_2$2Y();
+          var i = root_2$2W();
           template_effect(() => set_class(i, 1, clsx([$$props.checkedIconClass, $$props.iconClass])));
           append($$anchor3, i);
         };
@@ -37409,7 +37414,7 @@ function PillSwitch($$anchor, $$props) {
       var node_3 = child(span_2);
       {
         var consequent_2 = ($$anchor3) => {
-          var i_1 = root_4$1z();
+          var i_1 = root_4$1A();
           template_effect(() => set_class(i_1, 1, clsx([$$props.uncheckedIconClass, $$props.iconClass])));
           append($$anchor3, i_1);
         };
@@ -37458,11 +37463,11 @@ function PillSwitch($$anchor, $$props) {
       append($$anchor2, label);
     };
     var alternate = ($$anchor2) => {
-      var span_4 = root_6$1a();
+      var span_4 = root_6$19();
       var node_7 = child(span_4);
       {
         var consequent_5 = ($$anchor3) => {
-          var i_2 = root_7$T();
+          var i_2 = root_7$S();
           template_effect(() => set_class(i_2, 1, clsx($$props.checkedIconClass)));
           append($$anchor3, i_2);
         };
@@ -37473,7 +37478,7 @@ function PillSwitch($$anchor, $$props) {
       var node_8 = sibling(node_7, 2);
       {
         var consequent_6 = ($$anchor3) => {
-          var i_3 = root_8$S();
+          var i_3 = root_8$Q();
           template_effect(() => set_class(i_3, 1, clsx($$props.uncheckedIconClass)));
           append($$anchor3, i_3);
         };
@@ -37637,19 +37642,19 @@ function TextInputQuadrone($$anchor, $$props) {
   append($$anchor, input2);
   return pop($$exports);
 }
-var root_2$2X = /* @__PURE__ */ from_html(`<span class="text-normal"> </span>`);
+var root_2$2V = /* @__PURE__ */ from_html(`<span class="text-normal"> </span>`);
 var root_1$3j = /* @__PURE__ */ from_html(`<li class="pill centered"><span> </span> <span class="hyphen-auto"> <!></span></li>`);
-var root_3$27 = /* @__PURE__ */ from_html(`<li class="pill centered"><span> </span> <span class="text-normal"> </span></li>`);
-var root_6$19 = /* @__PURE__ */ from_html(`<li class="pill centered"> </li>`);
-var root_10$B = /* @__PURE__ */ from_html(`<option> </option>`);
-var root_9$K = /* @__PURE__ */ from_html(`<option class="none"> </option> <!>`, 1);
+var root_3$29 = /* @__PURE__ */ from_html(`<li class="pill centered"><span> </span> <span class="text-normal"> </span></li>`);
+var root_6$18 = /* @__PURE__ */ from_html(`<li class="pill centered"> </li>`);
+var root_10$C = /* @__PURE__ */ from_html(`<option> </option>`);
+var root_9$I = /* @__PURE__ */ from_html(`<option class="none"> </option> <!>`, 1);
 var root_11$z = /* @__PURE__ */ from_html(`<div> </div>`);
-var root_7$S = /* @__PURE__ */ from_html(`<div class="item-rarity-container"><!></div>`);
-var root_12$B = /* @__PURE__ */ from_html(`<div> </div>`);
+var root_7$R = /* @__PURE__ */ from_html(`<div class="item-rarity-container"><!></div>`);
+var root_12$z = /* @__PURE__ */ from_html(`<div> </div>`);
 var root_13$n = /* @__PURE__ */ from_html(`<div class="image-subtitle disabled"> </div>`);
 var root_14$l = /* @__PURE__ */ from_html(`<li><span role="meter" aria-valuemin="0"><span class="label"><!> <span class="separator">/</span> <!></span></span></li>`);
-var root_15$h = /* @__PURE__ */ from_html(`<li><!></li>`);
-var root_19$d = /* @__PURE__ */ from_html(`<li><!></li>`);
+var root_15$g = /* @__PURE__ */ from_html(`<li><!></li>`);
+var root_19$e = /* @__PURE__ */ from_html(`<li><!></li>`);
 var root_23$3 = /* @__PURE__ */ from_html(`<li><!></li>`);
 var root_25$7 = /* @__PURE__ */ from_html(`<li><!></li>`);
 var root_32$3 = /* @__PURE__ */ from_html(`<li class="pill"> </li>`);
@@ -37677,7 +37682,7 @@ function Sidebar($$anchor, $$props) {
     var node = sibling(text_1);
     {
       var consequent = ($$anchor3) => {
-        var span_2 = root_2$2X();
+        var span_2 = root_2$2V();
         var text_2 = child(span_2, true);
         reset(span_2);
         template_effect(() => set_text(text_2, get(saveContext).abilityTitle ?? get(saveContext).ability));
@@ -37699,7 +37704,7 @@ function Sidebar($$anchor, $$props) {
     append($$anchor2, li);
   };
   const toHitPill = ($$anchor2) => {
-    var li_1 = root_3$27();
+    var li_1 = root_3$29();
     var span_3 = child(li_1);
     var text_3 = child(span_3, true);
     reset(span_3);
@@ -37724,7 +37729,7 @@ function Sidebar($$anchor, $$props) {
       var node_2 = first_child(fragment_1);
       {
         var consequent_1 = ($$anchor4) => {
-          var li_2 = root_6$19();
+          var li_2 = root_6$18();
           var text_5 = child(li_2, true);
           reset(li_2);
           template_effect(() => set_text(text_5, get(damage).label));
@@ -37820,7 +37825,7 @@ function Sidebar($$anchor, $$props) {
   var node_4 = sibling(div_1, 2);
   {
     var consequent_3 = ($$anchor2) => {
-      var div_2 = root_7$S();
+      var div_2 = root_7$R();
       var node_5 = child(div_2);
       {
         var consequent_2 = ($$anchor3) => {
@@ -37851,14 +37856,14 @@ function Sidebar($$anchor, $$props) {
               },
               blankValue: "",
               children: ($$anchor4, $$slotProps) => {
-                var fragment_3 = root_9$K();
+                var fragment_3 = root_9$I();
                 var option = first_child(fragment_3);
                 var text_6 = child(option, true);
                 reset(option);
                 option.value = option.__value = "";
                 var node_6 = sibling(option, 2);
                 each$1(node_6, 17, () => get(itemRarities), (rarity2) => rarity2.key, ($$anchor5, rarity2, $$index, $$array) => {
-                  var option_1 = root_10$B();
+                  var option_1 = root_10$C();
                   var text_7 = child(option_1, true);
                   reset(option_1);
                   var option_1_value = {};
@@ -37901,7 +37906,7 @@ function Sidebar($$anchor, $$props) {
       append($$anchor2, div_2);
     };
     var consequent_4 = ($$anchor2) => {
-      var div_4 = root_12$B();
+      var div_4 = root_12$z();
       var text_9 = child(div_4, true);
       reset(div_4);
       template_effect(() => {
@@ -37995,7 +38000,7 @@ function Sidebar($$anchor, $$props) {
       const checkedIconClass = /* @__PURE__ */ user_derived(() => "fas fa-hand-fist equip-icon fa-fw color-text-default");
       const uncheckedIconClass = /* @__PURE__ */ user_derived(() => "far fa-hand fa-fw");
       const equipped = /* @__PURE__ */ user_derived(() => get(context).system.equipped);
-      var li_4 = root_15$h();
+      var li_4 = root_15$g();
       var node_11 = child(li_4);
       {
         let $0 = /* @__PURE__ */ user_derived(() => !get(context).editable);
@@ -38044,7 +38049,7 @@ function Sidebar($$anchor, $$props) {
   {
     var consequent_10 = ($$anchor2) => {
       const attuned = /* @__PURE__ */ user_derived(() => get(context).system.attuned);
-      var li_5 = root_19$d();
+      var li_5 = root_19$e();
       var node_14 = child(li_5);
       {
         let $0 = /* @__PURE__ */ user_derived(() => !get(context).editable);
@@ -38456,7 +38461,7 @@ function Sidebar($$anchor, $$props) {
   pop();
 }
 delegate(["click", "keydown"]);
-var root_2$2W = /* @__PURE__ */ from_html(`<div class="document-name"> </div>`);
+var root_2$2U = /* @__PURE__ */ from_html(`<div class="document-name"> </div>`);
 function ItemName($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
@@ -38484,7 +38489,7 @@ function ItemName($$anchor, $$props) {
       });
     };
     var alternate = ($$anchor2) => {
-      var div = root_2$2W();
+      var div = root_2$2U();
       var text2 = child(div, true);
       reset(div);
       template_effect(() => {
@@ -38603,7 +38608,7 @@ function BackgroundSheet($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$3h = /* @__PURE__ */ from_html(`<li><span class="pill centered wrapped"><span class="text-normal"> </span> <span class="hyphens-auto"> </span></span></li>`);
-var root_2$2V = /* @__PURE__ */ from_html(`<li><span class="pill centered wrapped"><span class="text-normal"> </span> <span class="hyphens-auto"> </span></span></li>`);
+var root_2$2T = /* @__PURE__ */ from_html(`<li><span class="pill centered wrapped"><span class="text-normal"> </span> <span class="hyphens-auto"> </span></span></li>`);
 var root$5g = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 function SpellcastingSidebarPills($$anchor, $$props) {
   push($$props, true);
@@ -38640,7 +38645,7 @@ function SpellcastingSidebarPills($$anchor, $$props) {
   var node_1 = sibling(node, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var li_1 = root_2$2V();
+      var li_1 = root_2$2T();
       var span_3 = child(li_1);
       var span_4 = child(span_3);
       var text_2 = child(span_4, true);
@@ -38667,10 +38672,10 @@ function SpellcastingSidebarPills($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$2U = /* @__PURE__ */ from_html(`<li><span class="pill centered wrapped"><span class="text-normal"> </span> <span> </span></span></li>`);
+var root_2$2S = /* @__PURE__ */ from_html(`<li><span class="pill centered wrapped"><span class="text-normal"> </span> <span> </span></span></li>`);
 var root_1$3g = /* @__PURE__ */ from_html(`<div><h4> </h4> <ul class="pills stacked"><li><span class="pill centered wrapped"><span class="text-normal"> </span> <span class="hyphens-auto"> </span></span></li> <!> <!> <li><a class="pill interactive centered wrapped copy-to-clipboard"><span class="text-normal"> </span> <span class="hyphens-auto"> </span></a></li></ul></div>`);
-var root_4$1y = /* @__PURE__ */ from_html(`<i class="fas fa-chess-queen advancement-class-indicator"></i>`);
-var root_3$26 = /* @__PURE__ */ from_html(`<div class="subtitle"> <!></div>`);
+var root_4$1z = /* @__PURE__ */ from_html(`<i class="fas fa-chess-queen advancement-class-indicator"></i>`);
+var root_3$28 = /* @__PURE__ */ from_html(`<div class="subtitle"> <!></div>`);
 var root_5$1f = /* @__PURE__ */ from_html(`<div class="common-fields"><div class="level-badge badge theme-dark"> </div></div>`);
 var root$5f = /* @__PURE__ */ from_html(`<!> <!> <main class="item-content"><div class="sheet-header"><div class="identity-info"><div class="item-name-wrapper flex-row extra-small-gap align-items-center"><!></div> <!></div> <!></div> <!> <hr class="golden-fade"/> <!></main>`, 1);
 function ClassSheet($$anchor, $$props) {
@@ -38722,7 +38727,7 @@ function ClassSheet($$anchor, $$props) {
       var node_3 = sibling(node_2, 2);
       {
         var consequent = ($$anchor3) => {
-          var li_1 = root_2$2U();
+          var li_1 = root_2$2S();
           var span_3 = child(li_1);
           var span_4 = child(span_3);
           var text_3 = child(span_4, true);
@@ -38794,12 +38799,12 @@ function ClassSheet($$anchor, $$props) {
   var node_5 = sibling(div_3, 2);
   {
     var consequent_2 = ($$anchor2) => {
-      var div_4 = root_3$26();
+      var div_4 = root_3$28();
       var text_7 = child(div_4);
       var node_6 = sibling(text_7);
       {
         var consequent_1 = ($$anchor3) => {
-          var i = root_4$1y();
+          var i = root_4$1z();
           append($$anchor3, i);
         };
         if_block(node_6, ($$render) => {
@@ -39000,7 +39005,7 @@ function ItemQuantitySummary($$anchor, $$props) {
   pop();
 }
 var root_1$3d = /* @__PURE__ */ from_html(`<div class="counter"><span class="value text-data"> </span> <span class="charges-slash separator">/</span> <span class="max text-data"> </span></div>`);
-var root_2$2T = /* @__PURE__ */ from_html(`<div class="counter color-text-diminished">&mdash;</div>`);
+var root_2$2R = /* @__PURE__ */ from_html(`<div class="counter color-text-diminished">&mdash;</div>`);
 var root$5b = /* @__PURE__ */ from_html(`<div class="item-charges"><!> <span class="charges-text text-label"> </span></div>`);
 function ItemChargesSummary($$anchor, $$props) {
   push($$props, true);
@@ -39027,7 +39032,7 @@ function ItemChargesSummary($$anchor, $$props) {
       append($$anchor2, div_1);
     };
     var alternate = ($$anchor2) => {
-      var div_2 = root_2$2T();
+      var div_2 = root_2$2R();
       append($$anchor2, div_2);
     };
     if_block(node, ($$render) => {
@@ -39044,7 +39049,7 @@ function ItemChargesSummary($$anchor, $$props) {
   pop();
 }
 var root_1$3c = /* @__PURE__ */ from_html(`<i></i> <span class="recharge-range-text text-data"> </span>`, 1);
-var root_2$2S = /* @__PURE__ */ from_html(`<span class="recharge-range-text text-data">?</span>`);
+var root_2$2Q = /* @__PURE__ */ from_html(`<span class="recharge-range-text text-data">?</span>`);
 var root$5a = /* @__PURE__ */ from_html(`<div class="item-recharge"><span class="color-text-lighter text-data"> </span> <!></div>`);
 function ItemRechargeSummary($$anchor, $$props) {
   push($$props, true);
@@ -39072,7 +39077,7 @@ function ItemRechargeSummary($$anchor, $$props) {
       append($$anchor2, fragment);
     };
     var alternate = ($$anchor2) => {
-      var span_2 = root_2$2S();
+      var span_2 = root_2$2Q();
       append($$anchor2, span_2);
     };
     if_block(node, ($$render) => {
@@ -39183,10 +39188,10 @@ function ConsumableSheet($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$2R = /* @__PURE__ */ from_html(`<a data-tooltip="DND5E.CurrencyManager.Title"><i class="fas fa-database"></i></a>`);
-var root_3$25 = /* @__PURE__ */ from_html(`<label class="input-group"><i></i> <!> <span> </span></label>`);
+var root_2$2P = /* @__PURE__ */ from_html(`<a data-tooltip="DND5E.CurrencyManager.Title"><i class="fas fa-database"></i></a>`);
+var root_3$27 = /* @__PURE__ */ from_html(`<label class="input-group"><i></i> <!> <span> </span></label>`);
 var root_1$3b = /* @__PURE__ */ from_html(`<div><h4> </h4> <div class="pills stacked"><li class="pill"><span></span></li></div></div> <div><h4 class="currency-header"><span> </span> <!></h4> <div class="currencies"></div></div>`, 1);
-var root_4$1x = /* @__PURE__ */ from_html(`<span class="capacity-units color-text-lighter"> </span>`);
+var root_4$1y = /* @__PURE__ */ from_html(`<span class="capacity-units color-text-lighter"> </span>`);
 var root$58 = /* @__PURE__ */ from_html(`<!> <!> <main class="item-content"><div class="item-name-wrapper flex-row extra-small-gap align-items-center"><!></div> <div class="item-header-summary"><div class="item-capacity"><i class="fa-solid fa-scale-unbalanced item-capacity-icon text-label-icon"></i> <div class="item-capacity-counter"><span class="capacity-value text-data"> </span> <div class="separator">/</div> <span class="capacity-max text-data"> </span> <!></div></div> <!> <!></div> <!> <hr class="golden-fade"/> <!></main>`, 1);
 function ContainerSheet($$anchor, $$props) {
   push($$props, true);
@@ -39239,7 +39244,7 @@ function ContainerSheet($$anchor, $$props) {
       var node_2 = sibling(span_1, 2);
       {
         var consequent = ($$anchor3) => {
-          var a = root_2$2R();
+          var a = root_2$2P();
           let classes;
           template_effect(() => classes = set_class(a, 1, "button button-icon-only currency-conversion", null, classes, { disabled: !get(context).editable }));
           delegated("click", a, () => get(context).owner && new dnd5e.applications.CurrencyManager({ document: get(context).document }).render(true));
@@ -39252,7 +39257,7 @@ function ContainerSheet($$anchor, $$props) {
       reset(h4_1);
       var div_3 = sibling(h4_1, 2);
       each$1(div_3, 21, () => get(context).currencies, (currency) => currency.key, ($$anchor3, currency) => {
-        var label = root_3$25();
+        var label = root_3$27();
         var i = child(label);
         var node_3 = sibling(i, 2);
         {
@@ -39328,7 +39333,7 @@ function ContainerSheet($$anchor, $$props) {
   var node_5 = sibling(span_4, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var span_5 = root_4$1x();
+      var span_5 = root_4$1y();
       var text_5 = child(span_5, true);
       reset(span_5);
       template_effect(() => set_text(text_5, get(context).capacity.units));
@@ -39390,8 +39395,8 @@ function ContainerSheet($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$3a = /* @__PURE__ */ from_html(`<li class="pill centered"><span class="text-normal"> </span> <span> </span></li>`);
-var root_2$2Q = /* @__PURE__ */ from_html(`<li class="pill centered"><span class="text-normal"> </span> <span> </span></li>`);
-var root_3$24 = /* @__PURE__ */ from_html(`<li class="pill centered"><span class="text-normal"> </span> <span> </span></li>`);
+var root_2$2O = /* @__PURE__ */ from_html(`<li class="pill centered"><span class="text-normal"> </span> <span> </span></li>`);
+var root_3$26 = /* @__PURE__ */ from_html(`<li class="pill centered"><span class="text-normal"> </span> <span> </span></li>`);
 var root_5$1e = /* @__PURE__ */ from_html(`<div><h4> </h4> <ul class="pills stacked"></ul></div>`);
 var root$57 = /* @__PURE__ */ from_html(`<!> <!>  <main class="item-content"><div class="sheet-header"><div class="identity-info"><div class="item-name-wrapper flex-row extra-small-gap align-items-center"><!></div> <div class="subtitle"> </div></div> <div class="item-header-summary"><!> <!> <!> <!> <!></div></div> <!> <hr class="golden-fade"/> <!></main>`, 1);
 function EquipmentSheet($$anchor, $$props) {
@@ -39415,7 +39420,7 @@ function EquipmentSheet($$anchor, $$props) {
     append($$anchor2, li);
   };
   const dexModPill = ($$anchor2) => {
-    var li_1 = root_2$2Q();
+    var li_1 = root_2$2O();
     var span_2 = child(li_1);
     var text_2 = child(span_2, true);
     reset(span_2);
@@ -39433,7 +39438,7 @@ function EquipmentSheet($$anchor, $$props) {
     append($$anchor2, li_1);
   };
   const strengthRequirementPill = ($$anchor2) => {
-    var li_2 = root_3$24();
+    var li_2 = root_3$26();
     var span_4 = child(li_2);
     var text_4 = child(span_4, true);
     reset(span_4);
@@ -39640,9 +39645,12 @@ const TidyFacilityIconsMap = {
 };
 class Tooltip {
   static show(target, markup, theme) {
+    const sheet = target.closest(".fe-tidy-sheet.classic");
+    const layout = sheet ? "classic" : "quadrone";
+    const legacy = !sheet || sheet.classList.contains("tidy5e-sheet");
     game.tooltip.activate(target, {
       html: markup,
-      cssClass: `fe-tidy-sheet tidy5e-sheet application quadrone tooltip themed theme-${theme}`
+      cssClass: `fe-tidy-sheet ${legacy ? "tidy5e-sheet " : ""}application ${layout} tooltip themed theme-${theme}`
     });
   }
   static hide() {
@@ -39701,14 +39709,14 @@ function OccupantSummaryTooltip($$anchor, $$props) {
   return pop($$exports);
 }
 var root_1$38 = /* @__PURE__ */ from_html(`<li><span class="pill centered"><span class="text-normal"> </span> <span><span> </span> <span class="separator">/</span> <span> </span></span></span></li>`);
-var root_2$2P = /* @__PURE__ */ from_html(`<li><span class="pill centered"><span class="text-normal"> </span> <span><span> </span> <span class="separator">/</span> <span> </span></span></span></li>`);
+var root_2$2N = /* @__PURE__ */ from_html(`<li><span class="pill centered"><span class="text-normal"> </span> <span><span> </span> <span class="separator">/</span> <span> </span></span></span></li>`);
 var root_5$1d = /* @__PURE__ */ from_html(`<i></i>`);
-var root_9$J = /* @__PURE__ */ from_html(`<span class="font-weight-label"> </span>`);
-var root_7$R = /* @__PURE__ */ from_html(`<li><a><!> <span><i class="fa-solid fa-xmark text-normal separator"></i> <span class="font-weight-label"> </span></span></a></li>`);
-var root_4$1w = /* @__PURE__ */ from_html(`<div><h4><!> <span class="text-normal"> </span></h4> <ul class="pills stacked"><li><span role="meter" aria-valuemin="0"><span class="label"><span class="value font-weight-label"> </span> <span class="separator">/</span> <span class="max color-text-default"> </span></span></span></li> <!></ul></div>`);
-var root_10$A = /* @__PURE__ */ from_html(`<div><h4> </h4> <ul class="pills stacked"></ul></div>`);
-var root_3$23 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_12$A = /* @__PURE__ */ from_html(`<div class="item-header-summary"></div>`);
+var root_9$H = /* @__PURE__ */ from_html(`<span class="font-weight-label"> </span>`);
+var root_7$Q = /* @__PURE__ */ from_html(`<li><a><!> <span><i class="fa-solid fa-xmark text-normal separator"></i> <span class="font-weight-label"> </span></span></a></li>`);
+var root_4$1x = /* @__PURE__ */ from_html(`<div><h4><!> <span class="text-normal"> </span></h4> <ul class="pills stacked"><li><span role="meter" aria-valuemin="0"><span class="label"><span class="value font-weight-label"> </span> <span class="separator">/</span> <span class="max color-text-default"> </span></span></span></li> <!></ul></div>`);
+var root_10$B = /* @__PURE__ */ from_html(`<div><h4> </h4> <ul class="pills stacked"></ul></div>`);
+var root_3$25 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_12$y = /* @__PURE__ */ from_html(`<div class="item-header-summary"></div>`);
 var root$55 = /* @__PURE__ */ from_html(`<!> <!> <!>  <main class="item-content"><div class="sheet-header"><div class="identity-info"><div class="item-name-wrapper flex-row extra-small-gap align-items-center"><!></div> <div class="subtitle"> </div></div></div> <!> <!> <hr class="golden-fade"/> <!></main>`, 1);
 function FacilitySheet($$anchor, $$props) {
   push($$props, true);
@@ -39740,7 +39748,7 @@ function FacilitySheet($$anchor, $$props) {
     append($$anchor2, li);
   };
   const defendersPill = ($$anchor2) => {
-    var li_1 = root_2$2P();
+    var li_1 = root_2$2N();
     var span_5 = child(li_1);
     var span_6 = child(span_5);
     var text_3 = child(span_6, true);
@@ -39823,12 +39831,12 @@ function FacilitySheet($$anchor, $$props) {
   var node_2 = sibling(node_1, 2);
   {
     const belowStateSwitches = ($$anchor2) => {
-      var fragment_1 = root_3$23();
+      var fragment_1 = root_3$25();
       var node_3 = first_child(fragment_1);
       {
         var consequent_4 = ($$anchor3) => {
           const pct = /* @__PURE__ */ user_derived(() => get(effectiveOrderValue) / get(effectiveOrderMax) * 100);
-          var div = root_4$1w();
+          var div = root_4$1x();
           var h4 = child(div);
           var node_4 = child(h4);
           {
@@ -39869,7 +39877,7 @@ function FacilitySheet($$anchor, $$props) {
           var node_5 = sibling(li_2, 2);
           {
             var consequent_3 = ($$anchor4) => {
-              var li_3 = root_7$R();
+              var li_3 = root_7$Q();
               var a = child(li_3);
               var node_6 = child(a);
               {
@@ -39877,7 +39885,7 @@ function FacilitySheet($$anchor, $$props) {
                   var fragment_3 = comment();
                   var node_7 = first_child(fragment_3);
                   await_block(node_7, () => fromUuid(get(context).system.craft.item), null, ($$anchor6, item) => {
-                    var span_15 = root_9$J();
+                    var span_15 = root_9$H();
                     var text_9 = child(span_15, true);
                     reset(span_15);
                     template_effect(() => set_text(text_9, get(item)?.name));
@@ -39948,7 +39956,7 @@ function FacilitySheet($$anchor, $$props) {
       var node_8 = sibling(node_3, 2);
       {
         var consequent_5 = ($$anchor3) => {
-          var div_1 = root_10$A();
+          var div_1 = root_10$B();
           var h4_1 = child(div_1);
           var text_11 = child(h4_1, true);
           reset(h4_1);
@@ -39988,7 +39996,7 @@ function FacilitySheet($$anchor, $$props) {
   var node_11 = sibling(div_2, 2);
   {
     var consequent_6 = ($$anchor2) => {
-      var div_6 = root_12$A();
+      var div_6 = root_12$y();
       each$1(div_6, 21, () => get(summarySections), index$1, ($$anchor3, summarySection) => {
         var fragment_5 = comment();
         var node_12 = first_child(fragment_5);
@@ -40253,12 +40261,12 @@ const rechargeSummaryItem = ($$anchor) => {
   ItemRechargeSummary($$anchor, {});
 };
 var root_1$36 = /* @__PURE__ */ from_html(`<li class="pill"><span class="centered text-normal"> </span> <span class="hyphens-auto centered"> </span></li>`);
-var root_2$2O = /* @__PURE__ */ from_html(`<li class="pill"><span class="centered text-normal"> </span> <span class="hyphens-auto centered"> </span></li>`);
-var root_6$18 = /* @__PURE__ */ from_html(`<div><h4> </h4> <!></div>`);
-var root_8$R = /* @__PURE__ */ from_html(`<div><h4> </h4> <ul class="pills stacked"></ul></div>`);
+var root_2$2M = /* @__PURE__ */ from_html(`<li class="pill"><span class="centered text-normal"> </span> <span class="hyphens-auto centered"> </span></li>`);
+var root_6$17 = /* @__PURE__ */ from_html(`<div><h4> </h4> <!></div>`);
+var root_8$P = /* @__PURE__ */ from_html(`<div><h4> </h4> <ul class="pills stacked"></ul></div>`);
 var root_11$y = /* @__PURE__ */ from_html(`<div class="school" data-tooltip=""><!></div>`);
-var root_10$z = /* @__PURE__ */ from_html(`<div class="common-fields"><!></div>`);
-var root_12$z = /* @__PURE__ */ from_html(`<div class="item-header-summary"></div>`);
+var root_10$A = /* @__PURE__ */ from_html(`<div class="common-fields"><!></div>`);
+var root_12$x = /* @__PURE__ */ from_html(`<div class="item-header-summary"></div>`);
 var root_14$k = /* @__PURE__ */ from_html(`<div class="spell-classes"> </div>`);
 var root$52 = /* @__PURE__ */ from_html(`<!> <!>  <main class="item-content"><div class="sheet-header"><div class="identity-info"><div class="item-name-wrapper flex-row extra-small-gap align-items-center"><!></div> <div class="subtitle"> </div></div> <!> <!></div> <!> <!> <hr class="golden-fade"/> <!></main>`, 1);
 function SpellSheet($$anchor, $$props) {
@@ -40282,7 +40290,7 @@ function SpellSheet($$anchor, $$props) {
     append($$anchor2, li);
   };
   const sourceClassPill = ($$anchor2) => {
-    var li_1 = root_2$2O();
+    var li_1 = root_2$2M();
     var span_2 = child(li_1);
     var text_2 = child(span_2, true);
     reset(span_2);
@@ -40354,7 +40362,7 @@ function SpellSheet($$anchor, $$props) {
   var node_1 = sibling(node, 2);
   {
     const belowStateSwitches = ($$anchor2) => {
-      var div = root_6$18();
+      var div = root_6$17();
       var h4 = child(div);
       var text_4 = child(h4, true);
       reset(h4);
@@ -40374,7 +40382,7 @@ function SpellSheet($$anchor, $$props) {
       var node_3 = first_child(fragment_4);
       {
         var consequent = ($$anchor3) => {
-          var div_1 = root_8$R();
+          var div_1 = root_8$P();
           var h4_1 = child(div_1);
           var text_5 = child(h4_1, true);
           reset(h4_1);
@@ -40418,7 +40426,7 @@ function SpellSheet($$anchor, $$props) {
   var node_6 = sibling(div_3, 2);
   {
     var consequent_2 = ($$anchor2) => {
-      var div_6 = root_10$z();
+      var div_6 = root_10$A();
       var node_7 = child(div_6);
       {
         var consequent_1 = ($$anchor3) => {
@@ -40447,7 +40455,7 @@ function SpellSheet($$anchor, $$props) {
   var node_9 = sibling(node_6, 2);
   {
     var consequent_3 = ($$anchor2) => {
-      var div_8 = root_12$z();
+      var div_8 = root_12$x();
       each$1(div_8, 21, () => get(itemHeaderSummaries), index$1, ($$anchor3, summaryItem) => {
         var fragment_6 = comment();
         var node_10 = first_child(fragment_6);
@@ -40854,20 +40862,20 @@ function WeaponSheet($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$2N = /* @__PURE__ */ from_html(`<a class="button button-borderless button-icon-only"><i class="fa-solid fa-cog"></i></a>`);
-var root_3$22 = /* @__PURE__ */ from_html(`<li><span class="pill"> </span></li>`);
-var root_4$1v = /* @__PURE__ */ from_html(`<a class="button button-borderless button-icon-only"><i class="fa-solid fa-cog"></i></a>`);
-var root_6$17 = /* @__PURE__ */ from_html(`<span class="text-normal"> </span>`);
-var root_7$Q = /* @__PURE__ */ from_html(`<span class="hyphens-auto"> </span>`);
-var root_8$Q = /* @__PURE__ */ from_html(`<span class="text-normal"> </span>`);
+var root_2$2L = /* @__PURE__ */ from_html(`<a class="button button-borderless button-icon-only"><i class="fa-solid fa-cog"></i></a>`);
+var root_3$24 = /* @__PURE__ */ from_html(`<li><span class="pill"> </span></li>`);
+var root_4$1w = /* @__PURE__ */ from_html(`<a class="button button-borderless button-icon-only"><i class="fa-solid fa-cog"></i></a>`);
+var root_6$16 = /* @__PURE__ */ from_html(`<span class="text-normal"> </span>`);
+var root_7$P = /* @__PURE__ */ from_html(`<span class="hyphens-auto"> </span>`);
+var root_8$O = /* @__PURE__ */ from_html(`<span class="text-normal"> </span>`);
 var root_5$1c = /* @__PURE__ */ from_html(`<li><span class="pill centered wrapped"><!> <!> <!></span></li>`);
-var root_9$I = /* @__PURE__ */ from_html(`<li><span class="pill"><span class="text-normal"> </span></span></li>`);
-var root_10$y = /* @__PURE__ */ from_html(`<a class="button button-borderless button-icon-only"><i class="fa-solid fa-cog"></i></a>`);
-var root_12$y = /* @__PURE__ */ from_html(`<span class="text-normal"> </span>`);
+var root_9$G = /* @__PURE__ */ from_html(`<li><span class="pill"><span class="text-normal"> </span></span></li>`);
+var root_10$z = /* @__PURE__ */ from_html(`<a class="button button-borderless button-icon-only"><i class="fa-solid fa-cog"></i></a>`);
+var root_12$w = /* @__PURE__ */ from_html(`<span class="text-normal"> </span>`);
 var root_13$m = /* @__PURE__ */ from_html(`<span class="hyphens-auto"> </span>`);
 var root_14$j = /* @__PURE__ */ from_html(`<span class="text-normal"> </span>`);
 var root_11$x = /* @__PURE__ */ from_html(`<li><span class="pill centered wrapped"><!> <!> <!></span></li>`);
-var root_15$g = /* @__PURE__ */ from_html(`<li><span class="pill"><span class="text-normal"> </span></span></li>`);
+var root_15$f = /* @__PURE__ */ from_html(`<li><span class="pill"><span class="text-normal"> </span></span></li>`);
 var root_1$33 = /* @__PURE__ */ from_html(`<div><h4 class="flex-row-space-between"> <!></h4> <ul class="pills stacked"><li><span class="pill"> </span></li> <!></ul></div> <div><h4 class="flex-row-space-between"> <!></h4> <ul class="pills stacked"></ul></div> <div><h4 class="flex-row-space-between"> <!></h4> <ul class="pills stacked"></ul></div>`, 1);
 var root$4_ = /* @__PURE__ */ from_html(`<!> <!> <main class="item-content"><div class="sheet-header"><div class="identity-info"><div class="item-name-wrapper flex-row extra-small-gap align-items-center"><!></div></div></div> <!> <hr class="golden-fade"/> <!></main>`, 1);
 function SpeciesSheet($$anchor, $$props) {
@@ -40910,7 +40918,7 @@ function SpeciesSheet($$anchor, $$props) {
       var node_2 = sibling(text2);
       {
         var consequent = ($$anchor3) => {
-          var a = root_2$2N();
+          var a = root_2$2L();
           delegated("click", a, () => FoundryAdapter.renderCreatureTypeConfig(get(context).item));
           append($$anchor3, a);
         };
@@ -40928,7 +40936,7 @@ function SpeciesSheet($$anchor, $$props) {
       var node_3 = sibling(li, 2);
       {
         var consequent_1 = ($$anchor3) => {
-          var li_1 = root_3$22();
+          var li_1 = root_3$24();
           var span_1 = child(li_1);
           var text_2 = child(span_1, true);
           reset(span_1);
@@ -40954,7 +40962,7 @@ function SpeciesSheet($$anchor, $$props) {
       var node_4 = sibling(text_3);
       {
         var consequent_2 = ($$anchor3) => {
-          var a_1 = root_4$1v();
+          var a_1 = root_4$1w();
           delegated("click", a_1, () => FoundryAdapter.renderMovementSensesConfig(get(context).item, "movement"));
           append($$anchor3, a_1);
         };
@@ -40975,7 +40983,7 @@ function SpeciesSheet($$anchor, $$props) {
           var node_5 = child(span_2);
           {
             var consequent_3 = ($$anchor4) => {
-              var span_3 = root_6$17();
+              var span_3 = root_6$16();
               var text_4 = child(span_3, true);
               reset(span_3);
               template_effect(() => set_text(text_4, get(info).label));
@@ -40988,7 +40996,7 @@ function SpeciesSheet($$anchor, $$props) {
           var node_6 = sibling(node_5, 2);
           {
             var consequent_4 = ($$anchor4) => {
-              var span_4 = root_7$Q();
+              var span_4 = root_7$P();
               var text_5 = child(span_4, true);
               reset(span_4);
               template_effect(() => set_text(text_5, get(info).value));
@@ -41001,7 +41009,7 @@ function SpeciesSheet($$anchor, $$props) {
           var node_7 = sibling(node_6, 2);
           {
             var consequent_5 = ($$anchor4) => {
-              var span_5 = root_8$Q();
+              var span_5 = root_8$O();
               var text_6 = child(span_5, true);
               reset(span_5);
               template_effect(() => set_text(text_6, get(info).unit));
@@ -41016,7 +41024,7 @@ function SpeciesSheet($$anchor, $$props) {
           append($$anchor3, li_2);
         },
         ($$anchor3) => {
-          var li_3 = root_9$I();
+          var li_3 = root_9$G();
           var span_6 = child(li_3);
           var span_7 = child(span_6);
           var text_7 = child(span_7, true);
@@ -41035,7 +41043,7 @@ function SpeciesSheet($$anchor, $$props) {
       var node_8 = sibling(text_8);
       {
         var consequent_6 = ($$anchor3) => {
-          var a_2 = root_10$y();
+          var a_2 = root_10$z();
           delegated("click", a_2, () => FoundryAdapter.renderMovementSensesConfig(get(context).item, "senses"));
           append($$anchor3, a_2);
         };
@@ -41056,7 +41064,7 @@ function SpeciesSheet($$anchor, $$props) {
           var node_9 = child(span_8);
           {
             var consequent_7 = ($$anchor4) => {
-              var span_9 = root_12$y();
+              var span_9 = root_12$w();
               var text_9 = child(span_9, true);
               reset(span_9);
               template_effect(() => set_text(text_9, get(info).label));
@@ -41097,7 +41105,7 @@ function SpeciesSheet($$anchor, $$props) {
           append($$anchor3, li_4);
         },
         ($$anchor3) => {
-          var li_5 = root_15$g();
+          var li_5 = root_15$f();
           var span_12 = child(li_5);
           var span_13 = child(span_12);
           var text_12 = child(span_13, true);
@@ -42431,11 +42439,11 @@ class ColumnsLoadout {
     set(this.#ordered, value);
   }
 }
-var root_2$2M = /* @__PURE__ */ from_html(`<a><i></i> <span class="recharge-range-text text-data"> </span></a>`);
-var root_4$1u = /* @__PURE__ */ from_html(`<span> </span>`);
-var root_3$21 = /* @__PURE__ */ from_html(`<span class="charged-text"><!> <i class="fas fa-bolt"></i></span>`);
+var root_2$2K = /* @__PURE__ */ from_html(`<a><i></i> <span class="recharge-range-text text-data"> </span></a>`);
+var root_4$1v = /* @__PURE__ */ from_html(`<span> </span>`);
+var root_3$23 = /* @__PURE__ */ from_html(`<span class="charged-text"><!> <i class="fas fa-bolt"></i></span>`);
 var root_5$1b = /* @__PURE__ */ from_html(`<input type="text" class="uninput uses-value color-text-default"/> <span class="color-text-gold">/</span> <span class="uses-max color-text-lighter"> </span>`, 1);
-var root_6$16 = /* @__PURE__ */ from_html(`<span class="color-text-disabled">&mdash;</span>`);
+var root_6$15 = /* @__PURE__ */ from_html(`<span class="color-text-disabled">&mdash;</span>`);
 function ActivityUsesColumn($$anchor, $$props) {
   push($$props, true);
   let conceal = /* @__PURE__ */ user_derived(() => $$props.rowDocument.item.system.identified === false);
@@ -42454,7 +42462,7 @@ function ActivityUsesColumn($$anchor, $$props) {
       var node_1 = first_child(fragment_1);
       {
         var consequent = ($$anchor3) => {
-          var a = root_2$2M();
+          var a = root_2$2K();
           var i = child(a);
           var span = sibling(i, 2);
           var text2 = child(span, true);
@@ -42473,11 +42481,11 @@ function ActivityUsesColumn($$anchor, $$props) {
           append($$anchor3, a);
         };
         var consequent_2 = ($$anchor3) => {
-          var span_1 = root_3$21();
+          var span_1 = root_3$23();
           var node_2 = child(span_1);
           {
             var consequent_1 = ($$anchor4) => {
-              var span_2 = root_4$1u();
+              var span_2 = root_4$1v();
               var text_1 = child(span_2, true);
               reset(span_2);
               template_effect(() => set_text(text_1, $$props.rowDocument.uses.value));
@@ -42517,7 +42525,7 @@ function ActivityUsesColumn($$anchor, $$props) {
       append($$anchor2, fragment_1);
     };
     var alternate_1 = ($$anchor2) => {
-      var span_4 = root_6$16();
+      var span_4 = root_6$15();
       append($$anchor2, span_4);
     };
     if_block(node, ($$render) => {
@@ -42530,7 +42538,7 @@ function ActivityUsesColumn($$anchor, $$props) {
 }
 delegate(["click", "change"]);
 var root_1$31 = /* @__PURE__ */ from_html(`<span class="overflow-wrap-anywhere"> </span>`);
-var root_2$2L = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
+var root_2$2J = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
 function ActivityTimeColumn($$anchor, $$props) {
   push($$props, true);
   let inferredActivation = /* @__PURE__ */ user_derived(() => $$props.rowDocument.activation);
@@ -42557,7 +42565,7 @@ function ActivityTimeColumn($$anchor, $$props) {
     };
     var d = /* @__PURE__ */ user_derived(() => !isNil(get(text2), ""));
     var alternate = ($$anchor2) => {
-      var span_1 = root_2$2L();
+      var span_1 = root_2$2J();
       append($$anchor2, span_1);
     };
     if_block(node, ($$render) => {
@@ -42596,9 +42604,9 @@ function ListItemsTooltip($$anchor, $$props) {
   append($$anchor, div);
   return pop($$exports);
 }
-var root_2$2K = /* @__PURE__ */ from_html(`<span class="flexshrink damage-icon"><!></span>`);
+var root_2$2I = /* @__PURE__ */ from_html(`<span class="flexshrink damage-icon"><!></span>`);
 var root_1$2$ = /* @__PURE__ */ from_html(`<div class="flexrow damage-formula-container"><span class="flexshrink damage-formula truncate"> </span> <!></div>`);
-var root_3$20 = /* @__PURE__ */ from_html(`<span class="color-text-disabled">&mdash;</span>`);
+var root_3$22 = /* @__PURE__ */ from_html(`<span class="color-text-disabled">&mdash;</span>`);
 var root$4S = /* @__PURE__ */ from_html(`<!> <div class="flexcol truncate"></div>`, 1);
 function ActivityDamageFormulasColumn($$anchor, $$props) {
   push($$props, true);
@@ -42647,7 +42655,7 @@ function ActivityDamageFormulasColumn($$anchor, $$props) {
       var node_1 = sibling(span, 2);
       {
         var consequent = ($$anchor3) => {
-          var span_1 = root_2$2K();
+          var span_1 = root_2$2I();
           var node_2 = child(span_1);
           Dnd5eIcon(node_2, {
             get src() {
@@ -42667,7 +42675,7 @@ function ActivityDamageFormulasColumn($$anchor, $$props) {
       append($$anchor2, div_1);
     },
     ($$anchor2) => {
-      var span_2 = root_3$20();
+      var span_2 = root_3$22();
       append($$anchor2, span_2);
     }
   );
@@ -43003,10 +43011,10 @@ function TidyTableCustomCells($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_3$1$ = /* @__PURE__ */ from_html(`<h3> </h3> <span class="table-header-count"> </span>`, 1);
-var root_2$2J = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_7$P = /* @__PURE__ */ from_html(`<span class="item-name"><span class="cell-text"><span class="cell-name"> </span></span></span>`);
-var root_6$15 = /* @__PURE__ */ from_html(`<a data-has-roll-modes=""><img class="item-image" alt=""/> <span class="roll-prompt"><i class="fa fa-dice-d20"></i></span></a> <!> <!>`, 1);
+var root_3$21 = /* @__PURE__ */ from_html(`<h3> </h3> <span class="table-header-count"> </span>`, 1);
+var root_2$2H = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_7$O = /* @__PURE__ */ from_html(`<span class="item-name"><span class="cell-text"><span class="cell-name"> </span></span></span>`);
+var root_6$14 = /* @__PURE__ */ from_html(`<a data-has-roll-modes=""><img class="item-image" alt=""/> <span class="roll-prompt"><i class="fa fa-dice-d20"></i></span></a> <!> <!>`, 1);
 var root$4R = /* @__PURE__ */ from_html(`<div><!></div>`);
 function ItemActivitiesTab($$anchor, $$props) {
   push($$props, true);
@@ -43047,13 +43055,13 @@ function ItemActivitiesTab($$anchor, $$props) {
       TidyTableHeaderRow($$anchor2, {
         class: "theme-dark",
         children: ($$anchor3, $$slotProps) => {
-          var fragment_1 = root_2$2J();
+          var fragment_1 = root_2$2H();
           var node_1 = first_child(fragment_1);
           TidyTableHeaderCell(node_1, {
             primary: true,
             class: "header-label-cell",
             children: ($$anchor4, $$slotProps2) => {
-              var fragment_2 = root_3$1$();
+              var fragment_2 = root_3$21();
               var h3 = first_child(fragment_2);
               var text2 = child(h3, true);
               reset(h3);
@@ -43097,7 +43105,7 @@ function ItemActivitiesTab($$anchor, $$props) {
       each$1(node_3, 17, () => get(context).activities, (ctx) => ctx.id, ($$anchor3, ctx) => {
         {
           const children = ($$anchor4) => {
-            var fragment_5 = root_6$15();
+            var fragment_5 = root_6$14();
             var a = first_child(fragment_5);
             set_class(a, 1, clsx(["tidy-table-row-use-button"]));
             var img = child(a);
@@ -43107,7 +43115,7 @@ function ItemActivitiesTab($$anchor, $$props) {
             TidyTableCell(node_4, {
               primary: true,
               children: ($$anchor5, $$slotProps) => {
-                var span_1 = root_7$P();
+                var span_1 = root_7$O();
                 var span_2 = child(span_1);
                 var span_3 = child(span_2);
                 var text_2 = child(span_3, true);
@@ -43263,15 +43271,15 @@ function TidyAdvancementTableRow($$anchor, $$props) {
   }
   pop();
 }
-var root_4$1t = /* @__PURE__ */ from_html(`<h3><!></h3>`);
-var root_10$x = /* @__PURE__ */ from_html(`<!> <a class="tidy-table-button"><i class="fas fa-plus"></i></a>`, 1);
-var root_3$1_ = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
+var root_4$1u = /* @__PURE__ */ from_html(`<h3><!></h3>`);
+var root_10$y = /* @__PURE__ */ from_html(`<!> <a class="tidy-table-button"><i class="fas fa-plus"></i></a>`, 1);
+var root_3$20 = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
 var root_17$d = /* @__PURE__ */ from_html(`<i></i>`);
-var root_16$j = /* @__PURE__ */ from_html(`<div class="item-name"><div class="cell-text"><div class="cell-name"><!> <!></div> <div class="advancement-cell-context"></div></div></div>`);
-var root_19$c = /* @__PURE__ */ from_html(`<span class="truncate"> </span>`);
+var root_16$k = /* @__PURE__ */ from_html(`<div class="item-name"><div class="cell-text"><div class="cell-name"><!> <!></div> <div class="advancement-cell-context"></div></div></div>`);
+var root_19$d = /* @__PURE__ */ from_html(`<span class="truncate"> </span>`);
 var root_20$a = /* @__PURE__ */ from_html(`<span class="color-text-disabled">&mdash;</span>`);
 var root_22$9 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_15$f = /* @__PURE__ */ from_html(`<span class="tidy-table-row-use-button disabled"><img class="item-image"/></span> <!> <!> <!>`, 1);
+var root_15$e = /* @__PURE__ */ from_html(`<span class="tidy-table-row-use-button disabled"><img class="item-image"/></span> <!> <!> <!>`, 1);
 var root_25$6 = /* @__PURE__ */ from_html(`<button type="button" class="button button-primary"><i class="fas fa-plus"></i> </button>`);
 function ItemAdvancementTab($$anchor, $$props) {
   push($$props, true);
@@ -43354,13 +43362,13 @@ function ItemAdvancementTab($$anchor, $$props) {
           TidyTableHeaderRow($$anchor3, {
             class: "theme-dark",
             children: ($$anchor4, $$slotProps) => {
-              var fragment_3 = root_3$1_();
+              var fragment_3 = root_3$20();
               var node_1 = first_child(fragment_3);
               TidyTableHeaderCell(node_1, {
                 primary: true,
                 class: "header-label-cell",
                 children: ($$anchor5, $$slotProps2) => {
-                  var h3 = root_4$1t();
+                  var h3 = root_4$1u();
                   var node_2 = child(h3);
                   {
                     var consequent = ($$anchor6) => {
@@ -43406,7 +43414,7 @@ function ItemAdvancementTab($$anchor, $$props) {
                 var consequent_3 = ($$anchor5) => {
                   TidyTableHeaderCell($$anchor5, spread_props({ class: "header-cell-actions" }, () => get(columnSpecs).actions, {
                     children: ($$anchor6, $$slotProps2) => {
-                      var fragment_9 = root_10$x();
+                      var fragment_9 = root_10$y();
                       var node_5 = first_child(fragment_9);
                       each$1(node_5, 17, () => get(tableHeaderActions), index$1, ($$anchor7, headerAction) => {
                         var fragment_10 = comment();
@@ -43470,7 +43478,7 @@ function ItemAdvancementTab($$anchor, $$props) {
           each$1(node_8, 17, () => section().items, (advancement) => advancement.id, ($$anchor4, advancement) => {
             {
               const children = ($$anchor5) => {
-                var fragment_14 = root_15$f();
+                var fragment_14 = root_15$e();
                 var span = first_child(fragment_14);
                 var img = child(span);
                 reset(span);
@@ -43478,7 +43486,7 @@ function ItemAdvancementTab($$anchor, $$props) {
                 TidyTableCell(node_9, {
                   primary: true,
                   children: ($$anchor6, $$slotProps) => {
-                    var div = root_16$j();
+                    var div = root_16$k();
                     var div_1 = child(div);
                     var div_2 = child(div_1);
                     var node_10 = child(div_2);
@@ -43513,7 +43521,7 @@ function ItemAdvancementTab($$anchor, $$props) {
                     {
                       var consequent_4 = ($$anchor7) => {
                         const value = /* @__PURE__ */ user_derived(() => get(advancement).value?.toString());
-                        var span_1 = root_19$c();
+                        var span_1 = root_19$d();
                         var text_4 = child(span_1, true);
                         reset(span_1);
                         template_effect(() => {
@@ -43726,7 +43734,7 @@ function CheckboxQuadrone($$anchor, $$props) {
   append($$anchor, input2);
   pop();
 }
-var root_2$2I = /* @__PURE__ */ from_html(`<span><span> </span> <button type="button" class="button button-borderless button-icon-only" data-tooltip=""><i class="fa-solid fa-xmark"></i></button></span>`);
+var root_2$2G = /* @__PURE__ */ from_html(`<span><span> </span> <button type="button" class="button button-borderless button-icon-only" data-tooltip=""><i class="fa-solid fa-xmark"></i></button></span>`);
 var root_1$2Z = /* @__PURE__ */ from_html(`<span class="string-tags-selected pills"></span>`);
 var root$4M = /* @__PURE__ */ from_html(`<span class="string-tags"><span class="string-tags-control"><input type="text"/> <button type="button" class="button" data-tooltip=""><i class="fa-solid fa-add"></i> </button></span> <!></span>`);
 function StringTags($$anchor, $$props) {
@@ -43782,7 +43790,7 @@ function StringTags($$anchor, $$props) {
     var consequent = ($$anchor2) => {
       var span_2 = root_1$2Z();
       each$1(span_2, 21, () => Array.from(get(fieldValue)), index$1, ($$anchor3, selected) => {
-        var span_3 = root_2$2I();
+        var span_3 = root_2$2G();
         var span_4 = child(span_3);
         var text_1 = child(span_4, true);
         reset(span_4);
@@ -44191,10 +44199,10 @@ function TidyFormInput($$anchor, $$props) {
   append($$anchor, fragment_3);
   pop();
 }
-var root_7$O = /* @__PURE__ */ from_html(`<span class="units"> </span>`);
+var root_7$N = /* @__PURE__ */ from_html(`<span class="units"> </span>`);
 var root_5$1a = /* @__PURE__ */ from_html(`<label><!> <!></label>`);
-var root_10$w = /* @__PURE__ */ from_html(`<p class="hint"></p>`);
-var root_3$1Z = /* @__PURE__ */ from_html(`<div><!> <div class="form-fields"><!> <!> <!></div> <!> <!></div>`);
+var root_10$x = /* @__PURE__ */ from_html(`<p class="hint"></p>`);
+var root_3$1$ = /* @__PURE__ */ from_html(`<div><!> <div class="form-fields"><!> <!> <!></div> <!> <!></div>`);
 function FormGroup($$anchor, $$props) {
   push($$props, true);
   const FormInput = ($$anchor2, $$arg0) => {
@@ -44266,7 +44274,7 @@ function FormGroup($$anchor, $$props) {
       onerror: (e) => error("An error occurred while rendering a form group.", false, { error: e, field: $$props.field, config: $$props.config })
     },
     ($$anchor2) => {
-      var div = root_3$1Z();
+      var div = root_3$1$();
       var node_2 = child(div);
       {
         var consequent_1 = ($$anchor3) => {
@@ -44293,7 +44301,7 @@ function FormGroup($$anchor, $$props) {
           var node_5 = sibling(node_4, 2);
           {
             var consequent_3 = ($$anchor4) => {
-              var span = root_7$O();
+              var span = root_7$N();
               var text_1 = child(span, true);
               reset(span);
               template_effect(($0) => set_text(text_1, $0), [() => FoundryAdapter.localize($$props.units)]);
@@ -44345,7 +44353,7 @@ function FormGroup($$anchor, $$props) {
       var node_10 = sibling(node_9, 2);
       {
         var consequent_5 = ($$anchor3) => {
-          var p = root_10$w();
+          var p = root_10$x();
           html(
             p,
             () => localize() ? FoundryAdapter.localize(get(effectiveHint)) : get(effectiveHint),
@@ -44374,7 +44382,7 @@ function FormGroup($$anchor, $$props) {
   pop();
 }
 var root_1$2X = /* @__PURE__ */ from_html(`<button type="button" class="configure-starting-equipment inline-icon-button button button-secondary"><i class="fas fa-gear"></i> </button>`);
-var root_2$2H = /* @__PURE__ */ from_html(`<div class="editor-rendered-content starting-equipment-list"></div>`);
+var root_2$2F = /* @__PURE__ */ from_html(`<div class="editor-rendered-content starting-equipment-list"></div>`);
 var root$4K = /* @__PURE__ */ from_html(`<fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!> <!></fieldset>`, 2);
 function ItemStartingEquipment($$anchor, $$props) {
   push($$props, true);
@@ -44415,7 +44423,7 @@ function ItemStartingEquipment($$anchor, $$props) {
   var node_1 = sibling(node, 2);
   FormGroup(node_1, {
     children: ($$anchor2, $$slotProps) => {
-      var div = root_2$2H();
+      var div = root_2$2F();
       html(div, () => coalesce(get(context).system.startingEquipmentDescription, localize("None")), true);
       reset(div);
       template_effect(() => set_attribute(div, "id", `${get(appId) ?? ""}-starting-equipment`));
@@ -44504,7 +44512,7 @@ function ItemBackgroundDetailsTab($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$2G = /* @__PURE__ */ from_html(`<button type="button" class="spell-method-search button button-icon-only"><i class="fa-solid fa-search fa-fw"></i></button>`);
+var root_2$2E = /* @__PURE__ */ from_html(`<button type="button" class="spell-method-search button button-icon-only"><i class="fa-solid fa-search fa-fw"></i></button>`);
 var root$4I = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
 function DetailsSpellcasting($$anchor, $$props) {
   push($$props, true);
@@ -44585,7 +44593,7 @@ function DetailsSpellcasting($$anchor, $$props) {
         var node_3 = first_child(fragment_1);
         {
           var consequent = ($$anchor3) => {
-            var button = root_2$2G();
+            var button = root_2$2E();
             template_effect(($02) => set_attribute(button, "title", $02), [
               () => localize("TIDY5E.MaxPreparedSpellsConfig.ExamplesHeader")
             ]);
@@ -44693,8 +44701,8 @@ function ItemProperties2($$anchor, $$props) {
   pop();
 }
 var root_1$2V = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_2$2F = /* @__PURE__ */ from_html(`<label class="checkbox"><!> </label>`);
-var root_3$1Y = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
+var root_2$2D = /* @__PURE__ */ from_html(`<label class="checkbox"><!> </label>`);
+var root_3$1_ = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div> <p class="hint"> </p></div>`);
 var root$4H = /* @__PURE__ */ from_html(`<fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!> <!> <div class="form-group stacked class-properties checkbox-grid"><label for=""> </label> <div class="form-fields"><!></div></div></fieldset> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <div class="form-group stacked primary-abilities checkbox-grid"><label for=""> </label> <div class="form-fields"></div> <p class="hint"> </p></div> <!></fieldset> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!></fieldset> <!>`, 3);
 function ItemClassDetailsTab($$anchor, $$props) {
   push($$props, true);
@@ -44855,7 +44863,7 @@ function ItemClassDetailsTab($$anchor, $$props) {
     let value = () => get($$item).value;
     let label = () => get($$item).label;
     let selected = () => get($$item).selected;
-    var label_3 = root_2$2F();
+    var label_3 = root_2$2D();
     var node_6 = child(label_3);
     {
       let $0 = /* @__PURE__ */ user_derived(() => get(appId));
@@ -44904,7 +44912,7 @@ function ItemClassDetailsTab($$anchor, $$props) {
   var node_7 = sibling(div_2, 2);
   {
     var consequent = ($$anchor2) => {
-      var div_4 = root_3$1Y();
+      var div_4 = root_3$1_();
       var label_4 = child(div_4);
       var text_6 = child(label_4, true);
       reset(label_4);
@@ -44989,9 +44997,9 @@ function ItemClassDetailsTab($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$2E = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
-var root_4$1s = /* @__PURE__ */ from_html(`<label class="checkbox"><!> </label>`);
-var root_3$1X = /* @__PURE__ */ from_html(`<div class="form-group stacked damage-types checkbox-grid"><label for=""> </label> <div class="form-fields"></div></div>`);
+var root_2$2C = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
+var root_4$1t = /* @__PURE__ */ from_html(`<label class="checkbox"><!> </label>`);
+var root_3$1Z = /* @__PURE__ */ from_html(`<div class="form-group stacked damage-types checkbox-grid"><label for=""> </label> <div class="form-fields"></div></div>`);
 var root$4G = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
 function FieldDamage($$anchor, $$props) {
   push($$props, true);
@@ -45043,7 +45051,7 @@ function FieldDamage($$anchor, $$props) {
           },
           groupClasses: "split-group",
           children: ($$anchor3, $$slotProps) => {
-            var fragment_2 = root_2$2E();
+            var fragment_2 = root_2$2C();
             var node_2 = first_child(fragment_2);
             {
               let $02 = /* @__PURE__ */ user_derived(() => ({
@@ -45128,7 +45136,7 @@ function FieldDamage($$anchor, $$props) {
   var node_5 = sibling(node_1, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var div = root_3$1X();
+      var div = root_3$1Z();
       var label_1 = child(div);
       var text2 = child(label_1, true);
       reset(label_1);
@@ -45137,7 +45145,7 @@ function FieldDamage($$anchor, $$props) {
         let value = () => get($$item).value;
         let label = () => get($$item).label;
         let selected = () => get($$item).selected;
-        var label_2 = root_4$1s();
+        var label_2 = root_4$1t();
         var node_6 = child(label_2);
         {
           let $0 = /* @__PURE__ */ user_derived(() => get(idPrefix));
@@ -45193,11 +45201,11 @@ function FieldDamage($$anchor, $$props) {
   pop();
 }
 var root_1$2U = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_4$1r = /* @__PURE__ */ from_html(`<button type="button" class="create-recovery-button button-borderless" data-tooltip="DND5E.USES.Recovery.Action.Create"><i class="fas fa-plus"></i> </button>`);
-var root_8$P = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button align-self-stretch button-icon-only button-borderless" data-action="deleteRecovery"><i class="fas fa-minus"></i></button>`);
+var root_4$1s = /* @__PURE__ */ from_html(`<button type="button" class="create-recovery-button button-borderless" data-tooltip="DND5E.USES.Recovery.Action.Create"><i class="fas fa-plus"></i> </button>`);
+var root_8$N = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button align-self-stretch button-icon-only button-borderless" data-action="deleteRecovery"><i class="fas fa-minus"></i></button>`);
 var root_5$19 = /* @__PURE__ */ from_html(`<div class="form-group split-group full-width card"><div class="form-fields"><!> <!> <!> <!></div></div>`);
-var root_9$H = /* @__PURE__ */ from_html(`<div class="empty"> </div>`);
-var root_3$1W = /* @__PURE__ */ from_html(`<fieldset><legend><div class="legend-with-button"><span> </span> <!></div> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!></fieldset>`, 2);
+var root_9$F = /* @__PURE__ */ from_html(`<div class="empty"> </div>`);
+var root_3$1Y = /* @__PURE__ */ from_html(`<fieldset><legend><div class="legend-with-button"><span> </span> <!></div> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!></fieldset>`, 2);
 var root$4F = /* @__PURE__ */ from_html(`<fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!></fieldset> <!>`, 3);
 function FieldUses($$anchor, $$props) {
   push($$props, true);
@@ -45304,7 +45312,7 @@ function FieldUses($$anchor, $$props) {
   var node_4 = sibling(fieldset, 2);
   {
     var consequent_5 = ($$anchor2) => {
-      var fieldset_1 = root_3$1W();
+      var fieldset_1 = root_3$1Y();
       var legend_1 = child(fieldset_1);
       var div = child(legend_1);
       var span = child(div);
@@ -45313,7 +45321,7 @@ function FieldUses($$anchor, $$props) {
       var node_5 = sibling(span, 2);
       {
         var consequent_1 = ($$anchor3) => {
-          var button = root_4$1r();
+          var button = root_4$1s();
           var text_2 = sibling(child(button));
           reset(button);
           template_effect(
@@ -45451,7 +45459,7 @@ function FieldUses($$anchor, $$props) {
           var node_10 = sibling(node_9, 2);
           {
             var consequent_4 = ($$anchor4) => {
-              var button_1 = root_8$P();
+              var button_1 = root_8$N();
               template_effect(
                 ($0, $1) => {
                   set_attribute(button_1, "title", $0);
@@ -45474,7 +45482,7 @@ function FieldUses($$anchor, $$props) {
           append($$anchor3, div_1);
         },
         ($$anchor3) => {
-          var div_3 = root_9$H();
+          var div_3 = root_9$F();
           var text_3 = child(div_3, true);
           reset(div_3);
           template_effect(($0) => set_text(text_3, $0), [() => localize("DND5E.USES.Recovery.Never")]);
@@ -45611,7 +45619,7 @@ function QuantityWeightPriceFormGroups($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_3$1V = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_3$1X = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_5$18 = /* @__PURE__ */ from_html(`<fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!></fieldset>`, 2);
 var root$4D = /* @__PURE__ */ from_html(`<fieldset><!></fieldset> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!> <div class="form-group stacked consumable-properties checkbox-grid"><label for=""> </label> <div class="form-fields"><!></div></div> <!></fieldset> <!> <!>`, 3);
 function ItemConsumableDetailsTab($$anchor, $$props) {
@@ -45710,7 +45718,7 @@ function ItemConsumableDetailsTab($$anchor, $$props) {
         },
         groupClasses: "split-group",
         children: ($$anchor3, $$slotProps) => {
-          var fragment_3 = root_3$1V();
+          var fragment_3 = root_3$1X();
           var node_5 = first_child(fragment_3);
           {
             let $0 = /* @__PURE__ */ user_derived(() => [
@@ -45876,7 +45884,7 @@ function ItemConsumableDetailsTab($$anchor, $$props) {
   pop();
 }
 var root_1$2T = /* @__PURE__ */ from_html(`<i class="fas fa-weight-hanging text-label-icon"></i>`);
-var root_2$2D = /* @__PURE__ */ from_html(`<span class="units color-text-lightest"> </span>`);
+var root_2$2B = /* @__PURE__ */ from_html(`<span class="units color-text-lightest"> </span>`);
 var root$4C = /* @__PURE__ */ from_html(`<div class="label"><!> <span class="value font-weight-label"> </span> <span class="separator">/</span> <span class="max color-text-default"> </span> <!></div>`);
 function CapacityTracker($$anchor, $$props) {
   push($$props, true);
@@ -45903,7 +45911,7 @@ function CapacityTracker($$anchor, $$props) {
   var node_1 = sibling(span_1, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var span_2 = root_2$2D();
+      var span_2 = root_2$2B();
       var text_2 = child(span_2, true);
       reset(span_2);
       template_effect(() => set_text(text_2, $$props.capacity.units));
@@ -47820,10 +47828,10 @@ function manageSecrets(node, options2) {
     secret.bind(node);
   });
 }
-var root_3$1U = /* @__PURE__ */ from_html(`<div class="flexible-editor-container flex1"><!></div>`);
-var root_2$2C = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_3$1W = /* @__PURE__ */ from_html(`<div class="flexible-editor-container flex1"><!></div>`);
+var root_2$2A = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_5$17 = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
-var root_4$1q = /* @__PURE__ */ from_html(`<h2 class="journal-page-title"> </h2> <!>`, 1);
+var root_4$1r = /* @__PURE__ */ from_html(`<h2 class="journal-page-title"> </h2> <!>`, 1);
 var root$4z = /* @__PURE__ */ from_html(`<div class="dialog-content-container flexcol"><!></div>`);
 function JournalEntry($$anchor, $$props) {
   push($$props, true);
@@ -47850,7 +47858,7 @@ function JournalEntry($$anchor, $$props) {
       var node_1 = first_child(fragment);
       {
         var consequent = ($$anchor3) => {
-          var fragment_1 = root_2$2C();
+          var fragment_1 = root_2$2A();
           var node_2 = first_child(fragment_1);
           {
             let $0 = /* @__PURE__ */ user_derived(() => localize("JOURNAL.EntryTitle"));
@@ -47872,7 +47880,7 @@ function JournalEntry($$anchor, $$props) {
           }
           var node_3 = sibling(node_2, 2);
           await_block(node_3, () => get(enrichedPromise), null, ($$anchor4, enriched) => {
-            var div_1 = root_3$1U();
+            var div_1 = root_3$1W();
             var node_4 = child(div_1);
             SheetEditorV2(node_4, {
               get documentUuid() {
@@ -47896,7 +47904,7 @@ function JournalEntry($$anchor, $$props) {
           append($$anchor3, fragment_1);
         };
         var alternate = ($$anchor3) => {
-          var fragment_2 = root_4$1q();
+          var fragment_2 = root_4$1r();
           var h2 = first_child(fragment_2);
           var text2 = child(h2, true);
           reset(h2);
@@ -49040,7 +49048,7 @@ function TidyExtensibleDocumentSheetMixin(sheetType, BaseApplication) {
   return TidyDocumentSheet;
 }
 var root_1$2S = /* @__PURE__ */ from_html(`<button type="button" data-tooltip=""><i class="fas fa-skull"></i></button>`);
-var root_2$2B = /* @__PURE__ */ from_html(`<button type="button" data-tooltip=""><i class="fas fa-heart"></i></button>`);
+var root_2$2z = /* @__PURE__ */ from_html(`<button type="button" data-tooltip=""><i class="fas fa-heart"></i></button>`);
 var root$4y = /* @__PURE__ */ from_html(`<div class="death-saves-overlay"><div class="failures flexcol"></div> <button data-tooltip="" type="button" class="death-save-roll-button button button-borderless button-icon-only"><i class="fas fa-dice-d20"></i></button> <div class="successes flexcol"></div></div>`);
 function DeathSavesOverlay($$anchor, $$props) {
   push($$props, true);
@@ -49086,7 +49094,7 @@ function DeathSavesOverlay($$anchor, $$props) {
   each$1(div_2, 21, () => Array(get(halfSaves)), index$1, ($$anchor2, _, i) => {
     const filled = /* @__PURE__ */ user_derived(() => get(successes) >= i + 1);
     const path = /* @__PURE__ */ user_derived(() => "system.attributes.death.success");
-    var button_2 = root_2$2B();
+    var button_2 = root_2$2z();
     template_effect(
       ($0) => {
         set_attribute(button_2, "aria-label", $0);
@@ -49127,14 +49135,14 @@ function DeathSavesOverlay($$anchor, $$props) {
   pop();
 }
 delegate(["click", "contextmenu"]);
-var root_2$2A = /* @__PURE__ */ from_html(`<i class="fas fa-circle-user"></i>`);
-var root_3$1T = /* @__PURE__ */ from_html(`<i class="fas fa-square-user"></i>`);
-var root_4$1p = /* @__PURE__ */ from_html(`<i class="fas fa-circle"></i>`);
+var root_2$2y = /* @__PURE__ */ from_html(`<i class="fas fa-circle-user"></i>`);
+var root_3$1V = /* @__PURE__ */ from_html(`<i class="fas fa-square-user"></i>`);
+var root_4$1q = /* @__PURE__ */ from_html(`<i class="fas fa-circle"></i>`);
 var root_5$16 = /* @__PURE__ */ from_html(`<i class="fas fa-user"></i>`);
 var root_1$2R = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless button-icon-only button-config" style="position: absolute; top: 0; right: 0; z-index: 10; border: none; font-size: 14px;"><!></button>`);
-var root_6$14 = /* @__PURE__ */ from_html(`<video autoplay="" loop="" playsinline="" disablepictureinpicture=""> </video>`, 2);
-var root_7$N = /* @__PURE__ */ from_html(`<img/>`);
-var root_8$O = /* @__PURE__ */ from_html(`<div class="dead-overlay"></div>`);
+var root_6$13 = /* @__PURE__ */ from_html(`<video autoplay="" loop="" playsinline="" disablepictureinpicture=""> </video>`, 2);
+var root_7$M = /* @__PURE__ */ from_html(`<img/>`);
+var root_8$M = /* @__PURE__ */ from_html(`<div class="dead-overlay"></div>`);
 var root$4x = /* @__PURE__ */ from_html(`<!> <div style="position: relative;"><!> <!></div> <!>`, 1);
 function ActorPortrait$1($$anchor, $$props) {
   push($$props, true);
@@ -49168,15 +49176,15 @@ function ActorPortrait$1($$anchor, $$props) {
       var node_1 = child(button);
       {
         var consequent = ($$anchor3) => {
-          var i = root_2$2A();
+          var i = root_2$2y();
           append($$anchor3, i);
         };
         var consequent_1 = ($$anchor3) => {
-          var i_1 = root_3$1T();
+          var i_1 = root_3$1V();
           append($$anchor3, i_1);
         };
         var consequent_2 = ($$anchor3) => {
-          var i_2 = root_4$1p();
+          var i_2 = root_4$1q();
           append($$anchor3, i_2);
         };
         var alternate = ($$anchor3) => {
@@ -49203,7 +49211,7 @@ function ActorPortrait$1($$anchor, $$props) {
   var node_2 = child(div);
   {
     var consequent_4 = ($$anchor2) => {
-      var video = root_6$14();
+      var video = root_6$13();
       video.muted = true;
       var text2 = child(video, true);
       reset(video);
@@ -49219,7 +49227,7 @@ function ActorPortrait$1($$anchor, $$props) {
       append($$anchor2, video);
     };
     var alternate_1 = ($$anchor2) => {
-      var img = root_7$N();
+      var img = root_7$M();
       template_effect(() => {
         set_attribute(img, "src", get(imageUrl));
         set_attribute(img, "alt", get(imageAlt));
@@ -49237,7 +49245,7 @@ function ActorPortrait$1($$anchor, $$props) {
   var node_3 = sibling(node_2, 2);
   {
     var consequent_5 = ($$anchor2) => {
-      var div_1 = root_8$O();
+      var div_1 = root_8$M();
       append($$anchor2, div_1);
     };
     if_block(node_3, ($$render) => {
@@ -49266,7 +49274,7 @@ function ActorPortrait$1($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_3$1S = /* @__PURE__ */ from_html(`<div class="editor-rendered-content"><h3> </h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline> <!></div>`, 2);
+var root_3$1U = /* @__PURE__ */ from_html(`<div class="editor-rendered-content"><h3> </h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline> <!></div>`, 2);
 var root$4w = /* @__PURE__ */ from_html(`<header class="sheet-header limited-sheet flexcol theme-dark"><div class="sheet-header-content flexrow"><h1 class="actor-name flex1"> </h1> <div class="actor-vitals-container"><!></div></div></header> <div class="sheet-body limited-sheet scroll-container"><div class="editor-rendered-content"><h3> </h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline> <!></div> <!></div>`, 3);
 function ActorLimitedSheet($$anchor, $$props) {
   push($$props, true);
@@ -49313,7 +49321,7 @@ function ActorLimitedSheet($$anchor, $$props) {
   var node_4 = sibling(div_3, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var div_4 = root_3$1S();
+      var div_4 = root_3$1U();
       var h3_1 = child(div_4);
       var text_2 = child(h3_1, true);
       reset(h3_1);
@@ -49398,9 +49406,9 @@ function SheetHeaderModeToggleV2($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$2z = /* @__PURE__ */ from_html(`<button type="button"><i class="fas fa-cog"></i></button>`);
+var root_2$2x = /* @__PURE__ */ from_html(`<button type="button"><i class="fas fa-cog"></i></button>`);
 var root_1$2P = /* @__PURE__ */ from_html(`<span class="source-text truncate"> </span> <!>`, 1);
-var root_3$1R = /* @__PURE__ */ from_html(`<span class="source-text color-text-disabled"> </span>`);
+var root_3$1T = /* @__PURE__ */ from_html(`<span class="source-text color-text-disabled"> </span>`);
 var root$4v = /* @__PURE__ */ from_html(`<div class="configurable-source"><!></div>`);
 function ConfigurableSource($$anchor, $$props) {
   push($$props, true);
@@ -49419,7 +49427,7 @@ function ConfigurableSource($$anchor, $$props) {
       var node_1 = sibling(span, 2);
       {
         var consequent = ($$anchor3) => {
-          var button = root_2$2z();
+          var button = root_2$2x();
           template_effect(
             ($0) => {
               set_class(button, 1, `configure-source ${buttonClass() ?? ""}`);
@@ -49441,7 +49449,7 @@ function ConfigurableSource($$anchor, $$props) {
       append($$anchor2, fragment);
     };
     var alternate = ($$anchor2) => {
-      var span_1 = root_3$1R();
+      var span_1 = root_3$1T();
       var text_1 = child(span_1, true);
       reset(span_1);
       template_effect(($0) => set_text(text_1, $0), [() => localize("DND5E.Unidentified.Value")]);
@@ -49492,7 +49500,7 @@ function ActorHeaderStart($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$2y = /* @__PURE__ */ from_html(`<a class="inline-transparent-button"> </a>`);
+var root_2$2w = /* @__PURE__ */ from_html(`<a class="inline-transparent-button"> </a>`);
 var root_1$2O = /* @__PURE__ */ from_html(`<li><!></li>`);
 var root$4t = /* @__PURE__ */ from_html(`<button type="button"></button> <dialog class="warnings active"><ol class="unlist"></ol></dialog>`, 1);
 function ActorWarnings$1($$anchor, $$props) {
@@ -49530,7 +49538,7 @@ function ActorWarnings$1($$anchor, $$props) {
     var node = child(li);
     {
       var consequent = ($$anchor3) => {
-        var a = root_2$2y();
+        var a = root_2$2w();
         var text2 = child(a, true);
         reset(a);
         template_effect(() => {
@@ -49572,7 +49580,7 @@ function ActorWarnings$1($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$2N = /* @__PURE__ */ from_html(`<h3> </h3>`);
-var root_2$2x = /* @__PURE__ */ from_html(`<h3> </h3>`);
+var root_2$2v = /* @__PURE__ */ from_html(`<h3> </h3>`);
 function TabInclusion($$anchor, $$props) {
   push($$props, true);
   let entry = prop($$props, "entry", 15);
@@ -49586,7 +49594,7 @@ function TabInclusion($$anchor, $$props) {
       append($$anchor2, h3);
     };
     const rightHeader = ($$anchor2) => {
-      var h3_1 = root_2$2x();
+      var h3_1 = root_2$2v();
       var text_1 = child(h3_1, true);
       reset(h3_1);
       template_effect(($0) => set_text(text_1, $0), [() => localize("TIDY5E.TabConfiguration.AvailableHeader")]);
@@ -49659,8 +49667,8 @@ class VisibilityLevels {
     return VisibilityLevels.getLevels()[VisibilityLevels.getDefaultLevelKey(documentName)].value;
   }
 }
-var root_3$1Q = /* @__PURE__ */ from_html(`<option> </option>`);
-var root_2$2w = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><select></select></div></div>`);
+var root_3$1S = /* @__PURE__ */ from_html(`<option> </option>`);
+var root_2$2u = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><select></select></div></div>`);
 var root$4s = /* @__PURE__ */ from_html(`<fieldset></fieldset>`);
 function TabVisibilityLevels($$anchor, $$props) {
   push($$props, true);
@@ -49673,14 +49681,14 @@ function TabVisibilityLevels($$anchor, $$props) {
     {
       var consequent = ($$anchor3) => {
         const formControlId = /* @__PURE__ */ user_derived(() => `${get(tab).id}-visibility`);
-        var div = root_2$2w();
+        var div = root_2$2u();
         var label = child(div);
         var text2 = child(label, true);
         reset(label);
         var div_1 = sibling(label, 2);
         var select = child(div_1);
         each$1(select, 21, () => visibilityLevelOptions, (option) => option.key, ($$anchor4, option) => {
-          var option_1 = root_3$1Q();
+          var option_1 = root_3$1S();
           var text_1 = child(option_1, true);
           reset(option_1);
           var option_1_value = {};
@@ -50062,9 +50070,9 @@ function ConditionToggleQuadrone($$anchor, $$props) {
   append($$anchor, label);
   pop();
 }
-var root_3$1P = /* @__PURE__ */ from_html(`<h3> </h3>`);
+var root_3$1R = /* @__PURE__ */ from_html(`<h3> </h3>`);
 var root_5$15 = /* @__PURE__ */ from_html(`<li><!></li>`);
-var root_4$1o = /* @__PURE__ */ from_html(`<ul class="conditions-list"></ul>`);
+var root_4$1p = /* @__PURE__ */ from_html(`<ul class="conditions-list"></ul>`);
 function ActorConditionsQuadrone($$anchor, $$props) {
   push($$props, true);
   const localize = FoundryAdapter.localize;
@@ -50076,7 +50084,7 @@ function ActorConditionsQuadrone($$anchor, $$props) {
           TidyTableHeaderCell($$anchor3, {
             primary: true,
             children: ($$anchor4, $$slotProps2) => {
-              var h3 = root_3$1P();
+              var h3 = root_3$1R();
               var text2 = child(h3, true);
               reset(h3);
               template_effect(($0) => set_text(text2, $0), [() => localize("DND5E.Conditions")]);
@@ -50089,7 +50097,7 @@ function ActorConditionsQuadrone($$anchor, $$props) {
       });
     };
     const body = ($$anchor2) => {
-      var ul = root_4$1o();
+      var ul = root_4$1p();
       each$1(ul, 21, () => $$props.conditions, (condition) => condition.id, ($$anchor3, condition) => {
         var li = root_5$15();
         var node = child(li);
@@ -50125,10 +50133,10 @@ function ActorConditionsQuadrone($$anchor, $$props) {
   }
   pop();
 }
-var root_2$2v = /* @__PURE__ */ from_html(`<tr><td class="truncate" style="word-wrap: break-all"> </td><td> </td><td class="break-word"> </td></tr>`);
+var root_2$2t = /* @__PURE__ */ from_html(`<tr><td class="truncate" style="word-wrap: break-all"> </td><td> </td><td class="break-word"> </td></tr>`);
 var root_1$2M = /* @__PURE__ */ from_html(`<table class="effect-summary-changes-table"><colgroup><col width="50%"/><col width="25%"/><col width="25%"/></colgroup><thead><tr><th> </th><th> </th><th> </th></tr></thead><tbody></tbody></table>`);
-var root_4$1n = /* @__PURE__ */ from_html(`<span class="tag"> </span>`);
-var root_3$1O = /* @__PURE__ */ from_html(`<div class="inline-wrapped-elements"></div>`);
+var root_4$1o = /* @__PURE__ */ from_html(`<span class="tag"> </span>`);
+var root_3$1Q = /* @__PURE__ */ from_html(`<div class="inline-wrapped-elements"></div>`);
 var root$4o = /* @__PURE__ */ from_html(`<div class="editor-rendered-content"><!> <!> <!></div>`);
 function TidyEffectSummary($$anchor, $$props) {
   push($$props, true);
@@ -50157,7 +50165,7 @@ function TidyEffectSummary($$anchor, $$props) {
       var tbody = sibling(thead);
       each$1(tbody, 21, () => $$props.activeEffect.changes, index$1, ($$anchor3, change) => {
         const modeLabel = /* @__PURE__ */ user_derived(() => ActiveEffectsHelper.findMode(get(change)));
-        var tr_1 = root_2$2v();
+        var tr_1 = root_2$2t();
         var td = child(tr_1);
         var text_3 = child(td, true);
         reset(td);
@@ -50200,9 +50208,9 @@ function TidyEffectSummary($$anchor, $$props) {
   var node_2 = sibling(node_1, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var div_1 = root_3$1O();
+      var div_1 = root_3$1Q();
       each$1(div_1, 21, () => get(pills), index$1, ($$anchor3, pill) => {
-        var span = root_4$1n();
+        var span = root_4$1o();
         var text_6 = child(span, true);
         reset(span);
         template_effect(($0) => set_text(text_6, $0), [() => localize(get(pill))]);
@@ -50321,7 +50329,7 @@ function TidyEffectTableRow($$anchor, $$props) {
   pop();
 }
 var root_1$2L = /* @__PURE__ */ from_html(`<a class="tidy-table-button" data-tooltip=""><i class="fas fa-plus"></i></a>`);
-var root_2$2u = /* @__PURE__ */ from_html(`<span class="tidy-table-button"><i class="fa-solid fa-info-circle" data-tooltip="DND5E.EffectUnavailableInfo"></i></span>`);
+var root_2$2s = /* @__PURE__ */ from_html(`<span class="tidy-table-button"><i class="fa-solid fa-info-circle" data-tooltip="DND5E.EffectUnavailableInfo"></i></span>`);
 var root$4n = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 function EffectActionsColumnHeader($$anchor, $$props) {
   push($$props, true);
@@ -50345,7 +50353,7 @@ function EffectActionsColumnHeader($$anchor, $$props) {
   var node_1 = sibling(node, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var span = root_2$2u();
+      var span = root_2$2s();
       append($$anchor2, span);
     };
     if_block(node_1, ($$render) => {
@@ -50357,7 +50365,7 @@ function EffectActionsColumnHeader($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$2K = /* @__PURE__ */ from_html(`<a> </a>`);
-var root_2$2t = /* @__PURE__ */ from_html(`<span class="color-text-disabled">&mdash;</span>`);
+var root_2$2r = /* @__PURE__ */ from_html(`<span class="color-text-disabled">&mdash;</span>`);
 function EffectSourceColumn($$anchor, $$props) {
   push($$props, true);
   var fragment = comment();
@@ -50372,7 +50380,7 @@ function EffectSourceColumn($$anchor, $$props) {
       append($$anchor2, a);
     };
     var alternate = ($$anchor2) => {
-      var span = root_2$2t();
+      var span = root_2$2r();
       append($$anchor2, span);
     };
     if_block(node, ($$render) => {
@@ -50446,9 +50454,9 @@ class EffectColumnRuntimeImpl extends TableColumnRuntimeBase {
 }
 const EffectColumnRuntime = new EffectColumnRuntimeImpl();
 var root_5$14 = /* @__PURE__ */ from_html(`<h3> </h3> <span class="table-header-count"> </span>`, 1);
-var root_4$1m = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_9$G = /* @__PURE__ */ from_html(`<a class="item-name"><span class="cell-text"><span class="cell-name"> </span></span> <span class="row-detail-expand-indicator"><i></i></span></a>`);
-var root_8$N = /* @__PURE__ */ from_html(`<span class="tidy-table-row-use-button disabled"><img class="item-image"/></span> <!> <!>`, 1);
+var root_4$1n = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_9$E = /* @__PURE__ */ from_html(`<a class="item-name"><span class="cell-text"><span class="cell-name"> </span></span> <span class="row-detail-expand-indicator"><i></i></span></a>`);
+var root_8$L = /* @__PURE__ */ from_html(`<span class="tidy-table-row-use-button disabled"><img class="item-image"/></span> <!> <!>`, 1);
 function EffectsTables($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
@@ -50480,7 +50488,7 @@ function EffectsTables($$anchor, $$props) {
                   return `theme-dark ${get($0) ?? ""}`;
                 },
                 children: ($$anchor5, $$slotProps) => {
-                  var fragment_4 = root_4$1m();
+                  var fragment_4 = root_4$1n();
                   var node_2 = first_child(fragment_4);
                   TidyTableHeaderCell(node_2, {
                     primary: true,
@@ -50534,7 +50542,7 @@ function EffectsTables($$anchor, $$props) {
                 const children = ($$anchor6, $$arg0) => {
                   let toggleSummary = () => ($$arg0?.()).toggleSummary;
                   let expanded = () => ($$arg0?.()).expanded;
-                  var fragment_8 = root_8$N();
+                  var fragment_8 = root_8$L();
                   var span_1 = first_child(fragment_8);
                   var img = child(span_1);
                   reset(span_1);
@@ -50542,7 +50550,7 @@ function EffectsTables($$anchor, $$props) {
                   TidyTableCell(node_5, {
                     primary: true,
                     children: ($$anchor7, $$slotProps) => {
-                      var a = root_9$G();
+                      var a = root_9$E();
                       var span_2 = child(a);
                       var span_3 = child(span_2);
                       var text_2 = child(span_3, true);
@@ -50704,10 +50712,10 @@ function AttunementSummaryTooltip($$anchor, $$props) {
   append($$anchor, div);
   return pop($$exports);
 }
-var root_4$1l = /* @__PURE__ */ from_html(`<span class="max font-label-medium"> </span>`);
-var root_2$2s = /* @__PURE__ */ from_html(`<div class="footer-content-left flexrow flexshrink"><div role="region" data-tooltip-direction="UP"><i></i> <span class="value font-data-medium"> </span> <span class="separator">/</span> <!> <span class="font-label-medium color-text-lighter"> </span></div></div>`);
+var root_4$1m = /* @__PURE__ */ from_html(`<span class="max font-label-medium"> </span>`);
+var root_2$2q = /* @__PURE__ */ from_html(`<div class="footer-content-left flexrow flexshrink"><div role="region" data-tooltip-direction="UP"><i></i> <span class="value font-data-medium"> </span> <span class="separator">/</span> <!> <span class="font-label-medium color-text-lighter"> </span></div></div>`);
 var root_5$13 = /* @__PURE__ */ from_html(`<label class="input-group"><i></i> <!> <span> </span></label>`);
-var root_6$13 = /* @__PURE__ */ from_html(`<div class="footer-content-right flexrow flexshrink"><a data-tooltip="DND5E.CurrencyManager.Title"><i class="fas fa-database"></i></a> <a data-tooltip="DND5E.ItemCreate" class="button button-icon-only button-primary item-create flexshrink"><i class="fas fa-plus"></i></a></div>`);
+var root_6$12 = /* @__PURE__ */ from_html(`<div class="footer-content-right flexrow flexshrink"><a data-tooltip="DND5E.CurrencyManager.Title"><i class="fas fa-database"></i></a> <a data-tooltip="DND5E.ItemCreate" class="button button-icon-only button-primary item-create flexshrink"><i class="fas fa-plus"></i></a></div>`);
 var root$4j = /* @__PURE__ */ from_html(`<!> <div><!> <div class="currency-container flexrow flex1"></div> <!></div>`, 1);
 function ActorInventoryFooter($$anchor, $$props) {
   push($$props, true);
@@ -50745,7 +50753,7 @@ function ActorInventoryFooter($$anchor, $$props) {
   var node_1 = child(div);
   {
     var consequent_2 = ($$anchor2) => {
-      var div_1 = root_2$2s();
+      var div_1 = root_2$2q();
       var div_2 = child(div_1);
       var i_1 = child(div_2);
       var span = sibling(i_1, 2);
@@ -50768,7 +50776,7 @@ function ActorInventoryFooter($$anchor, $$props) {
           });
         };
         var alternate = ($$anchor3) => {
-          var span_1 = root_4$1l();
+          var span_1 = root_4$1m();
           var text_1 = child(span_1, true);
           reset(span_1);
           template_effect(() => set_text(text_1, get(context).system.attributes.attunement.max));
@@ -50855,7 +50863,7 @@ function ActorInventoryFooter($$anchor, $$props) {
   var node_4 = sibling(div_3, 2);
   {
     var consequent_3 = ($$anchor2) => {
-      var div_4 = root_6$13();
+      var div_4 = root_6$12();
       var a_1 = child(div_4);
       let classes;
       var a_2 = sibling(a_1, 2);
@@ -51154,15 +51162,15 @@ function SortingListbox($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_4$1k = /* @__PURE__ */ from_html(`<label class="checkbox"><input type="checkbox"/> </label>`);
-var root_6$12 = /* @__PURE__ */ from_html(`<label class="radio"><input type="radio"/> </label>`);
-var root_8$M = /* @__PURE__ */ from_html(`<i></i>`);
-var root_7$M = /* @__PURE__ */ from_html(`<button type="button" class="button"><!> </button>`);
-var root_2$2r = /* @__PURE__ */ from_html(`<div class="form-group"><label for=""> </label> <div class="form-fields vertical"></div></div>`);
+var root_4$1l = /* @__PURE__ */ from_html(`<label class="checkbox"><input type="checkbox"/> </label>`);
+var root_6$11 = /* @__PURE__ */ from_html(`<label class="radio"><input type="radio"/> </label>`);
+var root_8$K = /* @__PURE__ */ from_html(`<i></i>`);
+var root_7$L = /* @__PURE__ */ from_html(`<button type="button" class="button"><!> </button>`);
+var root_2$2p = /* @__PURE__ */ from_html(`<div class="form-group"><label for=""> </label> <div class="form-fields vertical"></div></div>`);
 var root_1$2I = /* @__PURE__ */ from_html(`<fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!></fieldset>`, 2);
-var root_10$v = /* @__PURE__ */ from_html(`<button type="button" class="button listbox-option-button option-show" data-testid="section-config-show"><i class="far fa-eye fa-fw"></i> </button>`);
+var root_10$w = /* @__PURE__ */ from_html(`<button type="button" class="button listbox-option-button option-show" data-testid="section-config-show"><i class="far fa-eye fa-fw"></i> </button>`);
 var root_11$w = /* @__PURE__ */ from_html(`<button type="button" class="button listbox-option-button option-hide" data-testid="section-config-hide"><i class="far fa-eye-slash fa-fw"></i> </button>`);
-var root_9$F = /* @__PURE__ */ from_html(`<span data-testid="section-config-item-label"> </span> <!>`, 1);
+var root_9$D = /* @__PURE__ */ from_html(`<span data-testid="section-config-item-label"> </span> <!>`, 1);
 var root$4f = /* @__PURE__ */ from_html(`<div class="dialog-content-container flexcol"><h2> </h2> <!> <fieldset class="section-config-container"><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!></fieldset></div> <div class="button-bar"><button type="button" class="button button-secondary button-large use-default-btn" data-testid="section-config-use-default"><i class="fas fa-rotate-left"></i> </button> <button type="button" class="button button-secondary button-large apply-changes-btn" data-testid="section-config-apply-changes"> </button> <button type="button" data-testid="section-config-save-changes" class="button button-primary button-large button-save save-changes-btn"><i class="fas fa-save"></i> </button></div>`, 3);
 function ConfigureSections($$anchor, $$props) {
   push($$props, true);
@@ -51184,7 +51192,7 @@ function ConfigureSections($$anchor, $$props) {
       reset(legend);
       var node_1 = sibling(legend, 2);
       each$1(node_1, 17, () => $$props.optionGroups, index$1, ($$anchor3, group, $$index_2) => {
-        var div_1 = root_2$2r();
+        var div_1 = root_2$2p();
         var label = child(div_1);
         var text_2 = child(label, true);
         reset(label);
@@ -51194,7 +51202,7 @@ function ConfigureSections($$anchor, $$props) {
           var node_2 = first_child(fragment_1);
           {
             var consequent = ($$anchor5) => {
-              var label_1 = root_4$1k();
+              var label_1 = root_4$1l();
               var input2 = child(label_1);
               remove_input_defaults(input2);
               var text_3 = sibling(input2);
@@ -51207,7 +51215,7 @@ function ConfigureSections($$anchor, $$props) {
               var fragment_2 = comment();
               var node_3 = first_child(fragment_2);
               each$1(node_3, 17, () => get(setting).options, index$1, ($$anchor6, option) => {
-                var label_2 = root_6$12();
+                var label_2 = root_6$11();
                 var input_1 = child(label_2);
                 remove_input_defaults(input_1);
                 var input_1_value;
@@ -51237,11 +51245,11 @@ function ConfigureSections($$anchor, $$props) {
               append($$anchor5, fragment_2);
             };
             var consequent_3 = ($$anchor5) => {
-              var button = root_7$M();
+              var button = root_7$L();
               var node_4 = child(button);
               {
                 var consequent_2 = ($$anchor6) => {
-                  var i = root_8$M();
+                  var i = root_8$K();
                   template_effect(() => set_class(i, 1, clsx(get(setting).icon)));
                   append($$anchor6, i);
                 };
@@ -51286,7 +51294,7 @@ function ConfigureSections($$anchor, $$props) {
   {
     const itemTemplate = ($$anchor2, $$arg0) => {
       let item = () => ($$arg0?.()).item;
-      var fragment_3 = root_9$F();
+      var fragment_3 = root_9$D();
       var span = first_child(fragment_3);
       let classes;
       var text_7 = child(span, true);
@@ -51294,7 +51302,7 @@ function ConfigureSections($$anchor, $$props) {
       var node_6 = sibling(span, 2);
       {
         var consequent_5 = ($$anchor3) => {
-          var button_1 = root_10$v();
+          var button_1 = root_10$w();
           var text_8 = sibling(child(button_1));
           reset(button_1);
           template_effect(
@@ -51590,7 +51598,7 @@ function getPositioningStyles(args) {
   };
 }
 var root_1$2H = /* @__PURE__ */ from_html(`<i class="expand-indicator fas fa-caret-up"></i>`);
-var root_2$2q = /* @__PURE__ */ from_html(`<i class="expand-indicator fas fa-caret-down"></i>`);
+var root_2$2o = /* @__PURE__ */ from_html(`<i class="expand-indicator fas fa-caret-down"></i>`);
 var root$4e = /* @__PURE__ */ from_html(`<div><button><!> <!></button> <menu popover=""><!></menu></div>`);
 function ButtonWithOptionPanel($$anchor, $$props) {
   push($$props, true);
@@ -51669,7 +51677,7 @@ function ButtonWithOptionPanel($$anchor, $$props) {
       append($$anchor2, i);
     };
     var alternate = ($$anchor2) => {
-      var i_1 = root_2$2q();
+      var i_1 = root_2$2o();
       append($$anchor2, i_1);
     };
     if_block(node_1, ($$render) => {
@@ -51702,7 +51710,7 @@ function ButtonWithOptionPanel($$anchor, $$props) {
 }
 delegate(["focusout"]);
 var root_1$2G = /* @__PURE__ */ from_html(`<h4> </h4> <label class="radio"><input type="radio"/> </label> <label class="radio"><input type="radio"/> </label>`, 1);
-var root_2$2p = /* @__PURE__ */ from_html(`<i class="expand-button-indicator fas fa-angles-down fa-fw"></i>`);
+var root_2$2n = /* @__PURE__ */ from_html(`<i class="expand-button-indicator fas fa-angles-down fa-fw"></i>`);
 function ExpandCollapseButton($$anchor, $$props) {
   push($$props, true);
   const sectionExpansionTracker = ExpansionTracker.getOrInit(CONSTANTS.SVELTE_CONTEXT.SECTION_EXPANSION_TRACKER);
@@ -51770,7 +51778,7 @@ function ExpandCollapseButton($$anchor, $$props) {
       onclick: () => toggleContents(),
       menu,
       children: ($$anchor2, $$slotProps) => {
-        var i = root_2$2p();
+        var i = root_2$2n();
         append($$anchor2, i);
       },
       $$slots: { menu: true, default: true }
@@ -51837,9 +51845,9 @@ function FilterToggle($$anchor, $$props) {
   append($$anchor, button);
   pop();
 }
-var root_2$2o = /* @__PURE__ */ from_html(`<section class="filter-group"><h4 class="filter-group-header"> </h4> <div class="filters"></div></section>`);
+var root_2$2m = /* @__PURE__ */ from_html(`<section class="filter-group"><h4 class="filter-group-header"> </h4> <div class="filters"></div></section>`);
 var root_1$2F = /* @__PURE__ */ from_html(`<!> <!> <button type="button" class="button clear-all-filters"><i class="fa-solid fa-xmark"></i> </button>`, 1);
-var root_6$11 = /* @__PURE__ */ from_html(`<i class="fas fa-filter"></i>`);
+var root_6$10 = /* @__PURE__ */ from_html(`<i class="fas fa-filter"></i>`);
 function FilterButtonMenuQuadrone($$anchor, $$props) {
   push($$props, true);
   const localize = FoundryAdapter.localize;
@@ -51855,7 +51863,7 @@ function FilterButtonMenuQuadrone($$anchor, $$props) {
         var $$array = /* @__PURE__ */ user_derived(() => to_array(get($$item), 2));
         let category = () => get($$array)[0];
         let filters = () => get($$array)[1];
-        var section = root_2$2o();
+        var section = root_2$2m();
         var h4 = child(section);
         var text$1 = child(h4, true);
         reset(h4);
@@ -51924,7 +51932,7 @@ function FilterButtonMenuQuadrone($$anchor, $$props) {
       },
       menu,
       children: ($$anchor2, $$slotProps) => {
-        var i = root_6$11();
+        var i = root_6$10();
         append($$anchor2, i);
       },
       $$slots: { menu: true, default: true }
@@ -51933,9 +51941,9 @@ function FilterButtonMenuQuadrone($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$2n = /* @__PURE__ */ from_html(`<a><i></i> </a>`);
+var root_2$2l = /* @__PURE__ */ from_html(`<a><i></i> </a>`);
 var root_1$2E = /* @__PURE__ */ from_html(`<h4> </h4> <!>`, 1);
-var root_4$1j = /* @__PURE__ */ from_html(`<i></i>`);
+var root_4$1k = /* @__PURE__ */ from_html(`<i></i>`);
 function SortButtonWithMenuQuadrone($$anchor, $$props) {
   push($$props, true);
   let currentMethodKey = /* @__PURE__ */ user_derived(() => UserSheetPreferencesService.getByType($$props.doc.type).tabs?.[$$props.tabId]?.sort ?? "m");
@@ -51960,7 +51968,7 @@ function SortButtonWithMenuQuadrone($$anchor, $$props) {
       reset(h4);
       var node = sibling(h4, 2);
       each$1(node, 17, () => $$props.methods, index$1, ($$anchor3, method) => {
-        var a = root_2$2n();
+        var a = root_2$2l();
         var i = child(a);
         var text_1 = sibling(i);
         reset(a);
@@ -52004,7 +52012,7 @@ function SortButtonWithMenuQuadrone($$anchor, $$props) {
         var node_1 = first_child(fragment_2);
         {
           var consequent = ($$anchor3) => {
-            var i_1 = root_4$1j();
+            var i_1 = root_4$1k();
             template_effect(() => set_class(i_1, 1, clsx(get(selected).icon)));
             append($$anchor3, i_1);
           };
@@ -52260,18 +52268,18 @@ function ContainerCapacityTooltip($$anchor, $$props) {
   append($$anchor, div);
   return pop($$exports);
 }
-var root_2$2m = /* @__PURE__ */ from_html(`<span><span> </span> <span class="divider">/</span> <span> </span></span>`);
-var root_3$1N = /* @__PURE__ */ from_html(`<div class="pips spell-pips"></div>`);
+var root_2$2k = /* @__PURE__ */ from_html(`<span><span> </span> <span class="divider">/</span> <span> </span></span>`);
+var root_3$1P = /* @__PURE__ */ from_html(`<div class="pips spell-pips"></div>`);
 var root_5$11 = /* @__PURE__ */ from_html(`<div class="pin-name-container flexrow"><!> <button type="button" class="button button-icon-only flexshrink save-name-button" aria-label="Save Alias"><i class="fa-solid fa-save"></i></button></div>`);
-var root_7$L = /* @__PURE__ */ from_html(`<span class="font-label-medium pin-name truncate flex1"> </span> <button aria-label="Edit Alias" class="button button-borderless button-icon-only flexshrink edit-name-button"><i class="fa-solid fa-pencil"></i></button>`, 1);
-var root_8$L = /* @__PURE__ */ from_html(`<span class="font-label-medium pin-name truncate"> </span>`);
-var root_10$u = /* @__PURE__ */ from_html(`<!> <div class="pin-container"><!></div>`, 1);
+var root_7$K = /* @__PURE__ */ from_html(`<span class="font-label-medium pin-name truncate flex1"> </span> <button aria-label="Edit Alias" class="button button-borderless button-icon-only flexshrink edit-name-button"><i class="fa-solid fa-pencil"></i></button>`, 1);
+var root_8$J = /* @__PURE__ */ from_html(`<span class="font-label-medium pin-name truncate"> </span>`);
+var root_10$v = /* @__PURE__ */ from_html(`<!> <div class="pin-container"><!></div>`, 1);
 var root_13$l = /* @__PURE__ */ from_html(`<span class="inline-uses color-text-default charged-text"><!> <span class="divider color-text-gold-emphasis">/</span> <span class="uses-max"> </span> <i class="fas fa-bolt"></i></span>`);
-var root_16$i = /* @__PURE__ */ from_html(`<span class="inline-uses color-text-default"><!> <span class="divider color-text-gold-emphasis">/</span> <span class="uses-max"> </span></span>`);
+var root_16$j = /* @__PURE__ */ from_html(`<span class="inline-uses color-text-default"><!> <span class="divider color-text-gold-emphasis">/</span> <span class="uses-max"> </span></span>`);
 var root_11$v = /* @__PURE__ */ from_html(`<div><!></div>`);
 var root_18$e = /* @__PURE__ */ from_html(`<div><span class="subtitle font-default-medium color-text-lighter"> </span></div>`);
-var root_6$10 = /* @__PURE__ */ from_html(`<div class="pin-name-container flexrow"><!></div> <!>`, 1);
-var root_19$b = /* @__PURE__ */ from_html(`<a class="button button-icon-only button-borderless highlight-on-hover"><i class="fas fa-ellipsis-vertical"></i></a>`);
+var root_6$$ = /* @__PURE__ */ from_html(`<div class="pin-name-container flexrow"><!></div> <!>`, 1);
+var root_19$c = /* @__PURE__ */ from_html(`<a class="button button-icon-only button-borderless highlight-on-hover"><i class="fas fa-ellipsis-vertical"></i></a>`);
 var root$49 = /* @__PURE__ */ from_html(`<div role="button" tabindex="0" class="sheet-pin" data-tidy-draggable=""><div class="pin-document-image"><a role="button" tabindex="0" data-has-roll-modes=""><img class="item-image"/> <span class="roll-prompt"><i></i></span></a></div>  <div class="pin-details"><!></div> <!></div>`);
 function SheetPinItem$1($$anchor, $$props) {
   push($$props, true);
@@ -52280,7 +52288,7 @@ function SheetPinItem$1($$anchor, $$props) {
     var node = first_child(fragment);
     {
       var consequent = ($$anchor3) => {
-        var span = root_2$2m();
+        var span = root_2$2k();
         var span_1 = child(span);
         var text2 = child(span_1, true);
         reset(span_1);
@@ -52298,7 +52306,7 @@ function SheetPinItem$1($$anchor, $$props) {
         append($$anchor3, span);
       };
       var consequent_1 = ($$anchor3) => {
-        var div = root_3$1N();
+        var div = root_3$1P();
         each$1(div, 21, () => ({ length: section()?.max ?? 0 }), index$1, ($$anchor4, $$item, index2) => {
           {
             let $0 = /* @__PURE__ */ user_derived(() => section()?.value ?? 0);
@@ -52458,12 +52466,12 @@ function SheetPinItem$1($$anchor, $$props) {
       append($$anchor2, div_4);
     };
     var alternate_1 = ($$anchor2) => {
-      var fragment_2 = root_6$10();
+      var fragment_2 = root_6$$();
       var div_5 = first_child(fragment_2);
       var node_3 = child(div_5);
       {
         var consequent_3 = ($$anchor3) => {
-          var fragment_3 = root_7$L();
+          var fragment_3 = root_7$K();
           var span_4 = first_child(fragment_3);
           var text_2 = child(span_4, true);
           reset(span_4);
@@ -52476,7 +52484,7 @@ function SheetPinItem$1($$anchor, $$props) {
           append($$anchor3, fragment_3);
         };
         var alternate = ($$anchor3) => {
-          var span_5 = root_8$L();
+          var span_5 = root_8$J();
           var text_3 = child(span_5, true);
           reset(span_5);
           template_effect(
@@ -52502,7 +52510,7 @@ function SheetPinItem$1($$anchor, $$props) {
           var node_5 = first_child(fragment_4);
           {
             var consequent_4 = ($$anchor4) => {
-              var fragment_5 = root_10$u();
+              var fragment_5 = root_10$v();
               var node_6 = first_child(fragment_5);
               bind_this(
                 ContainerCapacityTooltip(node_6, {
@@ -52600,7 +52608,7 @@ function SheetPinItem$1($$anchor, $$props) {
               spellSlots($$anchor4, () => $$props.ctx.document.parent.system.spells["pact"], () => "pact", () => "spell-slots-pact");
             };
             var consequent_10 = ($$anchor4) => {
-              var span_8 = root_16$i();
+              var span_8 = root_16$j();
               var node_10 = child(span_8);
               {
                 let $0 = /* @__PURE__ */ user_derived(() => ["uninput uses-value", { diminished: get(value) < 1 }]);
@@ -52698,7 +52706,7 @@ function SheetPinItem$1($$anchor, $$props) {
   var node_11 = sibling(div_3, 2);
   {
     var consequent_14 = ($$anchor2) => {
-      var a_1 = root_19$b();
+      var a_1 = root_19$c();
       delegated("click", a_1, (ev) => EventHelper.triggerContextMenu(ev, "[data-item-id]"));
       append($$anchor2, a_1);
     };
@@ -52730,12 +52738,12 @@ function SheetPinItem$1($$anchor, $$props) {
 }
 delegate(["mousedown", "click", "keydown", "mouseover"]);
 var root_1$2C = /* @__PURE__ */ from_html(`<div class="pin-name-container flexrow"><!> <button type="button" class="button button-icon-only flexshrink save-name-button" aria-label="Save Alias"><i class="fa-solid fa-save"></i></button></div>`);
-var root_3$1M = /* @__PURE__ */ from_html(`<span class="font-label-medium pin-name truncate flex1"> </span> <button class="button button-borderless button-icon-only flexshrink edit-name-button"><i class="fa-solid fa-pencil"></i></button>`, 1);
-var root_4$1i = /* @__PURE__ */ from_html(`<span class="font-label-medium pin-name truncate"> </span>`);
+var root_3$1O = /* @__PURE__ */ from_html(`<span class="font-label-medium pin-name truncate flex1"> </span> <button class="button button-borderless button-icon-only flexshrink edit-name-button"><i class="fa-solid fa-pencil"></i></button>`, 1);
+var root_4$1j = /* @__PURE__ */ from_html(`<span class="font-label-medium pin-name truncate"> </span>`);
 var root_5$10 = /* @__PURE__ */ from_html(`<span class="inline-uses"><!> <span class="divider">/</span> <span class="uses-max"> </span></span>`);
-var root_7$K = /* @__PURE__ */ from_html(`<span class="subtitle font-default-medium color-text-lighter"> </span>`);
-var root_2$2l = /* @__PURE__ */ from_html(`<div class="pin-name-container flexrow"><!></div> <div><!></div>`, 1);
-var root_8$K = /* @__PURE__ */ from_html(`<a class="button button-icon-only button-borderless"><i class="fas fa-ellipsis-vertical"></i></a>`);
+var root_7$J = /* @__PURE__ */ from_html(`<span class="subtitle font-default-medium color-text-lighter"> </span>`);
+var root_2$2j = /* @__PURE__ */ from_html(`<div class="pin-name-container flexrow"><!></div> <div><!></div>`, 1);
+var root_8$I = /* @__PURE__ */ from_html(`<a class="button button-icon-only button-borderless"><i class="fas fa-ellipsis-vertical"></i></a>`);
 var root$48 = /* @__PURE__ */ from_html(`<div role="button" tabindex="0" class="sheet-pin attribute-pin" data-tidy-draggable="" data-configurable="true"><div class="pin-document-image"><a role="button" tabindex="0" data-has-roll-modes=""><img class="item-image"/> <span class="roll-prompt"><i class="fa fa-dice-d20"></i></span></a></div> <div class="pin-details"><!></div> <!></div>`);
 function SheetPinActivity$1($$anchor, $$props) {
   push($$props, true);
@@ -52826,12 +52834,12 @@ function SheetPinActivity$1($$anchor, $$props) {
       append($$anchor2, div_3);
     };
     var alternate_1 = ($$anchor2) => {
-      var fragment = root_2$2l();
+      var fragment = root_2$2j();
       var div_4 = first_child(fragment);
       var node_2 = child(div_4);
       {
         var consequent_1 = ($$anchor3) => {
-          var fragment_1 = root_3$1M();
+          var fragment_1 = root_3$1O();
           var span = first_child(fragment_1);
           var text2 = child(span, true);
           reset(span);
@@ -52844,7 +52852,7 @@ function SheetPinActivity$1($$anchor, $$props) {
           append($$anchor3, fragment_1);
         };
         var alternate = ($$anchor3) => {
-          var span_1 = root_4$1i();
+          var span_1 = root_4$1j();
           var text_1 = child(span_1, true);
           reset(span_1);
           template_effect(($0) => set_text(text_1, $0), [() => coalesce($$props.ctx.alias, $$props.ctx.document.name)]);
@@ -52908,7 +52916,7 @@ function SheetPinActivity$1($$anchor, $$props) {
           }
         };
         var consequent_4 = ($$anchor3) => {
-          var span_4 = root_7$K();
+          var span_4 = root_7$J();
           var text_3 = child(span_4, true);
           reset(span_4);
           template_effect(() => set_text(text_3, $$props.ctx.document.parent.parent.name));
@@ -52936,7 +52944,7 @@ function SheetPinActivity$1($$anchor, $$props) {
   var node_5 = sibling(div_2, 2);
   {
     var consequent_5 = ($$anchor2) => {
-      var a_1 = root_8$K();
+      var a_1 = root_8$I();
       delegated("click", a_1, (ev) => EventHelper.triggerContextMenu(ev, "[data-activity-id]"));
       append($$anchor2, a_1);
     };
@@ -53142,11 +53150,11 @@ function watch(getter, effectCallback) {
   });
 }
 var root_1$2z = /* @__PURE__ */ from_html(`<div class="journal-empty empty-state-container"><button type="button" class="button button-tertiary"><i class="fa-solid fa-plus"></i> </button></div>`);
-var root_3$1L = /* @__PURE__ */ from_html(`<div class="action-buttons"><button type="button" class="button button-icon-only" data-tooltip="JOURNAL.PrevPage"><i class="fa-solid fa-chevron-left"></i></button> <button type="button" class="button add"><i class="fa-solid fa-file-circle-plus"></i> </button> <button type="button" class="button button-icon-only" data-tooltip="JOURNAL.NextPage"><i class="fa-solid fa-chevron-right"></i></button></div>`);
+var root_3$1N = /* @__PURE__ */ from_html(`<div class="action-buttons"><button type="button" class="button button-icon-only" data-tooltip="JOURNAL.PrevPage"><i class="fa-solid fa-chevron-left"></i></button> <button type="button" class="button add"><i class="fa-solid fa-file-circle-plus"></i> </button> <button type="button" class="button button-icon-only" data-tooltip="JOURNAL.NextPage"><i class="fa-solid fa-chevron-right"></i></button></div>`);
 var root_5$$ = /* @__PURE__ */ from_html(`<a class="button button-borderless button-icon-only edit flexshrink"><i class="fa-solid fa-feather"></i></a>`);
-var root_6$$ = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
-var root_4$1h = /* @__PURE__ */ from_html(`<div class="title-container"><h2 class="title flexrow"><span class="flex1"> </span> <!></h2> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <!>`, 3);
-var root_2$2k = /* @__PURE__ */ from_html(`<div><!> <!></div> <div><!></div>`, 1);
+var root_6$_ = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
+var root_4$1i = /* @__PURE__ */ from_html(`<div class="title-container"><h2 class="title flexrow"><span class="flex1"> </span> <!></h2> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <!>`, 3);
+var root_2$2i = /* @__PURE__ */ from_html(`<div><!> <!></div> <div><!></div>`, 1);
 var root$45 = /* @__PURE__ */ from_html(`<div class="tab-content"><!></div>`);
 function ActorJournalTab$1($$anchor, $$props) {
   push($$props, true);
@@ -53220,7 +53228,7 @@ function ActorJournalTab$1($$anchor, $$props) {
       append($$anchor2, div_1);
     };
     var alternate = ($$anchor2) => {
-      var fragment = root_2$2k();
+      var fragment = root_2$2i();
       var div_2 = first_child(fragment);
       set_class(div_2, 1, clsx(["journal-entry-selector"]));
       var node_1 = child(div_2);
@@ -53239,7 +53247,7 @@ function ActorJournalTab$1($$anchor, $$props) {
       var node_2 = sibling(node_1, 2);
       {
         var consequent_1 = ($$anchor3) => {
-          var div_3 = root_3$1L();
+          var div_3 = root_3$1N();
           var button_1 = child(div_3);
           var button_2 = sibling(button_1, 2);
           var text_1 = sibling(child(button_2));
@@ -53282,7 +53290,7 @@ function ActorJournalTab$1($$anchor, $$props) {
       {
         var consequent_3 = ($$anchor3) => {
           const title = /* @__PURE__ */ user_derived(() => coalesce(get(selected).title, getFallbackTitle(get(selectedIndex))));
-          var fragment_1 = root_4$1h();
+          var fragment_1 = root_4$1i();
           var div_5 = first_child(fragment_1);
           var h2 = child(div_5);
           var span = child(h2);
@@ -53304,7 +53312,7 @@ function ActorJournalTab$1($$anchor, $$props) {
           reset(div_5);
           var node_5 = sibling(div_5, 2);
           await_block(node_5, () => get(enrichedPromise), null, ($$anchor4, enriched) => {
-            var div_6 = root_6$$();
+            var div_6 = root_6$_();
             var div_7 = child(div_6);
             html(div_7, () => get(enriched), true);
             reset(div_7);
@@ -53839,7 +53847,7 @@ function ItemQuantityColumn($$anchor, $$props) {
   }
   pop();
 }
-var root_2$2j = /* @__PURE__ */ from_html(`<span class="color-text-disabled">&mdash;</span>`);
+var root_2$2h = /* @__PURE__ */ from_html(`<span class="color-text-disabled">&mdash;</span>`);
 function ItemPriceColumn($$anchor, $$props) {
   push($$props, true);
   let conceal = /* @__PURE__ */ user_derived(() => $$props.rowDocument.system.identified === false);
@@ -53857,7 +53865,7 @@ function ItemPriceColumn($$anchor, $$props) {
       });
     };
     var alternate = ($$anchor2) => {
-      var span = root_2$2j();
+      var span = root_2$2h();
       append($$anchor2, span);
     };
     if_block(node, ($$render) => {
@@ -53869,8 +53877,8 @@ function ItemPriceColumn($$anchor, $$props) {
   pop();
 }
 var root_1$2x = /* @__PURE__ */ from_html(`<span class="overflow-wrap-anywhere"> </span>`);
-var root_2$2i = /* @__PURE__ */ from_html(`<span class="overflow-wrap-anywhere"> </span>`);
-var root_3$1K = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
+var root_2$2g = /* @__PURE__ */ from_html(`<span class="overflow-wrap-anywhere"> </span>`);
+var root_3$1M = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
 function ItemTimeColumn($$anchor, $$props) {
   push($$props, true);
   const localize = FoundryAdapter.localize;
@@ -53903,7 +53911,7 @@ function ItemTimeColumn($$anchor, $$props) {
     var d = /* @__PURE__ */ user_derived(() => !isNil(get(abbrOrLabel).abbreviation, ""));
     var consequent_1 = ($$anchor2) => {
       const fullLabel = /* @__PURE__ */ user_derived(getFullLabel);
-      var span_1 = root_2$2i();
+      var span_1 = root_2$2g();
       var text_1 = child(span_1, true);
       reset(span_1);
       template_effect(() => {
@@ -53914,7 +53922,7 @@ function ItemTimeColumn($$anchor, $$props) {
     };
     var d_1 = /* @__PURE__ */ user_derived(() => !isNil(get(abbrOrLabel).label, ""));
     var alternate = ($$anchor2) => {
-      var span_2 = root_3$1K();
+      var span_2 = root_3$1M();
       append($$anchor2, span_2);
     };
     if_block(node, ($$render) => {
@@ -53926,11 +53934,11 @@ function ItemTimeColumn($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$2h = /* @__PURE__ */ from_html(`<a><i></i> <span class="recharge-range-text text-data"> </span></a>`);
-var root_4$1g = /* @__PURE__ */ from_html(`<span> </span>`);
-var root_3$1J = /* @__PURE__ */ from_html(`<span class="charged-text"><!> <i class="fas fa-bolt"></i></span>`);
+var root_2$2f = /* @__PURE__ */ from_html(`<a><i></i> <span class="recharge-range-text text-data"> </span></a>`);
+var root_4$1h = /* @__PURE__ */ from_html(`<span> </span>`);
+var root_3$1L = /* @__PURE__ */ from_html(`<span class="charged-text"><!> <i class="fas fa-bolt"></i></span>`);
 var root_5$_ = /* @__PURE__ */ from_html(`<input type="text" class="uninput uses-value color-text-default"/> <span class="divider color-text-gold">/</span> <span class="uses-max color-text-lighter"> </span>`, 1);
-var root_7$J = /* @__PURE__ */ from_html(`<span class="color-text-disabled">&mdash;</span>`);
+var root_7$I = /* @__PURE__ */ from_html(`<span class="color-text-disabled">&mdash;</span>`);
 function ItemUsesColumn($$anchor, $$props) {
   push($$props, true);
   let conceal = /* @__PURE__ */ user_derived(() => $$props.rowDocument.system.identified === false);
@@ -53949,7 +53957,7 @@ function ItemUsesColumn($$anchor, $$props) {
       var node_1 = first_child(fragment_1);
       {
         var consequent = ($$anchor3) => {
-          var a = root_2$2h();
+          var a = root_2$2f();
           var i = child(a);
           var span = sibling(i, 2);
           var text2 = child(span, true);
@@ -53968,11 +53976,11 @@ function ItemUsesColumn($$anchor, $$props) {
           append($$anchor3, a);
         };
         var consequent_2 = ($$anchor3) => {
-          var span_1 = root_3$1J();
+          var span_1 = root_3$1L();
           var node_2 = child(span_1);
           {
             var consequent_1 = ($$anchor4) => {
-              var span_2 = root_4$1g();
+              var span_2 = root_4$1h();
               var text_1 = child(span_2, true);
               reset(span_2);
               template_effect(() => set_text(text_1, $$props.rowDocument.system.uses.value));
@@ -54026,7 +54034,7 @@ function ItemUsesColumn($$anchor, $$props) {
       });
     };
     var alternate_1 = ($$anchor2) => {
-      var span_4 = root_7$J();
+      var span_4 = root_7$I();
       append($$anchor2, span_4);
     };
     if_block(node, ($$render) => {
@@ -54040,8 +54048,8 @@ function ItemUsesColumn($$anchor, $$props) {
 }
 delegate(["click", "change"]);
 var root_1$2w = /* @__PURE__ */ from_html(`<span class="modifier"><span class="sign font-default-medium color-text-lightest"> </span><span class="value font-label-medium"> </span></span>`);
-var root_2$2g = /* @__PURE__ */ from_html(`<div class="stacked"><span class="ability uppercase color-text-gold-emphasis font-label-medium"> </span> <span class="value font-label-medium"> </span></div>`);
-var root_3$1I = /* @__PURE__ */ from_html(`<span class="color-text-disabled">&mdash;</span>`);
+var root_2$2e = /* @__PURE__ */ from_html(`<div class="stacked"><span class="ability uppercase color-text-gold-emphasis font-label-medium"> </span> <span class="value font-label-medium"> </span></div>`);
+var root_3$1K = /* @__PURE__ */ from_html(`<span class="color-text-disabled">&mdash;</span>`);
 function ItemRollColumn($$anchor, $$props) {
   push($$props, true);
   var fragment = comment();
@@ -54065,7 +54073,7 @@ function ItemRollColumn($$anchor, $$props) {
     };
     var d = /* @__PURE__ */ user_derived(() => !isNil($$props.rowContext.toHit));
     var consequent_1 = ($$anchor2) => {
-      var div = root_2$2g();
+      var div = root_2$2e();
       var span_3 = child(div);
       var text_2 = child(span_3, true);
       reset(span_3);
@@ -54080,7 +54088,7 @@ function ItemRollColumn($$anchor, $$props) {
       append($$anchor2, div);
     };
     var alternate = ($$anchor2) => {
-      var span_5 = root_3$1I();
+      var span_5 = root_3$1K();
       append($$anchor2, span_5);
     };
     if_block(node, ($$render) => {
@@ -54093,8 +54101,8 @@ function ItemRollColumn($$anchor, $$props) {
   pop();
 }
 var root_1$2v = /* @__PURE__ */ from_html(`<span class="range font-label-medium"> <!></span> <span class="units font-default-medium color-text-lighter"> </span>`, 1);
-var root_3$1H = /* @__PURE__ */ from_html(`<span class="range font-label-medium"> </span> <span class="units font-default-medium color-text-lighter"> </span>`, 1);
-var root_4$1f = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
+var root_3$1J = /* @__PURE__ */ from_html(`<span class="range font-label-medium"> </span> <span class="units font-default-medium color-text-lighter"> </span>`, 1);
+var root_4$1g = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
 function ItemRangeColumn($$anchor, $$props) {
   push($$props, true);
   let range = /* @__PURE__ */ user_derived(() => $$props.rowDocument.system.range);
@@ -54128,7 +54136,7 @@ function ItemRangeColumn($$anchor, $$props) {
       append($$anchor2, fragment_1);
     };
     var consequent_2 = ($$anchor2) => {
-      var fragment_3 = root_3$1H();
+      var fragment_3 = root_3$1J();
       var span_2 = first_child(fragment_3);
       var text_3 = child(span_2, true);
       reset(span_2);
@@ -54142,7 +54150,7 @@ function ItemRangeColumn($$anchor, $$props) {
       append($$anchor2, fragment_3);
     };
     var alternate = ($$anchor2) => {
-      var span_4 = root_4$1f();
+      var span_4 = root_4$1g();
       append($$anchor2, span_4);
     };
     if_block(node, ($$render) => {
@@ -54155,7 +54163,7 @@ function ItemRangeColumn($$anchor, $$props) {
   pop();
 }
 var root_1$2u = /* @__PURE__ */ from_html(`<span class="condensed"> </span>`);
-var root_2$2f = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
+var root_2$2d = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
 function ItemTargetColumn($$anchor, $$props) {
   push($$props, true);
   var fragment = comment();
@@ -54169,7 +54177,7 @@ function ItemTargetColumn($$anchor, $$props) {
       append($$anchor2, span);
     };
     var alternate = ($$anchor2) => {
-      var span_1 = root_2$2f();
+      var span_1 = root_2$2d();
       append($$anchor2, span_1);
     };
     if_block(node, ($$render) => {
@@ -54181,7 +54189,7 @@ function ItemTargetColumn($$anchor, $$props) {
   pop();
 }
 var root_1$2t = /* @__PURE__ */ from_html(`<span class="spell-school-icon"><!></span>`);
-var root_2$2e = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
+var root_2$2c = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
 function ItemSpellSchoolColumn($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
@@ -54202,7 +54210,7 @@ function ItemSpellSchoolColumn($$anchor, $$props) {
       append($$anchor2, span);
     };
     var alternate = ($$anchor2) => {
-      var span_1 = root_2$2e();
+      var span_1 = root_2$2c();
       append($$anchor2, span_1);
     };
     if_block(node, ($$render) => {
@@ -54213,9 +54221,9 @@ function ItemSpellSchoolColumn($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$2d = /* @__PURE__ */ from_html(`<li> </li>`);
+var root_2$2b = /* @__PURE__ */ from_html(`<li> </li>`);
 var root_1$2s = /* @__PURE__ */ from_html(`<ul class="unlist spell-components"></ul>`);
-var root_3$1G = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
+var root_3$1I = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
 function ItemSpellComponentsColumn($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
@@ -54225,7 +54233,7 @@ function ItemSpellComponentsColumn($$anchor, $$props) {
     var consequent = ($$anchor2) => {
       var ul = root_1$2s();
       each$1(ul, 21, () => $$props.rowDocument.labels.components.all, index$1, ($$anchor3, component2) => {
-        var li = root_2$2d();
+        var li = root_2$2b();
         var text2 = child(li, true);
         reset(li);
         template_effect(() => {
@@ -54242,7 +54250,7 @@ function ItemSpellComponentsColumn($$anchor, $$props) {
       append($$anchor2, ul);
     };
     var alternate = ($$anchor2) => {
-      var span = root_3$1G();
+      var span = root_3$1I();
       append($$anchor2, span);
     };
     if_block(node, ($$render) => {
@@ -54253,10 +54261,10 @@ function ItemSpellComponentsColumn($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$2c = /* @__PURE__ */ from_html(`<span class="flexshrink damage-icon"><!></span>`);
-var root_3$1F = /* @__PURE__ */ from_html(`<a type="button" class="button remaining-damages-count"> </a>`);
+var root_2$2a = /* @__PURE__ */ from_html(`<span class="flexshrink damage-icon"><!></span>`);
+var root_3$1H = /* @__PURE__ */ from_html(`<a type="button" class="button remaining-damages-count"> </a>`);
 var root_1$2r = /* @__PURE__ */ from_html(`<div class="flexrow damage-formula-container"><span class="flexshrink damage-formula truncate"> </span> <!> <!></div>`);
-var root_4$1e = /* @__PURE__ */ from_html(`<span class="color-text-disabled">&mdash;</span>`);
+var root_4$1f = /* @__PURE__ */ from_html(`<span class="color-text-disabled">&mdash;</span>`);
 var root$3$ = /* @__PURE__ */ from_html(`<!> <div class="flexcol truncate"></div>`, 1);
 function ItemDamageFormulasColumn($$anchor, $$props) {
   push($$props, true);
@@ -54308,7 +54316,7 @@ function ItemDamageFormulasColumn($$anchor, $$props) {
       var node_1 = sibling(span, 2);
       {
         var consequent = ($$anchor3) => {
-          var span_1 = root_2$2c();
+          var span_1 = root_2$2a();
           var node_2 = child(span_1);
           Dnd5eIcon(node_2, {
             get src() {
@@ -54326,7 +54334,7 @@ function ItemDamageFormulasColumn($$anchor, $$props) {
       var node_3 = sibling(node_1, 2);
       {
         var consequent_1 = ($$anchor3) => {
-          var a = root_3$1F();
+          var a = root_3$1H();
           var text_1 = child(a);
           reset(a);
           template_effect(() => set_text(text_1, `+${get(remainingDamagesCount) ?? ""}`));
@@ -54345,7 +54353,7 @@ function ItemDamageFormulasColumn($$anchor, $$props) {
       append($$anchor2, div_1);
     },
     ($$anchor2) => {
-      var span_2 = root_4$1e();
+      var span_2 = root_4$1f();
       append($$anchor2, span_2);
     }
   );
@@ -54355,7 +54363,7 @@ function ItemDamageFormulasColumn($$anchor, $$props) {
   pop();
 }
 delegate(["mouseover", "click"]);
-var root_2$2b = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
+var root_2$29 = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
 function ItemRecoveryColumn($$anchor, $$props) {
   push($$props, true);
   var fragment = comment();
@@ -54367,7 +54375,7 @@ function ItemRecoveryColumn($$anchor, $$props) {
       append($$anchor2, text$1);
     };
     var alternate = ($$anchor2) => {
-      var span = root_2$2b();
+      var span = root_2$29();
       append($$anchor2, span);
     };
     if_block(node, ($$render) => {
@@ -54378,7 +54386,7 @@ function ItemRecoveryColumn($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$2a = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
+var root_2$28 = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
 function ItemFeatureSourceColumn($$anchor, $$props) {
   push($$props, true);
   var fragment = comment();
@@ -54391,7 +54399,7 @@ function ItemFeatureSourceColumn($$anchor, $$props) {
     };
     var d = /* @__PURE__ */ user_derived(() => !isNil($$props.rowDocument.system.requirements, ""));
     var alternate = ($$anchor2) => {
-      var span = root_2$2a();
+      var span = root_2$28();
       append($$anchor2, span);
     };
     if_block(node, ($$render) => {
@@ -54631,12 +54639,12 @@ function VehicleItemHpColumn($$anchor, $$props) {
   pop();
 }
 delegate(["change"]);
-var root_2$29 = /* @__PURE__ */ from_html(`<a><i></i> <span class="recharge-range-text text-data"> </span></a>`);
-var root_4$1d = /* @__PURE__ */ from_html(`<span> </span>`);
-var root_3$1E = /* @__PURE__ */ from_html(`<span class="charged-text"><!> <i class="fas fa-bolt"></i></span>`);
+var root_2$27 = /* @__PURE__ */ from_html(`<a><i></i> <span class="recharge-range-text text-data"> </span></a>`);
+var root_4$1e = /* @__PURE__ */ from_html(`<span> </span>`);
+var root_3$1G = /* @__PURE__ */ from_html(`<span class="charged-text"><!> <i class="fas fa-bolt"></i></span>`);
 var root_5$Z = /* @__PURE__ */ from_html(`<div class="inline-uses flexrow"><input type="text" class="uninput uses-value color-text-default"/> <span class="divider color-text-gold flexshrink">/</span> <span class="uses-max color-text-lighter"> </span></div>`);
 var root_1$2p = /* @__PURE__ */ from_html(`<div class="meter meter-small progress uses"></div> <!>`, 1);
-var root_7$I = /* @__PURE__ */ from_html(`<span class="color-text-disabled">&mdash;</span>`);
+var root_7$H = /* @__PURE__ */ from_html(`<span class="color-text-disabled">&mdash;</span>`);
 function VehicleItemUsesColumn($$anchor, $$props) {
   push($$props, true);
   let conceal = /* @__PURE__ */ user_derived(() => $$props.rowDocument.system.identified === false);
@@ -54665,7 +54673,7 @@ function VehicleItemUsesColumn($$anchor, $$props) {
       var node_1 = sibling(div, 2);
       {
         var consequent = ($$anchor3) => {
-          var a = root_2$29();
+          var a = root_2$27();
           var i = child(a);
           var span = sibling(i, 2);
           var text2 = child(span, true);
@@ -54684,11 +54692,11 @@ function VehicleItemUsesColumn($$anchor, $$props) {
           append($$anchor3, a);
         };
         var consequent_2 = ($$anchor3) => {
-          var span_1 = root_3$1E();
+          var span_1 = root_3$1G();
           var node_2 = child(span_1);
           {
             var consequent_1 = ($$anchor4) => {
-              var span_2 = root_4$1d();
+              var span_2 = root_4$1e();
               var text_1 = child(span_2, true);
               reset(span_2);
               template_effect(() => set_text(text_1, $$props.rowDocument.system.uses.value));
@@ -54744,7 +54752,7 @@ function VehicleItemUsesColumn($$anchor, $$props) {
       });
     };
     var alternate_1 = ($$anchor2) => {
-      var span_4 = root_7$I();
+      var span_4 = root_7$H();
       append($$anchor2, span_4);
     };
     if_block(node, ($$render) => {
@@ -54758,7 +54766,7 @@ function VehicleItemUsesColumn($$anchor, $$props) {
 }
 delegate(["click", "change"]);
 var root_1$2o = /* @__PURE__ */ from_html(`<span><span class="uses-value"> </span>/<span class="uses-max color-text-lighter"> </span></span>`);
-var root_2$28 = /* @__PURE__ */ from_html(`<span class="uses-max font-default-medium color-text-disabled"> </span>`);
+var root_2$26 = /* @__PURE__ */ from_html(`<span class="uses-max font-default-medium color-text-disabled"> </span>`);
 function VehicleItemCrewColumn($$anchor, $$props) {
   push($$props, true);
   const value = /* @__PURE__ */ user_derived(() => $$props.rowContext.crew?.filter((c) => c.actor && !c.brokenLink).length ?? 0);
@@ -54786,7 +54794,7 @@ function VehicleItemCrewColumn($$anchor, $$props) {
       append($$anchor2, span);
     };
     var alternate = ($$anchor2) => {
-      var span_3 = root_2$28();
+      var span_3 = root_2$26();
       var text_2 = child(span_3, true);
       reset(span_3);
       template_effect(() => set_text(text_2, get(max2) ?? "—"));
@@ -54966,7 +54974,7 @@ class ItemColumnRuntimeImpl extends TableColumnRuntimeBase {
   }
 }
 const ItemColumnRuntime = new ItemColumnRuntimeImpl();
-var root_2$27 = /* @__PURE__ */ from_html(`<span> </span>`);
+var root_2$25 = /* @__PURE__ */ from_html(`<span> </span>`);
 var root$3_ = /* @__PURE__ */ from_html(`<div><button type="button" class="spell-slot-tracker-button button button-borderless button-icon-only flexshrink"><i class="fa-solid fa-hexagon-minus"></i></button> <!> <span class="separator color-text-lightest">/</span> <span class="max color-text-lighter"> </span> <button type="button" class="spell-slot-tracker-button button button-borderless button-icon-only flexshrink"><i class="fa-solid fa-hexagon-plus"></i></button></div>`);
 function SpellSlotTracker($$anchor, $$props) {
   push($$props, true);
@@ -55008,7 +55016,7 @@ function SpellSlotTracker($$anchor, $$props) {
       }
     };
     var alternate = ($$anchor2) => {
-      var span = root_2$27();
+      var span = root_2$25();
       var text2 = child(span, true);
       reset(span);
       template_effect(() => {
@@ -55104,10 +55112,10 @@ function SpellSlotManagementQuadrone($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_3$1D = /* @__PURE__ */ from_html(`<h3> </h3>`);
-var root_2$26 = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
-var root_10$t = /* @__PURE__ */ from_html(`<span class="item-name"><span class="cell-text"><span class="cell-name"> </span></span></span>`);
-var root_9$E = /* @__PURE__ */ from_html(`<a data-has-roll-modes=""><img class="item-image"/> <span class="roll-prompt"><i class="fa fa-dice-d20"></i></span></a> <!> <!> <!> <!> <!>`, 1);
+var root_3$1F = /* @__PURE__ */ from_html(`<h3> </h3>`);
+var root_2$24 = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
+var root_10$u = /* @__PURE__ */ from_html(`<span class="item-name"><span class="cell-text"><span class="cell-name"> </span></span></span>`);
+var root_9$C = /* @__PURE__ */ from_html(`<a data-has-roll-modes=""><img class="item-image"/> <span class="roll-prompt"><i class="fa fa-dice-d20"></i></span></a> <!> <!> <!> <!> <!>`, 1);
 function TidyInlineActivitiesList($$anchor, $$props) {
   push($$props, true);
   let item = prop($$props, "item", 3, null), activities = prop($$props, "activities", 19, () => []);
@@ -55130,13 +55138,13 @@ function TidyInlineActivitiesList($$anchor, $$props) {
       TidyTableHeaderRow($$anchor2, {
         class: "theme-dark",
         children: ($$anchor3, $$slotProps) => {
-          var fragment_2 = root_2$26();
+          var fragment_2 = root_2$24();
           var node = first_child(fragment_2);
           TidyTableHeaderCell(node, {
             primary: true,
             class: "header-label-cell",
             children: ($$anchor4, $$slotProps2) => {
-              var h3 = root_3$1D();
+              var h3 = root_3$1F();
               var text2 = child(h3, true);
               reset(h3);
               template_effect(($0) => set_text(text2, $0), [() => localize("DND5E.ACTIVITY.Title.other")]);
@@ -55207,7 +55215,7 @@ function TidyInlineActivitiesList($$anchor, $$props) {
             rowClass: "activity",
             onmousedown: (event2) => FoundryAdapter.editOnMiddleClick(event2, get(ctx).activity),
             children: ($$anchor4, $$slotProps) => {
-              var fragment_8 = root_9$E();
+              var fragment_8 = root_9$C();
               var a = first_child(fragment_8);
               var img = child(a);
               next(2);
@@ -55217,7 +55225,7 @@ function TidyInlineActivitiesList($$anchor, $$props) {
                 primary: true,
                 class: "item-label text-cell",
                 children: ($$anchor5, $$slotProps2) => {
-                  var span = root_10$t();
+                  var span = root_10$u();
                   var span_1 = child(span);
                   var span_2 = child(span_1);
                   var text_4 = child(span_2, true);
@@ -55343,11 +55351,11 @@ function TidyInlineActivitiesList($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$2n = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_4$1c = /* @__PURE__ */ from_html(`<div class="item-summary-linked-source"></div>`);
+var root_4$1d = /* @__PURE__ */ from_html(`<div class="item-summary-linked-source"></div>`);
 var root_5$Y = /* @__PURE__ */ from_html(`<div class="gm-only color-text-lighter"> </div>`);
-var root_6$_ = /* @__PURE__ */ from_html(`<span class="color-text-lightest"> </span>`);
-var root_8$J = /* @__PURE__ */ from_html(`<span class="tag"><span class="value"> </span></span>`);
-var root_7$H = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_6$Z = /* @__PURE__ */ from_html(`<span class="color-text-lightest"> </span>`);
+var root_8$H = /* @__PURE__ */ from_html(`<span class="tag"><span class="value"> </span></span>`);
+var root_7$G = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_11$u = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root$3Y = /* @__PURE__ */ from_html(`<!> <div class="editor-rendered-content"><!> <div><!> <!> <!></div> <div class="inline-wrapped-elements user-select-text"><div class="left-aligned-elements"><!></div> <div class="right-aligned-elements"><!></div></div></div> <!>`, 1);
 function TidyItemSummary($$anchor, $$props) {
@@ -55399,7 +55407,7 @@ function TidyItemSummary($$anchor, $$props) {
       var fragment_3 = comment();
       var node_4 = first_child(fragment_3);
       await_block(node_4, () => FoundryAdapter.enrichHtml(Enrichers.reference(get(linked).uuid, get(linked).name)), null, ($$anchor3, enriched) => {
-        var div_1 = root_4$1c();
+        var div_1 = root_4$1d();
         html(div_1, () => localize("TIDY5E.Activities.Cast.SourceHintText", { itemName: get(enriched) }), true);
         reset(div_1);
         append($$anchor3, div_1);
@@ -55431,7 +55439,7 @@ function TidyItemSummary($$anchor, $$props) {
   var node_7 = sibling(node_6, 2);
   {
     var consequent_4 = ($$anchor2) => {
-      var span = root_6$_();
+      var span = root_6$Z();
       var text_1 = child(span, true);
       reset(span);
       template_effect(($0) => set_text(text_1, $0), [() => localize("DND5E.Unidentified.Notice")]);
@@ -55447,10 +55455,10 @@ function TidyItemSummary($$anchor, $$props) {
   var node_8 = child(div_5);
   {
     var consequent_5 = ($$anchor2) => {
-      var fragment_4 = root_7$H();
+      var fragment_4 = root_7$G();
       var node_9 = first_child(fragment_4);
       each$1(node_9, 17, () => $$props.chatData.properties, index$1, ($$anchor3, prop2) => {
-        var span_1 = root_8$J();
+        var span_1 = root_8$H();
         var span_2 = child(span_1);
         var text_2 = child(span_2, true);
         reset(span_2);
@@ -55661,11 +55669,11 @@ function TidyTableSubtitle($$anchor, $$props) {
   reset(span);
   append($$anchor, span);
 }
-var root_4$1b = /* @__PURE__ */ from_html(`<h3> </h3> <span class="table-header-count"> </span> <!>`, 1);
-var root_3$1C = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_9$D = /* @__PURE__ */ from_html(`<a class="item-name" role="button" data-keyboard-focus="" tabindex="0"><span class="cell-text"><span class="cell-name"> </span> <!></span> <span class="row-detail-expand-indicator"><i></i></span></a>`);
-var root_8$I = /* @__PURE__ */ from_html(`<!> <a data-has-roll-modes=""><img class="item-image"/> <span class="roll-prompt"><i class="fa fa-dice-d20"></i></span></a> <!> <!> <!> <!>`, 1);
-var root_7$G = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_4$1c = /* @__PURE__ */ from_html(`<h3> </h3> <span class="table-header-count"> </span> <!>`, 1);
+var root_3$1E = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_9$B = /* @__PURE__ */ from_html(`<a class="item-name" role="button" data-keyboard-focus="" tabindex="0"><span class="cell-text"><span class="cell-name"> </span> <!></span> <span class="row-detail-expand-indicator"><i></i></span></a>`);
+var root_8$G = /* @__PURE__ */ from_html(`<!> <a data-has-roll-modes=""><img class="item-image"/> <span class="roll-prompt"><i class="fa fa-dice-d20"></i></span></a> <!> <!> <!> <!>`, 1);
+var root_7$F = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 function TidyItemTable($$anchor, $$props) {
   push($$props, true);
   let root2 = prop($$props, "root", 3, true);
@@ -55686,13 +55694,13 @@ function TidyItemTable($$anchor, $$props) {
           () => $$props.headerRowAttributes,
           {
             children: ($$anchor3, $$slotProps) => {
-              var fragment_2 = root_3$1C();
+              var fragment_2 = root_3$1E();
               var node = first_child(fragment_2);
               TidyTableHeaderCell(node, {
                 primary: true,
                 class: "header-label-cell",
                 children: ($$anchor4, $$slotProps2) => {
-                  var fragment_3 = root_4$1b();
+                  var fragment_3 = root_4$1c();
                   var h3 = first_child(fragment_3);
                   var text2 = child(h3, true);
                   reset(h3);
@@ -55753,13 +55761,13 @@ function TidyItemTable($$anchor, $$props) {
             let ctx = () => get($$item).ctx;
             const expanded = /* @__PURE__ */ user_derived(() => !!$$props.entryToggleMap.get($$props.tabId)?.has(entry().id));
             const classes = /* @__PURE__ */ user_derived(() => $$props.rowClassFunction ? $$props.rowClassFunction(entry()) : {});
-            var fragment_6 = root_7$G();
+            var fragment_6 = root_7$F();
             var node_5 = first_child(fragment_6);
             {
               const children = ($$anchor5, $$arg0) => {
                 let toggleSummary = () => ($$arg0?.()).toggleSummary;
                 let expanded2 = () => ($$arg0?.()).expanded;
-                var fragment_7 = root_8$I();
+                var fragment_7 = root_8$G();
                 var node_6 = first_child(fragment_7);
                 snippet(node_6, () => $$props.beforeImage ?? noop, entry, ctx);
                 var a = sibling(node_6, 2);
@@ -55773,7 +55781,7 @@ function TidyItemTable($$anchor, $$props) {
                   primary: true,
                   class: "item-label text-cell",
                   children: ($$anchor6, $$slotProps) => {
-                    var a_1 = root_9$D();
+                    var a_1 = root_9$B();
                     var span_1 = child(a_1);
                     var span_2 = child(span_1);
                     var text_2 = child(span_2, true);
@@ -55915,7 +55923,7 @@ function TidyItemTable($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$25 = /* @__PURE__ */ from_html(`<div><!></div>`);
+var root_2$23 = /* @__PURE__ */ from_html(`<div><!></div>`);
 function SpellTable($$anchor, $$props) {
   push($$props, true);
   const tabId = /* @__PURE__ */ user_derived(() => $$props.tabId ?? getContext(CONSTANTS.SVELTE_CONTEXT.TAB_ID));
@@ -55955,7 +55963,7 @@ function SpellTable($$anchor, $$props) {
       var node = first_child(fragment_1);
       {
         var consequent = ($$anchor3) => {
-          var div = root_2$25();
+          var div = root_2$23();
           var node_1 = child(div);
           SpellSlotManagementQuadrone(node_1, {
             get mode() {
@@ -56104,12 +56112,12 @@ function SpellTables($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$24 = /* @__PURE__ */ from_html(`<i data-tooltip="DND5E.SpellAbility" class="fa-solid fa-chess-queen primary-icon color-text-gold-emphasis"></i>`);
-var root_3$1B = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" data-tooltip="" class="button button-borderless button-icon-only"><i class="fa-regular fa-chess-queen primary-icon color-text-gold-emphasis"></i></a>`);
+var root_2$22 = /* @__PURE__ */ from_html(`<i data-tooltip="DND5E.SpellAbility" class="fa-solid fa-chess-queen primary-icon color-text-gold-emphasis"></i>`);
+var root_3$1D = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" data-tooltip="" class="button button-borderless button-icon-only"><i class="fa-regular fa-chess-queen primary-icon color-text-gold-emphasis"></i></a>`);
 var root_1$2l = /* @__PURE__ */ from_html(`<div><div class="header flexshrink"><a role="button" tabindex="0" class="name font-title-small"> </a> <!></div> <div class="info pills flex1"><div class="spellcasting-ability pill pill-medium hide-collapsed"> </div> <div class="pill pill-medium"><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><span class="sign font-label-medium color-text-lightest"> </span><span class="font-data-medium"> </span></span></div> <div class="pill pill-medium"><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><span class="sign font-label-medium color-text-lightest"> </span><span class="font-data-medium"> </span></span></div> <div class="pill pill-medium hide-collapsed"><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><span class="font-data-medium"> </span></span></div> <a role="button" tabindex="0" data-tooltip="" class="pill pill-medium interactive hide-collapsed"><span class="label font-label-medium color-text-lighter"> </span> <span class="value preparations"><span class="count font-data-medium"> </span><span class="separator font-default-medium color-text-gold">/</span><span class="max font-label-medium color-text-lighter"> </span></span></a></div></div>`);
 var root_5$X = /* @__PURE__ */ from_html(`<i data-tooltip="DND5E.SpellAbility" class="fa-solid fa-chess-queen primary-icon color-text-gold-emphasis"></i>`);
-var root_6$Z = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" data-tooltip="" class="button button-borderless button-icon-only"><i class="fa-regular fa-chess-queen primary-icon color-text-gold-emphasis"></i></a>`);
-var root_4$1a = /* @__PURE__ */ from_html(`<div><div class="header flexshrink"><a role="button" tabindex="0" class="name font-title-small"> </a> <!></div> <div class="info pills flex1"><div><span class="label font-label-medium color-text-gold uppercase"> </span> <span class="value"><span class="sign font-label-medium color-text-lightest"> </span><span class="font-data-medium"> </span></span></div> <div class="divider-dot"></div> <div><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><span class="sign font-label-medium color-text-lightest"> </span><span class="font-data-medium"> </span></span></div> <div class="divider-dot hide-collapsed"></div> <div class="hide-collapsed"><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><span class="font-data-medium"> </span></span></div> <button type="button" class="prepared pill pill-medium interactive hide-collapsed"><i class="fa-solid fa-book"></i> <span class="value preparations"><span class="count font-data-medium"> </span><span class="separator font-default-medium color-text-gold">/</span><span class="max font-label-medium color-text-lighter"> </span></span></button></div></div>`);
+var root_6$Y = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" data-tooltip="" class="button button-borderless button-icon-only"><i class="fa-regular fa-chess-queen primary-icon color-text-gold-emphasis"></i></a>`);
+var root_4$1b = /* @__PURE__ */ from_html(`<div><div class="header flexshrink"><a role="button" tabindex="0" class="name font-title-small"> </a> <!></div> <div class="info pills flex1"><div><span class="label font-label-medium color-text-gold uppercase"> </span> <span class="value"><span class="sign font-label-medium color-text-lightest"> </span><span class="font-data-medium"> </span></span></div> <div class="divider-dot"></div> <div><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><span class="sign font-label-medium color-text-lightest"> </span><span class="font-data-medium"> </span></span></div> <div class="divider-dot hide-collapsed"></div> <div class="hide-collapsed"><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><span class="font-data-medium"> </span></span></div> <button type="button" class="prepared pill pill-medium interactive hide-collapsed"><i class="fa-solid fa-book"></i> <span class="value preparations"><span class="count font-data-medium"> </span><span class="separator font-default-medium color-text-gold">/</span><span class="max font-label-medium color-text-lighter"> </span></span></button></div></div>`);
 function SpellcastingClassSummaryCard($$anchor, $$props) {
   push($$props, true);
   let itemFilterService = getContext(CONSTANTS.SVELTE_CONTEXT.ITEM_FILTER_SERVICE);
@@ -56132,11 +56140,11 @@ function SpellcastingClassSummaryCard($$anchor, $$props) {
       var node_1 = sibling(a, 2);
       {
         var consequent = ($$anchor3) => {
-          var i = root_2$24();
+          var i = root_2$22();
           append($$anchor3, i);
         };
         var consequent_1 = ($$anchor3) => {
-          var a_1 = root_3$1B();
+          var a_1 = root_3$1D();
           template_effect(($0) => set_attribute(a_1, "aria-label", $0), [() => localize("DND5E.SpellAbilitySet")]);
           delegated("click", a_1, () => get(context).actor.update({ "system.attributes.spellcasting": $$props.info.ability.key }));
           delegated("keydown", a_1, (event2) => {
@@ -56259,7 +56267,7 @@ function SpellcastingClassSummaryCard($$anchor, $$props) {
       append($$anchor2, div);
     };
     var alternate = ($$anchor2) => {
-      var div_7 = root_4$1a();
+      var div_7 = root_4$1b();
       var div_8 = child(div_7);
       var a_3 = child(div_8);
       var text_13 = child(a_3, true);
@@ -56271,7 +56279,7 @@ function SpellcastingClassSummaryCard($$anchor, $$props) {
           append($$anchor3, i_1);
         };
         var consequent_4 = ($$anchor3) => {
-          var a_4 = root_6$Z();
+          var a_4 = root_6$Y();
           template_effect(($0) => set_attribute(a_4, "aria-label", $0), [() => localize("DND5E.SpellAbilitySet")]);
           delegated("click", a_4, () => get(context).actor.update({ "system.attributes.spellcasting": $$props.info.ability.key }));
           delegated("keydown", a_4, (event2) => {
@@ -56394,13 +56402,13 @@ function SpellcastingClassSummaryCard($$anchor, $$props) {
 }
 delegate(["click", "keydown"]);
 var root_5$W = /* @__PURE__ */ from_html(`<div><!></div>`);
-var root_6$Y = /* @__PURE__ */ from_html(`<div> </div>`);
-var root_8$H = /* @__PURE__ */ from_html(`<span class="font-data-medium"> </span>`);
-var root_4$19 = /* @__PURE__ */ from_html(`<div><div class="header flexshrink"><a role="button" tabindex="0" class="name font-title-small"> </a> <i data-tooltip="DND5E.SpellAbility" class="fa-solid fa-chess-queen primary-icon color-text-gold-emphasis"></i></div> <div class="info pills flex1"><!> <div class="pill pill-medium"><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><span class="sign font-label-medium color-text-lightest"> </span><span class="font-data-medium"> </span></span></div> <div class="attack pill pill-medium"><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><span class="sign font-label-medium color-text-lightest"> </span><span class="font-data-medium"> </span></span></div> <div class="save pill pill-medium hide-collapsed"><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><span class="font-data-medium"> </span></span></div> <div><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><!></span></div></div></div>`);
-var root_10$s = /* @__PURE__ */ from_html(`<span class="label uppercase"><!></span>`);
+var root_6$X = /* @__PURE__ */ from_html(`<div> </div>`);
+var root_8$F = /* @__PURE__ */ from_html(`<span class="font-data-medium"> </span>`);
+var root_4$1a = /* @__PURE__ */ from_html(`<div><div class="header flexshrink"><a role="button" tabindex="0" class="name font-title-small"> </a> <i data-tooltip="DND5E.SpellAbility" class="fa-solid fa-chess-queen primary-icon color-text-gold-emphasis"></i></div> <div class="info pills flex1"><!> <div class="pill pill-medium"><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><span class="sign font-label-medium color-text-lightest"> </span><span class="font-data-medium"> </span></span></div> <div class="attack pill pill-medium"><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><span class="sign font-label-medium color-text-lightest"> </span><span class="font-data-medium"> </span></span></div> <div class="save pill pill-medium hide-collapsed"><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><span class="font-data-medium"> </span></span></div> <div><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><!></span></div></div></div>`);
+var root_10$t = /* @__PURE__ */ from_html(`<span class="label uppercase"><!></span>`);
 var root_11$t = /* @__PURE__ */ from_html(`<span class="label font-label-medium color-text-gold uppercase"> </span>`);
 var root_13$k = /* @__PURE__ */ from_html(`<span class="font-data-medium"> </span>`);
-var root_9$C = /* @__PURE__ */ from_html(`<div><div class="header flexshrink"><a role="button" tabindex="0" class="name font-title-small"> </a> <i data-tooltip="DND5E.SpellAbility" class="fa-solid fa-chess-queen primary-icon color-text-gold-emphasis"></i></div> <div class="info pills flex1"><div class="spellcasting-ability"><!> <span class="value"><span class="sign font-label-medium color-text-lightest"> </span><span class="font-data-medium"> </span></span></div> <div class="divider-dot"></div> <div class="attack"><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><span class="sign font-label-medium color-text-lightest"> </span><span class="font-data-medium"> </span></span></div> <div class="divider-dot"></div> <div class="save"><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><span class="font-data-medium"> </span></span></div> <div class="divider-dot"></div> <div class="level"><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><!></span></div></div></div>`);
+var root_9$A = /* @__PURE__ */ from_html(`<div><div class="header flexshrink"><a role="button" tabindex="0" class="name font-title-small"> </a> <i data-tooltip="DND5E.SpellAbility" class="fa-solid fa-chess-queen primary-icon color-text-gold-emphasis"></i></div> <div class="info pills flex1"><div class="spellcasting-ability"><!> <span class="value"><span class="sign font-label-medium color-text-lightest"> </span><span class="font-data-medium"> </span></span></div> <div class="divider-dot"></div> <div class="attack"><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><span class="sign font-label-medium color-text-lightest"> </span><span class="font-data-medium"> </span></span></div> <div class="divider-dot"></div> <div class="save"><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><span class="font-data-medium"> </span></span></div> <div class="divider-dot"></div> <div class="level"><span class="label font-label-medium color-text-lighter"> </span> <span class="value"><!></span></div></div></div>`);
 function SpellcastingNpcSummaryCard($$anchor, $$props) {
   push($$props, true);
   const abilitySelector = ($$anchor2, labelProp = noop) => {
@@ -56448,7 +56456,7 @@ function SpellcastingNpcSummaryCard($$anchor, $$props) {
   var node = first_child(fragment_3);
   {
     var consequent_3 = ($$anchor2) => {
-      var div = root_4$19();
+      var div = root_4$1a();
       set_class(div, 1, clsx(["spellcasting-class-card flexrow", { primary: true }]));
       var div_1 = child(div);
       var a = child(div_1);
@@ -56471,7 +56479,7 @@ function SpellcastingNpcSummaryCard($$anchor, $$props) {
           append($$anchor3, div_3);
         };
         var consequent_1 = ($$anchor3) => {
-          var div_4 = root_6$Y();
+          var div_4 = root_6$X();
           var text_1 = child(div_4, true);
           reset(div_4);
           template_effect(() => {
@@ -56536,7 +56544,7 @@ function SpellcastingNpcSummaryCard($$anchor, $$props) {
           levelSelector($$anchor3);
         };
         var alternate = ($$anchor3) => {
-          var span_13 = root_8$H();
+          var span_13 = root_8$F();
           var text_11 = child(span_13, true);
           reset(span_13);
           template_effect(() => set_text(text_11, $$props.info.level));
@@ -56585,7 +56593,7 @@ function SpellcastingNpcSummaryCard($$anchor, $$props) {
       append($$anchor2, div);
     };
     var alternate_2 = ($$anchor2) => {
-      var div_9 = root_9$C();
+      var div_9 = root_9$A();
       set_class(div_9, 1, clsx(["spellcasting-class-card compact flexrow", { primary: true }]));
       var div_10 = child(div_9);
       var a_1 = child(div_10);
@@ -56598,7 +56606,7 @@ function SpellcastingNpcSummaryCard($$anchor, $$props) {
       var node_4 = child(div_12);
       {
         var consequent_4 = ($$anchor3) => {
-          var span_14 = root_10$s();
+          var span_14 = root_10$t();
           var node_5 = child(span_14);
           abilitySelector(node_5, () => "abbr");
           reset(span_14);
@@ -56718,7 +56726,7 @@ function SpellcastingNpcSummaryCard($$anchor, $$props) {
 }
 delegate(["click", "keydown"]);
 var root_5$V = /* @__PURE__ */ from_html(`<button type="button" data-tooltip="" class="button button-secondary button-icon-only footer-concentration-button" data-has-roll-modes=""><i data-label="icon-concentrating" class="active-concentration-icon fas fa-arrow-rotate-left fa-spin fa-spin-reverse"></i> <i data-label="icon-concentration" class="fas fa-head-side-brain color-text-gold"></i></button>`);
-var root_4$18 = /* @__PURE__ */ from_html(`<div class="sheet-footer-right flexshrink"><!> <a role="button" tabindex="0" data-tooltip="DND5E.ItemCreate"><i class="fas fa-plus"></i></a></div>`);
+var root_4$19 = /* @__PURE__ */ from_html(`<div class="sheet-footer-right flexshrink"><!> <a role="button" tabindex="0" data-tooltip="DND5E.ItemCreate"><i class="fas fa-plus"></i></a></div>`);
 var root$3V = /* @__PURE__ */ from_html(`<div role="presentation" style="margin-bottom: -1rem"></div> <div><div></div> <!></div>`, 1);
 function ActorSpellbookFooter($$anchor, $$props) {
   push($$props, true);
@@ -56788,7 +56796,7 @@ function ActorSpellbookFooter($$anchor, $$props) {
   var node_1 = sibling(div_2, 2);
   {
     var consequent_3 = ($$anchor2) => {
-      var div_3 = root_4$18();
+      var div_3 = root_4$19();
       var node_2 = child(div_3);
       {
         var consequent_2 = ($$anchor3) => {
@@ -56849,12 +56857,12 @@ function ActorSpellbookFooter($$anchor, $$props) {
   pop();
 }
 delegate(["click", "keydown"]);
-var root_3$1A = /* @__PURE__ */ from_html(`<h3 class="truncate" data-tooltip="DND5E.spell" style="padding-inline-start: 0.75rem"> </h3>`);
+var root_3$1C = /* @__PURE__ */ from_html(`<h3 class="truncate" data-tooltip="DND5E.spell" style="padding-inline-start: 0.75rem"> </h3>`);
 var root_5$U = /* @__PURE__ */ from_html(`<span class="truncate"> </span>`);
-var root_6$X = /* @__PURE__ */ from_html(`<span> </span> <i class="fas fa-question-circle"></i>`, 1);
-var root_2$23 = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
-var root_10$r = /* @__PURE__ */ from_html(`<a class="button button-borderless" style="justify-content: flex-start;"> </a>`);
-var root_9$B = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
+var root_6$W = /* @__PURE__ */ from_html(`<span> </span> <i class="fas fa-question-circle"></i>`, 1);
+var root_2$21 = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
+var root_10$s = /* @__PURE__ */ from_html(`<a class="button button-borderless" style="justify-content: flex-start;"> </a>`);
+var root_9$z = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
 var root$3U = /* @__PURE__ */ from_html(`<section class="dialog-content-container flexcol flexgap-3 full-height"><div role="presentation" class="flexrow flexgap-3"><!> <label class="flexshrink checkbox"><input type="checkbox"/> </label></div> <div role="presentation" class="scroll-container flex1"><!></div></section>`);
 function SpellSourceClassAssignments($$anchor, $$props) {
   push($$props, true);
@@ -56891,12 +56899,12 @@ function SpellSourceClassAssignments($$anchor, $$props) {
       TidyTableHeaderRow($$anchor2, {
         class: "unset-header-height theme-dark",
         children: ($$anchor3, $$slotProps) => {
-          var fragment_1 = root_2$23();
+          var fragment_1 = root_2$21();
           var node_2 = first_child(fragment_1);
           TidyTableHeaderCell(node_2, {
             primary: true,
             children: ($$anchor4, $$slotProps2) => {
-              var h3 = root_3$1A();
+              var h3 = root_3$1C();
               var text_1 = child(h3, true);
               reset(h3);
               template_effect(($0) => set_text(text_1, $0), [() => localize("TYPES.Item.spell")]);
@@ -56926,7 +56934,7 @@ function SpellSourceClassAssignments($$anchor, $$props) {
             columnWidth: "12.5rem",
             class: "flexgap-1",
             children: ($$anchor4, $$slotProps2) => {
-              var fragment_3 = root_6$X();
+              var fragment_3 = root_6$W();
               var span_1 = first_child(fragment_3);
               var text_3 = child(span_1, true);
               reset(span_1);
@@ -56962,13 +56970,13 @@ function SpellSourceClassAssignments($$anchor, $$props) {
             return get(hideRow);
           },
           children: ($$anchor4, $$slotProps) => {
-            var fragment_6 = root_9$B();
+            var fragment_6 = root_9$z();
             var node_6 = first_child(fragment_6);
             TidyTableCell(node_6, {
               primary: true,
               class: "flexrow",
               children: ($$anchor5, $$slotProps2) => {
-                var a = root_10$r();
+                var a = root_10$s();
                 var text_4 = child(a, true);
                 reset(a);
                 template_effect(() => set_text(text_4, get(assignment).item.name));
@@ -57262,21 +57270,21 @@ function LevelUpDropdown($$anchor, $$props) {
   pop();
 }
 delegate(["change"]);
-var root_3$1z = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <span class="trait-class-level color-text-lighter font-label-medium"></span>`, 1);
-var root_4$17 = /* @__PURE__ */ from_html(`<i class="flex0 fa-solid fa-chess-queen color-text-gold-emphasis icon-class-original" data-tooltip=""></i>`);
-var root_2$22 = /* @__PURE__ */ from_html(`<span class="item-image-link"><img class="item-image flex0"/></span> <span class="trait-name font-label-medium"> </span> <!> <!>`, 1);
+var root_3$1B = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <span class="trait-class-level color-text-lighter font-label-medium"></span>`, 1);
+var root_4$18 = /* @__PURE__ */ from_html(`<i class="flex0 fa-solid fa-chess-queen color-text-gold-emphasis icon-class-original" data-tooltip=""></i>`);
+var root_2$20 = /* @__PURE__ */ from_html(`<span class="item-image-link"><img class="item-image flex0"/></span> <span class="trait-name font-label-medium"> </span> <!> <!>`, 1);
 var root_5$T = /* @__PURE__ */ from_html(`<div class="list-controls"><button type="button" class="button button-borderless button-icon-only" data-tooltip="DND5E.ItemEdit"><i class="fa-solid fa-edit"></i></button> <button type="button" class="button button-borderless button-icon-only"><i class="fa-solid fa-ellipsis-vertical fa-fw"></i></button></div>`);
-var root_6$W = /* @__PURE__ */ from_html(`<div class="list-controls flexshrink"><button type="button" class="button button-borderless button-icon-only" data-tooltip=""><i class="fa-solid fa-square-up"></i></button></div>`);
-var root_7$F = /* @__PURE__ */ from_html(`<div class="list-controls flexrow"><!> <button type="button" class="button button-primary button-level-up flexshrink" data-tooltip=""><i class="fa-solid fa-square-up"></i> </button></div>`);
+var root_6$V = /* @__PURE__ */ from_html(`<div class="list-controls flexshrink"><button type="button" class="button button-borderless button-icon-only" data-tooltip=""><i class="fa-solid fa-square-up"></i></button></div>`);
+var root_7$E = /* @__PURE__ */ from_html(`<div class="list-controls flexrow"><!> <button type="button" class="button button-primary button-level-up flexshrink" data-tooltip=""><i class="fa-solid fa-square-up"></i> </button></div>`);
 var root_1$2j = /* @__PURE__ */ from_html(`<div class="list-content"><div class="class-item"><div class="flexrow"><a role="button" tabindex="0" data-keyboard-focus="" class="list-values trait-class trait-item"><!></a> <!> <!></div> <!></div></div>`);
-var root_12$x = /* @__PURE__ */ from_html(`<i class="sub-entry-icon fa-solid fa-arrow-turn-down-right color-text-lighter"></i>`);
+var root_12$v = /* @__PURE__ */ from_html(`<i class="sub-entry-icon fa-solid fa-arrow-turn-down-right color-text-lighter"></i>`);
 var root_13$j = /* @__PURE__ */ from_html(`<i data-tooltip="DND5E.SubclassMismatchWarn" class="fa-solid fa-link-slash color-text-lighter"></i>`);
 var root_14$i = /* @__PURE__ */ from_html(`<div class="list-controls"><button type="button" class="button button-borderless button-icon-only" data-tooltip=""><i class="fa-solid fa-edit"></i></button> <button type="button" class="button button-borderless button-icon-only"><i class="fa-solid fa-ellipsis-vertical fa-fw"></i></button></div>`);
 var root_11$s = /* @__PURE__ */ from_html(`<div role="listitem" class="list-entry list-sub-entry" data-tidy-draggable=""><div class="list-label"></div> <div class="list-content"><div class="list-values"><!> <a class="item-image-link" role="button" tabindex="0" data-keyboard-focus=""><img class="item-image flex0"/></a> <span class="trait-name font-label-medium"> </span></div> <!></div></div>`);
-var root_15$e = /* @__PURE__ */ from_html(`<div class="list-entry"><div class="list-label"> </div> <div class="list-content"><div class="list-values trait-item"><i class="sub-entry-icon fa-solid fa-arrow-turn-down-right color-text-lighter"></i> <button type="button" class="button button-primary" data-tooltip=""><i class="fa-solid fa-book-atlas"></i> </button> <button type="button" class="button button-secondary" data-tooltip=""> </button></div></div></div>`);
-var root_16$h = /* @__PURE__ */ from_html(`<div class="list-entry"><div class="list-label"><h4 class="font-weight-label"> </h4></div> <div class="list-content"><div class="list-values trait-item empty-state-container empty-classes"><button type="button" class="button button-tertiary" data-tooltip="DND5E.ClassAdd"><i class="fa-solid fa-plus"></i> </button></div></div></div>`);
+var root_15$d = /* @__PURE__ */ from_html(`<div class="list-entry"><div class="list-label"> </div> <div class="list-content"><div class="list-values trait-item"><i class="sub-entry-icon fa-solid fa-arrow-turn-down-right color-text-lighter"></i> <button type="button" class="button button-primary" data-tooltip=""><i class="fa-solid fa-book-atlas"></i> </button> <button type="button" class="button button-secondary" data-tooltip=""> </button></div></div></div>`);
+var root_16$i = /* @__PURE__ */ from_html(`<div class="list-entry"><div class="list-label"><h4 class="font-weight-label"> </h4></div> <div class="list-content"><div class="list-values trait-item empty-state-container empty-classes"><button type="button" class="button button-tertiary" data-tooltip="DND5E.ClassAdd"><i class="fa-solid fa-plus"></i> </button></div></div></div>`);
 var root_18$d = /* @__PURE__ */ from_html(`<div class="list-entry" role="listitem" data-tidy-draggable=""><div class="list-label"><h4 class="font-weight-label"> </h4></div> <!></div>`);
-var root_19$a = /* @__PURE__ */ from_html(`<div class="list-entry" role="listitem" data-tidy-draggable=""><div class="list-label"></div> <!></div> <!>`, 1);
+var root_19$b = /* @__PURE__ */ from_html(`<div class="list-entry" role="listitem" data-tidy-draggable=""><div class="list-label"></div> <!></div> <!>`, 1);
 var root_21$c = /* @__PURE__ */ from_html(`<h4 class="font-weight-label"> </h4>`);
 var root_20$9 = /* @__PURE__ */ from_html(`<div class="list-entry"><div class="list-label"><!></div> <div class="list-content"><button type="button" class="button button-secondary" data-tooltip=""><i class="fa-solid fa-book-atlas"></i> </button> <div class="list-values trait-item"><button type="button"><i class="fa-solid fa-plus"></i> </button></div></div></div>`);
 var root_17$c = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
@@ -57291,7 +57299,7 @@ function ActorTraitClasses($$anchor, $$props) {
     var node = child(a);
     {
       var consequent_2 = ($$anchor3) => {
-        var fragment = root_2$22();
+        var fragment = root_2$20();
         var span = first_child(fragment);
         var img = child(span);
         reset(span);
@@ -57301,7 +57309,7 @@ function ActorTraitClasses($$anchor, $$props) {
         var node_1 = sibling(span_1, 2);
         {
           var consequent = ($$anchor4) => {
-            var fragment_1 = root_3$1z();
+            var fragment_1 = root_3$1B();
             var span_2 = sibling(first_child(fragment_1), 2);
             html(
               span_2,
@@ -57320,7 +57328,7 @@ function ActorTraitClasses($$anchor, $$props) {
         var node_2 = sibling(node_1, 2);
         {
           var consequent_1 = ($$anchor4) => {
-            var i = root_4$17();
+            var i = root_4$18();
             template_effect(($0) => set_attribute(i, "aria-label", $0), [() => localize("DND5E.ClassOriginal")]);
             append($$anchor4, i);
           };
@@ -57374,7 +57382,7 @@ function ActorTraitClasses($$anchor, $$props) {
     var node_4 = sibling(node_3, 2);
     {
       var consequent_4 = ($$anchor3) => {
-        var div_4 = root_6$W();
+        var div_4 = root_6$V();
         var button_2 = child(div_4);
         reset(div_4);
         template_effect(($0) => set_attribute(button_2, "aria-label", $0), [() => localize("DND5E.LevelActionIncrease")]);
@@ -57389,7 +57397,7 @@ function ActorTraitClasses($$anchor, $$props) {
     var node_5 = sibling(div_2, 2);
     {
       var consequent_5 = ($$anchor3) => {
-        var div_5 = root_7$F();
+        var div_5 = root_7$E();
         var node_6 = child(div_5);
         LevelUpDropdown(node_6, {
           get availableLevels() {
@@ -57459,7 +57467,7 @@ function ActorTraitClasses($$anchor, $$props) {
     var node_8 = child(div_8);
     {
       var consequent_8 = ($$anchor3) => {
-        var i_1 = root_12$x();
+        var i_1 = root_12$v();
         append($$anchor3, i_1);
       };
       var alternate = ($$anchor3) => {
@@ -57534,7 +57542,7 @@ function ActorTraitClasses($$anchor, $$props) {
     append($$anchor2, div_6);
   };
   const needsSubclassListEntry = ($$anchor2, cls = noop) => {
-    var div_10 = root_15$e();
+    var div_10 = root_15$d();
     var div_11 = child(div_10);
     var text_3 = child(div_11, true);
     reset(div_11);
@@ -57588,7 +57596,7 @@ function ActorTraitClasses($$anchor, $$props) {
   var node_10 = first_child(fragment_5);
   {
     var consequent_10 = ($$anchor2) => {
-      var div_14 = root_16$h();
+      var div_14 = root_16$i();
       var div_15 = child(div_14);
       var h4 = child(div_15);
       var text_6 = child(h4, true);
@@ -57653,7 +57661,7 @@ function ActorTraitClasses($$anchor, $$props) {
       subclassRow(node_13, () => get(firstClass));
       var node_14 = sibling(node_13, 2);
       each$1(node_14, 17, () => get(restClasses), (cls) => cls.uuid, ($$anchor3, cls) => {
-        var fragment_7 = root_19$a();
+        var fragment_7 = root_19$b();
         var div_20 = first_child(fragment_7);
         var node_15 = sibling(child(div_20), 2);
         classContent(node_15, () => get(cls));
@@ -57738,12 +57746,12 @@ function ActorTraitClasses($$anchor, $$props) {
   pop();
 }
 delegate(["click", "mousedown", "keydown"]);
-var root_2$21 = /* @__PURE__ */ from_html(`<div class="list-controls"><button type="button" class="button button-borderless button-icon-only" data-tooltip=""><i class="fa-solid fa-edit"></i></button> <button type="button" class="button button-borderless button-icon-only"><i class="fa-solid fa-ellipsis-vertical fa-fw"></i></button></div>`);
+var root_2$1$ = /* @__PURE__ */ from_html(`<div class="list-controls"><button type="button" class="button button-borderless button-icon-only" data-tooltip=""><i class="fa-solid fa-edit"></i></button> <button type="button" class="button button-borderless button-icon-only"><i class="fa-solid fa-ellipsis-vertical fa-fw"></i></button></div>`);
 var root_1$2i = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" data-keyboard-focus="" class="list-values trait-item"><span class="item-image-link"><img class="item-image flex0"/></span> <span class="font-weight-label trait-name"> </span></a> <!>`, 1);
-var root_3$1y = /* @__PURE__ */ from_html(`<button type="button" class="button button-primary" data-tooltip=""><i class="fa-solid fa-book-atlas"></i> </button> <button type="button" class="button button-secondary"> </button>`, 1);
-var root_4$16 = /* @__PURE__ */ from_html(`<i class="sub-entry-icon fa-solid fa-arrow-turn-down-right"></i>`);
+var root_3$1A = /* @__PURE__ */ from_html(`<button type="button" class="button button-primary" data-tooltip=""><i class="fa-solid fa-book-atlas"></i> </button> <button type="button" class="button button-secondary"> </button>`, 1);
+var root_4$17 = /* @__PURE__ */ from_html(`<i class="sub-entry-icon fa-solid fa-arrow-turn-down-right"></i>`);
 var root_5$S = /* @__PURE__ */ from_html(`<span class="font-body-medium color-text-lighter"> </span>`);
-var root_6$V = /* @__PURE__ */ from_html(`<div class="list-controls"><button type="button" class="button button-borderless button-icon-only" data-tooltip=""><i class="fa-solid fa-edit"></i></button></div>`);
+var root_6$U = /* @__PURE__ */ from_html(`<div class="list-controls"><button type="button" class="button button-borderless button-icon-only" data-tooltip=""><i class="fa-solid fa-edit"></i></button></div>`);
 var root$3R = /* @__PURE__ */ from_html(`<div class="list-entry" role="listitem" data-tidy-draggable=""><div class="list-label"><h4 class="font-weight-label"> </h4></div> <div class="list-content"><!></div></div> <div class="list-entry list-sub-entry"><div class="list-label"><h4 class="font-weight-label"> </h4></div> <div class="list-content"><a class="list-values trait-item" role="button" tabindex="0" data-keyboard-focus=""><!> <span class="trait-name font-label-medium"> </span> <!></a> <!></div></div>`, 1);
 function CharacterTraitSpecies($$anchor, $$props) {
   push($$props, true);
@@ -57779,7 +57787,7 @@ function CharacterTraitSpecies($$anchor, $$props) {
       var node_1 = sibling(a, 2);
       {
         var consequent = ($$anchor3) => {
-          var div_3 = root_2$21();
+          var div_3 = root_2$1$();
           var button = child(div_3);
           var button_1 = sibling(button, 2);
           reset(div_3);
@@ -57818,7 +57826,7 @@ function CharacterTraitSpecies($$anchor, $$props) {
       append($$anchor2, fragment_1);
     };
     var alternate = ($$anchor2) => {
-      var fragment_2 = root_3$1y();
+      var fragment_2 = root_3$1A();
       var button_2 = first_child(fragment_2);
       var text_2 = sibling(child(button_2));
       reset(button_2);
@@ -57861,7 +57869,7 @@ function CharacterTraitSpecies($$anchor, $$props) {
   var node_2 = child(a_1);
   {
     var consequent_2 = ($$anchor2) => {
-      var i = root_4$16();
+      var i = root_4$17();
       append($$anchor2, i);
     };
     if_block(node_2, ($$render) => {
@@ -57888,7 +57896,7 @@ function CharacterTraitSpecies($$anchor, $$props) {
   var node_4 = sibling(a_1, 2);
   {
     var consequent_4 = ($$anchor2) => {
-      var div_7 = root_6$V();
+      var div_7 = root_6$U();
       var button_4 = child(div_7);
       reset(div_7);
       template_effect(($0) => set_attribute(button_4, "aria-label", $0), [
@@ -57935,9 +57943,9 @@ function CharacterTraitSpecies($$anchor, $$props) {
   pop();
 }
 delegate(["click", "mousedown", "keydown"]);
-var root_3$1x = /* @__PURE__ */ from_html(`<div class="list-controls"><button type="button" class="button button-borderless button-icon-only" data-tooltip=""><i class="fa-solid fa-edit"></i></button></div>`);
-var root_2$20 = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" data-keyboard-focus="" class="list-values trait-item"><span class="item-image-link"><img class="item-image flex0"/></span> <span class="font-weight-label"> </span></a> <!>`, 1);
-var root_4$15 = /* @__PURE__ */ from_html(`<button type="button" class="button button-primary" data-tooltip=""><i class="fa-solid fa-book-atlas"></i> </button> <button type="button" class="button button-secondary"> </button>`, 1);
+var root_3$1z = /* @__PURE__ */ from_html(`<div class="list-controls"><button type="button" class="button button-borderless button-icon-only" data-tooltip=""><i class="fa-solid fa-edit"></i></button></div>`);
+var root_2$1_ = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" data-keyboard-focus="" class="list-values trait-item"><span class="item-image-link"><img class="item-image flex0"/></span> <span class="font-weight-label"> </span></a> <!>`, 1);
+var root_4$16 = /* @__PURE__ */ from_html(`<button type="button" class="button button-primary" data-tooltip=""><i class="fa-solid fa-book-atlas"></i> </button> <button type="button" class="button button-secondary"> </button>`, 1);
 var root_1$2h = /* @__PURE__ */ from_html(`<div class="list-entry" role="listitem" data-tidy-draggable=""><div class="list-label"><h4 class="font-weight-label"> </h4></div> <div class="list-content"><!></div></div>`);
 function ActorTraitBackground($$anchor, $$props) {
   push($$props, true);
@@ -57964,7 +57972,7 @@ function ActorTraitBackground($$anchor, $$props) {
       var node_1 = child(div_2);
       {
         var consequent_1 = ($$anchor3) => {
-          var fragment_1 = root_2$20();
+          var fragment_1 = root_2$1_();
           var a = first_child(fragment_1);
           var span = child(a);
           var img = child(span);
@@ -57976,7 +57984,7 @@ function ActorTraitBackground($$anchor, $$props) {
           var node_2 = sibling(a, 2);
           {
             var consequent = ($$anchor4) => {
-              var div_3 = root_3$1x();
+              var div_3 = root_3$1z();
               var button = child(div_3);
               reset(div_3);
               template_effect(($0) => set_attribute(button, "aria-label", $0), [
@@ -58006,7 +58014,7 @@ function ActorTraitBackground($$anchor, $$props) {
           append($$anchor3, fragment_1);
         };
         var alternate = ($$anchor3) => {
-          var fragment_2 = root_4$15();
+          var fragment_2 = root_4$16();
           var button_1 = first_child(fragment_2);
           var text_2 = sibling(child(button_1));
           reset(button_1);
@@ -58061,7 +58069,7 @@ function ActorTraitBackground($$anchor, $$props) {
   pop();
 }
 delegate(["click", "mousedown", "keydown"]);
-var root_2$1$ = /* @__PURE__ */ from_html(`<fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!></fieldset>`, 2);
+var root_2$1Z = /* @__PURE__ */ from_html(`<fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!></fieldset>`, 2);
 var root$3Q = /* @__PURE__ */ from_html(`<div class="dialog-content-container special-traits-container scroll-container tidy-form flexcol"><h2> </h2> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <div class="form-group"><label> </label> <div class="form-fields"><!></div></div></fieldset> <!></div>`, 2);
 function SpecialTraits($$anchor, $$props) {
   push($$props, true);
@@ -58108,7 +58116,7 @@ function SpecialTraits($$anchor, $$props) {
   reset(fieldset);
   var node_1 = sibling(fieldset, 2);
   each$1(node_1, 17, () => get(flags2).sections, index$1, ($$anchor2, section) => {
-    var fieldset_1 = root_2$1$();
+    var fieldset_1 = root_2$1Z();
     var legend_1 = child(fieldset_1);
     var text_3 = child(legend_1);
     sibling(text_3);
@@ -58377,15 +58385,15 @@ class SpecialTraitsApplication extends DocumentSheetDialog() {
     return flags2;
   }
 }
-var root_2$1_ = /* @__PURE__ */ from_html(`<i></i>`);
-var root_4$14 = /* @__PURE__ */ from_html(`<i></i>`);
-var root_7$E = /* @__PURE__ */ from_html(`<span class="sign font-label-medium"> </span>`);
-var root_8$G = /* @__PURE__ */ from_html(`<span class="value font-data-medium"> </span>`);
-var root_9$A = /* @__PURE__ */ from_html(`<span class="units font-default-medium color-text-lighter"> </span>`);
-var root_6$U = /* @__PURE__ */ from_html(`<span><!><!><!></span>`);
-var root_10$q = /* @__PURE__ */ from_html(`<span class="label font-label-medium"> </span>`);
+var root_2$1Y = /* @__PURE__ */ from_html(`<i></i>`);
+var root_4$15 = /* @__PURE__ */ from_html(`<i></i>`);
+var root_7$D = /* @__PURE__ */ from_html(`<span class="sign font-label-medium"> </span>`);
+var root_8$E = /* @__PURE__ */ from_html(`<span class="value font-data-medium"> </span>`);
+var root_9$y = /* @__PURE__ */ from_html(`<span class="units font-default-medium color-text-lighter"> </span>`);
+var root_6$T = /* @__PURE__ */ from_html(`<span><!><!><!></span>`);
+var root_10$r = /* @__PURE__ */ from_html(`<span class="label font-label-medium"> </span>`);
 var root_1$2g = /* @__PURE__ */ from_html(`<!> <!> <span class="label font-label-medium"> </span> <!> <!>`, 1);
-var root_12$w = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" data-keyboard-focus="" class="button button-borderless"><!></a>`);
+var root_12$u = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" data-keyboard-focus="" class="button button-borderless"><!></a>`);
 var root_11$r = /* @__PURE__ */ from_html(`<li data-tooltip-direction="UP"><!></li>`);
 var root$3P = /* @__PURE__ */ from_html(`<!> <ul class="pills"></ul>`, 1);
 function ActorTraitPills($$anchor, $$props) {
@@ -58395,7 +58403,7 @@ function ActorTraitPills($$anchor, $$props) {
     var node = first_child(fragment);
     {
       var consequent = ($$anchor3) => {
-        var i_1 = root_2$1_();
+        var i_1 = root_2$1Y();
         template_effect(() => set_class(i_1, 1, clsx($$props.aggregateIcons.iconClass)));
         append($$anchor3, i_1);
       };
@@ -58403,7 +58411,7 @@ function ActorTraitPills($$anchor, $$props) {
         var fragment_1 = comment();
         var node_1 = first_child(fragment_1);
         each$1(node_1, 17, () => value().icons, index$1, ($$anchor4, icon) => {
-          var i_2 = root_4$14();
+          var i_2 = root_4$15();
           template_effect(() => {
             set_class(i_2, 1, clsx(get(icon).icon));
             set_attribute(i_2, "data-tooltip", get(icon).label);
@@ -58435,11 +58443,11 @@ function ActorTraitPills($$anchor, $$props) {
     var node_4 = sibling(span, 2);
     {
       var consequent_6 = ($$anchor3) => {
-        var span_1 = root_6$U();
+        var span_1 = root_6$T();
         var node_5 = child(span_1);
         {
           var consequent_3 = ($$anchor4) => {
-            var span_2 = root_7$E();
+            var span_2 = root_7$D();
             var text_1 = child(span_2, true);
             reset(span_2);
             template_effect(() => set_text(text_1, value().sign));
@@ -58452,7 +58460,7 @@ function ActorTraitPills($$anchor, $$props) {
         var node_6 = sibling(node_5);
         {
           var consequent_4 = ($$anchor4) => {
-            var span_3 = root_8$G();
+            var span_3 = root_8$E();
             var text_2 = child(span_3, true);
             reset(span_3);
             template_effect(() => set_text(text_2, value().value));
@@ -58465,7 +58473,7 @@ function ActorTraitPills($$anchor, $$props) {
         var node_7 = sibling(node_6);
         {
           var consequent_5 = ($$anchor4) => {
-            var span_4 = root_9$A();
+            var span_4 = root_9$y();
             var text_3 = child(span_4, true);
             reset(span_4);
             template_effect(() => set_text(text_3, value().units));
@@ -58485,7 +58493,7 @@ function ActorTraitPills($$anchor, $$props) {
     var node_8 = sibling(node_4, 2);
     {
       var consequent_7 = ($$anchor3) => {
-        var span_5 = root_10$q();
+        var span_5 = root_10$r();
         var text_4 = child(span_5);
         reset(span_5);
         template_effect(() => set_text(text_4, `(${value().parenthetical ?? ""})`));
@@ -58531,7 +58539,7 @@ function ActorTraitPills($$anchor, $$props) {
     var node_10 = child(li);
     {
       var consequent_8 = ($$anchor3) => {
-        var a = root_12$w();
+        var a = root_12$u();
         var node_11 = child(a);
         pillContents(node_11, () => get(value));
         reset(a);
@@ -58575,7 +58583,7 @@ function ActorTraitPills($$anchor, $$props) {
 }
 delegate(["mouseover", "click", "keydown"]);
 var root_1$2f = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless button-icon-only button-config flexshrink"><i class="fa-solid fa-cog"></i></button>`);
-var root_2$1Z = /* @__PURE__ */ from_html(`<div><div class="list-label flexrow"><h4 class="font-weight-label"><i></i> </h4> <!></div> <div class="list-content"><div class="list-values"><!></div> <!></div></div> <!>`, 1);
+var root_2$1X = /* @__PURE__ */ from_html(`<div><div class="list-label flexrow"><h4 class="font-weight-label"><i></i> </h4> <!></div> <div class="list-content"><div class="list-values"><!></div> <!></div></div> <!>`, 1);
 function ActorTraitConfigurableListEntry($$anchor, $$props) {
   push($$props, true);
   const configButton = ($$anchor2, configFn = noop) => {
@@ -58596,7 +58604,7 @@ function ActorTraitConfigurableListEntry($$anchor, $$props) {
   var node = first_child(fragment);
   {
     var consequent_3 = ($$anchor2) => {
-      var fragment_1 = root_2$1Z();
+      var fragment_1 = root_2$1X();
       var div = first_child(fragment_1);
       var div_1 = child(div);
       var h4 = child(div_1);
@@ -58667,7 +58675,7 @@ function ActorTraitConfigurableListEntry($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_3$1w = /* @__PURE__ */ from_html(`<ul class="pills"><li class="pill pill-medium"> </li></ul>`);
+var root_3$1y = /* @__PURE__ */ from_html(`<ul class="pills"><li class="pill pill-medium"> </li></ul>`);
 var root$3O = /* @__PURE__ */ from_html(`<div class="list-entry trait-size"><div class="list-label"><label class="h4 font-weight-label"><i class="fas fa-ruler-combined"></i> </label></div> <div class="list-content"><div class="list-values"><!></div></div></div>`);
 function CharacterTraitSize($$anchor, $$props) {
   push($$props, true);
@@ -58708,7 +58716,7 @@ function CharacterTraitSize($$anchor, $$props) {
       });
     };
     var alternate = ($$anchor2) => {
-      var ul = root_3$1w();
+      var ul = root_3$1y();
       var li = child(ul);
       var text_1 = child(li, true);
       reset(li);
@@ -59086,9 +59094,9 @@ function FiligreeCard($$anchor, $$props) {
 let onOffValues = [0, 1];
 let skillToolValues = [0, 0.5, 1, 2];
 var root_1$2d = /* @__PURE__ */ from_html(`<i class="fa-solid fa-circle-half-stroke"></i>`);
-var root_2$1Y = /* @__PURE__ */ from_html(`<i class="fa-solid fa-circle"></i>`);
-var root_3$1v = /* @__PURE__ */ from_html(`<i class="fa-solid fa-circle-star"></i>`);
-var root_4$13 = /* @__PURE__ */ from_html(`<i class="fa-regular fa-circle"></i>`);
+var root_2$1W = /* @__PURE__ */ from_html(`<i class="fa-solid fa-circle"></i>`);
+var root_3$1x = /* @__PURE__ */ from_html(`<i class="fa-solid fa-circle-star"></i>`);
+var root_4$14 = /* @__PURE__ */ from_html(`<i class="fa-regular fa-circle"></i>`);
 var root$3K = /* @__PURE__ */ from_html(`<button><!></button>`);
 function ProficiencyCycle($$anchor, $$props) {
   push($$props, true);
@@ -59140,15 +59148,15 @@ function ProficiencyCycle($$anchor, $$props) {
       append($$anchor2, i);
     };
     var consequent_1 = ($$anchor2) => {
-      var i_1 = root_2$1Y();
+      var i_1 = root_2$1W();
       append($$anchor2, i_1);
     };
     var consequent_2 = ($$anchor2) => {
-      var i_2 = root_3$1v();
+      var i_2 = root_3$1x();
       append($$anchor2, i_2);
     };
     var alternate = ($$anchor2) => {
-      var i_3 = root_4$13();
+      var i_3 = root_4$14();
       append($$anchor2, i_3);
     };
     if_block(node, ($$render) => {
@@ -59162,15 +59170,15 @@ function ProficiencyCycle($$anchor, $$props) {
   append($$anchor, button);
   pop();
 }
-var root_2$1X = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless button-icon-only"><i class="fa-solid fa-cog"></i></button>`);
+var root_2$1V = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless button-icon-only"><i class="fa-solid fa-cog"></i></button>`);
 var root_1$2c = /* @__PURE__ */ from_html(`<!> <button type="button" class="button button-borderless use-ability-roll-button" data-has-roll-modes=""> </button> <span class="modifier"><span class="font-label-medium color-text-lightest"> </span> <span class="font-data-medium"> </span></span> <!>`, 1);
-var root_4$12 = /* @__PURE__ */ from_html(`<li><!></li>`);
+var root_4$13 = /* @__PURE__ */ from_html(`<li><!></li>`);
 var root_5$R = /* @__PURE__ */ from_html(`<li><!></li>`);
-var root_7$D = /* @__PURE__ */ from_html(`<i class="active-concentration-icon fas fa-arrow-rotate-left fa-spin fa-spin-reverse" aria-label="Concentration" style="font-size: var(--icon-size);"></i>`);
-var root_8$F = /* @__PURE__ */ from_html(`<i class="fas fa-head-side-brain color-text-gold"></i>`);
-var root_9$z = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless button-icon-only"><i class="fa-solid fa-cog"></i></button>`);
-var root_6$T = /* @__PURE__ */ from_html(`<li style="order: 50"><!> <button type="button" class="button button-borderless use-ability-roll-button" data-has-roll-modes=""> </button> <span class="modifier"><span class="font-label-medium color-text-lightest"> </span> <span class="font-data-medium"> </span></span> <!></li>`);
-var root_3$1u = /* @__PURE__ */ from_html(`<div class="card-header use-ability-header flexrow"><i class="fa-solid fa-shield-heart color-icon-diminished"></i> <h3 class="font-label-medium"> </h3> <span class="modifier-label color-text-lightest font-default-medium flexshrink"> </span></div> <ul class="saving-throws-ability-column unlist use-ability-list"><!> <!>  <!></ul>`, 1);
+var root_7$C = /* @__PURE__ */ from_html(`<i class="active-concentration-icon fas fa-arrow-rotate-left fa-spin fa-spin-reverse" aria-label="Concentration" style="font-size: var(--icon-size);"></i>`);
+var root_8$D = /* @__PURE__ */ from_html(`<i class="fas fa-head-side-brain color-text-gold"></i>`);
+var root_9$x = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless button-icon-only"><i class="fa-solid fa-cog"></i></button>`);
+var root_6$S = /* @__PURE__ */ from_html(`<li style="order: 50"><!> <button type="button" class="button button-borderless use-ability-roll-button" data-has-roll-modes=""> </button> <span class="modifier"><span class="font-label-medium color-text-lightest"> </span> <span class="font-data-medium"> </span></span> <!></li>`);
+var root_3$1w = /* @__PURE__ */ from_html(`<div class="card-header use-ability-header flexrow"><i class="fa-solid fa-shield-heart color-icon-diminished"></i> <h3 class="font-label-medium"> </h3> <span class="modifier-label color-text-lightest font-default-medium flexshrink"> </span></div> <ul class="saving-throws-ability-column unlist use-ability-list"><!> <!>  <!></ul>`, 1);
 function SavingThrowsCard($$anchor, $$props) {
   push($$props, true);
   const savingThrowRow = ($$anchor2, ability = noop) => {
@@ -59216,7 +59224,7 @@ function SavingThrowsCard($$anchor, $$props) {
     var node_1 = sibling(span, 2);
     {
       var consequent = ($$anchor3) => {
-        var button_1 = root_2$1X();
+        var button_1 = root_2$1V();
         template_effect(() => set_attribute(button_1, "data-tooltip", get(tooltip)));
         delegated("click", button_1, (ev) => FoundryAdapter.renderAbilityConfig(get(context).actor, ability().key));
         append($$anchor3, button_1);
@@ -59242,7 +59250,7 @@ function SavingThrowsCard($$anchor, $$props) {
   FiligreeCard($$anchor, {
     class: "saving-throws card",
     children: ($$anchor2, $$slotProps) => {
-      var fragment_2 = root_3$1u();
+      var fragment_2 = root_3$1w();
       var div = first_child(fragment_2);
       var h3 = sibling(child(div), 2);
       var text_3 = child(h3, true);
@@ -59254,7 +59262,7 @@ function SavingThrowsCard($$anchor, $$props) {
       var ul = sibling(div, 2);
       var node_2 = child(ul);
       each$1(node_2, 17, () => get(leftAbilities), index$1, ($$anchor3, ability, index2) => {
-        var li = root_4$12();
+        var li = root_4$13();
         set_style(li, `order: ${2 * index2 + 1}`);
         var node_3 = child(li);
         savingThrowRow(node_3, () => get(ability));
@@ -59275,15 +59283,15 @@ function SavingThrowsCard($$anchor, $$props) {
         var consequent_3 = ($$anchor3) => {
           const conc = /* @__PURE__ */ user_derived(() => get(context).saves.concentration);
           const tooltip = /* @__PURE__ */ user_derived(() => localize("DND5E.AbilityConfigure", { ability: get(context).saves.concentration.label }));
-          var li_2 = root_6$T();
+          var li_2 = root_6$S();
           var node_7 = child(li_2);
           {
             var consequent_1 = ($$anchor4) => {
-              var i = root_7$D();
+              var i = root_7$C();
               append($$anchor4, i);
             };
             var alternate = ($$anchor4) => {
-              var i_1 = root_8$F();
+              var i_1 = root_8$D();
               append($$anchor4, i_1);
             };
             if_block(node_7, ($$render) => {
@@ -59305,7 +59313,7 @@ function SavingThrowsCard($$anchor, $$props) {
           var node_8 = sibling(span_4, 2);
           {
             var consequent_2 = ($$anchor4) => {
-              var button_3 = root_9$z();
+              var button_3 = root_9$x();
               template_effect(() => set_attribute(button_3, "data-tooltip", get(tooltip)));
               delegated("click", button_3, (ev) => FoundryAdapter.openConcentrationConfig(get(context).actor));
               append($$anchor4, button_3);
@@ -59402,11 +59410,11 @@ function SkillsCardHeader($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_8$E = /* @__PURE__ */ from_html(`<span class="skill-ability font-label-medium color-text-gold-emphasis"> </span>`);
-var root_9$y = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless button-icon-only"><i class="fa-solid fa-cog"></i></button>`);
-var root_10$p = /* @__PURE__ */ from_html(`<span class="passive color-text-lighter"> </span>`);
-var root_4$11 = /* @__PURE__ */ from_html(`<li class="skill-list-item"><!> <!> <button type="button" class="button button-borderless use-ability-roll-button" data-tidy-draggable="" data-has-roll-modes=""> </button> <span class="modifier"><span class="color-text-lightest font-label-medium"> </span> <span class="font-data-medium"> </span></span> <!></li>`);
-var root_3$1t = /* @__PURE__ */ from_html(`<ul class="skill-list unlist use-ability-list"></ul>`);
+var root_8$C = /* @__PURE__ */ from_html(`<span class="skill-ability font-label-medium color-text-gold-emphasis"> </span>`);
+var root_9$w = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless button-icon-only"><i class="fa-solid fa-cog"></i></button>`);
+var root_10$q = /* @__PURE__ */ from_html(`<span class="passive color-text-lighter"> </span>`);
+var root_4$12 = /* @__PURE__ */ from_html(`<li class="skill-list-item"><!> <!> <button type="button" class="button button-borderless use-ability-roll-button" data-tidy-draggable="" data-has-roll-modes=""> </button> <span class="modifier"><span class="color-text-lightest font-label-medium"> </span> <span class="font-data-medium"> </span></span> <!></li>`);
+var root_3$1v = /* @__PURE__ */ from_html(`<ul class="skill-list unlist use-ability-list"></ul>`);
 var root_1$2b = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_13$i = /* @__PURE__ */ from_html(`<div class="skills card"><!></div>`);
 function SkillsCard($$anchor, $$props) {
@@ -59442,10 +59450,10 @@ function SkillsCard($$anchor, $$props) {
     var node_1 = sibling(node, 2);
     {
       var consequent_3 = ($$anchor3) => {
-        var ul = root_3$1t();
+        var ul = root_3$1v();
         each$1(ul, 21, () => get(skills), (skill) => skill.key, ($$anchor4, skill) => {
           const modifier = /* @__PURE__ */ user_derived(() => getModifierData(get(skill).total));
-          var li = root_4$11();
+          var li = root_4$12();
           var node_2 = child(li);
           {
             var consequent = ($$anchor5) => {
@@ -59504,7 +59512,7 @@ function SkillsCard($$anchor, $$props) {
               });
             };
             var alternate = ($$anchor5) => {
-              var span = root_8$E();
+              var span = root_8$C();
               var text_1 = child(span, true);
               reset(span);
               template_effect(() => set_text(text_1, get(skill).abbreviation));
@@ -59529,13 +59537,13 @@ function SkillsCard($$anchor, $$props) {
           var node_4 = sibling(span_1, 2);
           {
             var consequent_2 = ($$anchor5) => {
-              var button_1 = root_9$y();
+              var button_1 = root_9$w();
               template_effect(($0) => set_attribute(button_1, "aria-label", $0), [() => localize("DND5E.SkillConfigure")]);
               delegated("click", button_1, (ev) => FoundryAdapter.renderSkillToolConfig(get(context).actor, "skills", get(skill).key));
               append($$anchor5, button_1);
             };
             var alternate_1 = ($$anchor5) => {
-              var span_4 = root_10$p();
+              var span_4 = root_10$q();
               var text_5 = child(span_4, true);
               reset(span_4);
               template_effect(() => set_text(text_5, get(skill).passive));
@@ -59617,12 +59625,12 @@ function SkillsCard($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$1W = /* @__PURE__ */ from_html(`<i class="fa-solid fa-cog button-config"></i>`);
-var root_8$D = /* @__PURE__ */ from_html(`<span class="skill-ability font-label-medium color-text-gold-emphasis"> </span>`);
-var root_9$x = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless button-icon-only"><i class="fa-solid fa-cog"></i></button>`);
-var root_4$10 = /* @__PURE__ */ from_html(`<li><!> <!> <button type="button" class="button button-borderless use-ability-roll-button" data-tidy-draggable="" data-has-roll-modes=""> </button> <span class="modifier"><span class="font-label-medium color-text-lightest"> </span> <span class="font-data-medium"> </span></span> <!></li>`);
-var root_3$1s = /* @__PURE__ */ from_html(`<ul class="tool-list unlist use-ability-list"></ul>`);
-var root_10$o = /* @__PURE__ */ from_html(`<div class="tools-empty"> </div>`);
+var root_2$1U = /* @__PURE__ */ from_html(`<i class="fa-solid fa-cog button-config"></i>`);
+var root_8$B = /* @__PURE__ */ from_html(`<span class="skill-ability font-label-medium color-text-gold-emphasis"> </span>`);
+var root_9$v = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless button-icon-only"><i class="fa-solid fa-cog"></i></button>`);
+var root_4$11 = /* @__PURE__ */ from_html(`<li><!> <!> <button type="button" class="button button-borderless use-ability-roll-button" data-tidy-draggable="" data-has-roll-modes=""> </button> <span class="modifier"><span class="font-label-medium color-text-lightest"> </span> <span class="font-data-medium"> </span></span> <!></li>`);
+var root_3$1u = /* @__PURE__ */ from_html(`<ul class="tool-list unlist use-ability-list"></ul>`);
+var root_10$p = /* @__PURE__ */ from_html(`<div class="tools-empty"> </div>`);
 var root_1$2a = /* @__PURE__ */ from_html(`<div class="use-ability-header flexrow"><button type="button"><i></i> <h3 class="font-label-medium"><span> </span> <!></h3> <span class="modifier-label color-text-lightest font-default-medium"> </span></button></div> <!>`, 1);
 var root_13$h = /* @__PURE__ */ from_html(`<div class="tools card"><!></div>`);
 function ToolsCard($$anchor, $$props) {
@@ -59640,7 +59648,7 @@ function ToolsCard($$anchor, $$props) {
     var node = sibling(span, 2);
     {
       var consequent = ($$anchor3) => {
-        var i_1 = root_2$1W();
+        var i_1 = root_2$1U();
         append($$anchor3, i_1);
       };
       if_block(node, ($$render) => {
@@ -59656,10 +59664,10 @@ function ToolsCard($$anchor, $$props) {
     var node_1 = sibling(div, 2);
     {
       var consequent_4 = ($$anchor3) => {
-        var ul = root_3$1s();
+        var ul = root_3$1u();
         each$1(ul, 21, () => get(context).tools, (tool) => tool.key, ($$anchor4, tool) => {
           const modTotal = /* @__PURE__ */ user_derived(() => getModifierData(get(tool).total));
-          var li = root_4$10();
+          var li = root_4$11();
           var node_2 = child(li);
           {
             var consequent_1 = ($$anchor5) => {
@@ -59718,7 +59726,7 @@ function ToolsCard($$anchor, $$props) {
               });
             };
             var alternate = ($$anchor5) => {
-              var span_2 = root_8$D();
+              var span_2 = root_8$B();
               var text_2 = child(span_2, true);
               reset(span_2);
               template_effect(() => set_text(text_2, get(tool).abbreviation));
@@ -59743,7 +59751,7 @@ function ToolsCard($$anchor, $$props) {
           var node_4 = sibling(span_3, 2);
           {
             var consequent_3 = ($$anchor5) => {
-              var button_2 = root_9$x();
+              var button_2 = root_9$v();
               delegated("click", button_2, (ev) => FoundryAdapter.renderSkillToolConfig(get(context).actor, "tool", get(tool).key));
               append($$anchor5, button_2);
             };
@@ -59769,7 +59777,7 @@ function ToolsCard($$anchor, $$props) {
         append($$anchor3, ul);
       };
       var alternate_1 = ($$anchor3) => {
-        var div_1 = root_10$o();
+        var div_1 = root_10$p();
         var text_6 = child(div_1, true);
         reset(div_1);
         template_effect(($0) => set_text(text_6, $0), [() => localize("TIDY5E.EmptyTools")]);
@@ -59859,15 +59867,15 @@ function CharacterAttributesTab$1($$anchor) {
   reset(div);
   append($$anchor, div);
 }
-var root_3$1r = /* @__PURE__ */ from_html(`<i></i>`);
-var root_4$$ = /* @__PURE__ */ from_html(`<a><i class="fa-solid fa-feather"></i></a>`);
-var root_6$S = /* @__PURE__ */ from_html(`<div><div class="user-select-text"></div></div>`);
-var root_2$1V = /* @__PURE__ */ from_html(`<article class="biography-editor-container collapsible-editor"><div class="biography-editor-title"><h3 class="font-title-small flexrow"><a class="title"><i></i> <span class="flex1"> </span> <!></a> <!></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <!></article>`, 2);
-var root_8$C = /* @__PURE__ */ from_html(`<article class="flexible-editor-container singleton"><!></article>`);
-var root_9$w = /* @__PURE__ */ from_html(`<div><!> <!></div>`);
-var root_10$n = /* @__PURE__ */ from_html(`<div class="tidy-tab-column flexcol"></div>`);
+var root_3$1t = /* @__PURE__ */ from_html(`<i></i>`);
+var root_4$10 = /* @__PURE__ */ from_html(`<a><i class="fa-solid fa-feather"></i></a>`);
+var root_6$R = /* @__PURE__ */ from_html(`<div><div class="user-select-text"></div></div>`);
+var root_2$1T = /* @__PURE__ */ from_html(`<article class="biography-editor-container collapsible-editor"><div class="biography-editor-title"><h3 class="font-title-small flexrow"><a class="title"><i></i> <span class="flex1"> </span> <!></a> <!></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <!></article>`, 2);
+var root_8$A = /* @__PURE__ */ from_html(`<article class="flexible-editor-container singleton"><!></article>`);
+var root_9$u = /* @__PURE__ */ from_html(`<div><!> <!></div>`);
+var root_10$o = /* @__PURE__ */ from_html(`<div class="tidy-tab-column flexcol"></div>`);
 var root_14$h = /* @__PURE__ */ from_html(`<li class="form-group"><label class="biography-entry-label"> </label> <div class="form-fields"><!></div></li>`);
-var root_12$v = /* @__PURE__ */ from_html(`<div class="tidy-tab-column flexcol"><div class="biography-editor-title title-underlined"><h3 class="font-title-small flexrow"><i class="fa-solid fa-address-card flexshrink"></i> <span class="flex1"> </span></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <ul class="biography-entries"></ul></div>`, 2);
+var root_12$t = /* @__PURE__ */ from_html(`<div class="tidy-tab-column flexcol"><div class="biography-editor-title title-underlined"><h3 class="font-title-small flexrow"><i class="fa-solid fa-address-card flexshrink"></i> <span class="flex1"> </span></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <ul class="biography-entries"></ul></div>`, 2);
 var root$3H = /* @__PURE__ */ from_html(`<div class="tab-content"><!> <!> <div><!> <!></div></div>`);
 function CharacterBiographyTab$1($$anchor, $$props) {
   push($$props, true);
@@ -59877,7 +59885,7 @@ function CharacterBiographyTab$1($$anchor, $$props) {
     {
       var consequent_2 = ($$anchor3) => {
         const expanded = /* @__PURE__ */ user_derived(() => expansionTracker.isExpanded(field(), tabId, location));
-        var article = root_2$1V();
+        var article = root_2$1T();
         var div = child(article);
         var h3 = child(div);
         var a = child(h3);
@@ -59888,7 +59896,7 @@ function CharacterBiographyTab$1($$anchor, $$props) {
         var node_1 = sibling(span, 2);
         {
           var consequent = ($$anchor4) => {
-            var i_1 = root_3$1r();
+            var i_1 = root_3$1t();
             let classes;
             template_effect(() => classes = set_class(i_1, 1, "fas fa-angle-right fa-fw expand-indicator", null, classes, { expanded: get(expanded) }));
             append($$anchor4, i_1);
@@ -59901,7 +59909,7 @@ function CharacterBiographyTab$1($$anchor, $$props) {
         var node_2 = sibling(a, 2);
         {
           var consequent_1 = ($$anchor4) => {
-            var a_1 = root_4$$();
+            var a_1 = root_4$10();
             set_class(a_1, 1, clsx(["button button-borderless button-icon-only flexshrink"]));
             delegated("click", a_1, () => edit(value(), enriched(), field()));
             append($$anchor4, a_1);
@@ -59922,7 +59930,7 @@ function CharacterBiographyTab$1($$anchor, $$props) {
             var fragment_1 = comment();
             var node_4 = first_child(fragment_1);
             key(node_4, enriched, ($$anchor5) => {
-              var div_1 = root_6$S();
+              var div_1 = root_6$R();
               set_class(div_1, 1, clsx(["editor"]));
               var div_2 = child(div_1);
               html(div_2, enriched, true);
@@ -60056,7 +60064,7 @@ function CharacterBiographyTab$1($$anchor, $$props) {
       var fragment_2 = comment();
       var node_6 = first_child(fragment_2);
       key(node_6, () => get(contentToEdit), ($$anchor3) => {
-        var article_1 = root_8$C();
+        var article_1 = root_8$A();
         var node_7 = child(article_1);
         {
           let $0 = /* @__PURE__ */ user_derived(() => ({ editable: get(context).editable, toggled: false }));
@@ -60094,7 +60102,7 @@ function CharacterBiographyTab$1($$anchor, $$props) {
   var node_8 = sibling(node_5, 2);
   {
     var consequent_4 = ($$anchor2) => {
-      var div_4 = root_9$w();
+      var div_4 = root_9$u();
       let classes_1;
       var node_9 = child(div_4);
       bioEditorEntry(node_9, () => "fa-image-portrait", () => "DND5E.Appearance", () => get(context).system.details.appearance, () => get(context).enriched.appearance, () => "system.details.appearance");
@@ -60113,7 +60121,7 @@ function CharacterBiographyTab$1($$anchor, $$props) {
   var node_11 = child(div_5);
   {
     var consequent_5 = ($$anchor2) => {
-      var div_6 = root_10$n();
+      var div_6 = root_10$o();
       each$1(div_6, 21, () => get(personalityEntries), (entry) => entry.field, ($$anchor3, entry) => {
         bioEditorEntry($$anchor3, () => get(entry).icon, () => get(entry).label, () => get(entry).value, () => get(entry).enriched, () => get(entry).field);
       });
@@ -60127,7 +60135,7 @@ function CharacterBiographyTab$1($$anchor, $$props) {
   var node_12 = sibling(node_11, 2);
   {
     var consequent_7 = ($$anchor2) => {
-      var div_7 = root_12$v();
+      var div_7 = root_12$t();
       var div_8 = child(div_7);
       var h3_1 = child(div_8);
       var span_1 = sibling(child(h3_1), 2);
@@ -60204,7 +60212,7 @@ function CharacterBiographyTab$1($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$1U = /* @__PURE__ */ from_html(`<i data-tooltip="TIDY5E.InspirationSource.ItemIsSourceTooltip"></i>`);
+var root_2$1S = /* @__PURE__ */ from_html(`<i data-tooltip="TIDY5E.InspirationSource.ItemIsSourceTooltip"></i>`);
 function FeatureTable($$anchor, $$props) {
   push($$props, true);
   const tabId = $$props.tabId ?? getContext(CONSTANTS.SVELTE_CONTEXT.TAB_ID);
@@ -60223,7 +60231,7 @@ function FeatureTable($$anchor, $$props) {
       var node = first_child(fragment_1);
       {
         var consequent = ($$anchor3) => {
-          var i = root_2$1U();
+          var i = root_2$1S();
           set_class(i, 1, clsx([
             "fa-solid",
             "fa-sparkles",
@@ -60437,10 +60445,10 @@ function CharacterFeaturesTab$1($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$1T = /* @__PURE__ */ from_html(`<i></i>`);
+var root_2$1R = /* @__PURE__ */ from_html(`<i></i>`);
 var root_1$28 = /* @__PURE__ */ from_html(`<span class="order flex1"><!> <span class="progress-meter-label truncate"><!></span></span> <span class="counter flexshrink"><span class="value font-data-medium"> </span><span class="separator">&sol;</span><span class="max font-label-medium color-text-lighter"> </span> <span class="units font-label-medium color-text-lighter lowercase"> </span></span>`, 1);
-var root_7$C = /* @__PURE__ */ from_html(`<i></i>`);
-var root_6$R = /* @__PURE__ */ from_html(`<span class="order"><!> <span class="progress-meter-label truncate"> </span></span>`);
+var root_7$B = /* @__PURE__ */ from_html(`<i></i>`);
+var root_6$Q = /* @__PURE__ */ from_html(`<span class="order"><!> <span class="progress-meter-label truncate"> </span></span>`);
 var root$3E = /* @__PURE__ */ from_html(`<div role="meter" aria-valuemin="0"><div class="label"><!></div></div>`);
 function FacilityOrderProgressMeterQuadrone($$anchor, $$props) {
   push($$props, true);
@@ -60458,7 +60466,7 @@ function FacilityOrderProgressMeterQuadrone($$anchor, $$props) {
       var node_1 = child(span);
       {
         var consequent = ($$anchor3) => {
-          var i = root_2$1T();
+          var i = root_2$1R();
           template_effect(() => set_class(i, 1, clsx(get(icon).className)));
           append($$anchor3, i);
         };
@@ -60521,11 +60529,11 @@ function FacilityOrderProgressMeterQuadrone($$anchor, $$props) {
       append($$anchor2, fragment);
     };
     var alternate_1 = ($$anchor2) => {
-      var span_6 = root_6$R();
+      var span_6 = root_6$Q();
       var node_3 = child(span_6);
       {
         var consequent_4 = ($$anchor3) => {
-          var i_1 = root_7$C();
+          var i_1 = root_7$B();
           template_effect(() => set_class(i_1, 1, clsx(get(icon).className)));
           append($$anchor3, i_1);
         };
@@ -60568,7 +60576,7 @@ function FacilityOrderProgressMeterQuadrone($$anchor, $$props) {
   append($$anchor, div);
   pop();
 }
-var root_2$1S = /* @__PURE__ */ from_html(`<a><img class="crafting-item"/></a>`);
+var root_2$1Q = /* @__PURE__ */ from_html(`<a><img class="crafting-item"/></a>`);
 var root_1$27 = /* @__PURE__ */ from_html(`<div class="facility-progress-tracker"><div class="font-label-medium color-text-lighter"> </div> <div class="craft-and-meter theme-dark"><!> <!></div></div>`);
 function FacilityOrderProgressTrackerQuadrone($$anchor, $$props) {
   push($$props, true);
@@ -60596,7 +60604,7 @@ function FacilityOrderProgressTrackerQuadrone($$anchor, $$props) {
       var node_1 = child(div_2);
       {
         var consequent = ($$anchor3) => {
-          var a = root_2$1S();
+          var a = root_2$1Q();
           set_attribute(a, "data-info-card", "item");
           var img = child(a);
           reset(a);
@@ -60634,9 +60642,9 @@ function FacilityOrderProgressTrackerQuadrone($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$1R = /* @__PURE__ */ from_html(`<img class="item-image"/>`);
-var root_3$1q = /* @__PURE__ */ from_html(`<i class="fa-solid fa-link-slash broken-link-icon"></i>`);
-var root_4$_ = /* @__PURE__ */ from_html(`<i class="fa-solid fa-ellipsis-vertical occupant-menu-icon"></i>`);
+var root_2$1P = /* @__PURE__ */ from_html(`<img class="item-image"/>`);
+var root_3$1s = /* @__PURE__ */ from_html(`<i class="fa-solid fa-link-slash broken-link-icon"></i>`);
+var root_4$$ = /* @__PURE__ */ from_html(`<i class="fa-solid fa-ellipsis-vertical occupant-menu-icon"></i>`);
 var root_1$26 = /* @__PURE__ */ from_html(`<li><a class="item-image-link"><!> <!></a></li>`);
 var root_5$Q = /* @__PURE__ */ from_html(`<li><a class="button button-tertiary button-icon-only"><i></i></a></li>`);
 function FacilityOccupantQuadrone($$anchor, $$props) {
@@ -60680,7 +60688,7 @@ function FacilityOccupantQuadrone($$anchor, $$props) {
       var node_1 = child(a);
       {
         var consequent = ($$anchor3) => {
-          var img = root_2$1R();
+          var img = root_2$1P();
           template_effect(() => {
             set_attribute(img, "src", get(imageSrc));
             set_attribute(img, "alt", get(name));
@@ -60688,7 +60696,7 @@ function FacilityOccupantQuadrone($$anchor, $$props) {
           append($$anchor3, img);
         };
         var alternate = ($$anchor3) => {
-          var i = root_3$1q();
+          var i = root_3$1s();
           append($$anchor3, i);
         };
         if_block(node_1, ($$render) => {
@@ -60699,7 +60707,7 @@ function FacilityOccupantQuadrone($$anchor, $$props) {
       var node_2 = sibling(node_1, 2);
       {
         var consequent_1 = ($$anchor3) => {
-          var i_1 = root_4$_();
+          var i_1 = root_4$$();
           append($$anchor3, i_1);
         };
         if_block(node_2, ($$render) => {
@@ -60823,8 +60831,8 @@ function InlineSvg($$anchor, $$props) {
   pop();
 }
 var root_1$24 = /* @__PURE__ */ from_html(`<img/>`);
-var root_2$1Q = /* @__PURE__ */ from_html(`<i class="fa-solid fa-link-slash broken-link-icon"></i>`);
-var root_3$1p = /* @__PURE__ */ from_html(`<i class="fa-solid fa-ellipsis-vertical occupant-menu-icon"></i>`);
+var root_2$1O = /* @__PURE__ */ from_html(`<i class="fa-solid fa-link-slash broken-link-icon"></i>`);
+var root_3$1r = /* @__PURE__ */ from_html(`<i class="fa-solid fa-ellipsis-vertical occupant-menu-icon"></i>`);
 var root$3D = /* @__PURE__ */ from_html(`<li><a><!> <!></a></li>`);
 function FacilityRosterOccupantQuadrone($$anchor, $$props) {
   push($$props, true);
@@ -60853,7 +60861,7 @@ function FacilityRosterOccupantQuadrone($$anchor, $$props) {
       append($$anchor2, img);
     };
     var alternate = ($$anchor2) => {
-      var i = root_2$1Q();
+      var i = root_2$1O();
       append($$anchor2, i);
     };
     if_block(node, ($$render) => {
@@ -60864,7 +60872,7 @@ function FacilityRosterOccupantQuadrone($$anchor, $$props) {
   var node_1 = sibling(node, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var i_1 = root_3$1p();
+      var i_1 = root_3$1r();
       append($$anchor2, i_1);
     };
     if_block(node_1, ($$render) => {
@@ -60898,26 +60906,26 @@ function FacilityRosterOccupantQuadrone($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$1P = /* @__PURE__ */ from_html(`<article class="flexible-editor-container singleton"><!></article>`);
-var root_4$Z = /* @__PURE__ */ from_html(`<section class="name"><!></section>`);
+var root_2$1N = /* @__PURE__ */ from_html(`<article class="flexible-editor-container singleton"><!></article>`);
+var root_4$_ = /* @__PURE__ */ from_html(`<section class="name"><!></section>`);
 var root_5$P = /* @__PURE__ */ from_html(`<section class="name"><h2 class="bastion-name font-title-medium"> </h2></section>`);
-var root_8$B = /* @__PURE__ */ from_html(`<img class="facility-image"/>`);
-var root_9$v = /* @__PURE__ */ from_html(`<div class="facility-occupants" data-prop="system.hirelings"><div class="sub-header font-label-medium color-text-lighter"> </div> <ul class="slots hirelings unlist"></ul></div>`);
+var root_8$z = /* @__PURE__ */ from_html(`<img class="facility-image"/>`);
+var root_9$t = /* @__PURE__ */ from_html(`<div class="facility-occupants" data-prop="system.hirelings"><div class="sub-header font-label-medium color-text-lighter"> </div> <ul class="slots hirelings unlist"></ul></div>`);
 var root_11$q = /* @__PURE__ */ from_html(`<div class="facility-occupants" data-prop="system.defenders"><div class="sub-header font-label-medium color-text-lighter"> </div> <ul class="slots facility-occupants defenders"></ul></div>`);
 var root_13$g = /* @__PURE__ */ from_html(`<div class="facility-occupants" data-prop="system.trade.creatures"><div class="sub-header font-label-medium color-text-lighter"> </div> <ul class="slots creatures"></ul></div>`);
-var root_6$Q = /* @__PURE__ */ from_html(`<li><div class="facility-header"><a class="facility-header-details" role="button" data-keyboard-focus="" tabindex="0"><!> <div class="title-and-subtitle"><span class="title"> </span> <span class="subtitle"></span></div></a> <a class="facility-menu highlight-on-hover" aria-label="TODO: Add label" role="button" data-keyboard-focus="" tabindex="0"><i class="fas fa-ellipsis-vertical"></i></a></div> <!> <!> <!> <!></li>`);
-var root_15$d = /* @__PURE__ */ from_html(`<li class="facility empty"><a class="button button-tertiary" role="button" data-keyboard-focus="" tabindex="0"><i class="fas fa-building-columns"></i> </a></li>`);
+var root_6$P = /* @__PURE__ */ from_html(`<li><div class="facility-header"><a class="facility-header-details" role="button" data-keyboard-focus="" tabindex="0"><!> <div class="title-and-subtitle"><span class="title"> </span> <span class="subtitle"></span></div></a> <a class="facility-menu highlight-on-hover" aria-label="TODO: Add label" role="button" data-keyboard-focus="" tabindex="0"><i class="fas fa-ellipsis-vertical"></i></a></div> <!> <!> <!> <!></li>`);
+var root_15$c = /* @__PURE__ */ from_html(`<li class="facility empty"><a class="button button-tertiary" role="button" data-keyboard-focus="" tabindex="0"><i class="fas fa-building-columns"></i> </a></li>`);
 var root_18$c = /* @__PURE__ */ from_html(`<img class="facility-image"/>`);
-var root_16$g = /* @__PURE__ */ from_html(`<li><div class="facility-header"><a class="facility-header-details" role="button" data-keyboard-focus="" tabindex="0"><!> <div class="title-and-subtitle"><span class="title"> </span> <span class="subtitle"></span></div></a> <a class="facility-menu highlight-on-hover" aria-label="TODO: Add label" role="button" data-keyboard-focus="" tabindex="0"><i class="fas fa-ellipsis-vertical"></i></a></div> <!></li>`);
+var root_16$h = /* @__PURE__ */ from_html(`<li><div class="facility-header"><a class="facility-header-details" role="button" data-keyboard-focus="" tabindex="0"><!> <div class="title-and-subtitle"><span class="title"> </span> <span class="subtitle"></span></div></a> <a class="facility-menu highlight-on-hover" aria-label="TODO: Add label" role="button" data-keyboard-focus="" tabindex="0"><i class="fas fa-ellipsis-vertical"></i></a></div> <!></li>`);
 var root_20$8 = /* @__PURE__ */ from_html(`<i class="fa-solid fa-trowel"></i>`);
 var root_21$b = /* @__PURE__ */ from_html(`<i class="fas fa-chess-rook"></i>`);
-var root_19$9 = /* @__PURE__ */ from_html(`<div class="facility empty"><a class="button button-tertiary" role="button" data-keyboard-focus="" tabindex="0"><!> </a></div>`);
+var root_19$a = /* @__PURE__ */ from_html(`<div class="facility empty"><a class="button button-tertiary" role="button" data-keyboard-focus="" tabindex="0"><!> </a></div>`);
 var root_22$8 = /* @__PURE__ */ from_html(`<section class="roster defenders"><div class="bastion-header"><h3 class="font-title-small"><i class="fa-solid fa-shield"></i> </h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <ul class="roster-list unlist"></ul></section>`, 2);
 var root_26$5 = /* @__PURE__ */ from_html(`<section class="roster hirelings"><div class="bastion-header"><h3 class="font-title-small"><i class="fa-solid fa-users"></i> </h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <ul class="roster-list unlist"></ul></section>`, 2);
 var root_30$3 = /* @__PURE__ */ from_html(`<section class="roster creatures"><h3><i class="fa-solid fa-horse-head"></i> </h3> <ul class="roster-list unlist"></ul></section>`);
 var root_34$1 = /* @__PURE__ */ from_html(`<a class="button button-borderless button-icon-only flexshrink"><i class="fa-solid fa-feather"></i></a>`);
 var root_35$2 = /* @__PURE__ */ from_html(`<div class="editor"><div data-field="system.bastion.description" class="user-select-text"></div></div>`);
-var root_3$1o = /* @__PURE__ */ from_html(`<!> <section class="facility-panels"><section class="facilities special"><div class="bastion-header"><h3 class="font-title-small"><i class="fa-solid fa-building-columns"></i> <span class="counter"><span> </span> <span class="divider color-text-gold font-default-medium">/</span> <span class="max color-text-default font-label-medium"> </span></span></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <ul class="facility-list unlist"><!> <!></ul></section> <section class="facilities basic"><div class="bastion-header"><h3 class="font-title-small"><i class="fa-solid fa-house-turret"></i> <span class="counter"><span> </span> <span class="divider color-text-gold font-default-medium">/</span> <span class="max color-text-default font-label-medium"> </span></span></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <ul class="facility-list unlist"><!> <!></ul></section></section> <!> <!> <!> <section class="description"><div class="bastion-header"><h3 class="font-title-small flexrow"><i class="fa-solid fa-books flexshrink"></i> <span class="flex1"> </span> <!></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <!></section>`, 3);
+var root_3$1q = /* @__PURE__ */ from_html(`<!> <section class="facility-panels"><section class="facilities special"><div class="bastion-header"><h3 class="font-title-small"><i class="fa-solid fa-building-columns"></i> <span class="counter"><span> </span> <span class="divider color-text-gold font-default-medium">/</span> <span class="max color-text-default font-label-medium"> </span></span></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <ul class="facility-list unlist"><!> <!></ul></section> <section class="facilities basic"><div class="bastion-header"><h3 class="font-title-small"><i class="fa-solid fa-house-turret"></i> <span class="counter"><span> </span> <span class="divider color-text-gold font-default-medium">/</span> <span class="max color-text-default font-label-medium"> </span></span></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <ul class="facility-list unlist"><!> <!></ul></section></section> <!> <!> <!> <section class="description"><div class="bastion-header"><h3 class="font-title-small flexrow"><i class="fa-solid fa-books flexshrink"></i> <span class="flex1"> </span> <!></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <!></section>`, 3);
 var root$3C = /* @__PURE__ */ from_html(`<div class="tab-content"><!></div>`);
 function CharacterBastionTab$1($$anchor, $$props) {
   push($$props, true);
@@ -60978,7 +60986,7 @@ function CharacterBastionTab$1($$anchor, $$props) {
       var fragment = comment();
       var node_1 = first_child(fragment);
       key(node_1, () => get(context).actor.system.bastion.description, ($$anchor3) => {
-        var article = root_2$1P();
+        var article = root_2$1N();
         var node_2 = child(article);
         {
           let $0 = /* @__PURE__ */ user_derived(() => ({ editable: get(context).editable, toggled: false }));
@@ -61008,11 +61016,11 @@ function CharacterBastionTab$1($$anchor, $$props) {
       append($$anchor2, fragment);
     };
     var alternate_3 = ($$anchor2) => {
-      var fragment_1 = root_3$1o();
+      var fragment_1 = root_3$1q();
       var node_3 = first_child(fragment_1);
       {
         var consequent_1 = ($$anchor3) => {
-          var section = root_4$Z();
+          var section = root_4$_();
           var node_4 = child(section);
           {
             let $0 = /* @__PURE__ */ user_derived(() => localize("DND5E.Bastion.Label"));
@@ -61070,7 +61078,7 @@ function CharacterBastionTab$1($$anchor, $$props) {
       each$1(node_5, 17, () => get(context).facilities.special.chosen, index$1, ($$anchor3, chosen) => {
         const bgImg = /* @__PURE__ */ user_derived(() => get(chosen).img.includes("systems/dnd5e/icons/svg/items/facility.svg") ? "modules/female_edition/tidy-classic/public/images/facility-default-background.webp" : get(chosen).img);
         const img = /* @__PURE__ */ user_derived(() => !get(chosen).disabled ? get(chosen).img : get(context).config.facilities.orders.repair.icon);
-        var li = root_6$Q();
+        var li = root_6$P();
         let classes;
         set_attribute(li, "data-info-card", "item");
         var div_2 = child(li);
@@ -61087,7 +61095,7 @@ function CharacterBastionTab$1($$anchor, $$props) {
           };
           var d_2 = /* @__PURE__ */ user_derived(() => isSvg(get(img)));
           var alternate = ($$anchor4) => {
-            var img_1 = root_8$B();
+            var img_1 = root_8$z();
             template_effect(() => {
               set_attribute(img_1, "src", get(img));
               set_attribute(img_1, "alt", get(chosen).name);
@@ -61113,7 +61121,7 @@ function CharacterBastionTab$1($$anchor, $$props) {
         var node_7 = sibling(div_2, 2);
         {
           var consequent_4 = ($$anchor4) => {
-            var div_4 = root_9$v();
+            var div_4 = root_9$t();
             var div_5 = child(div_4);
             var text_5 = child(div_5, true);
             reset(div_5);
@@ -61266,7 +61274,7 @@ function CharacterBastionTab$1($$anchor, $$props) {
       });
       var node_11 = sibling(node_5, 2);
       each$1(node_11, 17, () => get(context).facilities.special.available, index$1, ($$anchor3, available) => {
-        var li_1 = root_15$d();
+        var li_1 = root_15$c();
         var a_2 = child(li_1);
         var text_8 = sibling(child(a_2));
         reset(a_2);
@@ -61298,7 +61306,7 @@ function CharacterBastionTab$1($$anchor, $$props) {
       each$1(node_12, 17, () => get(context).facilities.basic.chosen, index$1, ($$anchor3, chosen) => {
         const bgImg = /* @__PURE__ */ user_derived(() => get(chosen).img.includes("systems/dnd5e/icons/svg/items/facility.svg") ? "modules/female_edition/tidy-classic/public/images/facility-default-background.webp" : get(chosen).img);
         const img = /* @__PURE__ */ user_derived(() => !get(chosen).disabled ? get(chosen).img : get(context).config.facilities.orders.repair.icon);
-        var li_2 = root_16$g();
+        var li_2 = root_16$h();
         let classes_1;
         set_attribute(li_2, "data-info-card", "item");
         var div_11 = child(li_2);
@@ -61374,7 +61382,7 @@ function CharacterBastionTab$1($$anchor, $$props) {
       });
       var node_15 = sibling(node_12, 2);
       each$1(node_15, 17, () => get(context).facilities.basic.available, index$1, ($$anchor3, available) => {
-        var div_13 = root_19$9();
+        var div_13 = root_19$a();
         var a_5 = child(div_13);
         var node_16 = child(a_5);
         {
@@ -61634,7 +61642,7 @@ function CharacterBastionTab$1($$anchor, $$props) {
   pop();
 }
 delegate(["mousedown", "click", "keydown"]);
-var root_2$1O = /* @__PURE__ */ from_html(`<span class="cell-context"></span>`);
+var root_2$1M = /* @__PURE__ */ from_html(`<span class="cell-context"></span>`);
 function ActionTable($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
@@ -61653,7 +61661,7 @@ function ActionTable($$anchor, $$props) {
       var node = first_child(fragment_1);
       {
         var consequent = ($$anchor3) => {
-          var span = root_2$1O();
+          var span = root_2$1M();
           html(span, () => ctx().actionSubtitle, true);
           reset(span);
           append($$anchor3, span);
@@ -61695,7 +61703,7 @@ function ActionTable($$anchor, $$props) {
   }
   pop();
 }
-var root_2$1N = /* @__PURE__ */ from_html(`<div class="empty-state-container empty-state-description"> </div>`);
+var root_2$1L = /* @__PURE__ */ from_html(`<div class="empty-state-container empty-state-description"> </div>`);
 var root_14$g = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless button-icon-only"><i class="fas fa-gear"></i></button>`);
 var root$3B = /* @__PURE__ */ from_html(`<!> <div class="tab-content"><!> <div class="tidy-table-container"><!></div> <div class="sheet-footer sheet-tab-footer flexrow"><div class="sheet-footer-left flexrow"><button type="button" class="button button-borderless button-small"><i class="fas fa-arrow-right-arrow-left"></i> </button> <button type="button" class="button button-small button-borderless"><i class="fas fa-thumbtack"></i> </button></div> <div class="sheet-footer-right footer-content-right"><!></div></div></div>`, 1);
 function CharacterSheetTab$1($$anchor, $$props) {
@@ -61836,7 +61844,7 @@ function CharacterSheetTab$1($$anchor, $$props) {
   var node_2 = child(div_1);
   {
     var consequent_1 = ($$anchor2) => {
-      var div_2 = root_2$1N();
+      var div_2 = root_2$1L();
       var text2 = child(div_2, true);
       reset(div_2);
       template_effect(($0) => set_text(text2, $0), [() => localize("TIDY5E.SheetLock.Empty.Hint")]);
@@ -62186,16 +62194,16 @@ const CharacterSheetQuadroneRuntime = new ActorSheetQuadroneRuntime(
     CONSTANTS.TAB_CHARACTER_JOURNAL
   ]
 );
-var root_2$1M = /* @__PURE__ */ from_html(`<button type="button" class="button button-icon-only button-borderless flexshrink decrementer"><i class="fa-solid fa-hexagon-minus"></i></button>`);
-var root_4$Y = /* @__PURE__ */ from_html(`<span class="value color-text-default"> </span>`);
-var root_6$P = /* @__PURE__ */ from_html(`<span class="max color-text-default font-label-large"> </span>`);
-var root_7$B = /* @__PURE__ */ from_html(`<button type="button" class="button button-icon-only button-borderless flexshrink decrementer"><i class="fa-solid fa-hexagon-plus"></i></button>`);
+var root_2$1K = /* @__PURE__ */ from_html(`<button type="button" class="button button-icon-only button-borderless flexshrink decrementer"><i class="fa-solid fa-hexagon-minus"></i></button>`);
+var root_4$Z = /* @__PURE__ */ from_html(`<span class="value color-text-default"> </span>`);
+var root_6$O = /* @__PURE__ */ from_html(`<span class="max color-text-default font-label-large"> </span>`);
+var root_7$A = /* @__PURE__ */ from_html(`<button type="button" class="button button-icon-only button-borderless flexshrink decrementer"><i class="fa-solid fa-hexagon-plus"></i></button>`);
 var root_1$23 = /* @__PURE__ */ from_html(`<div class="npc-score-tracker card"><div class="card-header flexrow"><h3> </h3></div> <div class="card-content flexrow"><!> <span class="uses flexrow"><!> <span class="separator color-text-lightest flexshrink">/</span> <!></span> <!></div></div>`);
-var root_9$u = /* @__PURE__ */ from_html(`<button type="button" class="button button-icon-only button-borderless flexshrink"><i class="fa-solid fa-hexagon-minus"></i></button>`);
+var root_9$s = /* @__PURE__ */ from_html(`<button type="button" class="button button-icon-only button-borderless flexshrink"><i class="fa-solid fa-hexagon-minus"></i></button>`);
 var root_11$p = /* @__PURE__ */ from_html(`<span class="value color-text-default font-label-large"> </span>`);
 var root_13$f = /* @__PURE__ */ from_html(`<span class="max color-text-default font-label-large"> </span>`);
 var root_14$f = /* @__PURE__ */ from_html(`<button type="button" class="button button-icon-only button-borderless flexshrink"><i class="fa-solid fa-hexagon-plus"></i></button>`);
-var root_8$A = /* @__PURE__ */ from_html(`<div class="npc-score-tracker list-entry"><h4 class="font-label-medium bordered"><i></i> </h4> <div class="flexrow"><!> <span><!> <span class="separator color-text-lightest flexshrink">/</span> <!></span> <!></div></div>`);
+var root_8$y = /* @__PURE__ */ from_html(`<div class="npc-score-tracker list-entry"><h4 class="font-label-medium bordered"><i></i> </h4> <div class="flexrow"><!> <span><!> <span class="separator color-text-lightest flexshrink">/</span> <!></span> <!></div></div>`);
 function NpcScoreTrackerCard($$anchor, $$props) {
   push($$props, true);
   let min2 = prop($$props, "min", 3, 0), value = prop($$props, "value", 3, 0), unlocked = prop($$props, "unlocked", 3, true), showFiligree = prop($$props, "showFiligree", 3, true), icon = prop($$props, "icon", 3, "dragon");
@@ -62216,7 +62224,7 @@ function NpcScoreTrackerCard($$anchor, $$props) {
       var node_1 = child(div_2);
       {
         var consequent = ($$anchor3) => {
-          var button = root_2$1M();
+          var button = root_2$1K();
           template_effect(() => button.disabled = value() <= min2());
           delegated("click", button, () => change($$props.valuePath, -1));
           append($$anchor3, button);
@@ -62254,7 +62262,7 @@ function NpcScoreTrackerCard($$anchor, $$props) {
           }
         };
         var alternate = ($$anchor3) => {
-          var span_1 = root_4$Y();
+          var span_1 = root_4$Z();
           var text_1 = child(span_1, true);
           reset(span_1);
           template_effect(() => {
@@ -62296,7 +62304,7 @@ function NpcScoreTrackerCard($$anchor, $$props) {
           }
         };
         var alternate_1 = ($$anchor3) => {
-          var span_2 = root_6$P();
+          var span_2 = root_6$O();
           var text_2 = child(span_2, true);
           reset(span_2);
           template_effect(() => {
@@ -62314,7 +62322,7 @@ function NpcScoreTrackerCard($$anchor, $$props) {
       var node_4 = sibling(span, 2);
       {
         var consequent_3 = ($$anchor3) => {
-          var button_1 = root_7$B();
+          var button_1 = root_7$A();
           template_effect(($0) => button_1.disabled = $0, [() => !isNil($$props.max) && value() >= $$props.max]);
           delegated("click", button_1, () => change($$props.valuePath, 1));
           append($$anchor3, button_1);
@@ -62329,7 +62337,7 @@ function NpcScoreTrackerCard($$anchor, $$props) {
       append($$anchor2, div);
     };
     var alternate_4 = ($$anchor2) => {
-      var div_3 = root_8$A();
+      var div_3 = root_8$y();
       var h4 = child(div_3);
       var i = child(h4);
       var text_3 = sibling(i);
@@ -62338,7 +62346,7 @@ function NpcScoreTrackerCard($$anchor, $$props) {
       var node_5 = child(div_4);
       {
         var consequent_5 = ($$anchor3) => {
-          var button_2 = root_9$u();
+          var button_2 = root_9$s();
           template_effect(() => button_2.disabled = value() <= min2());
           delegated("click", button_2, () => change($$props.valuePath, -1));
           append($$anchor3, button_2);
@@ -62457,17 +62465,17 @@ function NpcScoreTrackerCard($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_3$1n = /* @__PURE__ */ from_html(`<div class="card-header flexrow"><h3> </h3></div>`);
-var root_4$X = /* @__PURE__ */ from_html(`<label><h3 class="font-label-medium bordered"><i class="fa-solid fa-eye-evil color-icon-disabled"></i> </h3></label>`);
-var root_2$1L = /* @__PURE__ */ from_html(`<!> <span class="card-content value"><!></span>`, 1);
-var root_6$O = /* @__PURE__ */ from_html(`<div class="card-header flexrow"><h4> </h4></div>`);
-var root_7$A = /* @__PURE__ */ from_html(`<label><h3 class="font-label-medium bordered"><i class="fa-solid fa-eye-evil color-icon-disabled"></i> </h3></label>`);
+var root_3$1p = /* @__PURE__ */ from_html(`<div class="card-header flexrow"><h3> </h3></div>`);
+var root_4$Y = /* @__PURE__ */ from_html(`<label><h3 class="font-label-medium bordered"><i class="fa-solid fa-eye-evil color-icon-disabled"></i> </h3></label>`);
+var root_2$1J = /* @__PURE__ */ from_html(`<!> <span class="card-content value"><!></span>`, 1);
+var root_6$N = /* @__PURE__ */ from_html(`<div class="card-header flexrow"><h4> </h4></div>`);
+var root_7$z = /* @__PURE__ */ from_html(`<label><h3 class="font-label-medium bordered"><i class="fa-solid fa-eye-evil color-icon-disabled"></i> </h3></label>`);
 var root_5$O = /* @__PURE__ */ from_html(`<!> <span class="card-content value"><label class="label hidden" for="lair-inside"> </label> <!></span>`, 1);
-var root_9$t = /* @__PURE__ */ from_html(`<div class="card-header flexrow"><h3> </h3></div>`);
-var root_10$m = /* @__PURE__ */ from_html(`<h4 class="font-label-medium bordered"><i class="fa-solid fa-eye-evil"></i> </h4>`);
-var root_12$u = /* @__PURE__ */ from_html(`<span class="font-label-large color-text-default flexshrink"> </span>`);
-var root_8$z = /* @__PURE__ */ from_html(`<!> <div class="card-content flexrow lair-initiative"><span class="font-label-medium color-text-lighter flexshrink"> </span> <!></div>`, 1);
-var root_16$f = /* @__PURE__ */ from_html(`<div class="npc-score-tracker card lair-tracker"><!></div>`);
+var root_9$r = /* @__PURE__ */ from_html(`<div class="card-header flexrow"><h3> </h3></div>`);
+var root_10$n = /* @__PURE__ */ from_html(`<h4 class="font-label-medium bordered"><i class="fa-solid fa-eye-evil"></i> </h4>`);
+var root_12$s = /* @__PURE__ */ from_html(`<span class="font-label-large color-text-default flexshrink"> </span>`);
+var root_8$x = /* @__PURE__ */ from_html(`<!> <div class="card-content flexrow lair-initiative"><span class="font-label-medium color-text-lighter flexshrink"> </span> <!></div>`, 1);
+var root_16$g = /* @__PURE__ */ from_html(`<div class="npc-score-tracker card lair-tracker"><!></div>`);
 var root_17$b = /* @__PURE__ */ from_html(`<div class="npc-score-tracker card lair-tracker"><!></div>`);
 var root$3A = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
 function Legendaries($$anchor, $$props) {
@@ -62477,11 +62485,11 @@ function Legendaries($$anchor, $$props) {
     var node = first_child(fragment);
     {
       var consequent_1 = ($$anchor3) => {
-        var fragment_1 = root_2$1L();
+        var fragment_1 = root_2$1J();
         var node_1 = first_child(fragment_1);
         {
           var consequent = ($$anchor4) => {
-            var div = root_3$1n();
+            var div = root_3$1p();
             var h3 = child(div);
             var text2 = child(h3, true);
             reset(h3);
@@ -62490,7 +62498,7 @@ function Legendaries($$anchor, $$props) {
             append($$anchor4, div);
           };
           var alternate = ($$anchor4) => {
-            var label = root_4$X();
+            var label = root_4$Y();
             var h3_1 = child(label);
             var text_1 = sibling(child(h3_1));
             reset(h3_1);
@@ -62528,7 +62536,7 @@ function Legendaries($$anchor, $$props) {
         var node_3 = first_child(fragment_2);
         {
           var consequent_2 = ($$anchor4) => {
-            var div_1 = root_6$O();
+            var div_1 = root_6$N();
             var h4 = child(div_1);
             var text_2 = child(h4, true);
             reset(h4);
@@ -62537,7 +62545,7 @@ function Legendaries($$anchor, $$props) {
             append($$anchor4, div_1);
           };
           var alternate_1 = ($$anchor4) => {
-            var label_1 = root_7$A();
+            var label_1 = root_7$z();
             var h3_2 = child(label_1);
             var text_3 = sibling(child(h3_2));
             reset(h3_2);
@@ -62575,11 +62583,11 @@ function Legendaries($$anchor, $$props) {
         append($$anchor3, fragment_2);
       };
       var consequent_6 = ($$anchor3) => {
-        var fragment_3 = root_8$z();
+        var fragment_3 = root_8$x();
         var node_5 = first_child(fragment_3);
         {
           var consequent_4 = ($$anchor4) => {
-            var div_2 = root_9$t();
+            var div_2 = root_9$r();
             var h3_3 = child(div_2);
             var text_5 = child(h3_3, true);
             reset(h3_3);
@@ -62588,7 +62596,7 @@ function Legendaries($$anchor, $$props) {
             append($$anchor4, div_2);
           };
           var alternate_2 = ($$anchor4) => {
-            var h4_1 = root_10$m();
+            var h4_1 = root_10$n();
             var text_6 = sibling(child(h4_1));
             reset(h4_1);
             template_effect(($0) => set_text(text_6, ` ${$0 ?? ""}`), [() => localize("DND5E.LAIR.Action.Label")]);
@@ -62639,7 +62647,7 @@ function Legendaries($$anchor, $$props) {
             }
           };
           var alternate_3 = ($$anchor4) => {
-            var span_3 = root_12$u();
+            var span_3 = root_12$s();
             var text_8 = child(span_3, true);
             reset(span_3);
             template_effect(() => set_text(text_8, get(context).system.resources.lair.initiative ?? ""));
@@ -62745,7 +62753,7 @@ function Legendaries($$anchor, $$props) {
       var node_10 = first_child(fragment_8);
       {
         var consequent_9 = ($$anchor3) => {
-          var div_4 = root_16$f();
+          var div_4 = root_16$g();
           var node_11 = child(div_4);
           lairActions(node_11);
           reset(div_4);
@@ -62892,9 +62900,9 @@ function StatblockTables($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$1K = /* @__PURE__ */ from_html(`<div class="list-controls"><button type="button" class="button button-borderless button-icon-only"><i class="fa-solid fa-edit"></i></button> <button type="button" class="button button-borderless button-icon-only"><i class="fa-solid fa-ellipsis-vertical fa-fw"></i></button></div>`);
+var root_2$1I = /* @__PURE__ */ from_html(`<div class="list-controls"><button type="button" class="button button-borderless button-icon-only"><i class="fa-solid fa-edit"></i></button> <button type="button" class="button button-borderless button-icon-only"><i class="fa-solid fa-ellipsis-vertical fa-fw"></i></button></div>`);
 var root_1$21 = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" data-keyboard-focus="" class="list-values trait-item"><span class="item-image-link"><img class="item-image flex0"/></span> <span class="font-weight-label trait-name"> </span></a> <!>`, 1);
-var root_3$1m = /* @__PURE__ */ from_html(`<button type="button" class="button button-primary"><i class="fa-solid fa-book-atlas"></i> </button> <button type="button" class="button button-secondary"> </button>`, 1);
+var root_3$1o = /* @__PURE__ */ from_html(`<button type="button" class="button button-primary"><i class="fa-solid fa-book-atlas"></i> </button> <button type="button" class="button button-secondary"> </button>`, 1);
 var root$3y = /* @__PURE__ */ from_html(`<div class="list-entry" role="listitem" data-tidy-draggable=""><div class="list-label"><h4 class="font-weight-label"> </h4></div> <div class="list-content"><!></div></div>`);
 function NpcTraitSpecies($$anchor, $$props) {
   push($$props, true);
@@ -62929,7 +62937,7 @@ function NpcTraitSpecies($$anchor, $$props) {
       var node_1 = sibling(a, 2);
       {
         var consequent = ($$anchor3) => {
-          var div_3 = root_2$1K();
+          var div_3 = root_2$1I();
           var button = child(div_3);
           var button_1 = sibling(button, 2);
           reset(div_3);
@@ -62972,7 +62980,7 @@ function NpcTraitSpecies($$anchor, $$props) {
       append($$anchor2, fragment);
     };
     var alternate = ($$anchor2) => {
-      var fragment_1 = root_3$1m();
+      var fragment_1 = root_3$1o();
       var button_2 = first_child(fragment_1);
       var text_2 = sibling(child(button_2));
       reset(button_2);
@@ -63024,7 +63032,7 @@ function NpcTraitSpecies($$anchor, $$props) {
 }
 delegate(["click", "mousedown", "keydown"]);
 var root_1$20 = /* @__PURE__ */ from_html(`<div class="legendaries cards-container flexrow"><!></div>`);
-var root_3$1l = /* @__PURE__ */ from_html(`<div class="tidy-table character-traits"><div class="tidy-table-header-row theme-dark"><h3> </h3></div> <div class="list traits"><!> <!> <!> <div class="list-entry"><div class="list-label"><h4 class="font-weight-label"> </h4></div> <div class="list-content"><div class="list-values trait-item"><button type="button" class="button button-secondary" data-tooltip=""><i class="fa-solid fa-star"></i> </button></div></div></div></div></div>`);
+var root_3$1n = /* @__PURE__ */ from_html(`<div class="tidy-table character-traits"><div class="tidy-table-header-row theme-dark"><h3> </h3></div> <div class="list traits"><!> <!> <!> <div class="list-entry"><div class="list-label"><h4 class="font-weight-label"> </h4></div> <div class="list-content"><div class="list-values trait-item"><button type="button" class="button button-secondary" data-tooltip=""><i class="fa-solid fa-star"></i> </button></div></div></div></div></div>`);
 var root$3x = /* @__PURE__ */ from_html(`<!> <div class="tab-content"><!> <!> <!> <!></div>`, 1);
 function NpcStatblockTab($$anchor, $$props) {
   push($$props, true);
@@ -63184,7 +63192,7 @@ function NpcStatblockTab($$anchor, $$props) {
   var node_5 = sibling(node_4, 2);
   {
     var consequent_2 = ($$anchor2) => {
-      var div_2 = root_3$1l();
+      var div_2 = root_3$1n();
       var div_3 = child(div_2);
       var h3 = child(div_3);
       var text2 = child(h3, true);
@@ -63239,15 +63247,15 @@ function NpcStatblockTab($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_3$1k = /* @__PURE__ */ from_html(`<i></i>`);
-var root_4$W = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless button-icon-only flexshrink"><i class="fa-solid fa-feather"></i></button>`);
-var root_6$N = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
-var root_2$1J = /* @__PURE__ */ from_html(`<article class="biography-editor-container collapsible-editor"><div class="biography-editor-title title-underlined"><h3 class="font-title-small flexrow"><a class="title"><i></i> <span class="flex1"> </span> <!></a> <!></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <!></article>`, 2);
-var root_8$y = /* @__PURE__ */ from_html(`<article class="flexible-editor-container singleton"><!></article>`);
-var root_9$s = /* @__PURE__ */ from_html(`<div><!> <!></div>`);
-var root_10$l = /* @__PURE__ */ from_html(`<div class="tidy-tab-column flexcol"></div>`);
+var root_3$1m = /* @__PURE__ */ from_html(`<i></i>`);
+var root_4$X = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless button-icon-only flexshrink"><i class="fa-solid fa-feather"></i></button>`);
+var root_6$M = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
+var root_2$1H = /* @__PURE__ */ from_html(`<article class="biography-editor-container collapsible-editor"><div class="biography-editor-title title-underlined"><h3 class="font-title-small flexrow"><a class="title"><i></i> <span class="flex1"> </span> <!></a> <!></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <!></article>`, 2);
+var root_8$w = /* @__PURE__ */ from_html(`<article class="flexible-editor-container singleton"><!></article>`);
+var root_9$q = /* @__PURE__ */ from_html(`<div><!> <!></div>`);
+var root_10$m = /* @__PURE__ */ from_html(`<div class="tidy-tab-column flexcol"></div>`);
 var root_14$e = /* @__PURE__ */ from_html(`<li class="form-group"><label class="biography-entry-label"> </label> <div class="form-fields"><!></div></li>`);
-var root_12$t = /* @__PURE__ */ from_html(`<div class="tidy-tab-column flexcol"><div class="biography-editor-title title-underlined"><h3 class="font-title-small flexrow"><i class="fa-solid fa-address-card flexshrink"></i> <span class="flex1"> </span></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <ul class="biography-entries"></ul></div>`, 2);
+var root_12$r = /* @__PURE__ */ from_html(`<div class="tidy-tab-column flexcol"><div class="biography-editor-title title-underlined"><h3 class="font-title-small flexrow"><i class="fa-solid fa-address-card flexshrink"></i> <span class="flex1"> </span></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <ul class="biography-entries"></ul></div>`, 2);
 var root$3w = /* @__PURE__ */ from_html(`<div class="tab-content"><!> <!> <div><!> <!></div></div>`);
 function NpcBiographyTab$1($$anchor, $$props) {
   push($$props, true);
@@ -63362,7 +63370,7 @@ function NpcBiographyTab$1($$anchor, $$props) {
       {
         var consequent_2 = ($$anchor3) => {
           const expanded = /* @__PURE__ */ user_derived(() => expansionTracker.isExpanded(field(), tabId, location));
-          var article = root_2$1J();
+          var article = root_2$1H();
           var div_1 = child(article);
           var h3 = child(div_1);
           var a = child(h3);
@@ -63373,7 +63381,7 @@ function NpcBiographyTab$1($$anchor, $$props) {
           var node_1 = sibling(span, 2);
           {
             var consequent = ($$anchor4) => {
-              var i_1 = root_3$1k();
+              var i_1 = root_3$1m();
               let classes;
               template_effect(() => classes = set_class(i_1, 1, "fas fa-angle-right fa-fw expand-indicator", null, classes, { expanded: get(expanded) }));
               append($$anchor4, i_1);
@@ -63386,7 +63394,7 @@ function NpcBiographyTab$1($$anchor, $$props) {
           var node_2 = sibling(a, 2);
           {
             var consequent_1 = ($$anchor4) => {
-              var button = root_4$W();
+              var button = root_4$X();
               template_effect(($0) => set_attribute(button, "aria-label", $0), [() => localize("TIDY5E.ContextMenuActionEdit")]);
               delegated("click", button, () => edit(value(), enriched(), field()));
               append($$anchor4, button);
@@ -63407,7 +63415,7 @@ function NpcBiographyTab$1($$anchor, $$props) {
               var fragment_1 = comment();
               var node_4 = first_child(fragment_1);
               key(node_4, enriched, ($$anchor5) => {
-                var div_2 = root_6$N();
+                var div_2 = root_6$M();
                 var div_3 = child(div_2);
                 html(div_3, enriched, true);
                 reset(div_3);
@@ -63443,7 +63451,7 @@ function NpcBiographyTab$1($$anchor, $$props) {
         var fragment_2 = comment();
         var node_6 = first_child(fragment_2);
         key(node_6, () => get(contentToEdit), ($$anchor3) => {
-          var article_1 = root_8$y();
+          var article_1 = root_8$w();
           var node_7 = child(article_1);
           {
             let $0 = /* @__PURE__ */ user_derived(() => ({ editable: get(context).editable, toggled: false }));
@@ -63481,7 +63489,7 @@ function NpcBiographyTab$1($$anchor, $$props) {
     var node_8 = sibling(node_5, 2);
     {
       var consequent_4 = ($$anchor2) => {
-        var div_4 = root_9$s();
+        var div_4 = root_9$q();
         let classes_1;
         var node_9 = child(div_4);
         bioEditorEntry(node_9, () => "fa-book", () => "DND5E.Biography", () => get(context).system.details.biography.value, () => get(context).enriched.biography, () => "system.details.biography.value");
@@ -63500,7 +63508,7 @@ function NpcBiographyTab$1($$anchor, $$props) {
     var node_11 = child(div_5);
     {
       var consequent_5 = ($$anchor2) => {
-        var div_6 = root_10$l();
+        var div_6 = root_10$m();
         each$1(div_6, 21, () => get(personalityEntries), (entry) => entry.field, ($$anchor3, entry) => {
           bioEditorEntry($$anchor3, () => get(entry).icon, () => get(entry).label, () => get(entry).value, () => get(entry).enriched, () => get(entry).field);
         });
@@ -63514,7 +63522,7 @@ function NpcBiographyTab$1($$anchor, $$props) {
     var node_12 = sibling(node_11, 2);
     {
       var consequent_7 = ($$anchor2) => {
-        var div_7 = root_12$t();
+        var div_7 = root_12$r();
         var div_8 = child(div_7);
         var h3_1 = child(div_8);
         var span_1 = sibling(child(h3_1), 2);
@@ -63717,9 +63725,9 @@ function VehicleCrewMemberAssignedColumn($$anchor, $$props) {
   pop();
 }
 delegate(["click", "keydown"]);
-var root_2$1I = /* @__PURE__ */ from_html(`<option> </option>`);
+var root_2$1G = /* @__PURE__ */ from_html(`<option> </option>`);
 var root_1$1Z = /* @__PURE__ */ from_html(`<select><option> </option><!></select>`);
-var root_3$1j = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
+var root_3$1l = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
 function VehicleCrewAssignToColumn($$anchor, $$props) {
   push($$props, true);
   const context = /* @__PURE__ */ user_derived(getVehicleSheetQuadroneContext);
@@ -63743,7 +63751,7 @@ function VehicleCrewAssignToColumn($$anchor, $$props) {
       option.value = option.__value = "";
       var node_1 = sibling(option);
       each$1(node_1, 17, () => get(mountableItems), index$1, ($$anchor3, item) => {
-        var option_1 = root_2$1I();
+        var option_1 = root_2$1G();
         var text_1 = child(option_1);
         reset(option_1);
         var option_1_value = {};
@@ -63769,7 +63777,7 @@ function VehicleCrewAssignToColumn($$anchor, $$props) {
       append($$anchor2, select);
     };
     var alternate = ($$anchor2) => {
-      var span = root_3$1j();
+      var span = root_3$1l();
       append($$anchor2, span);
     };
     if_block(node, ($$render) => {
@@ -63902,11 +63910,11 @@ class VehicleMemberColumnRuntimeImpl extends TableColumnRuntimeBase {
   }
 }
 const VehicleMemberColumnRuntime = new VehicleMemberColumnRuntimeImpl();
-var root_3$1i = /* @__PURE__ */ from_html(`<h3> </h3>`);
-var root_8$x = /* @__PURE__ */ from_html(`<li class="slot member-slot broken"><a><i class="fa-solid fa-link-slash broken-link-icon"></i></a></li>`);
-var root_9$r = /* @__PURE__ */ from_html(`<li class="slot member-slot"><a><img/></a></li>`);
-var root_10$k = /* @__PURE__ */ from_html(`<li class="slot member-slot empty"><a class="button button-tertiary button-icon-only"><i class="far fa-user"></i></a></li>`);
-var root_6$M = /* @__PURE__ */ from_html(`<ul class="slots assigned unlist"></ul>`);
+var root_3$1k = /* @__PURE__ */ from_html(`<h3> </h3>`);
+var root_8$v = /* @__PURE__ */ from_html(`<li class="slot member-slot broken"><a><i class="fa-solid fa-link-slash broken-link-icon"></i></a></li>`);
+var root_9$p = /* @__PURE__ */ from_html(`<li class="slot member-slot"><a><img/></a></li>`);
+var root_10$l = /* @__PURE__ */ from_html(`<li class="slot member-slot empty"><a class="button button-tertiary button-icon-only"><i class="far fa-user"></i></a></li>`);
+var root_6$L = /* @__PURE__ */ from_html(`<ul class="slots assigned unlist"></ul>`);
 function VehicleItemCrewAssignments($$anchor, $$props) {
   push($$props, true);
   const localize = FoundryAdapter.localize;
@@ -63934,7 +63942,7 @@ function VehicleItemCrewAssignments($$anchor, $$props) {
             primary: true,
             class: "header-label-cell",
             children: ($$anchor4, $$slotProps2) => {
-              var h3 = root_3$1i();
+              var h3 = root_3$1k();
               var text2 = child(h3, true);
               reset(h3);
               template_effect(($0) => set_text(text2, $0), [() => localize("DND5E.VEHICLE.Crew.Label")]);
@@ -63952,13 +63960,13 @@ function VehicleItemCrewAssignments($$anchor, $$props) {
           TidyTableCell($$anchor3, {
             primary: true,
             children: ($$anchor4, $$slotProps2) => {
-              var ul = root_6$M();
+              var ul = root_6$L();
               each$1(ul, 21, () => $$props.ctx.crew, index$1, ($$anchor5, slot2) => {
                 var fragment_5 = comment();
                 var node = first_child(fragment_5);
                 {
                   var consequent = ($$anchor6) => {
-                    var li = root_8$x();
+                    var li = root_8$v();
                     var a = child(li);
                     reset(li);
                     template_effect(() => {
@@ -63969,7 +63977,7 @@ function VehicleItemCrewAssignments($$anchor, $$props) {
                     append($$anchor6, li);
                   };
                   var consequent_1 = ($$anchor6) => {
-                    var li_1 = root_9$r();
+                    var li_1 = root_9$p();
                     var a_1 = child(li_1);
                     var img = child(a_1);
                     reset(a_1);
@@ -63984,7 +63992,7 @@ function VehicleItemCrewAssignments($$anchor, $$props) {
                     append($$anchor6, li_1);
                   };
                   var alternate = ($$anchor6) => {
-                    var li_2 = root_10$k();
+                    var li_2 = root_10$l();
                     var a_2 = child(li_2);
                     reset(li_2);
                     template_effect(() => set_attribute(li_2, "data-context-menu", CONSTANTS.CONTEXT_MENU_TYPE_VEHICLE_MEMBER));
@@ -64019,10 +64027,10 @@ function VehicleItemCrewAssignments($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_3$1h = /* @__PURE__ */ from_html(`<button type="button" class="button button-icon-only button-borderless flexshrink button-reset-actions"><i class="fas fa-rotate-right"></i></button>`);
-var root_2$1H = /* @__PURE__ */ from_html(`<div class="cards-container"><div><div class="card-header flexrow"><h3> </h3></div> <div class="card-content flexrow"><button type="button" class="button button-icon-only button-borderless flexshrink"><i class="fa-solid fa-hexagon-minus"></i></button> <span class="uses flexrow flexshrink"><span> </span> <span class="separator color-text-lightest flexshrink">/</span> <span class="max color-text-default font-label-large"> </span></span> <button type="button" class="button button-icon-only button-borderless flexshrink"><i class="fa-solid fa-hexagon-plus"></i></button></div> <!></div></div>`);
-var root_9$q = /* @__PURE__ */ from_html(`<div class="inventory-empty empty-state-container"><button type="button" class="button button-tertiary"><i class="fas fa-plus"></i> </button></div>`);
-var root_15$c = /* @__PURE__ */ from_html(`<h3> </h3> <span class="table-header-count"> </span>`, 1);
+var root_3$1j = /* @__PURE__ */ from_html(`<button type="button" class="button button-icon-only button-borderless flexshrink button-reset-actions"><i class="fas fa-rotate-right"></i></button>`);
+var root_2$1F = /* @__PURE__ */ from_html(`<div class="cards-container"><div><div class="card-header flexrow"><h3> </h3></div> <div class="card-content flexrow"><button type="button" class="button button-icon-only button-borderless flexshrink"><i class="fa-solid fa-hexagon-minus"></i></button> <span class="uses flexrow flexshrink"><span> </span> <span class="separator color-text-lightest flexshrink">/</span> <span class="max color-text-default font-label-large"> </span></span> <button type="button" class="button button-icon-only button-borderless flexshrink"><i class="fa-solid fa-hexagon-plus"></i></button></div> <!></div></div>`);
+var root_9$o = /* @__PURE__ */ from_html(`<div class="inventory-empty empty-state-container"><button type="button" class="button button-tertiary"><i class="fas fa-plus"></i> </button></div>`);
+var root_15$b = /* @__PURE__ */ from_html(`<h3> </h3> <span class="table-header-count"> </span>`, 1);
 var root_14$d = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_18$b = /* @__PURE__ */ from_html(`<div class="inventory-empty empty-state-container"><button type="button" class="button button-tertiary"><i class="fas fa-plus"></i> </button></div>`);
 var root_22$7 = /* @__PURE__ */ from_html(`<a class="item-name" role="button" data-keyboard-focus="" tabindex="0"><span class="cell-text"><span class="cell-name"> </span> <span class="cell-context"> </span></span></a>`);
@@ -64086,7 +64094,7 @@ function VehicleStatblockTab($$anchor, $$props) {
   var node_1 = sibling(node, 2);
   {
     var consequent_2 = ($$anchor2) => {
-      var div_1 = root_2$1H();
+      var div_1 = root_2$1F();
       var div_2 = child(div_1);
       var div_3 = child(div_2);
       var h3 = child(div_3);
@@ -64108,7 +64116,7 @@ function VehicleStatblockTab($$anchor, $$props) {
       var node_2 = sibling(div_4, 2);
       {
         var consequent_1 = ($$anchor3) => {
-          var button_2 = root_3$1h();
+          var button_2 = root_3$1j();
           template_effect(
             ($0, $1) => {
               button_2.disabled = get(usedActions) <= 0 || !get(context).editable;
@@ -64197,7 +64205,7 @@ function VehicleStatblockTab($$anchor, $$props) {
                     var node_6 = first_child(fragment_5);
                     {
                       var consequent_3 = ($$anchor7) => {
-                        var div_6 = root_9$q();
+                        var div_6 = root_9$o();
                         var button_3 = child(div_6);
                         var text_3 = sibling(child(button_3));
                         reset(button_3);
@@ -64296,7 +64304,7 @@ function VehicleStatblockTab($$anchor, $$props) {
                   primary: true,
                   class: "header-label-cell",
                   children: ($$anchor6, $$slotProps2) => {
-                    var fragment_11 = root_15$c();
+                    var fragment_11 = root_15$b();
                     var h3_1 = first_child(fragment_11);
                     var text_4 = child(h3_1, true);
                     reset(h3_1);
@@ -64593,16 +64601,16 @@ function VehicleCargoTab$1($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_6$L = /* @__PURE__ */ from_html(`<span class="table-header-count"> </span>`);
+var root_6$K = /* @__PURE__ */ from_html(`<span class="table-header-count"> </span>`);
 var root_5$N = /* @__PURE__ */ from_html(`<h3> </h3> <!>`, 1);
-var root_4$V = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_10$j = /* @__PURE__ */ from_html(`<a class="item-name" role="button" data-keyboard-focus="" tabindex="0"><span class="cell-text"><span class="cell-name"> </span> <span class="cell-context"> </span></span></a>`);
-var root_9$p = /* @__PURE__ */ from_html(`<img class="item-image"/> <!> <!>`, 1);
-var root_7$z = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_12$s = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" class="button button-icon-only button-borderless highlight-on-hover" data-action="browseActors" data-tooltip=""><i class="fas fa-user-magnifying-glass"></i></a>`);
+var root_4$W = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_10$k = /* @__PURE__ */ from_html(`<a class="item-name" role="button" data-keyboard-focus="" tabindex="0"><span class="cell-text"><span class="cell-name"> </span> <span class="cell-context"> </span></span></a>`);
+var root_9$n = /* @__PURE__ */ from_html(`<img class="item-image"/> <!> <!>`, 1);
+var root_7$y = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_12$q = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" class="button button-icon-only button-borderless highlight-on-hover" data-action="browseActors" data-tooltip=""><i class="fas fa-user-magnifying-glass"></i></a>`);
 var root_13$e = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" class="button button-icon-only button-borderless highlight-on-hover" data-action="browseActors" data-tooltip=""><i class="fas fa-user-magnifying-glass"></i></a>`);
 var root_14$c = /* @__PURE__ */ from_html(`<div class="inventory-empty empty-state-container"><button type="button" class="button button-tertiary" data-action="browseActors"><i class="fas fa-plus"></i> </button></div>`);
-var root_15$b = /* @__PURE__ */ from_html(`<div class="inventory-empty empty-state-container"><button type="button" class="button button-tertiary" data-action="browseActors"><i class="fas fa-plus"></i> </button></div>`);
+var root_15$a = /* @__PURE__ */ from_html(`<div class="inventory-empty empty-state-container"><button type="button" class="button button-tertiary" data-action="browseActors"><i class="fas fa-plus"></i> </button></div>`);
 var root$3s = /* @__PURE__ */ from_html(`<div class="tab-content"><div class="sheet-pins" data-tidy-sheet-part="sheet-pins"><div data-area="crew"><div class="pin-details"><div class="pin-name-container"><span class="font-label-medium pin-name truncate flex1" data-tooltip="DND5E.VEHICLE.FIELDS.crew.max.label"> </span></div> <span class="inline-uses color-text-default"><span> </span> <span class="divider color-text-gold-emphasis">/</span> <!></span></div> <!></div> <div data-area="passengers"><div class="pin-details"><div class="pin-name-container"><span class="font-label-medium pin-name truncate flex1" data-tooltip="DND5E.VEHICLE.FIELDS.passengers.max.label"> </span></div> <span class="inline-uses color-text-default"><span> </span> <span class="divider color-text-gold-emphasis">/</span> <!></span></div> <!></div></div> <div class="tidy-table-container"><!> <!> <!></div></div>`);
 function VehicleCrewAndPassengersTab($$anchor, $$props) {
   push($$props, true);
@@ -64643,7 +64651,7 @@ function VehicleCrewAndPassengersTab($$anchor, $$props) {
               TidyTableHeaderRow($$anchor4, {
                 class: "theme-dark",
                 children: ($$anchor5, $$slotProps) => {
-                  var fragment_3 = root_4$V();
+                  var fragment_3 = root_4$W();
                   var node_1 = first_child(fragment_3);
                   TidyTableHeaderCell(node_1, {
                     primary: true,
@@ -64656,7 +64664,7 @@ function VehicleCrewAndPassengersTab($$anchor, $$props) {
                       var node_2 = sibling(h3, 2);
                       {
                         var consequent = ($$anchor7) => {
-                          var span = root_6$L();
+                          var span = root_6$K();
                           var text_1 = child(span, true);
                           reset(span);
                           template_effect(() => set_text(text_1, section().members.length));
@@ -64695,7 +64703,7 @@ function VehicleCrewAndPassengersTab($$anchor, $$props) {
               });
             };
             const body = ($$anchor4) => {
-              var fragment_5 = root_7$z();
+              var fragment_5 = root_7$y();
               var node_4 = first_child(fragment_5);
               each$1(
                 node_4,
@@ -64717,14 +64725,14 @@ function VehicleCrewAndPassengersTab($$anchor, $$props) {
                       },
                       rowAttributes: { ["data-tidy-draggable"]: true },
                       children: ($$anchor6, $$slotProps) => {
-                        var fragment_7 = root_9$p();
+                        var fragment_7 = root_9$n();
                         var img = first_child(fragment_7);
                         var node_5 = sibling(img, 2);
                         TidyTableCell(node_5, {
                           primary: true,
                           class: "item-label text-cell",
                           children: ($$anchor7, $$slotProps2) => {
-                            var a = root_10$j();
+                            var a = root_10$k();
                             var span_1 = child(a);
                             var span_2 = child(span_1);
                             var text_2 = child(span_2, true);
@@ -64848,7 +64856,7 @@ function VehicleCrewAndPassengersTab($$anchor, $$props) {
     var node_10 = sibling(div_3, 2);
     {
       var consequent_3 = ($$anchor2) => {
-        var a_1 = root_12$s();
+        var a_1 = root_12$q();
         template_effect(($0) => set_attribute(a_1, "aria-label", $0), [
           () => FoundryAdapter.localize("TIDY5E.CompendiumBrowser", { name: FoundryAdapter.localize("DND5E.VEHICLE.Crew.Label") })
         ]);
@@ -64922,7 +64930,7 @@ function VehicleCrewAndPassengersTab($$anchor, $$props) {
         append($$anchor2, div_9);
       };
       const UnassignedNoPassengerView = ($$anchor2, section = noop) => {
-        var div_10 = root_15$b();
+        var div_10 = root_15$a();
         var button_1 = child(div_10);
         var text_9 = sibling(child(button_1));
         reset(button_1);
@@ -64979,9 +64987,9 @@ function VehicleCrewAndPassengersTab($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$1G = /* @__PURE__ */ from_html(`<article class="flexible-editor-container singleton"><!></article>`);
-var root_3$1g = /* @__PURE__ */ from_html(`<a><i class="fa-solid fa-feather"></i></a>`);
-var root_4$U = /* @__PURE__ */ from_html(`<div class="editor"><div data-field="system.details.biography.value" class="user-select-text"></div></div>`);
+var root_2$1E = /* @__PURE__ */ from_html(`<article class="flexible-editor-container singleton"><!></article>`);
+var root_3$1i = /* @__PURE__ */ from_html(`<a><i class="fa-solid fa-feather"></i></a>`);
+var root_4$V = /* @__PURE__ */ from_html(`<div class="editor"><div data-field="system.details.biography.value" class="user-select-text"></div></div>`);
 var root$3r = /* @__PURE__ */ from_html(`<div class="tab-content vehicle-tab-content vehicle-description-content flexcol"><!> <article><div class="description-editor-title"><h3 class="font-title-small flexrow"><i class="fa-solid fa-notebook flexshrink"></i> <span class="flex1"> </span> <!></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <!></article></div>`, 2);
 function VehicleDescriptionTab$1($$anchor, $$props) {
   push($$props, true);
@@ -65007,7 +65015,7 @@ function VehicleDescriptionTab$1($$anchor, $$props) {
       var fragment = comment();
       var node_1 = first_child(fragment);
       key(node_1, () => get(contentToEdit), ($$anchor3) => {
-        var article = root_2$1G();
+        var article = root_2$1E();
         var node_2 = child(article);
         {
           let $0 = /* @__PURE__ */ user_derived(() => ({ editable: get(context).editable, toggled: false }));
@@ -65052,7 +65060,7 @@ function VehicleDescriptionTab$1($$anchor, $$props) {
   var node_3 = sibling(span, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var a = root_3$1g();
+      var a = root_3$1i();
       set_class(a, 1, clsx(["button button-borderless button-icon-only flexshrink"]));
       delegated("click", a, () => edit(get(context).actor.system.details.biography.value, get(context).enriched.biography, "system.details.biography.value"));
       append($$anchor2, a);
@@ -65066,7 +65074,7 @@ function VehicleDescriptionTab$1($$anchor, $$props) {
   reset(div_1);
   var node_4 = sibling(div_1, 2);
   key(node_4, () => get(context).enriched.biography, ($$anchor2) => {
-    var div_2 = root_4$U();
+    var div_2 = root_4$V();
     var div_3 = child(div_2);
     html(div_3, () => get(context).enriched.biography, true);
     reset(div_3);
@@ -65134,7 +65142,7 @@ const VehicleSheetQuadroneRuntime = new ActorSheetQuadroneRuntime(
     CONSTANTS.TAB_DESCRIPTION
   ]
 );
-var root_2$1F = /* @__PURE__ */ from_html(`<i class="fa-solid fa-award color-text-gold-emphasis highlighted"></i>`);
+var root_2$1D = /* @__PURE__ */ from_html(`<i class="fa-solid fa-award color-text-gold-emphasis highlighted"></i>`);
 var root_1$1Y = /* @__PURE__ */ from_html(`<li class="group-skill-grid"><div></div> <div class="item-name truncate"> </div> <div class="text-align-right"><!> <span class="font-body-medium color-text-lighter"> </span> <span class="font-label-medium color-text-default"> </span></div> <div class="text-align-right"><span class="font-label-medium color-text-lighter"> </span></div> <div class="text-align-right"><i></i></div></li>`);
 var root$3q = /* @__PURE__ */ from_html(`<div class="hidden"><div class="document-list-summary-tooltip"><h3 class="font-title-medium color-text-default"> </h3> <hr/> <ul><li class="group-skill-grid group-tooltip-header"><div></div> <div></div> <div class="text-align-right font-label-small color-text-lightest"> </div> <div class="text-align-right font-label-small color-text-lightest"> </div> <div class="text-align-right font-label-small color-text-lightest"> </div></li> <!></ul></div></div>`);
 function GroupSkillTooltip($$anchor, $$props) {
@@ -65183,7 +65191,7 @@ function GroupSkillTooltip($$anchor, $$props) {
     var node_1 = child(div_7);
     {
       var consequent = ($$anchor3) => {
-        var i = root_2$1F();
+        var i = root_2$1D();
         let styles;
         template_effect(() => styles = set_style(i, "", styles, { color: get(member).highlightColor }));
         append($$anchor3, i);
@@ -65247,10 +65255,10 @@ function GroupSkillTooltip($$anchor, $$props) {
   append($$anchor, div);
   return pop($$exports);
 }
-var root_2$1E = /* @__PURE__ */ from_html(`<span class="skill-measure-header"> </span> <span class="skill-measure-header"> </span>`, 1);
-var root_3$1f = /* @__PURE__ */ from_html(`<span class="skill-measure-header"> </span> <span class="skill-measure-header"> </span>`, 1);
-var root_6$K = /* @__PURE__ */ from_html(`<span class="skill-measure"><span class="color-text-lightest font-label-medium"> </span> <span class="font-data-medium"> </span></span> <span class="skill-measure"><span class="color-text-lighter font-label-medium"> </span></span>`, 1);
-var root_7$y = /* @__PURE__ */ from_html(`<span class="skill-measure"><span class="color-text-lightest font-label-medium"> </span> <span class="font-data-medium"> </span></span> <span class="skill-measure"><span class="color-text-lightest font-label-medium"> </span> <span class="font-data-medium"> </span></span>`, 1);
+var root_2$1C = /* @__PURE__ */ from_html(`<span class="skill-measure-header"> </span> <span class="skill-measure-header"> </span>`, 1);
+var root_3$1h = /* @__PURE__ */ from_html(`<span class="skill-measure-header"> </span> <span class="skill-measure-header"> </span>`, 1);
+var root_6$J = /* @__PURE__ */ from_html(`<span class="skill-measure"><span class="color-text-lightest font-label-medium"> </span> <span class="font-data-medium"> </span></span> <span class="skill-measure"><span class="color-text-lighter font-label-medium"> </span></span>`, 1);
+var root_7$x = /* @__PURE__ */ from_html(`<span class="skill-measure"><span class="color-text-lightest font-label-medium"> </span> <span class="font-data-medium"> </span></span> <span class="skill-measure"><span class="color-text-lightest font-label-medium"> </span> <span class="font-data-medium"> </span></span>`, 1);
 var root_5$M = /* @__PURE__ */ from_html(`<li data-tooltip-direction="UP"><span class="skill-ability font-label-medium color-text-gold-emphasis"> </span> <button type="button" class="button button-borderless use-ability-roll-button skill"> </button> <!></li>`);
 var root$3p = /* @__PURE__ */ from_html(`<!> <div class="skills card"><!> <ul class="skill-list unlist use-ability-list"></ul></div>`, 1);
 function GroupSkillsCard($$anchor, $$props) {
@@ -65281,7 +65289,7 @@ function GroupSkillsCard($$anchor, $$props) {
       var node_2 = first_child(fragment_1);
       {
         var consequent = ($$anchor3) => {
-          var fragment_2 = root_2$1E();
+          var fragment_2 = root_2$1C();
           var span = first_child(fragment_2);
           var text2 = child(span, true);
           reset(span);
@@ -65301,7 +65309,7 @@ function GroupSkillsCard($$anchor, $$props) {
           append($$anchor3, fragment_2);
         };
         var alternate = ($$anchor3) => {
-          var fragment_3 = root_3$1f();
+          var fragment_3 = root_3$1h();
           var span_2 = first_child(fragment_3);
           var text_2 = child(span_2, true);
           reset(span_2);
@@ -65353,7 +65361,7 @@ function GroupSkillsCard($$anchor, $$props) {
         var node_4 = sibling(button, 2);
         {
           var consequent_1 = ($$anchor4) => {
-            var fragment_5 = root_6$K();
+            var fragment_5 = root_6$J();
             var span_5 = first_child(fragment_5);
             var span_6 = child(span_5);
             var text_6 = child(span_6, true);
@@ -65375,7 +65383,7 @@ function GroupSkillsCard($$anchor, $$props) {
             append($$anchor4, fragment_5);
           };
           var alternate_1 = ($$anchor4) => {
-            var fragment_6 = root_7$y();
+            var fragment_6 = root_7$x();
             var span_10 = first_child(fragment_6);
             var span_11 = child(span_10);
             var text_9 = child(span_11, true);
@@ -65443,8 +65451,8 @@ function GroupSkillsCard($$anchor, $$props) {
 }
 delegate(["mouseover", "click"]);
 var root_1$1X = /* @__PURE__ */ from_html(`<span class="label font-label-medium"> <!></span>`);
-var root_3$1e = /* @__PURE__ */ from_html(`<span><span class="value font-data-medium"> </span><span class="units font-default-medium color-text-lighter"> </span></span>`);
-var root_4$T = /* @__PURE__ */ from_html(`<span class="value font-data-medium"> </span>`);
+var root_3$1g = /* @__PURE__ */ from_html(`<span><span class="value font-data-medium"> </span><span class="units font-default-medium color-text-lighter"> </span></span>`);
+var root_4$U = /* @__PURE__ */ from_html(`<span class="value font-data-medium"> </span>`);
 var root$3o = /* @__PURE__ */ from_html(`<li><!> <!></li>`);
 function GroupTraitPill($$anchor, $$props) {
   let liAttributes = /* @__PURE__ */ rest_props($$props, [
@@ -65486,7 +65494,7 @@ function GroupTraitPill($$anchor, $$props) {
   var node_2 = sibling(node, 2);
   {
     var consequent_2 = ($$anchor2) => {
-      var span_1 = root_3$1e();
+      var span_1 = root_3$1g();
       var span_2 = child(span_1);
       var text_2 = child(span_2, true);
       reset(span_2);
@@ -65501,7 +65509,7 @@ function GroupTraitPill($$anchor, $$props) {
       append($$anchor2, span_1);
     };
     var consequent_3 = ($$anchor2) => {
-      var span_4 = root_4$T();
+      var span_4 = root_4$U();
       var text_4 = child(span_4, true);
       reset(span_4);
       template_effect(() => set_text(text_4, $$props.value));
@@ -65515,7 +65523,7 @@ function GroupTraitPill($$anchor, $$props) {
   reset(li);
   append($$anchor, li);
 }
-var root_2$1D = /* @__PURE__ */ from_html(`<i class="fa-solid fa-award highlighted"></i>`);
+var root_2$1B = /* @__PURE__ */ from_html(`<i class="fa-solid fa-award highlighted"></i>`);
 var root_1$1W = /* @__PURE__ */ from_html(`<li class="group-tool-grid"><div></div> <div class="item-name truncate"> </div> <div class="text-align-right"><!> <span class="font-body-medium color-text-lighter"> </span> <span class="font-label-medium color-text-default"> </span></div> <div class="text-align-right"><i></i></div></li>`);
 var root$3n = /* @__PURE__ */ from_html(`<div class="hidden"><div class="document-list-summary-tooltip"><h3 class="font-title-medium color-text-default"> </h3> <hr/> <ul><li class="group-tool-grid group-tooltip-header"><div></div> <div></div> <div class="text-align-right font-label-small color-text-lightest"> </div> <div class="text-align-right font-label-small color-text-lightest"> </div></li> <!></ul></div></div>`);
 function GroupToolTooltip($$anchor, $$props) {
@@ -65561,7 +65569,7 @@ function GroupToolTooltip($$anchor, $$props) {
     var node_1 = child(div_6);
     {
       var consequent = ($$anchor3) => {
-        var i = root_2$1D();
+        var i = root_2$1B();
         append($$anchor3, i);
       };
       if_block(node_1, ($$render) => {
@@ -65612,8 +65620,8 @@ function GroupToolTooltip($$anchor, $$props) {
   append($$anchor, div);
   return pop($$exports);
 }
-var root_3$1d = /* @__PURE__ */ from_html(`<span class="font-body-medium color-text-lighter"> </span>`);
-var root_2$1C = /* @__PURE__ */ from_html(`<div class="text-align-right"><span class="font-label-medium color-text-default"> </span> <!></div>`);
+var root_3$1f = /* @__PURE__ */ from_html(`<span class="font-body-medium color-text-lighter"> </span>`);
+var root_2$1A = /* @__PURE__ */ from_html(`<div class="text-align-right"><span class="font-label-medium color-text-default"> </span> <!></div>`);
 var root_1$1V = /* @__PURE__ */ from_html(`<li class="group-trait-grid"><div></div> <div class="item-name truncate"> </div> <!></li>`);
 var root$3m = /* @__PURE__ */ from_html(`<div class="hidden"><div class="document-list-summary-tooltip"><h3 class="font-title-medium color-text-default"> </h3> <hr/> <ul></ul></div></div>`);
 function GroupTraitTooltip($$anchor, $$props) {
@@ -65645,14 +65653,14 @@ function GroupTraitTooltip($$anchor, $$props) {
     var node = sibling(div_3, 2);
     {
       var consequent_1 = ($$anchor3) => {
-        var div_4 = root_2$1C();
+        var div_4 = root_2$1A();
         var span = child(div_4);
         var text_2 = child(span, true);
         reset(span);
         var node_1 = sibling(span, 2);
         {
           var consequent = ($$anchor4) => {
-            var span_1 = root_3$1d();
+            var span_1 = root_3$1f();
             var text_3 = child(span_1, true);
             reset(span_1);
             template_effect(() => set_text(text_3, get(member).units));
@@ -65953,15 +65961,15 @@ function MembersTabSidebar$1($$anchor, $$props) {
   pop();
 }
 var root_1$1U = /* @__PURE__ */ from_html(`<video autoplay="" playsinline="" disablepictureinpicture="" loop=""></video>`, 2);
-var root_2$1B = /* @__PURE__ */ from_html(`<img/>`);
-var root_3$1c = /* @__PURE__ */ from_html(`<div class="dead-overlay"></div>`);
-var root_8$w = /* @__PURE__ */ from_html(`<div class="divider-dot"></div>`);
-var root_7$x = /* @__PURE__ */ from_html(`<div class="class-names"><span class="font-label-medium color-text-gold-emphasis"> </span> <span class="font-data-medium color-text-default"> </span></div> <!>`, 1);
-var root_6$J = /* @__PURE__ */ from_html(`<div class="separated-list"></div>`);
-var root_10$i = /* @__PURE__ */ from_html(`<div class="class-names"><span class="font-label-medium color-text-gold-emphasis"> </span> <span class="font-data-medium color-text-default"> </span> <div class="divider-dot"></div></div>`);
+var root_2$1z = /* @__PURE__ */ from_html(`<img/>`);
+var root_3$1e = /* @__PURE__ */ from_html(`<div class="dead-overlay"></div>`);
+var root_8$u = /* @__PURE__ */ from_html(`<div class="divider-dot"></div>`);
+var root_7$w = /* @__PURE__ */ from_html(`<div class="class-names"><span class="font-label-medium color-text-gold-emphasis"> </span> <span class="font-data-medium color-text-default"> </span></div> <!>`, 1);
+var root_6$I = /* @__PURE__ */ from_html(`<div class="separated-list"></div>`);
+var root_10$j = /* @__PURE__ */ from_html(`<div class="class-names"><span class="font-label-medium color-text-gold-emphasis"> </span> <span class="font-data-medium color-text-default"> </span> <div class="divider-dot"></div></div>`);
 var root_11$o = /* @__PURE__ */ from_html(`<span class="cr"><span class="font-label-medium color-text-gold-emphasis"> </span> <span class="font-data-medium color-text-default"> </span></span> <div class="divider-dot"></div>`, 1);
-var root_12$r = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <span class="creature-type"><span class="font-label-medium color-text-gold-emphasis"> </span></span>`, 1);
-var root_9$o = /* @__PURE__ */ from_html(`<span class="separated-list"><!> <!> <span class="size"><span class="font-label-medium color-text-gold-emphasis"> </span></span> <!></span>`);
+var root_12$p = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <span class="creature-type"><span class="font-label-medium color-text-gold-emphasis"> </span></span>`, 1);
+var root_9$m = /* @__PURE__ */ from_html(`<span class="separated-list"><!> <!> <span class="size"><span class="font-label-medium color-text-gold-emphasis"> </span></span> <!></span>`);
 var root_13$d = /* @__PURE__ */ from_html(`<span class="font-label-medium color-text-gold-emphasis"> </span>`);
 var root$3k = /* @__PURE__ */ from_html(`<div class="tidy-table-cell actor-image-container"><div role="button" data-keyboard-focus="" style="position: relative;"><!> <!></div></div> <div class="tidy-table-cell text-cell primary item-label flexcol"><div class="actor-name" role="button" data-keyboard-focus=""><h4 class="font-label-medium"> </h4> <!></div></div>`, 1);
 function GroupMemberNameColumn($$anchor, $$props) {
@@ -65985,7 +65993,7 @@ function GroupMemberNameColumn($$anchor, $$props) {
       append($$anchor2, video);
     };
     var alternate = ($$anchor2) => {
-      var img = root_2$1B();
+      var img = root_2$1z();
       template_effect(() => {
         set_attribute(img, "src", $$props.member.portrait.src);
         set_attribute(img, "alt", $$props.member.actor.name);
@@ -66001,7 +66009,7 @@ function GroupMemberNameColumn($$anchor, $$props) {
   var node_1 = sibling(node, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var div_2 = root_3$1c();
+      var div_2 = root_3$1e();
       append($$anchor2, div_2);
     };
     if_block(node_1, ($$render) => {
@@ -66028,9 +66036,9 @@ function GroupMemberNameColumn($$anchor, $$props) {
           var node_4 = first_child(fragment_2);
           {
             var consequent_3 = ($$anchor4) => {
-              var div_5 = root_6$J();
+              var div_5 = root_6$I();
               each$1(div_5, 21, () => get(classes), index$1, ($$anchor5, thisClass, index2) => {
-                var fragment_3 = root_7$x();
+                var fragment_3 = root_7$w();
                 var div_6 = first_child(fragment_3);
                 var span = child(div_6);
                 var text_1 = child(span, true);
@@ -66042,7 +66050,7 @@ function GroupMemberNameColumn($$anchor, $$props) {
                 var node_5 = sibling(div_6, 2);
                 {
                   var consequent_2 = ($$anchor6) => {
-                    var div_7 = root_8$w();
+                    var div_7 = root_8$u();
                     append($$anchor6, div_7);
                   };
                   if_block(node_5, ($$render) => {
@@ -66068,10 +66076,10 @@ function GroupMemberNameColumn($$anchor, $$props) {
           const size = /* @__PURE__ */ user_derived(() => CONFIG.DND5E.actorSizes[$$props.member.actor.system.traits.size]?.label ?? $$props.member.actor.system.traits.size);
           const creatureType = /* @__PURE__ */ user_derived(() => $$props.member.actor.system.details.type.label);
           const classes = /* @__PURE__ */ user_derived(() => Object.values($$props.member.actor.classes));
-          var span_2 = root_9$o();
+          var span_2 = root_9$m();
           var node_6 = child(span_2);
           each$1(node_6, 17, () => get(classes), index$1, ($$anchor4, thisClass) => {
-            var div_8 = root_10$i();
+            var div_8 = root_10$j();
             var span_3 = child(div_8);
             var text_3 = child(span_3, true);
             reset(span_3);
@@ -66121,7 +66129,7 @@ function GroupMemberNameColumn($$anchor, $$props) {
           var node_8 = sibling(span_8, 2);
           {
             var consequent_6 = ($$anchor4) => {
-              var fragment_5 = root_12$r();
+              var fragment_5 = root_12$p();
               var span_10 = sibling(first_child(fragment_5), 2);
               var span_11 = child(span_10);
               var text_8 = child(span_11, true);
@@ -66181,8 +66189,8 @@ function GroupMemberNameColumn($$anchor, $$props) {
   pop();
 }
 delegate(["click", "keydown"]);
-var root_2$1A = /* @__PURE__ */ from_html(`<button type="button" data-tidy-sheet-part="banked-inspiration-value" data-tooltip=""><span class="inspiration-level theme-dark"><span class="level font-data-large color-text-inverse"> </span></span></button> <div class="inspiration-controls" data-tidy-sheet-part="banked-inspiration-controls-container"><button type="button" class="button button-borderless button-icon-only" data-tooltip="" data-tidy-sheet-part="banked-inspiration-decrementer"><i class="fas fa-hexagon-minus"></i></button> <button type="button" class="button button-borderless button-icon-only" data-tooltip="" data-tidy-sheet-part="banked-inspiration-incrementer"><i class="fas fa-hexagon-plus"></i></button></div>`, 1);
-var root_3$1b = /* @__PURE__ */ from_html(`<button type="button" data-tooltip="" data-tidy-sheet-part="inspiration-tracker-toggle"></button>`);
+var root_2$1y = /* @__PURE__ */ from_html(`<button type="button" data-tidy-sheet-part="banked-inspiration-value" data-tooltip=""><span class="inspiration-level theme-dark"><span class="level font-data-large color-text-inverse"> </span></span></button> <div class="inspiration-controls" data-tidy-sheet-part="banked-inspiration-controls-container"><button type="button" class="button button-borderless button-icon-only" data-tooltip="" data-tidy-sheet-part="banked-inspiration-decrementer"><i class="fas fa-hexagon-minus"></i></button> <button type="button" class="button button-borderless button-icon-only" data-tooltip="" data-tidy-sheet-part="banked-inspiration-incrementer"><i class="fas fa-hexagon-plus"></i></button></div>`, 1);
+var root_3$1d = /* @__PURE__ */ from_html(`<button type="button" data-tooltip="" data-tidy-sheet-part="inspiration-tracker-toggle"></button>`);
 var root$3j = /* @__PURE__ */ from_html(`<div data-tidy-sheet-part="inspiration-tracker-container"><!></div>`);
 function InspirationBadge($$anchor, $$props) {
   push($$props, true);
@@ -66197,7 +66205,7 @@ function InspirationBadge($$anchor, $$props) {
       var node_1 = first_child(fragment);
       {
         var consequent = ($$anchor3) => {
-          var fragment_1 = root_2$1A();
+          var fragment_1 = root_2$1y();
           var button = first_child(fragment_1);
           let classes_1;
           var span = child(button);
@@ -66237,7 +66245,7 @@ function InspirationBadge($$anchor, $$props) {
       append($$anchor2, fragment);
     };
     var alternate = ($$anchor2) => {
-      var button_3 = root_3$1b();
+      var button_3 = root_3$1d();
       template_effect(
         ($0) => {
           set_class(button_3, 1, clsx([
@@ -66409,9 +66417,9 @@ function GroupMemberSpeedColumn($$anchor, $$props) {
   append($$anchor, span);
   pop();
 }
-var root_2$1z = /* @__PURE__ */ from_html(`<div class="meter meter-small progress xp"></div> <span class="font-label-medium color-text-default"> </span>`, 1);
-var root_3$1a = /* @__PURE__ */ from_html(`<span class="font-label-large color-text-default"> </span>`);
-var root_4$S = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
+var root_2$1x = /* @__PURE__ */ from_html(`<div class="meter meter-small progress xp"></div> <span class="font-label-medium color-text-default"> </span>`, 1);
+var root_3$1c = /* @__PURE__ */ from_html(`<span class="font-label-large color-text-default"> </span>`);
+var root_4$T = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
 function GroupXpColumn($$anchor, $$props) {
   push($$props, true);
   var fragment = comment();
@@ -66422,7 +66430,7 @@ function GroupXpColumn($$anchor, $$props) {
       var node_1 = first_child(fragment_1);
       {
         var consequent = ($$anchor3) => {
-          var fragment_2 = root_2$1z();
+          var fragment_2 = root_2$1x();
           var div = first_child(fragment_2);
           var span = sibling(div, 2);
           var text2 = child(span, true);
@@ -66434,7 +66442,7 @@ function GroupXpColumn($$anchor, $$props) {
           append($$anchor3, fragment_2);
         };
         var consequent_1 = ($$anchor3) => {
-          var span_1 = root_3$1a();
+          var span_1 = root_3$1c();
           var text_1 = child(span_1, true);
           reset(span_1);
           template_effect(($0) => set_text(text_1, $0), [
@@ -66443,7 +66451,7 @@ function GroupXpColumn($$anchor, $$props) {
           append($$anchor3, span_1);
         };
         var alternate = ($$anchor3) => {
-          var span_2 = root_4$S();
+          var span_2 = root_4$T();
           append($$anchor3, span_2);
         };
         if_block(node_1, ($$render) => {
@@ -66661,8 +66669,8 @@ function GroupMembersActionBar($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$1y = /* @__PURE__ */ from_html(`<li class="flexrow hp-temp"><span class="font-label-medium color-text-lightest label"> </span> <span class="font-default-medium color-text-lighter"> </span></li>`);
-var root_3$19 = /* @__PURE__ */ from_html(`<li><span class="font-label-medium color-text-lightest label"> </span> <span class="font-default-medium color-text-lighter"> </span></li>`);
+var root_2$1w = /* @__PURE__ */ from_html(`<li class="flexrow hp-temp"><span class="font-label-medium color-text-lightest label"> </span> <span class="font-default-medium color-text-lighter"> </span></li>`);
+var root_3$1b = /* @__PURE__ */ from_html(`<li><span class="font-label-medium color-text-lightest label"> </span> <span class="font-default-medium color-text-lighter"> </span></li>`);
 var root_1$1Q = /* @__PURE__ */ from_html(`<ul class="hp-tooltip-list"><li class="flexrow hp-current"><span class="font-label-medium color-text-lightest label"> </span> <span class="font-data-medium color-text-default value"> </span></li> <!> <li class="flexrow hp-max"><span class="font-label-medium color-text-lightest label"> </span> <span class="font-data-medium color-text-default value"> </span></li> <!></ul>`);
 var root$3c = /* @__PURE__ */ from_html(`<div class="hidden"><div class="hp-tooltip document-list-summary-tooltip"><!></div></div>`);
 function GroupMemberHpTooltip($$anchor, $$props) {
@@ -66695,7 +66703,7 @@ function GroupMemberHpTooltip($$anchor, $$props) {
       var node_1 = sibling(li, 2);
       {
         var consequent = ($$anchor3) => {
-          var li_1 = root_2$1y();
+          var li_1 = root_2$1w();
           var span_2 = child(li_1);
           var text_2 = child(span_2, true);
           reset(span_2);
@@ -66727,7 +66735,7 @@ function GroupMemberHpTooltip($$anchor, $$props) {
       var node_2 = sibling(li_2, 2);
       {
         var consequent_1 = ($$anchor3) => {
-          var li_3 = root_3$19();
+          var li_3 = root_3$1b();
           var span_6 = child(li_3);
           var text_6 = child(span_6, true);
           reset(span_6);
@@ -66774,10 +66782,10 @@ function GroupMemberHpTooltip($$anchor, $$props) {
   append($$anchor, div);
   return pop($$exports);
 }
-var root_2$1x = /* @__PURE__ */ from_html(`<div data-tidy-draggable=""><!> <!></div>`);
-var root_9$n = /* @__PURE__ */ from_html(`<h3> <span class="table-header-count"> </span></h3>`);
-var root_8$v = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_12$q = /* @__PURE__ */ from_html(`<div class="empty-state-container empty-state-description"> </div>`);
+var root_2$1v = /* @__PURE__ */ from_html(`<div data-tidy-draggable=""><!> <!></div>`);
+var root_9$l = /* @__PURE__ */ from_html(`<h3> <span class="table-header-count"> </span></h3>`);
+var root_8$t = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_12$o = /* @__PURE__ */ from_html(`<div class="empty-state-container empty-state-description"> </div>`);
 var root$3b = /* @__PURE__ */ from_html(`<!> <!> <div class="tab-right-column"><!> <div class="tab-content"><!> <!> <!></div></div>`, 1);
 function GroupMembersTab$1($$anchor, $$props) {
   push($$props, true);
@@ -66798,7 +66806,7 @@ function GroupMembersTab$1($$anchor, $$props) {
     });
   };
   const tableRow = ($$anchor2, member = noop, columns = noop, hiddenColumns = noop, section = noop) => {
-    var div = root_2$1x();
+    var div = root_2$1v();
     let styles;
     var node = child(div);
     GroupMemberNameColumn(node, {
@@ -66952,12 +66960,12 @@ function GroupMembersTab$1($$anchor, $$props) {
             TidyTableHeaderRow($$anchor4, {
               class: "theme-dark",
               children: ($$anchor5, $$slotProps) => {
-                var fragment_7 = root_8$v();
+                var fragment_7 = root_8$t();
                 var node_8 = first_child(fragment_7);
                 TidyTableHeaderCell(node_8, {
                   primary: true,
                   children: ($$anchor6, $$slotProps2) => {
-                    var h3 = root_9$n();
+                    var h3 = root_9$l();
                     var text2 = child(h3);
                     var span = sibling(text2);
                     var text_1 = child(span, true);
@@ -67011,7 +67019,7 @@ function GroupMembersTab$1($$anchor, $$props) {
   var node_11 = sibling(node_6, 2);
   {
     var consequent_3 = ($$anchor2) => {
-      var div_3 = root_12$q();
+      var div_3 = root_12$o();
       var text_2 = child(div_3, true);
       reset(div_3);
       template_effect(($0) => set_text(text_2, $0), [() => localize("TIDY5E.Group.EmptyMembersTabHint")]);
@@ -67027,11 +67035,11 @@ function GroupMembersTab$1($$anchor, $$props) {
   append($$anchor, fragment_2);
   pop();
 }
-var root_2$1w = /* @__PURE__ */ from_html(`<video autoplay="" playsinline="" disablepictureinpicture="" loop=""></video>`, 2);
-var root_3$18 = /* @__PURE__ */ from_html(`<img/>`);
-var root_4$R = /* @__PURE__ */ from_html(`<div class="dead-overlay"></div>`);
-var root_6$I = /* @__PURE__ */ from_html(`<div class="separated-list"><span class="actor-currency"><span class="font-label-medium color-text-default flexshrink"> </span> <span class="font-body-medium color-text-lighter flexshrink"> </span></span></div> <!>`, 1);
-var root_7$w = /* @__PURE__ */ from_html(`<div class="separated-list"><span class="actor-cargo separated-list"><span class="font-body-medium color-text-lighter"> </span> <span class="font-label-medium color-text-default"> </span> <span class="font-body-medium color-text-lightest">/</span> <span class="font-label-medium color-text-lighter"> </span></span></div>`);
+var root_2$1u = /* @__PURE__ */ from_html(`<video autoplay="" playsinline="" disablepictureinpicture="" loop=""></video>`, 2);
+var root_3$1a = /* @__PURE__ */ from_html(`<img/>`);
+var root_4$S = /* @__PURE__ */ from_html(`<div class="dead-overlay"></div>`);
+var root_6$H = /* @__PURE__ */ from_html(`<div class="separated-list"><span class="actor-currency"><span class="font-label-medium color-text-default flexshrink"> </span> <span class="font-body-medium color-text-lighter flexshrink"> </span></span></div> <!>`, 1);
+var root_7$v = /* @__PURE__ */ from_html(`<div class="separated-list"><span class="actor-cargo separated-list"><span class="font-body-medium color-text-lighter"> </span> <span class="font-label-medium color-text-default"> </span> <span class="font-body-medium color-text-lightest">/</span> <span class="font-label-medium color-text-lighter"> </span></span></div>`);
 var root_1$1P = /* @__PURE__ */ from_html(`<div class="actor-container flexrow" role="button" data-keyboard-focus=""><div><div><!> <!></div></div> <div class="actor-name flexcol"><h4 class="font-label-medium"> </h4> <!></div></div>`);
 var root$3a = /* @__PURE__ */ from_html(`<aside class="sidebar expanded"></aside> <div class="tab-right-column"><!> <div class="tab-content"><!> <!></div> <!></div>`, 1);
 function GroupInventoryTab$1($$anchor, $$props) {
@@ -67068,7 +67076,7 @@ function GroupInventoryTab$1($$anchor, $$props) {
     var node = child(div_2);
     {
       var consequent = ($$anchor3) => {
-        var video = root_2$1w();
+        var video = root_2$1u();
         video.muted = true;
         template_effect(() => {
           set_attribute(video, "src", get(member).portrait.src);
@@ -67077,7 +67085,7 @@ function GroupInventoryTab$1($$anchor, $$props) {
         append($$anchor3, video);
       };
       var alternate = ($$anchor3) => {
-        var img = root_3$18();
+        var img = root_3$1a();
         template_effect(() => {
           set_attribute(img, "src", get(member).portrait.src);
           set_attribute(img, "alt", get(member).actor.name);
@@ -67093,7 +67101,7 @@ function GroupInventoryTab$1($$anchor, $$props) {
     var node_1 = sibling(node, 2);
     {
       var consequent_1 = ($$anchor3) => {
-        var div_3 = root_4$R();
+        var div_3 = root_4$S();
         append($$anchor3, div_3);
       };
       if_block(node_1, ($$render) => {
@@ -67113,7 +67121,7 @@ function GroupInventoryTab$1($$anchor, $$props) {
         var node_3 = first_child(fragment_1);
         {
           var consequent_2 = ($$anchor4) => {
-            var fragment_2 = root_6$I();
+            var fragment_2 = root_6$H();
             var div_5 = first_child(fragment_2);
             var span = child(div_5);
             var span_1 = child(span);
@@ -67137,7 +67145,7 @@ function GroupInventoryTab$1($$anchor, $$props) {
             append($$anchor4, fragment_2);
           };
           var consequent_3 = ($$anchor4) => {
-            var div_6 = root_7$w();
+            var div_6 = root_7$v();
             var span_3 = child(div_6);
             var span_4 = child(span_3);
             var text_3 = child(span_4, true);
@@ -67256,11 +67264,11 @@ function GroupInventoryTab$1($$anchor, $$props) {
   pop();
 }
 delegate(["click", "keydown"]);
-var root_2$1v = /* @__PURE__ */ from_html(`<article class="flexible-editor-container singleton"><!></article>`);
-var root_3$17 = /* @__PURE__ */ from_html(`<a><i class="fa-solid fa-feather"></i></a>`);
-var root_4$Q = /* @__PURE__ */ from_html(`<div class="editor"><div data-field="system.description.summary" class="user-select-text"></div></div>`);
+var root_2$1t = /* @__PURE__ */ from_html(`<article class="flexible-editor-container singleton"><!></article>`);
+var root_3$19 = /* @__PURE__ */ from_html(`<a><i class="fa-solid fa-feather"></i></a>`);
+var root_4$R = /* @__PURE__ */ from_html(`<div class="editor"><div data-field="system.description.summary" class="user-select-text"></div></div>`);
 var root_5$L = /* @__PURE__ */ from_html(`<a><i class="fa-solid fa-feather"></i></a>`);
-var root_6$H = /* @__PURE__ */ from_html(`<div class="editor"><div data-field="system.description.full" class="user-select-text"></div></div>`);
+var root_6$G = /* @__PURE__ */ from_html(`<div class="editor"><div data-field="system.description.full" class="user-select-text"></div></div>`);
 var root$39 = /* @__PURE__ */ from_html(`<div class="tab-right-column"><div class="tab-content"><!> <article><div class="summary-editor-title"><h3 class="font-title-small flexrow"><i class="fa-solid fa-note-sticky flexshrink"></i> <span class="flex1"> </span> <!></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <!></article> <article><div class="description-editor-title"><h3 class="font-title-small flexrow"><i class="fa-solid fa-notebook flexshrink"></i> <span class="flex1"> </span> <!></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <!></article></div></div>`, 2);
 function GroupDescriptionTab$1($$anchor, $$props) {
   push($$props, true);
@@ -67287,7 +67295,7 @@ function GroupDescriptionTab$1($$anchor, $$props) {
       var fragment = comment();
       var node_1 = first_child(fragment);
       key(node_1, () => get(contentToEdit), ($$anchor3) => {
-        var article = root_2$1v();
+        var article = root_2$1t();
         var node_2 = child(article);
         {
           let $0 = /* @__PURE__ */ user_derived(() => ({ editable: get(context).editable, toggled: false }));
@@ -67332,7 +67340,7 @@ function GroupDescriptionTab$1($$anchor, $$props) {
   var node_3 = sibling(span, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var a = root_3$17();
+      var a = root_3$19();
       set_class(a, 1, clsx(["button button-borderless button-icon-only flexshrink"]));
       delegated("click", a, () => edit(get(context).actor.system.description.summary, get(context).enriched.description.summary, "system.description.summary"));
       append($$anchor2, a);
@@ -67346,7 +67354,7 @@ function GroupDescriptionTab$1($$anchor, $$props) {
   reset(div_2);
   var node_4 = sibling(div_2, 2);
   key(node_4, () => get(context).enriched.description.summary, ($$anchor2) => {
-    var div_3 = root_4$Q();
+    var div_3 = root_4$R();
     var div_4 = child(div_3);
     html(div_4, () => get(context).enriched.description.summary, true);
     reset(div_4);
@@ -67379,7 +67387,7 @@ function GroupDescriptionTab$1($$anchor, $$props) {
   reset(div_5);
   var node_6 = sibling(div_5, 2);
   key(node_6, () => get(context).enriched.description.full, ($$anchor2) => {
-    var div_6 = root_6$H();
+    var div_6 = root_6$G();
     var div_7 = child(div_6);
     html(div_7, () => get(context).enriched.description.full, true);
     reset(div_7);
@@ -67437,7 +67445,7 @@ const GroupSheetQuadroneRuntime = new ActorSheetQuadroneRuntime(
   ]
 );
 var root_1$1O = /* @__PURE__ */ from_html(`<span class="cr-value font-label-large color-text-default"> </span>`);
-var root_2$1u = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
+var root_2$1s = /* @__PURE__ */ from_html(`<span class="color-text-disabled">—</span>`);
 function EncounterMemberCrColumn($$anchor, $$props) {
   push($$props, true);
   var fragment = comment();
@@ -67452,7 +67460,7 @@ function EncounterMemberCrColumn($$anchor, $$props) {
       append($$anchor2, span);
     };
     var alternate = ($$anchor2) => {
-      var span_1 = root_2$1u();
+      var span_1 = root_2$1s();
       append($$anchor2, span_1);
     };
     if_block(node, ($$render) => {
@@ -67463,7 +67471,7 @@ function EncounterMemberCrColumn($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_3$16 = /* @__PURE__ */ from_html(`<span class="font-label-large color-text-default"> </span>`);
+var root_3$18 = /* @__PURE__ */ from_html(`<span class="font-label-large color-text-default"> </span>`);
 function EncounterMemberQuantityColumn($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getEncounterSheetQuadroneContext);
@@ -67497,7 +67505,7 @@ function EncounterMemberQuantityColumn($$anchor, $$props) {
           }
         };
         var alternate = ($$anchor3) => {
-          var span = root_3$16();
+          var span = root_3$18();
           var text2 = child(span, true);
           reset(span);
           template_effect(() => set_text(text2, $$props.rowContext.quantity.value));
@@ -67649,9 +67657,9 @@ class CombatantSettings {
     visible: true
   });
 }
-var root_2$1t = /* @__PURE__ */ from_html(`<button class="button button-roll button-icon-only button-borderless flexshrink" data-has-roll-modes=""><i class="fa-solid fa-dice-d20"></i></button>`);
+var root_2$1r = /* @__PURE__ */ from_html(`<button class="button button-roll button-icon-only button-borderless flexshrink" data-has-roll-modes=""><i class="fa-solid fa-dice-d20"></i></button>`);
 var root_1$1L = /* @__PURE__ */ from_html(`<span class="tidy-inline-quantity-tracker quantity-tracker-input-wrapper flexrow"><input type="text" class="quantity-tracker-input"/> <!></span>`);
-var root_3$15 = /* @__PURE__ */ from_html(`<span class="font-label-large color-text-default"> </span>`);
+var root_3$17 = /* @__PURE__ */ from_html(`<span class="font-label-large color-text-default"> </span>`);
 function EncounterMemberInitiativeColumn($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getEncounterSheetQuadroneContext);
@@ -67677,7 +67685,7 @@ function EncounterMemberInitiativeColumn($$anchor, $$props) {
       var node_1 = sibling(input_1, 2);
       {
         var consequent = ($$anchor3) => {
-          var button = root_2$1t();
+          var button = root_2$1r();
           delegated("click", button, (ev) => get(context).sheet.prerollInitiative(ev, $$props.rowDocument));
           append($$anchor3, button);
         };
@@ -67695,7 +67703,7 @@ function EncounterMemberInitiativeColumn($$anchor, $$props) {
       append($$anchor2, span);
     };
     var alternate = ($$anchor2) => {
-      var span_1 = root_3$15();
+      var span_1 = root_3$17();
       var text2 = child(span_1, true);
       reset(span_1);
       template_effect(() => set_text(text2, $$props.rowContext.initiative));
@@ -67799,10 +67807,10 @@ class EncounterMemberColumnRuntimeImpl extends TableColumnRuntimeBase {
 }
 const EncounterMemberColumnRuntime = new EncounterMemberColumnRuntimeImpl();
 var root_1$1K = /* @__PURE__ */ from_html(`<video autoplay="" playsinline="" disablepictureinpicture="" loop=""></video>`, 2);
-var root_2$1s = /* @__PURE__ */ from_html(`<img/>`);
-var root_3$14 = /* @__PURE__ */ from_html(`<div class="dead-overlay"></div>`);
+var root_2$1q = /* @__PURE__ */ from_html(`<img/>`);
+var root_3$16 = /* @__PURE__ */ from_html(`<div class="dead-overlay"></div>`);
 var root_5$K = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <span class="creature-type"><span class="font-label-medium color-text-gold-emphasis"> </span></span>`, 1);
-var root_4$P = /* @__PURE__ */ from_html(`<span class="separated-list"><span class="size"><span class="font-label-medium color-text-gold-emphasis"> </span></span> <!></span>`);
+var root_4$Q = /* @__PURE__ */ from_html(`<span class="separated-list"><span class="size"><span class="font-label-medium color-text-gold-emphasis"> </span></span> <!></span>`);
 var root$38 = /* @__PURE__ */ from_html(`<div class="tidy-table-cell actor-image-container"><div role="button" data-keyboard-focus="" style="position: relative;"><!> <!></div></div> <div class="tidy-table-cell text-cell primary item-label flexcol"><div class="actor-name" role="button" data-keyboard-focus=""><h4 class="font-label-medium"> </h4> <!></div></div>`, 1);
 function EncounterMemberNameColumn($$anchor, $$props) {
   push($$props, true);
@@ -67824,7 +67832,7 @@ function EncounterMemberNameColumn($$anchor, $$props) {
       append($$anchor2, video);
     };
     var alternate = ($$anchor2) => {
-      var img = root_2$1s();
+      var img = root_2$1q();
       template_effect(() => {
         set_attribute(img, "src", $$props.member.portrait.src);
         set_attribute(img, "alt", $$props.member.actor.name);
@@ -67840,7 +67848,7 @@ function EncounterMemberNameColumn($$anchor, $$props) {
   var node_1 = sibling(node, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var div_2 = root_3$14();
+      var div_2 = root_3$16();
       append($$anchor2, div_2);
     };
     if_block(node_1, ($$render) => {
@@ -67860,7 +67868,7 @@ function EncounterMemberNameColumn($$anchor, $$props) {
     var consequent_3 = ($$anchor2) => {
       const size = /* @__PURE__ */ user_derived(() => CONFIG.DND5E.actorSizes[$$props.member.actor.system.traits.size]?.label ?? $$props.member.actor.system.traits.size);
       const creatureType = /* @__PURE__ */ user_derived(() => $$props.member.actor.system.details.type.label);
-      var span = root_4$P();
+      var span = root_4$Q();
       var span_1 = child(span);
       var span_2 = child(span_1);
       var text_1 = child(span_2, true);
@@ -67932,11 +67940,11 @@ const creatureTypeEntry = ($$anchor, entry = noop, $$arg1, $$arg2) => {
   append($$anchor, span);
 };
 var root_1$1J = /* @__PURE__ */ from_html(`<span><span class="color-text-gold font-label-medium"> </span> <span class="color-text-default font-data-medium"> </span></span>`);
-var root_2$1r = /* @__PURE__ */ from_html(`<span class="members"><span class="color-text-gold font-label-medium"> </span> <span class="color-text-default font-data-medium"> </span></span> <div class="divider-dot"></div>`, 1);
-var root_4$O = /* @__PURE__ */ from_html(`<div class="divider-dot"></div>`);
-var root_3$13 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_2$1p = /* @__PURE__ */ from_html(`<span class="members"><span class="color-text-gold font-label-medium"> </span> <span class="color-text-default font-data-medium"> </span></span> <div class="divider-dot"></div>`, 1);
+var root_4$P = /* @__PURE__ */ from_html(`<div class="divider-dot"></div>`);
+var root_3$15 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_5$J = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <span class="xp"><span class="label font-label-medium color-text-gold flexshrink"> </span> <span class="label font-label-medium color-text-default flexshrink"> </span></span>`, 1);
-var root_6$G = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <span class="money"><i class="currency gp"></i> <span class="color-text-default font-data-medium"> </span></span>`, 1);
+var root_6$F = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <span class="money"><i class="currency gp"></i> <span class="color-text-default font-data-medium"> </span></span>`, 1);
 var root$37 = /* @__PURE__ */ from_html(`<div class="actor-subtitle separated-list" data-tidy-sheet-part="subtitle-row"><!> <!> <!> <!></div>`);
 function EncounterSubtitle($$anchor, $$props) {
   push($$props, true);
@@ -67949,7 +67957,7 @@ function EncounterSubtitle($$anchor, $$props) {
   var node = child(div);
   {
     var consequent = ($$anchor2) => {
-      var fragment = root_2$1r();
+      var fragment = root_2$1p();
       var span_3 = first_child(fragment);
       var span_4 = child(span_3);
       var text_2 = child(span_4, true);
@@ -67976,11 +67984,11 @@ function EncounterSubtitle($$anchor, $$props) {
   }
   var node_1 = sibling(node, 2);
   each$1(node_1, 17, () => get(context).creatureTypes, index$1, ($$anchor2, entry, i) => {
-    var fragment_1 = root_3$13();
+    var fragment_1 = root_3$15();
     var node_2 = first_child(fragment_1);
     {
       var consequent_1 = ($$anchor3) => {
-        var div_1 = root_4$O();
+        var div_1 = root_4$P();
         append($$anchor3, div_1);
       };
       if_block(node_2, ($$render) => {
@@ -68019,7 +68027,7 @@ function EncounterSubtitle($$anchor, $$props) {
   var node_5 = sibling(node_4, 2);
   {
     var consequent_3 = ($$anchor2) => {
-      var fragment_3 = root_6$G();
+      var fragment_3 = root_6$F();
       var span_9 = sibling(first_child(fragment_3), 2);
       var span_10 = sibling(child(span_9), 2);
       var text_6 = child(span_10, true);
@@ -68036,9 +68044,9 @@ function EncounterSubtitle($$anchor, $$props) {
   append($$anchor, div);
   pop();
 }
-var root_2$1q = /* @__PURE__ */ from_html(`<h1 class="actor-name flex1" data-tidy-sheet-part="actor-name"> </h1>`);
-var root_3$12 = /* @__PURE__ */ from_html(`<div><span class="label difficulty font-label-medium color-text-default"> </span></div>`);
-var root_4$N = /* @__PURE__ */ from_html(`<div data-tidy-sheet-part="sheet-header-actions-container"><button type="button" class="button long-rest button-gold flexshrink" data-tooltip="DND5E.QuantityRoll"><i class="fas fa-dice-d20"></i> </button> <button type="button" class="button long-rest button-gold flexshrink" data-tooltip="DND5E.Group.PlaceMembers"><i class="fas fa-street-view"></i> </button> <button type="button" class="button long-rest button-gold flexshrink" data-tooltip=""><i class="fas fa-trophy"></i> </button></div>`);
+var root_2$1o = /* @__PURE__ */ from_html(`<h1 class="actor-name flex1" data-tidy-sheet-part="actor-name"> </h1>`);
+var root_3$14 = /* @__PURE__ */ from_html(`<div><span class="label difficulty font-label-medium color-text-default"> </span></div>`);
+var root_4$O = /* @__PURE__ */ from_html(`<div data-tidy-sheet-part="sheet-header-actions-container"><button type="button" class="button long-rest button-gold flexshrink" data-tooltip="DND5E.QuantityRoll"><i class="fas fa-dice-d20"></i> </button> <button type="button" class="button long-rest button-gold flexshrink" data-tooltip="DND5E.Group.PlaceMembers"><i class="fas fa-street-view"></i> </button> <button type="button" class="button long-rest button-gold flexshrink" data-tooltip=""><i class="fas fa-trophy"></i> </button></div>`);
 var root$36 = /* @__PURE__ */ from_html(`<header class="sheet-header flexcol"><div class="sheet-header-content flexrow"><div class="flexcol"><div class="flexrow"><div><div class="actor-details-name-row" data-tidy-sheet-part="name-header-row"><!></div> <!></div> <!></div> <!></div> <div class="actor-vitals-container"><!></div></div> <div class="tabs-row"><!></div></header> <div class="sheet-body"><div class="main-content"><!></div></div>`, 1);
 function EncounterSheet$1($$anchor, $$props) {
   push($$props, true);
@@ -68074,7 +68082,7 @@ function EncounterSheet$1($$anchor, $$props) {
       });
     };
     var alternate = ($$anchor2) => {
-      var h1 = root_2$1q();
+      var h1 = root_2$1o();
       var text2 = child(h1, true);
       reset(h1);
       template_effect(() => {
@@ -68095,7 +68103,7 @@ function EncounterSheet$1($$anchor, $$props) {
   var node_2 = sibling(div_3, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var div_5 = root_3$12();
+      var div_5 = root_3$14();
       var span = child(div_5);
       var text_1 = child(span, true);
       reset(span);
@@ -68117,7 +68125,7 @@ function EncounterSheet$1($$anchor, $$props) {
   var node_3 = sibling(div_2, 2);
   {
     var consequent_2 = ($$anchor2) => {
-      var div_6 = root_4$N();
+      var div_6 = root_4$O();
       set_class(div_6, 1, clsx(["sheet-header-actions", "flexrow"]));
       var button = child(div_6);
       var text_2 = sibling(child(button));
@@ -68231,7 +68239,7 @@ const speedSenseSummary$1 = ($$anchor, speed = noop, $$arg1, $$arg2) => {
   var node = sibling(span_3, 2);
   {
     var consequent = ($$anchor2) => {
-      var span_4 = root_2$1p();
+      var span_4 = root_2$1n();
       var text_3 = child(span_4);
       reset(span_4);
       template_effect(() => set_text(text_3, `(${speed().parenthetical ?? ""})`));
@@ -68252,16 +68260,16 @@ const speedSenseSummary$1 = ($$anchor, speed = noop, $$arg1, $$arg2) => {
   });
   append($$anchor, fragment);
 };
-var root_2$1p = /* @__PURE__ */ from_html(`<span class="color-text-gold font-label-medium"> </span>`);
+var root_2$1n = /* @__PURE__ */ from_html(`<span class="color-text-gold font-label-medium"> </span>`);
 var root_1$1I = /* @__PURE__ */ from_html(`<span><span class="color-text-gold font-label-medium"> </span> <span class="color-text-default font-data-medium"> </span> <span class="color-text-lighter font-label-medium"> </span> <!></span> <div></div>`, 1);
-var root_6$F = /* @__PURE__ */ from_html(`<span class="size"><span class="font-label-medium color-text-gold"> </span></span> <div class="divider-dot"></div>`, 1);
-var root_7$v = /* @__PURE__ */ from_html(`<span class="creature-type"><span class="font-label-medium color-text-gold"> <!></span></span> <div class="divider-dot"></div>`, 1);
-var root_9$m = /* @__PURE__ */ from_html(`<span><span class="font-label-medium color-text-gold"> </span></span> <div></div>`, 1);
-var root_10$h = /* @__PURE__ */ from_html(`<span><span class="font-label-medium color-text-gold"> </span></span> <div></div>`, 1);
-var root_12$p = /* @__PURE__ */ from_html(`<span class="color-text-lighter font-label-medium dc"> </span> <span class="color-text-default font-data-medium"> </span>`, 1);
+var root_6$E = /* @__PURE__ */ from_html(`<span class="size"><span class="font-label-medium color-text-gold"> </span></span> <div class="divider-dot"></div>`, 1);
+var root_7$u = /* @__PURE__ */ from_html(`<span class="creature-type"><span class="font-label-medium color-text-gold"> <!></span></span> <div class="divider-dot"></div>`, 1);
+var root_9$k = /* @__PURE__ */ from_html(`<span><span class="font-label-medium color-text-gold"> </span></span> <div></div>`, 1);
+var root_10$i = /* @__PURE__ */ from_html(`<span><span class="font-label-medium color-text-gold"> </span></span> <div></div>`, 1);
+var root_12$n = /* @__PURE__ */ from_html(`<span class="color-text-lighter font-label-medium dc"> </span> <span class="color-text-default font-data-medium"> </span>`, 1);
 var root_13$c = /* @__PURE__ */ from_html(`<div class="divider-dot"></div>`);
 var root_11$n = /* @__PURE__ */ from_html(`<span class="class"><span class="color-text-gold font-label-medium"> </span> <span class="color-text-default font-data-medium"> </span> <!></span> <!>`, 1);
-var root_16$e = /* @__PURE__ */ from_html(`<span class="label font-label-medium color-text-default flexshrink"> </span>`);
+var root_16$f = /* @__PURE__ */ from_html(`<span class="label font-label-medium color-text-default flexshrink"> </span>`);
 var root_17$a = /* @__PURE__ */ from_html(`<div class="xp-bar xp meter progress" data-tidy-sheet-part="xp-bar"><span class="xp-bar-current"></span></div>`);
 var root_14$b = /* @__PURE__ */ from_html(`<div class="xp-container" data-tidy-sheet-part="xp-container"><div class="xp-label flexrow"><span class="label font-label-medium color-text-gold flexshrink"> </span> <!> <span class="separator flexshrink">/</span> <span class="label font-body-medium color-text-lighter flexshrink"> </span></div> <!></div>`);
 var root$35 = /* @__PURE__ */ from_html(`<div class="actor-details-subtitle-row" data-tidy-sheet-part="actor-details-row"><div class="actor-subtitle flexrow" data-tidy-sheet-part="subtitle-row"><!> <!> <!> <!> <!> <!> <!> <!></div> <!></div>`);
@@ -68295,7 +68303,7 @@ function CharacterSubtitle($$anchor, $$props) {
   var node_4 = sibling(node_3, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var fragment_4 = root_6$F();
+      var fragment_4 = root_6$E();
       var span_5 = first_child(fragment_4);
       var span_6 = child(span_5);
       var text_4 = child(span_6, true);
@@ -68312,7 +68320,7 @@ function CharacterSubtitle($$anchor, $$props) {
   var node_5 = sibling(node_4, 2);
   {
     var consequent_3 = ($$anchor2) => {
-      var fragment_5 = root_7$v();
+      var fragment_5 = root_7$u();
       var span_7 = first_child(fragment_5);
       var span_8 = child(span_7);
       var text_5 = child(span_8);
@@ -68340,7 +68348,7 @@ function CharacterSubtitle($$anchor, $$props) {
   var node_7 = sibling(node_5, 2);
   {
     var consequent_4 = ($$anchor2) => {
-      var fragment_7 = root_9$m();
+      var fragment_7 = root_9$k();
       var span_9 = first_child(fragment_7);
       var span_10 = child(span_9);
       var text_7 = child(span_10, true);
@@ -68361,7 +68369,7 @@ function CharacterSubtitle($$anchor, $$props) {
   var node_8 = sibling(node_7, 2);
   {
     var consequent_5 = ($$anchor2) => {
-      var fragment_8 = root_10$h();
+      var fragment_8 = root_10$i();
       var span_11 = first_child(fragment_8);
       var span_12 = child(span_11);
       var text_8 = child(span_12, true);
@@ -68392,7 +68400,7 @@ function CharacterSubtitle($$anchor, $$props) {
     var node_10 = sibling(span_15, 2);
     {
       var consequent_6 = ($$anchor3) => {
-        var fragment_10 = root_12$p();
+        var fragment_10 = root_12$n();
         var span_16 = first_child(fragment_10);
         var text_11 = child(span_16);
         reset(span_16);
@@ -68456,7 +68464,7 @@ function CharacterSubtitle($$anchor, $$props) {
           });
         };
         var alternate = ($$anchor3) => {
-          var span_19 = root_16$e();
+          var span_19 = root_16$f();
           var text_14 = child(span_19, true);
           reset(span_19);
           template_effect(($0) => set_text(text_14, $0), [
@@ -68546,8 +68554,8 @@ function ActorExhaustionBar($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$1G = /* @__PURE__ */ from_html(`<input type="text" data-tidy-sheet-part="ability-score-input"/>`);
-var root_2$1o = /* @__PURE__ */ from_html(`<span class="editing-score-label font-label-medium color-text-default"> </span>`);
-var root_3$11 = /* @__PURE__ */ from_html(`<button type="button" data-tooltip="" data-tidy-sheet-part="ability-configuration-control"><i class="fas fa-cog"></i></button>`);
+var root_2$1m = /* @__PURE__ */ from_html(`<span class="editing-score-label font-label-medium color-text-default"> </span>`);
+var root_3$13 = /* @__PURE__ */ from_html(`<button type="button" data-tooltip="" data-tidy-sheet-part="ability-configuration-control"><i class="fas fa-cog"></i></button>`);
 var root$33 = /* @__PURE__ */ from_html(`<div data-tidy-sheet-part="ability-container"><div class="ability-bonus-container"><div data-tidy-sheet-part="ability-mod-container"><button type="button" class="button-borderless ability-roll-button label font-label-medium color-text-gold" data-tidy-sheet-part="ability-roller" data-has-roll-modes=""> </button> <div><span data-tidy-sheet-part="ability-mod"> </span> <span data-tidy-sheet-part="ability-value"> </span> <!></div> <!></div></div> <div class="ability-score-container"><label data-tidy-sheet-part="ability-score"><span class="font-title-small color-text-default"> </span></label> <!></div> <div class="ability-save-container"><button type="button" data-tooltip="" data-tidy-sheet-part="ability-save-roller" data-has-roll-modes=""><span class="modifier font-label-medium color-text-lightest"> </span> <span class="value save font-data-medium color-text-default"> </span> <span class="icon"><i class="fas fa-shield-heart"></i></span></button></div></div>`);
 function AbilityScore($$anchor, $$props) {
   push($$props, true);
@@ -68619,7 +68627,7 @@ function AbilityScore($$anchor, $$props) {
   var node_1 = sibling(div_3, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var span_2 = root_2$1o();
+      var span_2 = root_2$1m();
       var text_3 = child(span_2, true);
       reset(span_2);
       template_effect(($0) => set_text(text_3, $0), [() => localize("TIDY5E.Ability.EditScore.label")]);
@@ -68640,7 +68648,7 @@ function AbilityScore($$anchor, $$props) {
   var node_2 = sibling(label, 2);
   {
     var consequent_2 = ($$anchor2) => {
-      var button_1 = root_3$11();
+      var button_1 = root_3$13();
       template_effect(() => {
         set_attribute(button_1, "aria-label", get(configButtonTooltip));
         set_class(button_1, 1, clsx([
@@ -68798,19 +68806,19 @@ function AbilitiesContainer($$anchor, $$props) {
   append($$anchor, div);
   pop();
 }
-var root_2$1n = /* @__PURE__ */ from_html(`<h1 class="actor-name flex1" data-tidy-sheet-part="actor-name"> </h1>`);
-var root_3$10 = /* @__PURE__ */ from_html(`<div data-tidy-sheet-part="sheet-header-actions-container"><button type="button" class="button button-icon-only short-rest button-gold" data-tooltip="DND5E.REST.Short.Label"><i class="fas fa-utensils"></i></button> <button type="button" class="button button-icon-only long-rest button-gold" data-tooltip="DND5E.REST.Long.Label"><i class="fas fa-campground"></i></button></div>`);
+var root_2$1l = /* @__PURE__ */ from_html(`<h1 class="actor-name flex1" data-tidy-sheet-part="actor-name"> </h1>`);
+var root_3$12 = /* @__PURE__ */ from_html(`<div data-tidy-sheet-part="sheet-header-actions-container"><button type="button" class="button button-icon-only short-rest button-gold" data-tooltip="DND5E.REST.Short.Label"><i class="fas fa-utensils"></i></button> <button type="button" class="button button-icon-only long-rest button-gold" data-tooltip="DND5E.REST.Long.Label"><i class="fas fa-campground"></i></button></div>`);
 var root_5$I = /* @__PURE__ */ from_html(`<button data-tooltip="DND5E.ArmorConfig" type="button" class="button button-borderless button-icon-only button-config"><i class="fas fa-cog"></i></button>`);
-var root_7$u = /* @__PURE__ */ from_html(`<button data-tooltip="DND5E.InitiativeConfig" type="button" class="button button-borderless button-icon-only button-config"><i class="fas fa-cog"></i></button>`);
-var root_9$l = /* @__PURE__ */ from_html(`<i class="active-concentration-icon fas fa-arrow-rotate-left fa-spin fa-spin-reverse color-text-gold-emphasis"></i>`);
-var root_10$g = /* @__PURE__ */ from_html(`<i class="fas fa-head-side-brain color-text-gold"></i>`);
+var root_7$t = /* @__PURE__ */ from_html(`<button data-tooltip="DND5E.InitiativeConfig" type="button" class="button button-borderless button-icon-only button-config"><i class="fas fa-cog"></i></button>`);
+var root_9$j = /* @__PURE__ */ from_html(`<i class="active-concentration-icon fas fa-arrow-rotate-left fa-spin fa-spin-reverse color-text-gold-emphasis"></i>`);
+var root_10$h = /* @__PURE__ */ from_html(`<i class="fas fa-head-side-brain color-text-gold"></i>`);
 var root_11$m = /* @__PURE__ */ from_html(`<span class="modifier font-label-medium color-text-lightest"> </span> <span class="value font-data-medium color-text-default"> </span>`, 1);
-var root_12$o = /* @__PURE__ */ from_html(`<div class="config-container"><button data-tooltip="" type="button" class="button button-borderless button-icon-only button-config"><i class="fas fa-cog"></i></button></div>`);
-var root_8$u = /* @__PURE__ */ from_html(`<div class="concentration flexcol"><div class="flexrow concentration-bonus"><!> <!></div> <button type="button" class="unbutton concentration-roll-button" data-has-roll-modes=""><span class="label font-label-medium color-text-gold"> </span></button></div>`);
-var root_4$M = /* @__PURE__ */ from_html(`<div class="ac-container flexcol"><div class="shield" data-attribution="attributes.ac" data-attribution-caption="DND5E.ArmorClass" data-tooltip-direction="DOWN"><span class="ac-value color-text-default"> </span> <span class="ac-label font-label-medium color-text-gold">AC</span> <!></div> <div class="ability-labels flexcol"><span class="label font-label-medium color-text-gold"> </span> <span class="divider"></span> <span class="label font-label-medium color-text-gold"> </span></div></div> <!> <div class="initiative-container flexcol"><div class="initiative score" data-tooltip="DND5E.Initiative"><button type="button" class="initiative-roll-button" data-has-roll-modes=""> </button> <!> <div class="initiative-bonus flexrow"><span class="modifier color-text-lightest"> </span> <span class="bonus color-text-default"> </span></div></div> <!></div>`, 1);
+var root_12$m = /* @__PURE__ */ from_html(`<div class="config-container"><button data-tooltip="" type="button" class="button button-borderless button-icon-only button-config"><i class="fas fa-cog"></i></button></div>`);
+var root_8$s = /* @__PURE__ */ from_html(`<div class="concentration flexcol"><div class="flexrow concentration-bonus"><!> <!></div> <button type="button" class="unbutton concentration-roll-button" data-has-roll-modes=""><span class="label font-label-medium color-text-gold"> </span></button></div>`);
+var root_4$N = /* @__PURE__ */ from_html(`<div class="ac-container flexcol"><div class="shield" data-attribution="attributes.ac" data-attribution-caption="DND5E.ArmorClass" data-tooltip-direction="DOWN"><span class="ac-value color-text-default"> </span> <span class="ac-label font-label-medium color-text-gold">AC</span> <!></div> <div class="ability-labels flexcol"><span class="label font-label-medium color-text-gold"> </span> <span class="divider"></span> <span class="label font-label-medium color-text-gold"> </span></div></div> <!> <div class="initiative-container flexcol"><div class="initiative score" data-tooltip="DND5E.Initiative"><button type="button" class="initiative-roll-button" data-has-roll-modes=""> </button> <!> <div class="initiative-bonus flexrow"><span class="modifier color-text-lightest"> </span> <span class="bonus color-text-default"> </span></div></div> <!></div>`, 1);
 var root_13$b = /* @__PURE__ */ from_html(`<div class="max-hp-override-container"><span class="font-default-small color-text-lighter"> </span> <span class="font-default-small color-text-lighter"> </span></div>`);
-var root_15$a = /* @__PURE__ */ from_html(`<div class="temp-hp label pointer"><span class="modifier font-label-large color-text-lighter">+</span> <span class="value font-data-large color-text-default" data-tooltip="DND5E.HitPointsTemp"> </span></div>`);
-var root_16$d = /* @__PURE__ */ from_html(`<button data-tooltip="DND5E.HitPointsTemp" type="button" class="button button-borderless button-icon-only temp-hp"><i class="fas fa-hand-holding-heart"></i></button>`);
+var root_15$9 = /* @__PURE__ */ from_html(`<div class="temp-hp label pointer"><span class="modifier font-label-large color-text-lighter">+</span> <span class="value font-data-large color-text-default" data-tooltip="DND5E.HitPointsTemp"> </span></div>`);
+var root_16$e = /* @__PURE__ */ from_html(`<button data-tooltip="DND5E.HitPointsTemp" type="button" class="button button-borderless button-icon-only temp-hp"><i class="fas fa-hand-holding-heart"></i></button>`);
 var root_17$9 = /* @__PURE__ */ from_html(`<button data-tooltip="DND5E.HitPointsConfig" type="button"><i class="fas fa-cog"></i></button>`);
 var root_18$a = /* @__PURE__ */ from_html(`<div class="hp-overlay-bar flexrow"><span class="font-label-medium color-text-gold">Max</span> <!> <span class="font-label-medium color-text-gold">Temp</span> <!> <button aria-label="Close HP overlay" type="button" class="button-borderless button-icon-only"><i class="fas fa-times"></i></button> <button data-tooltip="DND5E.HitPointsConfig" type="button"><i class="fas fa-cog"></i></button></div>`);
 var root_21$9 = /* @__PURE__ */ from_html(`<button data-tooltip="DND5E.HitDiceConfig" type="button" class="button button-borderless button-icon-only button-config"><i class="fas fa-cog"></i></button>`);
@@ -68891,7 +68899,7 @@ function CharacterSheet$1($$anchor, $$props) {
       });
     };
     var alternate = ($$anchor2) => {
-      var h1 = root_2$1n();
+      var h1 = root_2$1l();
       var text2 = child(h1, true);
       reset(h1);
       template_effect(() => {
@@ -68908,7 +68916,7 @@ function CharacterSheet$1($$anchor, $$props) {
   var node_1 = sibling(node, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var div_5 = root_3$10();
+      var div_5 = root_3$12();
       var button = child(div_5);
       var button_1 = sibling(button, 2);
       reset(div_5);
@@ -68975,7 +68983,7 @@ function CharacterSheet$1($$anchor, $$props) {
     smallerAbilityThresholdRems: 4,
     constantHorizontalSpaceRems: 20.5,
     children: ($$anchor2, $$slotProps) => {
-      var fragment_2 = root_4$M();
+      var fragment_2 = root_4$N();
       var div_9 = first_child(fragment_2);
       var div_10 = child(div_9);
       var span_4 = child(div_10);
@@ -69032,7 +69040,7 @@ function CharacterSheet$1($$anchor, $$props) {
       var node_7 = sibling(button_3, 2);
       {
         var consequent_3 = ($$anchor3) => {
-          var button_4 = root_7$u();
+          var button_4 = root_7$t();
           template_effect(($0) => set_attribute(button_4, "aria-label", $0), [() => localize("DND5E.InitiativeConfig")]);
           delegated("click", button_4, () => FoundryAdapter.renderInitiativeConfig(get(context).actor));
           append($$anchor3, button_4);
@@ -69054,17 +69062,17 @@ function CharacterSheet$1($$anchor, $$props) {
       {
         var consequent_6 = ($$anchor3) => {
           const save = /* @__PURE__ */ user_derived(() => get(context).saves.concentration);
-          var div_15 = root_8$u();
+          var div_15 = root_8$s();
           var div_16 = child(div_15);
           var node_9 = child(div_16);
           {
             var consequent_4 = ($$anchor4) => {
-              var i = root_9$l();
+              var i = root_9$j();
               template_effect(($0) => set_attribute(i, "aria-label", $0), [() => localize("DND5E.Concentration")]);
               append($$anchor4, i);
             };
             var alternate_1 = ($$anchor4) => {
-              var i_1 = root_10$g();
+              var i_1 = root_10$h();
               append($$anchor4, i_1);
             };
             if_block(node_9, ($$render) => {
@@ -69090,7 +69098,7 @@ function CharacterSheet$1($$anchor, $$props) {
             };
             var alternate_2 = ($$anchor4) => {
               const tooltip = /* @__PURE__ */ user_derived(() => localize("DND5E.AbilityConfigure", { ability: get(context).saves.concentration.label }));
-              var div_17 = root_12$o();
+              var div_17 = root_12$m();
               var button_5 = child(div_17);
               reset(div_17);
               template_effect(() => set_attribute(button_5, "aria-label", get(tooltip)));
@@ -69212,7 +69220,7 @@ function CharacterSheet$1($$anchor, $$props) {
       var node_15 = first_child(fragment_5);
       {
         var consequent_8 = ($$anchor3) => {
-          var div_25 = root_15$a();
+          var div_25 = root_15$9();
           var span_14 = sibling(child(div_25), 2);
           var text_18 = child(span_14, true);
           reset(span_14);
@@ -69230,7 +69238,7 @@ function CharacterSheet$1($$anchor, $$props) {
           append($$anchor3, div_25);
         };
         var consequent_9 = ($$anchor3) => {
-          var button_8 = root_16$d();
+          var button_8 = root_16$e();
           template_effect(
             ($0) => {
               set_attribute(button_8, "aria-label", $0);
@@ -70283,7 +70291,7 @@ function FavoriteSkillTool($$anchor, $$props) {
   pop();
 }
 delegate(["mousedown"]);
-var root_2$1m = /* @__PURE__ */ from_html(`<span class="uses-value color-text-default"> </span>`);
+var root_2$1k = /* @__PURE__ */ from_html(`<span class="uses-value color-text-default"> </span>`);
 var root$2Z = /* @__PURE__ */ from_html(`<div class="list-entry favorite" data-favorite-type="slot" data-tidy-draggable="" data-slots="" data-tidy-sheet-part="favorite-entry"><!> <div><span class="primary"><span class="inline-uses"><!> <span class="divider color-text-gold">/</span> <span class="uses-max color-text-lighter"> </span></span></span></div></div>`);
 function FavoriteSlot($$anchor, $$props) {
   push($$props, true);
@@ -70333,7 +70341,7 @@ function FavoriteSlot($$anchor, $$props) {
       });
     };
     var alternate = ($$anchor2) => {
-      var span_2 = root_2$1m();
+      var span_2 = root_2$1k();
       var text2 = child(span_2, true);
       reset(span_2);
       template_effect(() => set_text(text2, $$props.favorite.uses.value));
@@ -70438,12 +70446,12 @@ function FavoriteEffect($$anchor, $$props) {
   pop();
 }
 delegate(["mousedown", "click"]);
-var root_3$$ = /* @__PURE__ */ from_html(`<span class="uses-value color-text-default"> </span>`);
+var root_3$11 = /* @__PURE__ */ from_html(`<span class="uses-value color-text-default"> </span>`);
 var root_1$1C = /* @__PURE__ */ from_html(`<span class="inline-uses"><!> <span class="divider color-text-gold">/</span> <span class="uses-max color-text-lighter"> </span></span>`);
-var root_4$L = /* @__PURE__ */ from_html(`<span class="modifier"><span class="sign font-label-medium color-text-lighter"> </span> <span class="value font-data-medium color-text-default"> </span></span>`);
+var root_4$M = /* @__PURE__ */ from_html(`<span class="modifier"><span class="sign font-label-medium color-text-lighter"> </span> <span class="value font-data-medium color-text-default"> </span></span>`);
 var root_5$H = /* @__PURE__ */ from_html(`<span class="save flexrow"><span class="ability font-label-medium color-text-gold-emphasis"> </span> <span class="value font-data-medium color-text-default"> </span></span>`);
-var root_6$E = /* @__PURE__ */ from_html(`<span class="range"><span class="value color-text-default"> </span> <!> <span class="units color-text-lighter"> </span></span>`);
-var root_8$t = /* @__PURE__ */ from_html(`<span class="range"><span class="value color-text-default"> </span> <span class="units color-text-lighter"> </span></span>`);
+var root_6$D = /* @__PURE__ */ from_html(`<span class="range"><span class="value color-text-default"> </span> <!> <span class="units color-text-lighter"> </span></span>`);
+var root_8$r = /* @__PURE__ */ from_html(`<span class="range"><span class="value color-text-default"> </span> <span class="units color-text-lighter"> </span></span>`);
 var root$2X = /* @__PURE__ */ from_html(`<div role="button" tabindex="0" class="list-entry favorite" data-favorite-type="activity" data-tidy-draggable="" data-tidy-sheet-part="favorite-entry"><!> <div class="favorite-context stacked"><span class="primary"><!></span> <span class="secondary font-default-medium"><!></span></div></div>`);
 function FavoriteActivity($$anchor, $$props) {
   push($$props, true);
@@ -70516,7 +70524,7 @@ function FavoriteActivity($$anchor, $$props) {
           }
         };
         var alternate = ($$anchor3) => {
-          var span_2 = root_3$$();
+          var span_2 = root_3$11();
           var text2 = child(span_2, true);
           reset(span_2);
           template_effect(() => set_text(text2, get(uses).value));
@@ -70536,7 +70544,7 @@ function FavoriteActivity($$anchor, $$props) {
     };
     var consequent_2 = ($$anchor2) => {
       const mod = /* @__PURE__ */ user_derived(() => getModifierData(get(modifier)));
-      var span_4 = root_4$L();
+      var span_4 = root_4$M();
       var span_5 = child(span_4);
       var text_2 = child(span_5, true);
       reset(span_5);
@@ -70583,7 +70591,7 @@ function FavoriteActivity($$anchor, $$props) {
   {
     var consequent_5 = ($$anchor2) => {
       const units = /* @__PURE__ */ user_derived(() => CONFIG.DND5E.movementUnits[get(range).units]?.abbreviation ?? get(range).units);
-      var span_11 = root_6$E();
+      var span_11 = root_6$D();
       var span_12 = child(span_11);
       var text_6 = child(span_12, true);
       reset(span_12);
@@ -70610,7 +70618,7 @@ function FavoriteActivity($$anchor, $$props) {
     };
     var consequent_6 = ($$anchor2) => {
       const units = /* @__PURE__ */ user_derived(() => CONFIG.DND5E.movementUnits[get(range).units]?.abbreviation ?? get(range).units);
-      var span_14 = root_8$t();
+      var span_14 = root_8$r();
       var span_15 = child(span_14);
       var text_9 = child(span_15, true);
       reset(span_15);
@@ -70644,7 +70652,7 @@ function FavoriteActivity($$anchor, $$props) {
   pop();
 }
 delegate(["mousedown"]);
-var root_2$1l = /* @__PURE__ */ from_html(`<span class="uses-value color-text-default"> </span>`);
+var root_2$1j = /* @__PURE__ */ from_html(`<span class="uses-value color-text-default"> </span>`);
 var root$2W = /* @__PURE__ */ from_html(`<span class="inline-uses"><!> <span class="divider color-text-gold">/</span> <span class="uses-max color-text-lighter"> </span></span>`);
 function FavoriteItemUses($$anchor, $$props) {
   push($$props, true);
@@ -70680,7 +70688,7 @@ function FavoriteItemUses($$anchor, $$props) {
       }
     };
     var alternate = ($$anchor2) => {
-      var span_1 = root_2$1l();
+      var span_1 = root_2$1j();
       var text2 = child(span_1, true);
       reset(span_1);
       template_effect(() => set_text(text2, $$props.uses.value));
@@ -70699,12 +70707,12 @@ function FavoriteItemUses($$anchor, $$props) {
   append($$anchor, span);
   pop();
 }
-var root_2$1k = /* @__PURE__ */ from_html(`<span class="modifier"><span class="sign"> </span> <span> </span></span>`);
-var root_3$_ = /* @__PURE__ */ from_html(`<span class="ability font-label-medium color-text-gold-emphasis"> </span> <span class="value font-data-medium"> </span>`, 1);
-var root_4$K = /* @__PURE__ */ from_html(`<span class="sign">&times;</span> <span class="value"> </span>`, 1);
+var root_2$1i = /* @__PURE__ */ from_html(`<span class="modifier"><span class="sign"> </span> <span> </span></span>`);
+var root_3$10 = /* @__PURE__ */ from_html(`<span class="ability font-label-medium color-text-gold-emphasis"> </span> <span class="value font-data-medium"> </span>`, 1);
+var root_4$L = /* @__PURE__ */ from_html(`<span class="sign">&times;</span> <span class="value"> </span>`, 1);
 var root_5$G = /* @__PURE__ */ from_html(`<span class="quantity"> </span>`);
-var root_6$D = /* @__PURE__ */ from_html(`<span class="range"> <!> </span>`);
-var root_8$s = /* @__PURE__ */ from_html(`<span class="range"> </span>`);
+var root_6$C = /* @__PURE__ */ from_html(`<span class="range"> <!> </span>`);
+var root_8$q = /* @__PURE__ */ from_html(`<span class="range"> </span>`);
 var root$2V = /* @__PURE__ */ from_html(`<div class="list-entry favorite" data-favorite-type="generic" data-tidy-draggable="" data-tidy-sheet-part="favorite-entry"><!> <div><span class="primary"><!></span> <span class="secondary"><!></span></div></div>`);
 function FavoriteItemGeneric($$anchor, $$props) {
   push($$props, true);
@@ -70764,7 +70772,7 @@ function FavoriteItemGeneric($$anchor, $$props) {
     };
     var consequent_1 = ($$anchor2) => {
       const mod = /* @__PURE__ */ user_derived(() => getModifierData(get(modifier)));
-      var span_1 = root_2$1k();
+      var span_1 = root_2$1i();
       var span_2 = child(span_1);
       var text2 = child(span_2, true);
       reset(span_2);
@@ -70780,7 +70788,7 @@ function FavoriteItemGeneric($$anchor, $$props) {
     };
     var d = /* @__PURE__ */ user_derived(() => !isNil(get(modifier)));
     var consequent_2 = ($$anchor2) => {
-      var fragment_1 = root_3$_();
+      var fragment_1 = root_3$10();
       var span_4 = first_child(fragment_1);
       var text_2 = child(span_4, true);
       reset(span_4);
@@ -70794,7 +70802,7 @@ function FavoriteItemGeneric($$anchor, $$props) {
       append($$anchor2, fragment_1);
     };
     var consequent_3 = ($$anchor2) => {
-      var fragment_2 = root_4$K();
+      var fragment_2 = root_4$L();
       var span_6 = sibling(first_child(fragment_2), 2);
       var text_4 = child(span_6, true);
       reset(span_6);
@@ -70821,7 +70829,7 @@ function FavoriteItemGeneric($$anchor, $$props) {
     };
     var consequent_6 = ($$anchor2) => {
       const units = /* @__PURE__ */ user_derived(() => CONFIG.DND5E.movementUnits[get(range).units]?.abbreviation ?? get(range).units);
-      var span_9 = root_6$D();
+      var span_9 = root_6$C();
       var text_6 = child(span_9);
       var node_3 = sibling(text_6);
       {
@@ -70844,7 +70852,7 @@ function FavoriteItemGeneric($$anchor, $$props) {
     };
     var consequent_7 = ($$anchor2) => {
       const units = /* @__PURE__ */ user_derived(() => CONFIG.DND5E.movementUnits[get(range).units]?.abbreviation ?? get(range).units);
-      var span_10 = root_8$s();
+      var span_10 = root_8$q();
       var text_9 = child(span_10);
       reset(span_10);
       template_effect(() => set_text(text_9, `${get(range).reach ?? ""}
@@ -70933,7 +70941,7 @@ function FavoriteItemClass($$anchor, $$props) {
   pop();
 }
 delegate(["mousedown"]);
-var root_3$Z = /* @__PURE__ */ from_html(`<span class="sign font-default-medium color-text-lighter">&times;</span> <span class="value font-data-medium color-text-default"> </span>`, 1);
+var root_3$$ = /* @__PURE__ */ from_html(`<span class="sign font-default-medium color-text-lighter">&times;</span> <span class="value font-data-medium color-text-default"> </span>`, 1);
 var root_1$1A = /* @__PURE__ */ from_html(`<div><span class="primary"><!></span></div>`);
 var root$2T = /* @__PURE__ */ from_html(`<div class="list-entry favorite" data-favorite-type="consumable" data-tidy-draggable="" data-tidy-sheet-part="favorite-entry"><!> <!></div>`);
 function FavoriteItemConsumable($$anchor, $$props) {
@@ -70983,7 +70991,7 @@ function FavoriteItemConsumable($$anchor, $$props) {
           });
         };
         var alternate = ($$anchor3) => {
-          var fragment_1 = root_3$Z();
+          var fragment_1 = root_3$$();
           var span_1 = sibling(first_child(fragment_1), 2);
           var text2 = child(span_1, true);
           reset(span_1);
@@ -71230,11 +71238,11 @@ function FavoriteItemFeat($$anchor, $$props) {
   pop();
 }
 delegate(["mousedown"]);
-var root_3$Y = /* @__PURE__ */ from_html(`<span class="modifier"><span class="sign font-default-medium color-text-lighter"> </span><span class="value font-data-medium"> </span></span>`);
-var root_4$J = /* @__PURE__ */ from_html(`<span class="ability font-label-medium color-text-gold-emphasis"> </span> <span class="value font-data-medium"> </span>`, 1);
-var root_2$1j = /* @__PURE__ */ from_html(`<span class="primary"><!></span>`);
-var root_6$C = /* @__PURE__ */ from_html(`<span class="range"> <!></span> <span class="units color-text-lighter"> </span>`, 1);
-var root_8$r = /* @__PURE__ */ from_html(`<span class="range"> </span> <span class="units color-text-lighter"> </span>`, 1);
+var root_3$_ = /* @__PURE__ */ from_html(`<span class="modifier"><span class="sign font-default-medium color-text-lighter"> </span><span class="value font-data-medium"> </span></span>`);
+var root_4$K = /* @__PURE__ */ from_html(`<span class="ability font-label-medium color-text-gold-emphasis"> </span> <span class="value font-data-medium"> </span>`, 1);
+var root_2$1h = /* @__PURE__ */ from_html(`<span class="primary"><!></span>`);
+var root_6$B = /* @__PURE__ */ from_html(`<span class="range"> <!></span> <span class="units color-text-lighter"> </span>`, 1);
+var root_8$p = /* @__PURE__ */ from_html(`<span class="range"> </span> <span class="units color-text-lighter"> </span>`, 1);
 var root_5$F = /* @__PURE__ */ from_html(`<span class="subtitle secondary font-default-medium"><!></span>`);
 var root_1$1y = /* @__PURE__ */ from_html(`<div class="favorite-context stacked"><!> <!></div>`);
 var root$2O = /* @__PURE__ */ from_html(`<div role="button" tabindex="0" class="list-entry favorite" data-favorite-type="spell" data-tidy-draggable="" data-tidy-sheet-part="favorite-entry"><!> <!></div>`);
@@ -71281,12 +71289,12 @@ function FavoriteItemSpell($$anchor, $$props) {
       var node_2 = child(div_1);
       {
         var consequent_2 = ($$anchor3) => {
-          var span = root_2$1j();
+          var span = root_2$1h();
           var node_3 = child(span);
           {
             var consequent = ($$anchor4) => {
               const mod = /* @__PURE__ */ user_derived(() => getModifierData(get(modifier)));
-              var span_1 = root_3$Y();
+              var span_1 = root_3$_();
               var span_2 = child(span_1);
               var text2 = child(span_2, true);
               reset(span_2);
@@ -71302,7 +71310,7 @@ function FavoriteItemSpell($$anchor, $$props) {
             };
             var d = /* @__PURE__ */ user_derived(() => !isNil(get(modifier)));
             var consequent_1 = ($$anchor4) => {
-              var fragment = root_4$J();
+              var fragment = root_4$K();
               var span_4 = first_child(fragment);
               var text_2 = child(span_4, true);
               reset(span_4);
@@ -71336,7 +71344,7 @@ function FavoriteItemSpell($$anchor, $$props) {
           {
             var consequent_4 = ($$anchor4) => {
               const units = /* @__PURE__ */ user_derived(() => CONFIG.DND5E.movementUnits[get(range).units]?.abbreviation ?? get(range).units);
-              var fragment_1 = root_6$C();
+              var fragment_1 = root_6$B();
               var span_7 = first_child(fragment_1);
               var text_4 = child(span_7);
               var node_6 = sibling(text_4);
@@ -71362,7 +71370,7 @@ function FavoriteItemSpell($$anchor, $$props) {
             };
             var consequent_5 = ($$anchor4) => {
               const units = /* @__PURE__ */ user_derived(() => CONFIG.DND5E.movementUnits[get(range).units]?.abbreviation ?? get(range).units);
-              var fragment_3 = root_8$r();
+              var fragment_3 = root_8$p();
               var span_9 = first_child(fragment_3);
               var text_7 = child(span_9, true);
               reset(span_9);
@@ -71473,8 +71481,8 @@ function FavoriteItemTool($$anchor, $$props) {
 }
 delegate(["mousedown"]);
 var root_1$1w = /* @__PURE__ */ from_html(`<span class="modifier"><span class="sign font-default-medium color-text-lighter"> </span><span class="value font-data-medium"> </span></span>`);
-var root_2$1i = /* @__PURE__ */ from_html(`<span class="range"> <!> </span>`);
-var root_4$I = /* @__PURE__ */ from_html(`<span class="range"> </span>`);
+var root_2$1g = /* @__PURE__ */ from_html(`<span class="range"> <!> </span>`);
+var root_4$J = /* @__PURE__ */ from_html(`<span class="range"> </span>`);
 var root$2M = /* @__PURE__ */ from_html(`<div class="list-entry favorite" data-favorite-type="weapon" data-tidy-draggable="" data-tidy-sheet-part="favorite-entry"><!> <div class="favorite-context stacked"><span class="primary"><!></span> <span class="subtitle secondary font-default-medium"><!></span></div></div>`);
 function FavoriteItemWeapon($$anchor, $$props) {
   push($$props, true);
@@ -71535,7 +71543,7 @@ function FavoriteItemWeapon($$anchor, $$props) {
   {
     var consequent_2 = ($$anchor2) => {
       const units = /* @__PURE__ */ user_derived(() => CONFIG.DND5E.movementUnits[get(range).units]?.abbreviation ?? get(range).units);
-      var span_5 = root_2$1i();
+      var span_5 = root_2$1g();
       var text_2 = child(span_5);
       var node_3 = sibling(text_2);
       {
@@ -71558,7 +71566,7 @@ function FavoriteItemWeapon($$anchor, $$props) {
     };
     var consequent_3 = ($$anchor2) => {
       const units = /* @__PURE__ */ user_derived(() => CONFIG.DND5E.movementUnits[get(range).units]?.abbreviation ?? get(range).units);
-      var span_6 = root_4$I();
+      var span_6 = root_4$J();
       var text_5 = child(span_6);
       reset(span_6);
       template_effect(() => set_text(text_5, `${get(range).reach ?? ""}
@@ -71675,7 +71683,7 @@ function FavoriteItem($$anchor, $$props) {
   pop();
 }
 var root_1$1v = /* @__PURE__ */ from_html(`<div class="favorites list"></div>`);
-var root_9$k = /* @__PURE__ */ from_html(`<div class="favorites list"><div class="empty-state-container empty-state-description"> </div></div>`);
+var root_9$i = /* @__PURE__ */ from_html(`<div class="favorites list"><div class="empty-state-container empty-state-description"> </div></div>`);
 function SidebarTabFavorites($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getCharacterSheetQuadroneContext);
@@ -71749,7 +71757,7 @@ function SidebarTabFavorites($$anchor, $$props) {
       append($$anchor2, div);
     };
     var alternate = ($$anchor2) => {
-      var div_1 = root_9$k();
+      var div_1 = root_9$i();
       var div_2 = child(div_1);
       var text2 = child(div_2, true);
       reset(div_2);
@@ -73323,12 +73331,12 @@ class Tidy5eEncounterSheetQuadrone extends Tidy5eMultiActorSheetQuadroneBase(CON
     return element2;
   }
 }
-var root_2$1h = /* @__PURE__ */ from_html(`<span class="skill-measure-header"> </span>`);
-var root_3$X = /* @__PURE__ */ from_html(`<span class="skill-measure-header"> </span>`);
+var root_2$1f = /* @__PURE__ */ from_html(`<span class="skill-measure-header"> </span>`);
+var root_3$Z = /* @__PURE__ */ from_html(`<span class="skill-measure-header"> </span>`);
 var root_1$1u = /* @__PURE__ */ from_html(`<!> <span class="skill-measure-header"> </span>`, 1);
 var root_5$E = /* @__PURE__ */ from_html(`<span class="skill-measure"><span class="color-text-lightest font-label-medium"> </span> <span class="font-data-medium"> </span></span>`);
-var root_6$B = /* @__PURE__ */ from_html(`<span class="skill-measure"><span class="color-text-lightest font-label-medium"> </span> <span class="font-data-medium"> </span></span>`);
-var root_4$H = /* @__PURE__ */ from_html(`<li data-tooltip-direction="UP"><span class="skill-ability font-label-medium color-text-gold-emphasis"> </span> <span class="skill"> </span> <!> <span class="skill-measure"><span class="color-text-lighter font-label-medium"> </span></span></li>`);
+var root_6$A = /* @__PURE__ */ from_html(`<span class="skill-measure"><span class="color-text-lightest font-label-medium"> </span> <span class="font-data-medium"> </span></span>`);
+var root_4$I = /* @__PURE__ */ from_html(`<li data-tooltip-direction="UP"><span class="skill-ability font-label-medium color-text-gold-emphasis"> </span> <span class="skill"> </span> <!> <span class="skill-measure"><span class="color-text-lighter font-label-medium"> </span></span></li>`);
 var root$2K = /* @__PURE__ */ from_html(`<!> <div class="skills card"><!> <ul class="skill-list unlist use-ability-list"></ul></div>`, 1);
 function EncounterSkills($$anchor, $$props) {
   push($$props, true);
@@ -73358,14 +73366,14 @@ function EncounterSkills($$anchor, $$props) {
       var node_2 = first_child(fragment_1);
       {
         var consequent = ($$anchor3) => {
-          var span = root_2$1h();
+          var span = root_2$1f();
           var text2 = child(span, true);
           reset(span);
           template_effect(($0) => set_text(text2, $0), [() => localize("DND5E.AbilityModifierShort")]);
           append($$anchor3, span);
         };
         var alternate = ($$anchor3) => {
-          var span_1 = root_3$X();
+          var span_1 = root_3$Z();
           var text_1 = child(span_1, true);
           reset(span_1);
           template_effect(($0) => set_text(text_1, $0), [() => localize("TIDY5E.AggregateSkill.HighMeasure")]);
@@ -73395,7 +73403,7 @@ function EncounterSkills($$anchor, $$props) {
     const memberSkill = /* @__PURE__ */ user_derived(() => get(skill).identifiers.get(get(emphasizedMember)?.actor.uuid ?? ""));
     const memberProficient = /* @__PURE__ */ user_derived(() => (get(memberSkill)?.proficient ?? 0) > 0);
     const hidden = /* @__PURE__ */ user_derived(() => !get(expanded) && !Tidy5eEncounterSheetQuadrone._lockedSkillAllowlist.has(get(skill).key));
-    var li = root_4$H();
+    var li = root_4$I();
     var span_3 = child(li);
     var text_3 = child(span_3, true);
     reset(span_3);
@@ -73420,7 +73428,7 @@ function EncounterSkills($$anchor, $$props) {
         append($$anchor3, span_5);
       };
       var alternate_1 = ($$anchor3) => {
-        var span_8 = root_6$B();
+        var span_8 = root_6$A();
         var span_9 = child(span_8);
         var text_7 = child(span_9, true);
         reset(span_9);
@@ -73475,7 +73483,7 @@ function EncounterSkills($$anchor, $$props) {
 }
 delegate(["mouseover"]);
 var root_1$1t = /* @__PURE__ */ from_html(`<option> <!></option>`);
-var root_6$A = /* @__PURE__ */ from_html(`<div class="list-entry traits-specials"><div class="list-label flexrow"><h4 class="font-weight-label"><i class="fa-solid fa-star-sharp"></i> </h4></div> <div class="list-content"><div class="list-values"><ul class="pills"></ul></div></div></div>`);
+var root_6$z = /* @__PURE__ */ from_html(`<div class="list-entry traits-specials"><div class="list-label flexrow"><h4 class="font-weight-label"><i class="fa-solid fa-star-sharp"></i> </h4></div> <div class="list-content"><div class="list-values"><ul class="pills"></ul></div></div></div>`);
 var root$2J = /* @__PURE__ */ from_html(`<!> <aside class="sidebar expanded"><div class="list traits"><div class="list-entry encounter-group-difficulty"><div class="list-label flexrow"><h4 class="font-weight-label"><i class="fa-solid fa-reflect-both"></i> </h4></div> <div class="list-content"><div class="list-values"><select class="combat-difficulty-target"></select></div></div></div> <div class="list-entry traits-languages"><div class="list-label flexrow"><h4 class="font-weight-label"><i class="fa-solid fa-comments"></i> </h4></div> <div class="list-content"><div class="list-values"><ul class="pills"></ul></div></div></div> <div class="list-entry traits-speeds"><div class="list-label flexrow"><h4 class="font-weight-label"><i class="fa-solid fa-rabbit-running"></i> </h4></div> <div class="list-content"><div class="list-values"><ul class="pills"></ul></div></div></div> <div class="list-entry traits-senses"><div class="list-label flexrow"><h4 class="font-weight-label"><i class="fa-solid fa-eye"></i> </h4></div> <div class="list-content"><div class="list-values"><ul class="pills"></ul></div></div></div> <!> <!> <!></div></aside>`, 1);
 function MembersTabSidebar($$anchor, $$props) {
   push($$props, true);
@@ -73679,7 +73687,7 @@ function MembersTabSidebar($$anchor, $$props) {
   var node_4 = sibling(node_3, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var div_17 = root_6$A();
+      var div_17 = root_6$z();
       var div_18 = child(div_17);
       var h4_4 = child(div_18);
       var text_6 = sibling(child(h4_4));
@@ -73788,11 +73796,11 @@ function EncounterXPBudgetBar($$anchor, $$props) {
   append($$anchor, div);
   pop();
 }
-var root_2$1g = /* @__PURE__ */ from_html(`<div class="tidy-table-row group-member" data-tidy-draggable=""><!> <!></div>`);
+var root_2$1e = /* @__PURE__ */ from_html(`<div class="tidy-table-row group-member" data-tidy-draggable=""><!> <!></div>`);
 var root_5$D = /* @__PURE__ */ from_html(`<div class="difficulty-row flexrow"><div class="pill pill-medium flexshrink"> </div> <!></div>`);
-var root_8$q = /* @__PURE__ */ from_html(`<h3> <span class="table-header-count"> </span></h3>`);
-var root_7$t = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_4$G = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_8$o = /* @__PURE__ */ from_html(`<h3> <span class="table-header-count"> </span></h3>`);
+var root_7$s = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_4$H = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root$2H = /* @__PURE__ */ from_html(`<!> <!> <div class="tab-right-column"><div class="tab-content"><!> <!></div></div>`, 1);
 function EncounterMembersTab$1($$anchor, $$props) {
   push($$props, true);
@@ -73816,7 +73824,7 @@ function EncounterMembersTab$1($$anchor, $$props) {
     }
   };
   const tableRow = ($$anchor2, member = noop, columns = noop, hiddenColumns = noop) => {
-    var div = root_2$1g();
+    var div = root_2$1e();
     let styles;
     var node = child(div);
     EncounterMemberNameColumn(node, {
@@ -73916,7 +73924,7 @@ function EncounterMembersTab$1($$anchor, $$props) {
       })));
       const visibleItemCount = /* @__PURE__ */ user_derived(() => get(npcs).length);
       const hiddenColumns = /* @__PURE__ */ user_derived(() => EncounterMemberColumnRuntime.determineHiddenColumns(get(sectionsInlineWidth), get(columns)));
-      var fragment_3 = root_4$G();
+      var fragment_3 = root_4$H();
       var node_6 = first_child(fragment_3);
       {
         var consequent_1 = ($$anchor3) => {
@@ -73950,12 +73958,12 @@ function EncounterMembersTab$1($$anchor, $$props) {
           TidyTableHeaderRow($$anchor3, {
             class: "theme-dark",
             children: ($$anchor4, $$slotProps) => {
-              var fragment_5 = root_7$t();
+              var fragment_5 = root_7$s();
               var node_9 = first_child(fragment_5);
               TidyTableHeaderCell(node_9, {
                 primary: true,
                 children: ($$anchor5, $$slotProps2) => {
-                  var h3 = root_8$q();
+                  var h3 = root_8$o();
                   var text_1 = child(h3);
                   var span = sibling(text_1);
                   var text_2 = child(span, true);
@@ -74080,11 +74088,11 @@ function EncounterInventoryTab$1($$anchor, $$props) {
   append($$anchor, div);
   pop();
 }
-var root_2$1f = /* @__PURE__ */ from_html(`<article class="flexible-editor-container singleton"><!></article>`);
-var root_3$W = /* @__PURE__ */ from_html(`<a><i class="fa-solid fa-feather"></i></a>`);
-var root_4$F = /* @__PURE__ */ from_html(`<div class="editor"><div data-field="system.description.summary" class="user-select-text"></div></div>`);
+var root_2$1d = /* @__PURE__ */ from_html(`<article class="flexible-editor-container singleton"><!></article>`);
+var root_3$Y = /* @__PURE__ */ from_html(`<a><i class="fa-solid fa-feather"></i></a>`);
+var root_4$G = /* @__PURE__ */ from_html(`<div class="editor"><div data-field="system.description.summary" class="user-select-text"></div></div>`);
 var root_5$C = /* @__PURE__ */ from_html(`<a><i class="fa-solid fa-feather"></i></a>`);
-var root_6$z = /* @__PURE__ */ from_html(`<div class="editor"><div data-field="system.description.full" class="user-select-text"></div></div>`);
+var root_6$y = /* @__PURE__ */ from_html(`<div class="editor"><div data-field="system.description.full" class="user-select-text"></div></div>`);
 var root$2F = /* @__PURE__ */ from_html(`<div class="tab-right-column"><div class="tab-content"><!> <article><div class="summary-editor-title"><h3 class="font-title-small flexrow"><i class="fa-solid fa-note-sticky flexshrink"></i> <span class="flex1"> </span> <!></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <!></article> <article><div class="description-editor-title"><h3 class="font-title-small flexrow"><i class="fa-solid fa-notebook flexshrink"></i> <span class="flex1"> </span> <!></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <!></article></div></div>`, 2);
 function EncounterDescriptionTab$1($$anchor, $$props) {
   push($$props, true);
@@ -74111,7 +74119,7 @@ function EncounterDescriptionTab$1($$anchor, $$props) {
       var fragment = comment();
       var node_1 = first_child(fragment);
       key(node_1, () => get(contentToEdit), ($$anchor3) => {
-        var article = root_2$1f();
+        var article = root_2$1d();
         var node_2 = child(article);
         {
           let $0 = /* @__PURE__ */ user_derived(() => ({ editable: get(context).editable, toggled: false }));
@@ -74156,7 +74164,7 @@ function EncounterDescriptionTab$1($$anchor, $$props) {
   var node_3 = sibling(span, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var a = root_3$W();
+      var a = root_3$Y();
       set_class(a, 1, clsx(["button button-borderless button-icon-only flexshrink"]));
       delegated("click", a, () => edit(get(context).actor.system.description.summary, get(context).enriched.description.summary, "system.description.summary"));
       append($$anchor2, a);
@@ -74170,7 +74178,7 @@ function EncounterDescriptionTab$1($$anchor, $$props) {
   reset(div_2);
   var node_4 = sibling(div_2, 2);
   key(node_4, () => get(context).enriched.description.summary, ($$anchor2) => {
-    var div_3 = root_4$F();
+    var div_3 = root_4$G();
     var div_4 = child(div_3);
     html(div_4, () => get(context).enriched.description.summary, true);
     reset(div_4);
@@ -74203,7 +74211,7 @@ function EncounterDescriptionTab$1($$anchor, $$props) {
   reset(div_5);
   var node_6 = sibling(div_5, 2);
   key(node_6, () => get(context).enriched.description.full, ($$anchor2) => {
-    var div_6 = root_6$z();
+    var div_6 = root_6$y();
     var div_7 = child(div_6);
     html(div_7, () => get(context).enriched.description.full, true);
     reset(div_7);
@@ -74231,7 +74239,7 @@ function EncounterDescriptionTab$1($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$1s = /* @__PURE__ */ from_html(`<input class="placeholder-name" type="text"/> <input class="placeholder-note" type="text"/>`, 1);
-var root_2$1e = /* @__PURE__ */ from_html(`<h4 class="font-label-medium"> </h4> <span class="placeholder-note"><span class="font-label-medium color-text-gold-emphasis"> </span></span>`, 1);
+var root_2$1c = /* @__PURE__ */ from_html(`<h4 class="font-label-medium"> </h4> <span class="placeholder-note"><span class="font-label-medium color-text-gold-emphasis"> </span></span>`, 1);
 var root$2E = /* @__PURE__ */ from_html(`<div class="tidy-table-cell actor-image-container"><div role="button" data-keyboard-focus="" style="position: relative;"><img/></div></div> <div class="tidy-table-cell text-cell primary item-label flexcol"><div class="actor-name"><!></div></div>`, 1);
 function EncounterPlaceholderNameColumn($$anchor, $$props) {
   push($$props, true);
@@ -74297,7 +74305,7 @@ function EncounterPlaceholderNameColumn($$anchor, $$props) {
       append($$anchor2, fragment_1);
     };
     var alternate = ($$anchor2) => {
-      var fragment_2 = root_2$1e();
+      var fragment_2 = root_2$1c();
       var h4 = first_child(fragment_2);
       var text2 = child(h4, true);
       reset(h4);
@@ -74330,9 +74338,9 @@ function EncounterPlaceholderNameColumn($$anchor, $$props) {
   pop();
 }
 delegate(["click", "keydown", "change"]);
-var root_2$1d = /* @__PURE__ */ from_html(`<div><!> <!></div>`);
-var root_8$p = /* @__PURE__ */ from_html(`<h3> <span class="table-header-count"> </span></h3>`);
-var root_7$s = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_2$1b = /* @__PURE__ */ from_html(`<div><!> <!></div>`);
+var root_8$n = /* @__PURE__ */ from_html(`<h3> <span class="table-header-count"> </span></h3>`);
+var root_7$r = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root$2D = /* @__PURE__ */ from_html(`<aside class="sidebar expanded flexcol"><button type="button" class="button button-primary button-preroll-initiative" data-has-roll-modes=""><i class="fas fa-dice-d20"></i> </button> <button type="button" class="button button-add-all-placeholders"><i class="fas fa-circle-dashed"></i> </button> <hr/> <button type="button" class="button button-add-placeholder"><i class="fas fa-circle-dashed"></i> </button> <button type="button" class="button button-add-lair"><i class="fas fa-eye-evil"></i> </button> <button type="button" class="button button-add-init-20"><i class="fas fa-circle-dashed"></i> </button> <button type="button" class="button button-add-init-15"><i class="fas fa-circle-dashed"></i> </button> <button type="button" class="button button-add-init-10"><i class="fas fa-circle-dashed"></i> </button></aside> <div class="tab-right-column"><section class="tab-content"><!></section></div>`, 1);
 function EncounterCombatTab($$anchor, $$props) {
   push($$props, true);
@@ -74358,7 +74366,7 @@ function EncounterCombatTab($$anchor, $$props) {
   const tableRow = ($$anchor2, combatant = noop, columns = noop, hiddenColumns = noop) => {
     const member = /* @__PURE__ */ user_derived(() => combatant().type === "member" ? combatant() : null);
     const placeholder = /* @__PURE__ */ user_derived(() => combatant().type === "placeholder" ? combatant() : null);
-    var div = root_2$1d();
+    var div = root_2$1b();
     let styles;
     var node = child(div);
     {
@@ -74484,12 +74492,12 @@ function EncounterCombatTab($$anchor, $$props) {
           TidyTableHeaderRow($$anchor3, {
             class: "theme-dark",
             children: ($$anchor4, $$slotProps) => {
-              var fragment_6 = root_7$s();
+              var fragment_6 = root_7$r();
               var node_3 = first_child(fragment_6);
               TidyTableHeaderCell(node_3, {
                 primary: true,
                 children: ($$anchor5, $$slotProps2) => {
-                  var h3 = root_8$p();
+                  var h3 = root_8$n();
                   var text_7 = child(h3);
                   var span = sibling(text_7);
                   var text_8 = child(span, true);
@@ -74960,10 +74968,10 @@ function ImagePickerButton($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$1c = /* @__PURE__ */ from_html(`<option> </option>`);
+var root_2$1a = /* @__PURE__ */ from_html(`<option> </option>`);
 var root_1$1q = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><select><option> </option><!></select></div></div>`);
-var root_4$E = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><input type="text"/> <!></div></div> <!> <p class="hint"> </p>`, 1);
-var root_3$V = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><input type="checkbox"/></div> <p class="hint"> </p></div> <!>`, 1);
+var root_4$F = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><input type="text"/> <!></div></div> <!> <p class="hint"> </p>`, 1);
+var root_3$X = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><input type="checkbox"/></div> <p class="hint"> </p></div> <!>`, 1);
 var root$2z = /* @__PURE__ */ from_html(`<div class="dialog-content-container flexcol" role="region"><div class="flexrow flexgap-1"><h2> </h2> <!> <button type="button" class="button flexshrink"><i class="fa-solid fa-file-export"></i> </button></div> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <p class="hint"> </p> <!> <!></fieldset> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!></fieldset> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!></fieldset></div> <div class="button-bar"><button type="button" class="button button-secondary button-large use-default-btn"><i class="fas fa-rotate-left"></i> </button> <button type="button" class="button button-secondary button-large apply-changes-btn" data-testid="section-config-apply-changes"> </button> <button type="button" class="button button-primary button-large button-save save-changes-btn"><i class="fas fa-save"></i> </button></div>`, 3);
 function ThemeSettingsQuadrone($$anchor, $$props) {
   push($$props, true);
@@ -75065,7 +75073,7 @@ function ThemeSettingsQuadrone($$anchor, $$props) {
       option.value = (option.__value = void 0) ?? "";
       var node_3 = sibling(option);
       each$1(node_3, 17, () => portraitShapes, index$1, ($$anchor3, shape) => {
-        var option_1 = root_2$1c();
+        var option_1 = root_2$1a();
         var text_6 = child(option_1, true);
         reset(option_1);
         var option_1_value = {};
@@ -75106,7 +75114,7 @@ function ThemeSettingsQuadrone($$anchor, $$props) {
   var node_4 = sibling(node_2, 2);
   {
     var consequent_2 = ($$anchor2) => {
-      var fragment_1 = root_3$V();
+      var fragment_1 = root_3$X();
       var div_4 = first_child(fragment_1);
       var label_1 = child(div_4);
       var text_7 = child(label_1, true);
@@ -75122,7 +75130,7 @@ function ThemeSettingsQuadrone($$anchor, $$props) {
       var node_5 = sibling(div_4, 2);
       {
         var consequent_1 = ($$anchor3) => {
-          var fragment_2 = root_4$E();
+          var fragment_2 = root_4$F();
           var div_6 = first_child(fragment_2);
           var label_2 = child(div_6);
           var text_9 = child(label_2, true);
@@ -76655,7 +76663,7 @@ const speedSenseSummary = ($$anchor, speed = noop, $$arg1, $$arg2) => {
   var node = sibling(span_3, 2);
   {
     var consequent = ($$anchor2) => {
-      var span_4 = root_2$1b();
+      var span_4 = root_2$19();
       var text_3 = child(span_4);
       reset(span_4);
       template_effect(() => set_text(text_3, `(${speed().parenthetical ?? ""})`));
@@ -76674,20 +76682,20 @@ const speedSenseSummary = ($$anchor, speed = noop, $$arg1, $$arg2) => {
   });
   append($$anchor, span);
 };
-var root_2$1b = /* @__PURE__ */ from_html(`<span class="color-text-gold font-label-medium"> </span>`);
+var root_2$19 = /* @__PURE__ */ from_html(`<span class="color-text-gold font-label-medium"> </span>`);
 var root_1$1p = /* @__PURE__ */ from_html(`<span><span class="color-text-gold font-label-medium"> </span> <span class="color-text-default font-data-medium"> </span> <span class="color-text-lighter font-label-medium"> </span> <!></span>`);
-var root_4$D = /* @__PURE__ */ from_html(`<div class="divider-dot"></div>`);
-var root_3$U = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_6$y = /* @__PURE__ */ from_html(`<div class="divider-dot"></div>`);
+var root_4$E = /* @__PURE__ */ from_html(`<div class="divider-dot"></div>`);
+var root_3$W = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_6$x = /* @__PURE__ */ from_html(`<div class="divider-dot"></div>`);
 var root_5$B = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_7$r = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <span class="size"><span class="font-label-medium color-text-gold"> </span></span>`, 1);
-var root_8$o = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <span class="creature-type"><span class="font-label-medium color-text-gold"> </span></span>`, 1);
-var root_9$j = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <span class="species"><span class="font-label-medium color-text-gold"> </span></span>`, 1);
-var root_10$f = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <span class="alignment"><span class="font-label-medium color-text-gold"> </span></span>`, 1);
+var root_7$q = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <span class="size"><span class="font-label-medium color-text-gold"> </span></span>`, 1);
+var root_8$m = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <span class="creature-type"><span class="font-label-medium color-text-gold"> </span></span>`, 1);
+var root_9$h = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <span class="species"><span class="font-label-medium color-text-gold"> </span></span>`, 1);
+var root_10$g = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <span class="alignment"><span class="font-label-medium color-text-gold"> </span></span>`, 1);
 var root_11$l = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <div class="xp-container"><span class="label font-label-medium color-text-gold flexshrink"> </span> <span class="label font-label-medium color-text-default flexshrink"> </span></div>`, 1);
 var root_13$a = /* @__PURE__ */ from_html(`<i class="active-concentration-icon fas fa-arrow-rotate-left fa-spin fa-spin-reverse"></i>`);
-var root_16$c = /* @__PURE__ */ from_html(`<div class="config-container"><button data-tooltip="" type="button" class="button button-borderless button-icon-only button-config"><i class="fas fa-cog"></i></button></div>`);
-var root_12$n = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <div class="concentration flexrow"><div class="flexrow concentration-bonus"><button type="button" class="unbutton concentration-roll-button header-control" data-has-roll-modes=""><!> <span class="label font-label-medium color-text-gold"><!></span> <span class="flexrow"><span class="modifier font-label-medium color-text-lightest"> </span> <span class="value font-data-medium color-text-default"> </span></span></button> <!></div></div>`, 1);
+var root_16$d = /* @__PURE__ */ from_html(`<div class="config-container"><button data-tooltip="" type="button" class="button button-borderless button-icon-only button-config"><i class="fas fa-cog"></i></button></div>`);
+var root_12$l = /* @__PURE__ */ from_html(`<div class="divider-dot"></div> <div class="concentration flexrow"><div class="flexrow concentration-bonus"><button type="button" class="unbutton concentration-roll-button header-control" data-has-roll-modes=""><!> <span class="label font-label-medium color-text-gold"><!></span> <span class="flexrow"><span class="modifier font-label-medium color-text-lightest"> </span> <span class="value font-data-medium color-text-default"> </span></span></button> <!></div></div>`, 1);
 var root$2y = /* @__PURE__ */ from_html(`<div class="actor-details-subtitle-row" data-tidy-sheet-part="actor-details-row"><div class="actor-subtitle flexrow" data-tidy-sheet-part="subtitle-row"><!> <!> <!> <!> <!> <!> <!> <!></div> <div class="proficiency-bonus flexrow" data-tooltip="DND5E.ProficiencyBonus"><span class="label font-label-medium color-text-gold"> </span> <span class="modifier font-label-medium color-text-lightest"> </span> <span class="value font-data-medium color-text-default"> </span></div></div>`);
 function NpcSubtitle($$anchor, $$props) {
   push($$props, true);
@@ -76707,11 +76715,11 @@ function NpcSubtitle($$anchor, $$props) {
   var div_1 = child(div);
   var node_1 = child(div_1);
   each$1(node_1, 17, () => get(context).speeds, index$1, ($$anchor2, speed, i) => {
-    var fragment = root_3$U();
+    var fragment = root_3$W();
     var node_2 = first_child(fragment);
     {
       var consequent_1 = ($$anchor3) => {
-        var div_2 = root_4$D();
+        var div_2 = root_4$E();
         append($$anchor3, div_2);
       };
       if_block(node_2, ($$render) => {
@@ -76728,7 +76736,7 @@ function NpcSubtitle($$anchor, $$props) {
     var node_5 = first_child(fragment_1);
     {
       var consequent_2 = ($$anchor3) => {
-        var div_3 = root_6$y();
+        var div_3 = root_6$x();
         append($$anchor3, div_3);
       };
       if_block(node_5, ($$render) => {
@@ -76742,7 +76750,7 @@ function NpcSubtitle($$anchor, $$props) {
   var node_7 = sibling(node_4, 2);
   {
     var consequent_3 = ($$anchor2) => {
-      var fragment_2 = root_7$r();
+      var fragment_2 = root_7$q();
       var span_5 = sibling(first_child(fragment_2), 2);
       var span_6 = child(span_5);
       var text_4 = child(span_6, true);
@@ -76758,7 +76766,7 @@ function NpcSubtitle($$anchor, $$props) {
   var node_8 = sibling(node_7, 2);
   {
     var consequent_4 = ($$anchor2) => {
-      var fragment_3 = root_8$o();
+      var fragment_3 = root_8$m();
       var span_7 = sibling(first_child(fragment_3), 2);
       var span_8 = child(span_7);
       var text_5 = child(span_8, true);
@@ -76775,7 +76783,7 @@ function NpcSubtitle($$anchor, $$props) {
   var node_9 = sibling(node_8, 2);
   {
     var consequent_5 = ($$anchor2) => {
-      var fragment_4 = root_9$j();
+      var fragment_4 = root_9$h();
       var span_9 = sibling(first_child(fragment_4), 2);
       var span_10 = child(span_9);
       var text_6 = child(span_10, true);
@@ -76791,7 +76799,7 @@ function NpcSubtitle($$anchor, $$props) {
   var node_10 = sibling(node_9, 2);
   {
     var consequent_6 = ($$anchor2) => {
-      var fragment_5 = root_10$f();
+      var fragment_5 = root_10$g();
       var span_11 = sibling(first_child(fragment_5), 2);
       var span_12 = child(span_11);
       var text_7 = child(span_12, true);
@@ -76836,7 +76844,7 @@ function NpcSubtitle($$anchor, $$props) {
   {
     var consequent_11 = ($$anchor2) => {
       const save = /* @__PURE__ */ user_derived(() => get(context).saves.concentration);
-      var fragment_7 = root_12$n();
+      var fragment_7 = root_12$l();
       var div_5 = sibling(first_child(fragment_7), 2);
       var div_6 = child(div_5);
       var button = child(div_6);
@@ -76886,7 +76894,7 @@ function NpcSubtitle($$anchor, $$props) {
       {
         var consequent_10 = ($$anchor3) => {
           const tooltip = /* @__PURE__ */ user_derived(() => localize("DND5E.AbilityConfigure", { ability: get(context).saves.concentration.label }));
-          var div_7 = root_16$c();
+          var div_7 = root_16$d();
           var button_1 = child(div_7);
           reset(div_7);
           template_effect(() => set_attribute(button_1, "aria-label", get(tooltip)));
@@ -76936,10 +76944,10 @@ function NpcSubtitle($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$1o = /* @__PURE__ */ from_html(`<div class="max-hp-override-container"><span class="font-default-small color-text-lighter"> </span> <span class="font-default-small color-text-lighter"> </span></div>`);
-var root_3$T = /* @__PURE__ */ from_html(`<div class="temp-hp label pointer"><span class="modifier font-label-large color-text-lighter">+</span> <span class="value font-data-large color-text-default" data-tooltip="DND5E.HitPointsTemp"> </span></div>`);
-var root_4$C = /* @__PURE__ */ from_html(`<button data-tooltip="DND5E.HitPointsTemp" type="button" class="button button-borderless button-icon-only temp-hp"><i class="fas fa-hand-holding-heart"></i></button>`);
+var root_3$V = /* @__PURE__ */ from_html(`<div class="temp-hp label pointer"><span class="modifier font-label-large color-text-lighter">+</span> <span class="value font-data-large color-text-default" data-tooltip="DND5E.HitPointsTemp"> </span></div>`);
+var root_4$D = /* @__PURE__ */ from_html(`<button data-tooltip="DND5E.HitPointsTemp" type="button" class="button button-borderless button-icon-only temp-hp"><i class="fas fa-hand-holding-heart"></i></button>`);
 var root_5$A = /* @__PURE__ */ from_html(`<button data-tooltip="DND5E.HitPointsConfig" type="button"><i class="fas fa-cog"></i></button>`);
-var root_6$x = /* @__PURE__ */ from_html(`<div class="hp-overlay-bar flexrow"><span class="font-label-medium color-text-gold">Max</span> <!> <span class="font-label-medium color-text-gold">Temp</span> <!> <button aria-label="Close HP overlay" type="button" class="button-borderless button-icon-only"><i class="fas fa-times"></i></button> <button data-tooltip="DND5E.HitPointsConfig" type="button"><i class="fas fa-cog"></i></button></div>`);
+var root_6$w = /* @__PURE__ */ from_html(`<div class="hp-overlay-bar flexrow"><span class="font-label-medium color-text-gold">Max</span> <!> <span class="font-label-medium color-text-gold">Temp</span> <!> <button aria-label="Close HP overlay" type="button" class="button-borderless button-icon-only"><i class="fas fa-times"></i></button> <button data-tooltip="DND5E.HitPointsConfig" type="button"><i class="fas fa-cog"></i></button></div>`);
 var root$2x = /* @__PURE__ */ from_html(`<div class="hp-row flexrow"><div class="meter progress hit-points"><button type="button" class="label pointer"><div class="value"> </div> <div class="separator">/</div> <div class="max"> </div> <!></button> <!></div> <!> <!></div>`);
 function ActorHealthBar($$anchor, $$props) {
   push($$props, true);
@@ -77037,7 +77045,7 @@ function ActorHealthBar($$anchor, $$props) {
       var node_3 = first_child(fragment);
       {
         var consequent_1 = ($$anchor3) => {
-          var div_5 = root_3$T();
+          var div_5 = root_3$V();
           var span_2 = sibling(child(div_5), 2);
           var text_4 = child(span_2, true);
           reset(span_2);
@@ -77055,7 +77063,7 @@ function ActorHealthBar($$anchor, $$props) {
           append($$anchor3, div_5);
         };
         var consequent_2 = ($$anchor3) => {
-          var button_1 = root_4$C();
+          var button_1 = root_4$D();
           template_effect(
             ($0) => {
               set_attribute(button_1, "aria-label", $0);
@@ -77107,7 +77115,7 @@ function ActorHealthBar($$anchor, $$props) {
   var node_4 = sibling(node_2, 2);
   {
     var consequent_5 = ($$anchor2) => {
-      var div_6 = root_6$x();
+      var div_6 = root_6$w();
       var node_5 = sibling(child(div_6), 2);
       bind_this(
         TextInputQuadrone(node_5, {
@@ -77266,7 +77274,7 @@ function LoyaltyTracker($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$1a = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless button-icon-only button-config flexshrink" data-tooltip=""><i class="fa-solid fa-cog"></i></button>`);
+var root_2$18 = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless button-icon-only button-config flexshrink" data-tooltip=""><i class="fa-solid fa-cog"></i></button>`);
 var root_1$1n = /* @__PURE__ */ from_html(`<div class="list-entry traits-creature-type"><div class="list-label flexrow"><h4 class="font-weight-label"><i class="fa-solid fa-paw"></i> </h4> <!></div> <div class="list-content"><div class="list-values trait-item"><!></div></div></div>`);
 function NpcTraitCreatureType($$anchor, $$props) {
   push($$props, true);
@@ -77292,7 +77300,7 @@ function NpcTraitCreatureType($$anchor, $$props) {
       var node_1 = sibling(h4, 2);
       {
         var consequent = ($$anchor3) => {
-          var button = root_2$1a();
+          var button = root_2$18();
           template_effect(($0) => set_attribute(button, "aria-label", $0), [() => localize("DND5E.CreatureType.Add")]);
           delegated("click", button, onconfig);
           append($$anchor3, button);
@@ -77324,7 +77332,7 @@ function NpcTraitCreatureType($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$19 = /* @__PURE__ */ from_html(`<label class="select-button button button-borderless button-icon-only button-config flexshrink"><!> <i class="fa-solid fa-cog" aria-hidden="true"></i></label>`);
+var root_2$17 = /* @__PURE__ */ from_html(`<label class="select-button button button-borderless button-icon-only button-config flexshrink"><!> <i class="fa-solid fa-cog" aria-hidden="true"></i></label>`);
 var root_1$1m = /* @__PURE__ */ from_html(`<div><div class="list-label flexrow"><h4 class="font-weight-label"><i class="fas fa-ruler-combined"></i> </h4> <!></div> <div class="list-content"><div class="list-values"><!></div></div></div>`);
 function ActorTraitSize($$anchor, $$props) {
   push($$props, true);
@@ -77344,7 +77352,7 @@ function ActorTraitSize($$anchor, $$props) {
       var node_1 = sibling(h4, 2);
       {
         var consequent = ($$anchor3) => {
-          var label = root_2$19();
+          var label = root_2$17();
           var node_2 = child(label);
           SelectQuadrone(node_2, {
             class: "native-select-overlay",
@@ -77728,18 +77736,18 @@ function NpcSidebar($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$18 = /* @__PURE__ */ from_html(`<h1 class="actor-name flex1" data-tidy-sheet-part="actor-name"> </h1>`);
-var root_3$S = /* @__PURE__ */ from_html(`<button type="button" class="button button-icon-only short-rest button-gold" data-tooltip="DND5E.REST.Short.Label"><i class="fas fa-utensils"></i></button> <button type="button" class="button button-icon-only long-rest button-gold" data-tooltip="DND5E.REST.Long.Label"><i class="fas fa-campground"></i></button>`, 1);
+var root_2$16 = /* @__PURE__ */ from_html(`<h1 class="actor-name flex1" data-tidy-sheet-part="actor-name"> </h1>`);
+var root_3$U = /* @__PURE__ */ from_html(`<button type="button" class="button button-icon-only short-rest button-gold" data-tooltip="DND5E.REST.Short.Label"><i class="fas fa-utensils"></i></button> <button type="button" class="button button-icon-only long-rest button-gold" data-tooltip="DND5E.REST.Long.Label"><i class="fas fa-campground"></i></button>`, 1);
 var root_5$z = /* @__PURE__ */ from_html(`<span class="value font-data-xlarge color-text-default"> </span>`);
-var root_7$q = /* @__PURE__ */ from_html(`<button data-tooltip="DND5E.InitiativeConfig" type="button" class="button button-borderless button-icon-only button-config"><i class="fas fa-cog"></i></button>`);
-var root_9$i = /* @__PURE__ */ from_html(`<div class="ability loyalty-container flexcol"><div class="bonus-container"><span class="bonus color-text-default font-data-xlarge"> </span> <div class="loyalty-modifier-container"><button type="button" class="button button-borderless button-icon-only"><i class="fas fa-hexagon-minus"></i></button> <button type="button" class="button button-borderless button-icon-only"><i class="fas fa-hexagon-plus"></i></button></div></div> <span class="label font-label-medium color-text-gold"> </span></div>`);
-var root_6$w = /* @__PURE__ */ from_html(`<div class="initiative-container flexcol"><div data-tooltip="DND5E.Initiative"><button type="button" class="button-borderless initiative-roll-button" data-has-roll-modes=""> </button> <!> <div class="initiative-bonus flexrow"><span class="modifier color-text-lightest font-label-xlarge"> </span> <span class="bonus color-text-default font-data-xlarge"> </span></div></div> <div class="ability-labels flexcol"><span class="label font-label-medium color-text-lightest"> </span> <span class="divider"></span> <span class="label font-label-medium color-text-lightest"> </span></div></div> <!> <!>`, 1);
+var root_7$p = /* @__PURE__ */ from_html(`<button data-tooltip="DND5E.InitiativeConfig" type="button" class="button button-borderless button-icon-only button-config"><i class="fas fa-cog"></i></button>`);
+var root_9$g = /* @__PURE__ */ from_html(`<div class="ability loyalty-container flexcol"><div class="bonus-container"><span class="bonus color-text-default font-data-xlarge"> </span> <div class="loyalty-modifier-container"><button type="button" class="button button-borderless button-icon-only"><i class="fas fa-hexagon-minus"></i></button> <button type="button" class="button button-borderless button-icon-only"><i class="fas fa-hexagon-plus"></i></button></div></div> <span class="label font-label-medium color-text-gold"> </span></div>`);
+var root_6$v = /* @__PURE__ */ from_html(`<div class="initiative-container flexcol"><div data-tooltip="DND5E.Initiative"><button type="button" class="button-borderless initiative-roll-button" data-has-roll-modes=""> </button> <!> <div class="initiative-bonus flexrow"><span class="modifier color-text-lightest font-label-xlarge"> </span> <span class="bonus color-text-default font-data-xlarge"> </span></div></div> <div class="ability-labels flexcol"><span class="label font-label-medium color-text-lightest"> </span> <span class="divider"></span> <span class="label font-label-medium color-text-lightest"> </span></div></div> <!> <!>`, 1);
 var root_13$9 = /* @__PURE__ */ from_html(`<button data-tooltip="DND5E.DeathSaveConfigure" type="button" class="button button-borderless button-icon-only button-config"><i class="fas fa-cog"></i></button>`);
 var root_14$a = /* @__PURE__ */ from_html(`<button type="button" class="button button-borderless button-icon-only" data-tooltip=""><i class="fas fa-skull"></i></button>`);
-var root_12$m = /* @__PURE__ */ from_html(`<div><button type="button" class="button button-borderless button-icon-only" data-tooltip=""><i class="fas fa-heart-pulse"></i> <span class="value"> </span></button></div> <div class="max-hp-container"><!></div> <button type="button" class="roll-hp button button-borderless button-icon-only" data-tooltip=""><i class="fas fa-dice"></i></button> <div><!></div>`, 1);
-var root_10$e = /* @__PURE__ */ from_html(`<div class="actor-vitals-row"><!></div>`);
-var root_15$9 = /* @__PURE__ */ from_html(`<button data-tooltip="DND5E.ArmorConfig" type="button" class="button button-borderless button-icon-only button-config"><i class="fas fa-cog"></i></button>`);
-var root_16$b = /* @__PURE__ */ from_html(`<i class="fa-solid fa-caret-left"></i> <i class="fa-solid fa-sidebar-flip"></i>`, 1);
+var root_12$k = /* @__PURE__ */ from_html(`<div><button type="button" class="button button-borderless button-icon-only" data-tooltip=""><i class="fas fa-heart-pulse"></i> <span class="value"> </span></button></div> <div class="max-hp-container"><!></div> <button type="button" class="roll-hp button button-borderless button-icon-only" data-tooltip=""><i class="fas fa-dice"></i></button> <div><!></div>`, 1);
+var root_10$f = /* @__PURE__ */ from_html(`<div class="actor-vitals-row"><!></div>`);
+var root_15$8 = /* @__PURE__ */ from_html(`<button data-tooltip="DND5E.ArmorConfig" type="button" class="button button-borderless button-icon-only button-config"><i class="fas fa-cog"></i></button>`);
+var root_16$c = /* @__PURE__ */ from_html(`<i class="fa-solid fa-caret-left"></i> <i class="fa-solid fa-sidebar-flip"></i>`, 1);
 var root_17$8 = /* @__PURE__ */ from_html(`<i class="fa-solid fa-sidebar"></i> <i class="fa-solid fa-caret-right"></i>`, 1);
 var root$2u = /* @__PURE__ */ from_html(`<header class="sheet-header flexcol"><div class="sheet-header-content flexrow"><div class="actor-details-container flexcol"><div class="actor-context-row flexrow"><div class="flexcol flex1"><div class="actor-details-name-row"><!> <div data-tidy-sheet-part="sheet-header-actions-container"><!></div></div> <!></div> <div class="level-container challenge-rating flex0 flexrow"><label class="label font-label-medium color-text-gold-emphasis"> </label> <!></div></div> <!></div> <div class="actor-vitals-container"><!> <div><!> <!></div> <div class="shield" data-attribution="attributes.ac" data-attribution-caption="DND5E.ArmorClass" data-tooltip-direction="DOWN"><span class="ac-label font-label-medium color-text-gold"> </span> <span class="ac-value color-text-default"> </span> <!></div></div></div> <div class="tabs-row"><a class="sidebar-toggle button button-borderless"><!></a> <!></div></header> <div class="sheet-body"><div class="main-content"><div><!></div> <!></div></div>`, 1);
 function NpcSheet$1($$anchor, $$props) {
@@ -77807,7 +77815,7 @@ function NpcSheet$1($$anchor, $$props) {
       });
     };
     var alternate = ($$anchor2) => {
-      var h1 = root_2$18();
+      var h1 = root_2$16();
       var text2 = child(h1, true);
       reset(h1);
       template_effect(() => {
@@ -77826,7 +77834,7 @@ function NpcSheet$1($$anchor, $$props) {
   var node_1 = child(div_5);
   {
     var consequent_1 = ($$anchor2) => {
-      var fragment_2 = root_3$S();
+      var fragment_2 = root_3$U();
       var button = first_child(fragment_2);
       var button_1 = sibling(button, 2);
       template_effect(
@@ -77898,7 +77906,7 @@ function NpcSheet$1($$anchor, $$props) {
     smallerAbilityThresholdRems: 4,
     constantHorizontalSpaceRems: 20.5,
     children: ($$anchor2, $$slotProps) => {
-      var fragment_4 = root_6$w();
+      var fragment_4 = root_6$v();
       var div_7 = first_child(fragment_4);
       var div_8 = child(div_7);
       var button_2 = child(div_8);
@@ -77907,7 +77915,7 @@ function NpcSheet$1($$anchor, $$props) {
       var node_5 = sibling(button_2, 2);
       {
         var consequent_3 = ($$anchor3) => {
-          var button_3 = root_7$q();
+          var button_3 = root_7$p();
           template_effect(($0) => set_attribute(button_3, "aria-label", $0), [() => localize("DND5E.InitiativeConfig")]);
           delegated("click", button_3, () => FoundryAdapter.renderInitiativeConfig(get(context).actor));
           append($$anchor3, button_3);
@@ -77958,7 +77966,7 @@ function NpcSheet$1($$anchor, $$props) {
       var node_7 = sibling(node_6, 2);
       {
         var consequent_4 = ($$anchor3) => {
-          var div_11 = root_9$i();
+          var div_11 = root_9$g();
           var div_12 = child(div_11);
           var span_5 = child(div_12);
           var text_8 = child(span_5, true);
@@ -78025,7 +78033,7 @@ function NpcSheet$1($$anchor, $$props) {
   var node_10 = sibling(node_9, 2);
   {
     var consequent_7 = ($$anchor2) => {
-      var div_16 = root_10$e();
+      var div_16 = root_10$f();
       var node_11 = child(div_16);
       {
         var consequent_5 = ($$anchor3) => {
@@ -78043,7 +78051,7 @@ function NpcSheet$1($$anchor, $$props) {
           });
         };
         var alternate_3 = ($$anchor3) => {
-          var fragment_7 = root_12$m();
+          var fragment_7 = root_12$k();
           var div_17 = first_child(fragment_7);
           var button_6 = child(div_17);
           var span_7 = sibling(child(button_6), 2);
@@ -78166,7 +78174,7 @@ function NpcSheet$1($$anchor, $$props) {
   var node_14 = sibling(span_9, 2);
   {
     var consequent_8 = ($$anchor2) => {
-      var button_10 = root_15$9();
+      var button_10 = root_15$8();
       template_effect(($0) => set_attribute(button_10, "aria-label", $0), [() => localize("DND5E.ArmorConfig")]);
       delegated("click", button_10, (ev) => FoundryAdapter.renderArmorConfig(get(context).actor));
       append($$anchor2, button_10);
@@ -78183,7 +78191,7 @@ function NpcSheet$1($$anchor, $$props) {
   var node_15 = child(a);
   {
     var consequent_9 = ($$anchor2) => {
-      var fragment_8 = root_16$b();
+      var fragment_8 = root_16$c();
       next(2);
       append($$anchor2, fragment_8);
     };
@@ -79980,9 +79988,9 @@ class Tidy5eContainerSheetQuadrone extends TidyExtensibleDocumentSheetMixin(CONS
     }
   }
 }
-var root_2$17 = /* @__PURE__ */ from_html(`<div class="empty-container"><span class="empty-container-text"> </span></div>`);
-var root_3$R = /* @__PURE__ */ from_html(`<label class="input-group"><i></i> <!> <span> </span></label>`);
-var root_4$B = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" class="button button-secondary transfer-currency flexshrink"><i class="fas fa-person-arrow-up-from-line"></i> </a>`);
+var root_2$15 = /* @__PURE__ */ from_html(`<div class="empty-container"><span class="empty-container-text"> </span></div>`);
+var root_3$T = /* @__PURE__ */ from_html(`<label class="input-group"><i></i> <!> <span> </span></label>`);
+var root_4$C = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" class="button button-secondary transfer-currency flexshrink"><i class="fas fa-person-arrow-up-from-line"></i> </a>`);
 var root_1$1k = /* @__PURE__ */ from_html(`<div class="inline-content-view full-height"><div class="flex-column extra-small-gap flex-1 inline-container-view"><!> <!></div> <div class="currency-container flexrow flex1 extra-small-gap align-items-center"><!> <!></div></div>`);
 function InlineContainerView($$anchor, $$props) {
   push($$props, true);
@@ -80066,7 +80074,7 @@ function InlineContainerView($$anchor, $$props) {
         var node_1 = sibling(node, 2);
         {
           var consequent = ($$anchor3) => {
-            var div_2 = root_2$17();
+            var div_2 = root_2$15();
             var span = child(div_2);
             var text2 = child(span, true);
             reset(span);
@@ -80083,7 +80091,7 @@ function InlineContainerView($$anchor, $$props) {
         var div_3 = sibling(div_1, 2);
         var node_2 = child(div_3);
         each$1(node_2, 17, () => get(currencies), (currency) => currency.key, ($$anchor3, currency) => {
-          var label = root_3$R();
+          var label = root_3$T();
           var i = child(label);
           var node_3 = sibling(i, 2);
           {
@@ -80128,7 +80136,7 @@ function InlineContainerView($$anchor, $$props) {
         var node_4 = sibling(node_2, 2);
         {
           var consequent_1 = ($$anchor3) => {
-            var a = root_4$B();
+            var a = root_4$C();
             var text_2 = sibling(child(a));
             reset(a);
             template_effect(
@@ -80162,12 +80170,12 @@ function InlineContainerView($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_3$Q = /* @__PURE__ */ from_html(`<span class="cell-context"></span>`);
-var root_4$A = /* @__PURE__ */ from_html(`<span class="cell-context"></span>`);
+var root_3$S = /* @__PURE__ */ from_html(`<span class="cell-context"></span>`);
+var root_4$B = /* @__PURE__ */ from_html(`<span class="cell-context"></span>`);
 var root_5$y = /* @__PURE__ */ from_html(`<div class="highlight"></div>`);
-var root_7$p = /* @__PURE__ */ from_html(`<a class="container-expander" role="button" tabindex="0"><i></i></a>`);
-var root_9$h = /* @__PURE__ */ from_html(`<i></i>`);
-var root_10$d = /* @__PURE__ */ from_html(`<i class="fa-solid fa-hand-fist equip-icon color-icon-theme item-state-indicator"></i>`);
+var root_7$o = /* @__PURE__ */ from_html(`<a class="container-expander" role="button" tabindex="0"><i></i></a>`);
+var root_9$f = /* @__PURE__ */ from_html(`<i></i>`);
+var root_10$e = /* @__PURE__ */ from_html(`<i class="fa-solid fa-hand-fist equip-icon color-icon-theme item-state-indicator"></i>`);
 function InventoryTable($$anchor, $$props) {
   push($$props, true);
   const localize = FoundryAdapter.localize;
@@ -80186,13 +80194,13 @@ function InventoryTable($$anchor, $$props) {
       var node = first_child(fragment_1);
       {
         var consequent = ($$anchor3) => {
-          var span = root_3$Q();
+          var span = root_3$S();
           html(span, () => ctx().containerName, true);
           reset(span);
           append($$anchor3, span);
         };
         var consequent_1 = ($$anchor3) => {
-          var span_1 = root_4$A();
+          var span_1 = root_4$B();
           html(span_1, () => ctx().subtitle, true);
           reset(span_1);
           append($$anchor3, span_1);
@@ -80213,7 +80221,7 @@ function InventoryTable($$anchor, $$props) {
       var node_1 = first_child(fragment_2);
       {
         var consequent_2 = ($$anchor3) => {
-          var a = root_7$p();
+          var a = root_7$o();
           var i = child(a);
           let classes;
           reset(a);
@@ -80246,7 +80254,7 @@ function InventoryTable($$anchor, $$props) {
         var consequent_3 = ($$anchor3) => {
           const iconClass = /* @__PURE__ */ user_derived(() => entry().system.attuned ? "fa-solid fa-sun color-text-highlight highlighted" : "fa-regular fa-sun color-text-lighter");
           const title = /* @__PURE__ */ user_derived(() => localize(ctx().attunement.title));
-          var i_1 = root_9$h();
+          var i_1 = root_9$f();
           template_effect(() => {
             set_class(i_1, 1, clsx([get(iconClass), "item-state-indicator"]));
             set_attribute(i_1, "data-tooltip", get(title));
@@ -80254,7 +80262,7 @@ function InventoryTable($$anchor, $$props) {
           append($$anchor3, i_1);
         };
         var consequent_4 = ($$anchor3) => {
-          var i_2 = root_10$d();
+          var i_2 = root_10$e();
           template_effect(($0) => set_attribute(i_2, "data-tooltip", $0), [() => localize("DND5E.Equipped")]);
           append($$anchor3, i_2);
         };
@@ -80342,7 +80350,7 @@ function InventoryTable($$anchor, $$props) {
   pop();
 }
 delegate(["click", "keydown"]);
-var root_2$16 = /* @__PURE__ */ from_html(`<div class="inventory-empty empty-state-container"><button type="button" class="button button-tertiary"><i class="fas fa-plus"></i> </button></div>`);
+var root_2$14 = /* @__PURE__ */ from_html(`<div class="inventory-empty empty-state-container"><button type="button" class="button button-tertiary"><i class="fas fa-plus"></i> </button></div>`);
 var root_1$1j = /* @__PURE__ */ from_html(`<div><!></div>`);
 function InventoryTables($$anchor, $$props) {
   push($$props, true);
@@ -80369,7 +80377,7 @@ function InventoryTables($$anchor, $$props) {
   var node = child(div);
   {
     var consequent = ($$anchor2) => {
-      var div_1 = root_2$16();
+      var div_1 = root_2$14();
       var button = child(div_1);
       var text2 = sibling(child(button));
       reset(button);
@@ -80534,8 +80542,8 @@ function ContainerContentsTab($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$15 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_3$P = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_2$13 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_3$R = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root$2r = /* @__PURE__ */ from_html(`<fieldset><!> <!></fieldset> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <div class="form-group stacked container-properties checkbox-grid"><label> </label> <div class="form-fields"><!></div></div> <!></fieldset> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!> <!></fieldset>`, 3);
 function ContainerDetailsTab($$anchor, $$props) {
   push($$props, true);
@@ -80712,7 +80720,7 @@ function ContainerDetailsTab($$anchor, $$props) {
     label: "DND5E.CONTAINER.FIELDS.capacity.volume.label",
     groupClasses: "split-group",
     children: ($$anchor2, $$slotProps) => {
-      var fragment_2 = root_2$15();
+      var fragment_2 = root_2$13();
       var node_6 = first_child(fragment_2);
       {
         let $0 = /* @__PURE__ */ user_derived(() => ({
@@ -80773,7 +80781,7 @@ function ContainerDetailsTab($$anchor, $$props) {
     label: "DND5E.CONTAINER.FIELDS.capacity.weight.label",
     groupClasses: "split-group",
     children: ($$anchor2, $$slotProps) => {
-      var fragment_3 = root_3$P();
+      var fragment_3 = root_3$R();
       var node_9 = first_child(fragment_3);
       {
         let $0 = /* @__PURE__ */ user_derived(() => ({
@@ -80855,8 +80863,8 @@ function GoldHeaderUnderline($$anchor) {
 }
 customElements.define("fe-tidy-classic-gold-underline", create_custom_element(GoldHeaderUnderline, {}, [], []));
 var root_1$1i = /* @__PURE__ */ from_html(`<i></i>`);
-var root_2$14 = /* @__PURE__ */ from_html(`<a><i class="fas fa-feather fa-fw"></i></a>`);
-var root_4$z = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
+var root_2$12 = /* @__PURE__ */ from_html(`<a><i class="fas fa-feather fa-fw"></i></a>`);
+var root_4$A = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
 var root$2p = /* @__PURE__ */ from_html(`<section class="collapsible-editor"><header><a class="title"> <!></a> <!> <!></header> <!></section>`);
 function CollapsibleEditorSection($$anchor, $$props) {
   push($$props, true);
@@ -80882,7 +80890,7 @@ function CollapsibleEditorSection($$anchor, $$props) {
   var node_1 = sibling(a, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var a_1 = root_2$14();
+      var a_1 = root_2$12();
       set_class(a_1, 1, clsx(["edit", "button-icon-only"]));
       delegated("click", a_1, () => $$props.onEdit?.({
         document: $$props.document,
@@ -80906,7 +80914,7 @@ function CollapsibleEditorSection($$anchor, $$props) {
       var fragment = comment();
       var node_4 = first_child(fragment);
       key(node_4, () => $$props.itemDescription.enriched, ($$anchor3) => {
-        var div = root_4$z();
+        var div = root_4$A();
         var div_1 = child(div);
         html(div_1, () => $$props.itemDescription.enriched, true);
         reset(div_1);
@@ -80994,7 +81002,7 @@ function ItemDescriptions($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_3$O = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
+var root_3$Q = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
 function SoloItemDescription($$anchor, $$props) {
   push($$props, true);
   var fragment = comment();
@@ -81022,7 +81030,7 @@ function SoloItemDescription($$anchor, $$props) {
         });
       };
       var alternate = ($$anchor3) => {
-        var div = root_3$O();
+        var div = root_3$Q();
         var div_1 = child(div);
         html(div_1, () => $$props.itemDescription.enriched, true);
         reset(div_1);
@@ -81041,7 +81049,7 @@ function SoloItemDescription($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_3$N = /* @__PURE__ */ from_html(`<span class="color-text-lightest"> </span>`);
+var root_3$P = /* @__PURE__ */ from_html(`<span class="color-text-lightest"> </span>`);
 var root$2o = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 function ItemDescriptionsTab($$anchor, $$props) {
   push($$props, true);
@@ -81082,7 +81090,7 @@ function ItemDescriptionsTab($$anchor, $$props) {
   var node_1 = sibling(node, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var span = root_3$N();
+      var span = root_3$P();
       var text2 = child(span, true);
       reset(span);
       template_effect(($0) => set_text(text2, $0), [() => localize("DND5E.Unidentified.Notice")]);
@@ -81122,9 +81130,9 @@ function ItemEffectsTab($$anchor, $$props) {
   append($$anchor, div);
   pop();
 }
-var root_3$M = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_3$O = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_5$x = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
-var root_8$n = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_8$l = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root$2m = /* @__PURE__ */ from_html(`<fieldset><legend><!> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!> <!> <!></fieldset>`, 2);
 function DetailsMountable($$anchor, $$props) {
   push($$props, true);
@@ -81179,7 +81187,7 @@ function DetailsMountable($$anchor, $$props) {
     label: "DND5E.VEHICLE.MOUNTABLE.FIELDS.crew.label",
     groupClasses: "split-group",
     children: ($$anchor2, $$slotProps) => {
-      var fragment_2 = root_3$M();
+      var fragment_2 = root_3$O();
       var node_3 = first_child(fragment_2);
       {
         let $0 = /* @__PURE__ */ user_derived(() => ({
@@ -81374,7 +81382,7 @@ function DetailsMountable($$anchor, $$props) {
           groupClasses: "split-group",
           beforeGroupEnd,
           children: ($$anchor3, $$slotProps) => {
-            var fragment_7 = root_8$n();
+            var fragment_7 = root_8$l();
             var node_10 = first_child(fragment_7);
             {
               let $0 = /* @__PURE__ */ user_derived(() => ({
@@ -81440,8 +81448,8 @@ function DetailsMountable($$anchor, $$props) {
   append($$anchor, fieldset);
   pop();
 }
-var root_3$L = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
-var root_6$v = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_3$N = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
+var root_6$u = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root$2l = /* @__PURE__ */ from_html(`<fieldset><!></fieldset> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!> <!> <!> <div class="form-group stacked equipment-properties checkbox-grid"><label for=""> </label> <div class="form-fields"><!></div></div> <!></fieldset> <!> <!>`, 3);
 function ItemEquipmentDetailsTab($$anchor, $$props) {
   push($$props, true);
@@ -81548,7 +81556,7 @@ function ItemEquipmentDetailsTab($$anchor, $$props) {
         label: "DND5E.Armor",
         groupClasses: "split-group",
         children: ($$anchor3, $$slotProps) => {
-          var fragment_3 = root_3$L();
+          var fragment_3 = root_3$N();
           var node_5 = first_child(fragment_3);
           {
             let $0 = /* @__PURE__ */ user_derived(() => ({
@@ -81655,7 +81663,7 @@ function ItemEquipmentDetailsTab($$anchor, $$props) {
         },
         groupClasses: "split-group",
         children: ($$anchor3, $$slotProps) => {
-          var fragment_6 = root_6$v();
+          var fragment_6 = root_6$u();
           var node_10 = first_child(fragment_6);
           {
             var consequent_3 = ($$anchor4) => {
@@ -81764,14 +81772,14 @@ function ItemEquipmentDetailsTab($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_3$K = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_4$y = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_2$13 = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
-var root_6$u = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_8$m = /* @__PURE__ */ from_html(`<div class="details flexrow"><img/> <!> <div class="list-controls flexrow flexshrink"><button type="button" class="button button-borderless button-icon-only flexshrink" data-tooltip=""><i class="fa-solid fa-trash"></i></button></div></div>`);
-var root_10$c = /* @__PURE__ */ from_html(`<div class="quantity flexrow"><span class="separator">&times;</span> <!></div>`);
-var root_7$o = /* @__PURE__ */ from_html(`<fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <p class="hint"> </p> <div><ul class="unlist single-item facility-craft"><li><!></li></ul> <!></div></fieldset>`, 2);
-var root_12$l = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_3$M = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_4$z = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_2$11 = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
+var root_6$t = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_8$k = /* @__PURE__ */ from_html(`<div class="details flexrow"><img/> <!> <div class="list-controls flexrow flexshrink"><button type="button" class="button button-borderless button-icon-only flexshrink" data-tooltip=""><i class="fa-solid fa-trash"></i></button></div></div>`);
+var root_10$d = /* @__PURE__ */ from_html(`<div class="quantity flexrow"><span class="separator">&times;</span> <!></div>`);
+var root_7$n = /* @__PURE__ */ from_html(`<fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <p class="hint"> </p> <div><ul class="unlist single-item facility-craft"><li><!></li></ul> <!></div></fieldset>`, 2);
+var root_12$j = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_13$8 = /* @__PURE__ */ from_html(`<!> <span class="sep unit">&percnt;</span>`, 1);
 var root_11$k = /* @__PURE__ */ from_html(`<fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!> <!> <!></fieldset>`, 2);
 var root$2k = /* @__PURE__ */ from_html(`<fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!> <!> <!> <!></fieldset> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!></fieldset> <!> <!>`, 3);
@@ -81892,13 +81900,13 @@ function ItemFacilityDetailsTab($$anchor, $$props) {
   var node_4 = sibling(node_3, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var fragment_2 = root_2$13();
+      var fragment_2 = root_2$11();
       var node_5 = first_child(fragment_2);
       FormGroup(node_5, {
         label: "DND5E.FACILITY.Properties",
         groupClasses: "split-group",
         children: ($$anchor3, $$slotProps) => {
-          var fragment_3 = root_3$K();
+          var fragment_3 = root_3$M();
           var node_6 = first_child(fragment_3);
           {
             let $0 = /* @__PURE__ */ user_derived(() => ({
@@ -81957,7 +81965,7 @@ function ItemFacilityDetailsTab($$anchor, $$props) {
         label: "DND5E.FACILITY.Occupants",
         groupClasses: "split-group",
         children: ($$anchor3, $$slotProps) => {
-          var fragment_4 = root_4$y();
+          var fragment_4 = root_4$z();
           var node_9 = first_child(fragment_4);
           {
             let $0 = /* @__PURE__ */ user_derived(() => ({
@@ -82136,7 +82144,7 @@ function ItemFacilityDetailsTab($$anchor, $$props) {
     label: "DND5E.FACILITY.Progress",
     groupClasses: "split-group",
     children: ($$anchor2, $$slotProps) => {
-      var fragment_6 = root_6$u();
+      var fragment_6 = root_6$t();
       var node_16 = first_child(fragment_6);
       {
         let $0 = /* @__PURE__ */ user_derived(() => ({
@@ -82191,7 +82199,7 @@ function ItemFacilityDetailsTab($$anchor, $$props) {
   var node_18 = sibling(fieldset_1, 2);
   {
     var consequent_4 = ($$anchor2) => {
-      var fieldset_2 = root_7$o();
+      var fieldset_2 = root_7$n();
       var legend_2 = child(fieldset_2);
       var text_2 = child(legend_2);
       sibling(text_2);
@@ -82205,7 +82213,7 @@ function ItemFacilityDetailsTab($$anchor, $$props) {
       var node_19 = child(li);
       {
         var consequent_2 = ($$anchor3) => {
-          var div_1 = root_8$m();
+          var div_1 = root_8$k();
           var img = child(div_1);
           var node_20 = sibling(img, 2);
           html(node_20, () => get(context).craft.contentLink);
@@ -82253,7 +82261,7 @@ function ItemFacilityDetailsTab($$anchor, $$props) {
       var node_21 = sibling(ul, 2);
       {
         var consequent_3 = ($$anchor3) => {
-          var div_3 = root_10$c();
+          var div_3 = root_10$d();
           var node_22 = sibling(child(div_3), 2);
           {
             let $0 = /* @__PURE__ */ user_derived(() => ({
@@ -82334,7 +82342,7 @@ function ItemFacilityDetailsTab($$anchor, $$props) {
         label: "DND5E.FACILITY.Goods",
         groupClasses: "split-group",
         children: ($$anchor3, $$slotProps) => {
-          var fragment_8 = root_12$l();
+          var fragment_8 = root_12$j();
           var node_26 = first_child(fragment_8);
           {
             let $0 = /* @__PURE__ */ user_derived(() => ({
@@ -82469,8 +82477,8 @@ function ItemFacilityDetailsTab($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_3$J = /* @__PURE__ */ from_html(`<option> </option>`);
-var root_2$12 = /* @__PURE__ */ from_html(`<optgroup></optgroup>`);
+var root_3$L = /* @__PURE__ */ from_html(`<option> </option>`);
+var root_2$10 = /* @__PURE__ */ from_html(`<optgroup></optgroup>`);
 var root_1$1g = /* @__PURE__ */ from_html(`<option></option> <!>`, 1);
 var root$2j = /* @__PURE__ */ from_html(`<div class="form-group"><label> </label> <div class="form-fields"><!></div></div>`);
 function FeatureOriginFormGroup($$anchor, $$props) {
@@ -82517,9 +82525,9 @@ function FeatureOriginFormGroup($$anchor, $$props) {
       var fragment = root_1$1g();
       var node_1 = sibling(first_child(fragment), 2);
       each$1(node_1, 17, () => get(optionGroups), index$1, ($$anchor3, group) => {
-        var optgroup = root_2$12();
+        var optgroup = root_2$10();
         each$1(optgroup, 21, () => get(group).options, index$1, ($$anchor4, option) => {
-          var option_1 = root_3$J();
+          var option_1 = root_3$L();
           var text_1 = child(option_1, true);
           reset(option_1);
           var option_1_value = {};
@@ -82551,7 +82559,7 @@ function FeatureOriginFormGroup($$anchor, $$props) {
   append($$anchor, div);
   pop();
 }
-var root_4$x = /* @__PURE__ */ from_html(`<fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!></fieldset>`, 2);
+var root_4$y = /* @__PURE__ */ from_html(`<fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!></fieldset>`, 2);
 var root$2i = /* @__PURE__ */ from_html(`<fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!> <!> <!> <!> <!> <!> <!> <div class="form-group stacked feature-properties checkbox-grid"><label for=""> </label> <div class="form-fields"><!></div></div></fieldset> <!> <!>`, 3);
 function ItemFeatDetailsTab($$anchor, $$props) {
   push($$props, true);
@@ -82762,7 +82770,7 @@ function ItemFeatDetailsTab($$anchor, $$props) {
   var node_9 = sibling(fieldset, 2);
   {
     var consequent_3 = ($$anchor2) => {
-      var fieldset_1 = root_4$x();
+      var fieldset_1 = root_4$y();
       var legend_1 = child(fieldset_1);
       var text_2 = child(legend_1);
       sibling(text_2);
@@ -82995,10 +83003,10 @@ function ItemSpeciesDetailsTab($$anchor, $$props) {
   append($$anchor, fieldset);
   pop();
 }
-var root_2$11 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_6$t = /* @__PURE__ */ from_html(`<!> <!> <!> <!>`, 1);
-var root_10$b = /* @__PURE__ */ from_html(`<div class="form-group checkbox"><label class="checkbox"> <!></label></div>`);
-var root_9$g = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_2$$ = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_6$s = /* @__PURE__ */ from_html(`<!> <!> <!> <!>`, 1);
+var root_10$c = /* @__PURE__ */ from_html(`<div class="form-group checkbox"><label class="checkbox"> <!></label></div>`);
+var root_9$e = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_5$w = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root$2f = /* @__PURE__ */ from_html(`<fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!></fieldset> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!></fieldset>`, 3);
 function FieldTargets($$anchor, $$props) {
@@ -83040,7 +83048,7 @@ function FieldTargets($$anchor, $$props) {
       groupClasses: "split-group",
       beforeGroupEnd,
       children: ($$anchor2, $$slotProps) => {
-        var fragment_2 = root_2$11();
+        var fragment_2 = root_2$$();
         var node_1 = first_child(fragment_2);
         {
           var consequent = ($$anchor3) => {
@@ -83179,7 +83187,7 @@ function FieldTargets($$anchor, $$props) {
         label: "DND5E.Dimensions",
         groupClasses: "split-group",
         children: ($$anchor3, $$slotProps) => {
-          var fragment_6 = root_6$t();
+          var fragment_6 = root_6$s();
           var node_7 = first_child(fragment_6);
           {
             let $0 = /* @__PURE__ */ user_derived(() => ({
@@ -83308,7 +83316,7 @@ function FieldTargets($$anchor, $$props) {
         label: "DND5E.Multiple",
         groupClasses: "split-group",
         children: ($$anchor3, $$slotProps) => {
-          var fragment_9 = root_9$g();
+          var fragment_9 = root_9$e();
           var node_12 = first_child(fragment_9);
           {
             let $0 = /* @__PURE__ */ user_derived(() => ({
@@ -83337,7 +83345,7 @@ function FieldTargets($$anchor, $$props) {
           var node_13 = sibling(node_12, 2);
           {
             var consequent_4 = ($$anchor4) => {
-              var div = root_10$b();
+              var div = root_10$c();
               var label = child(div);
               var text_2 = child(label);
               var node_14 = sibling(text_2);
@@ -83400,7 +83408,7 @@ function FieldTargets($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$10 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_2$_ = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 function FieldActivation($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getItemSheetContextQuadrone);
@@ -83433,7 +83441,7 @@ function FieldActivation($$anchor, $$props) {
       groupClasses: "split-group",
       beforeGroupEnd,
       children: ($$anchor2, $$slotProps) => {
-        var fragment_2 = root_2$10();
+        var fragment_2 = root_2$_();
         var node = first_child(fragment_2);
         {
           var consequent = ($$anchor3) => {
@@ -83502,7 +83510,7 @@ function FieldActivation($$anchor, $$props) {
   }
   pop();
 }
-var root_2$$ = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_2$Z = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 function FieldRange($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getItemSheetContextQuadrone);
@@ -83535,7 +83543,7 @@ function FieldRange($$anchor, $$props) {
       groupClasses: "split-group",
       beforeGroupEnd,
       children: ($$anchor2, $$slotProps) => {
-        var fragment_2 = root_2$$();
+        var fragment_2 = root_2$Z();
         var node = first_child(fragment_2);
         {
           var consequent = ($$anchor3) => {
@@ -83601,7 +83609,7 @@ function FieldRange($$anchor, $$props) {
   }
   pop();
 }
-var root_3$I = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_3$K = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 function FieldDuration($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getItemSheetContextQuadrone);
@@ -83644,7 +83652,7 @@ function FieldDuration($$anchor, $$props) {
       groupClasses: "split-group",
       beforeGroupEnd,
       children: ($$anchor2, $$slotProps) => {
-        var fragment_3 = root_3$I();
+        var fragment_3 = root_3$K();
         var node_1 = first_child(fragment_3);
         {
           var consequent_1 = ($$anchor3) => {
@@ -83711,10 +83719,10 @@ function FieldDuration($$anchor, $$props) {
   }
   pop();
 }
-var root_4$w = /* @__PURE__ */ from_html(`<label class="label-icon currency gp"> </label>`);
-var root_3$H = /* @__PURE__ */ from_html(`<!> <!> <div class="form-group checkbox"><label class="checkbox"> <!></label></div>`, 1);
+var root_4$x = /* @__PURE__ */ from_html(`<label class="label-icon currency gp"> </label>`);
+var root_3$J = /* @__PURE__ */ from_html(`<!> <!> <div class="form-group checkbox"><label class="checkbox"> <!></label></div>`, 1);
 var root_5$v = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_7$n = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_7$m = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root$2e = /* @__PURE__ */ from_html(`<fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!> <div class="form-group spell-components stacked checkbox-grid"><label for=""> </label> <div class="form-fields"><!></div></div> <!> <!> <!></fieldset> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!> <!></fieldset> <!> <!>`, 3);
 function ItemSpellDetailsTab($$anchor, $$props) {
   push($$props, true);
@@ -83813,7 +83821,7 @@ function ItemSpellDetailsTab($$anchor, $$props) {
           groupClasses: "split-group",
           beforeGroupEnd,
           children: ($$anchor3, $$slotProps) => {
-            var fragment_3 = root_3$H();
+            var fragment_3 = root_3$J();
             var node_4 = first_child(fragment_3);
             {
               let $0 = /* @__PURE__ */ user_derived(() => ({
@@ -83840,7 +83848,7 @@ function ItemSpellDetailsTab($$anchor, $$props) {
             var node_5 = sibling(node_4, 2);
             {
               const formLabel = ($$anchor4) => {
-                var label_1 = root_4$w();
+                var label_1 = root_4$x();
                 var text_2 = child(label_1, true);
                 reset(label_1);
                 template_effect(
@@ -83985,7 +83993,7 @@ function ItemSpellDetailsTab($$anchor, $$props) {
   var node_10 = sibling(node_7, 2);
   {
     var consequent_2 = ($$anchor2) => {
-      var fragment_6 = root_7$n();
+      var fragment_6 = root_7$m();
       var node_11 = first_child(fragment_6);
       {
         let $0 = /* @__PURE__ */ user_derived(() => ({
@@ -84181,7 +84189,7 @@ function ItemSubclassDetailsTab($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$_ = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_2$Y = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root$2c = /* @__PURE__ */ from_html(`<fieldset><!></fieldset> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!> <div class="form-group stacked tool-properties checkbox-grid"><label for=""> </label> <div class="form-fields"><!></div></div> <!> <!> <!> <!></fieldset>`, 3);
 function ItemToolDetailsTab($$anchor, $$props) {
   push($$props, true);
@@ -84269,7 +84277,7 @@ function ItemToolDetailsTab($$anchor, $$props) {
   FormGroup(node_4, {
     label: "DND5E.ActionAbil",
     children: ($$anchor2, $$slotProps) => {
-      var fragment_2 = root_2$_();
+      var fragment_2 = root_2$Y();
       var node_5 = first_child(fragment_2);
       {
         let $0 = /* @__PURE__ */ user_derived(() => ({
@@ -84415,9 +84423,9 @@ function ItemToolDetailsTab($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_4$v = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_8$l = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
-var root_7$m = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_4$w = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_8$j = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
+var root_7$l = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_11$j = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_14$9 = /* @__PURE__ */ from_html(`<fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!></fieldset>`, 2);
 var root$2b = /* @__PURE__ */ from_html(`<fieldset><!></fieldset> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!> <!> <!> <!> <div class="form-group stacked weapon-properties checkbox-grid"><label for=""> </label> <div class="form-fields"><!></div></div> <!> <!></fieldset> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <!></fieldset> <!> <fieldset><legend> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></legend> <div class="form-fields"><p class="hint"> </p></div> <!></fieldset> <!> <!>`, 3);
@@ -84570,7 +84578,7 @@ function ItemWeaponDetailsTab($$anchor, $$props) {
         },
         groupClasses: "split-group",
         children: ($$anchor3, $$slotProps) => {
-          var fragment_4 = root_4$v();
+          var fragment_4 = root_4$w();
           var node_7 = first_child(fragment_4);
           {
             var consequent_2 = ($$anchor4) => {
@@ -84694,13 +84702,13 @@ function ItemWeaponDetailsTab($$anchor, $$props) {
   var node_10 = sibling(legend_1, 2);
   {
     var consequent_6 = ($$anchor2) => {
-      var fragment_7 = root_7$m();
+      var fragment_7 = root_7$l();
       var node_11 = first_child(fragment_7);
       FormGroup(node_11, {
         label: "DND5E.RangeDistance",
         groupClasses: "split-group",
         children: ($$anchor3, $$slotProps) => {
-          var fragment_8 = root_8$l();
+          var fragment_8 = root_8$j();
           var node_12 = first_child(fragment_8);
           {
             let $0 = /* @__PURE__ */ user_derived(() => ({
@@ -85471,16 +85479,16 @@ const ItemSheetQuadroneRuntime = new ItemSheetQuadroneRuntimeImpl(
 function hideActivityShortcut(activity) {
   return hideCatActivityOnActor(activity) || Boolean(activity?.midiProperties?.automationOnly && game.modules.get("midi-qol")?.active);
 }
-var root_2$Z = /* @__PURE__ */ from_html(`<span class="inline-uses"><span class="uses-value"> </span> <span class="divider">/</span> <span class="uses-max"> </span></span>`);
-var root_3$G = /* @__PURE__ */ from_html(`<div class="pips spell-pips"></div>`);
-var root_6$s = /* @__PURE__ */ from_html(`<i class="fa-solid fa-pencil"></i>`);
+var root_2$X = /* @__PURE__ */ from_html(`<span class="inline-uses"><span class="uses-value"> </span> <span class="divider">/</span> <span class="uses-max"> </span></span>`);
+var root_3$I = /* @__PURE__ */ from_html(`<div class="pips spell-pips"></div>`);
+var root_6$r = /* @__PURE__ */ from_html(`<i class="fa-solid fa-pencil"></i>`);
 var root_5$u = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_7$l = /* @__PURE__ */ from_html(`<button type="button" class="attribute-pin-name truncate transparent-button"> </button>`);
-var root_8$k = /* @__PURE__ */ from_html(`<div class="pin-container-capacity svelte-e8g53z"><!></div>`);
+var root_7$k = /* @__PURE__ */ from_html(`<button type="button" class="attribute-pin-name truncate transparent-button"> </button>`);
+var root_8$i = /* @__PURE__ */ from_html(`<div class="pin-container-capacity svelte-e8g53z"><!></div>`);
 var root_11$i = /* @__PURE__ */ from_html(`<span class="charged-text"><!> <span class="divider">/</span> <span class="max"> </span> <i class="fas fa-bolt"></i></span>`);
 var root_14$8 = /* @__PURE__ */ from_html(`<!> <span class="divider">/</span> <span class="max"> </span>`, 1);
-var root_9$f = /* @__PURE__ */ from_html(`<div><!></div>`);
-var root_16$a = /* @__PURE__ */ from_html(`<div class="attribute-counter"><span class="pin-activities-count"> </span></div>`);
+var root_9$d = /* @__PURE__ */ from_html(`<div><!></div>`);
+var root_16$b = /* @__PURE__ */ from_html(`<div class="attribute-counter"><span class="pin-activities-count"> </span></div>`);
 var root_17$7 = /* @__PURE__ */ from_html(`<a class="attribute-pins-menu highlight-on-hover"><i class="fas fa-ellipsis-vertical"></i></a>`);
 var root$2a = /* @__PURE__ */ from_html(`<div role="button" tabindex="0" class="sheet-pin attribute-pin" data-tidy-draggable=""><div class="attribute-document-image"><!></div> <div class="attribute-pin-details"><div class="attribute-pin-name-container"><!></div> <!></div> <!></div>`);
 function SheetPinItem($$anchor, $$props) {
@@ -85490,7 +85498,7 @@ function SheetPinItem($$anchor, $$props) {
     var node = first_child(fragment);
     {
       var consequent = ($$anchor3) => {
-        var span = root_2$Z();
+        var span = root_2$X();
         var span_1 = child(span);
         var text2 = child(span_1, true);
         reset(span_1);
@@ -85505,7 +85513,7 @@ function SheetPinItem($$anchor, $$props) {
         append($$anchor3, span);
       };
       var consequent_1 = ($$anchor3) => {
-        var div = root_3$G();
+        var div = root_3$I();
         each$1(div, 21, () => ({ length: section()?.max ?? 0 }), index$1, ($$anchor4, $$item, index2) => {
           {
             let $0 = /* @__PURE__ */ user_derived(() => section()?.value ?? 0);
@@ -85632,7 +85640,7 @@ function SheetPinItem($$anchor, $$props) {
       var node_4 = sibling(node_3, 2);
       {
         var consequent_2 = ($$anchor3) => {
-          var i = root_6$s();
+          var i = root_6$r();
           append($$anchor3, i);
         };
         var d = /* @__PURE__ */ user_derived(() => !isNil($$props.ctx.alias?.trim(), ""));
@@ -85643,7 +85651,7 @@ function SheetPinItem($$anchor, $$props) {
       append($$anchor2, fragment_2);
     };
     var alternate = ($$anchor2) => {
-      var button = root_7$l();
+      var button = root_7$k();
       var text_2 = child(button, true);
       reset(button);
       template_effect(
@@ -85665,7 +85673,7 @@ function SheetPinItem($$anchor, $$props) {
   var node_5 = sibling(div_4, 2);
   {
     var consequent_4 = ($$anchor2) => {
-      var div_5 = root_8$k();
+      var div_5 = root_8$i();
       var node_6 = child(div_5);
       CapacityBar$1(node_6, {
         get container() {
@@ -85680,7 +85688,7 @@ function SheetPinItem($$anchor, $$props) {
       append($$anchor2, div_5);
     };
     var consequent_11 = ($$anchor2) => {
-      var div_6 = root_9$f();
+      var div_6 = root_9$d();
       var node_7 = child(div_6);
       {
         var consequent_5 = ($$anchor3) => {
@@ -85780,7 +85788,7 @@ function SheetPinItem($$anchor, $$props) {
       append($$anchor2, div_6);
     };
     var consequent_12 = ($$anchor2) => {
-      var div_7 = root_16$a();
+      var div_7 = root_16$b();
       var span_6 = child(div_7);
       var text_5 = child(span_6);
       reset(span_6);
@@ -85854,14 +85862,14 @@ function ActivityUseButton($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$Y = /* @__PURE__ */ from_html(`<i class="fa-solid fa-pencil"></i>`);
+var root_2$W = /* @__PURE__ */ from_html(`<i class="fa-solid fa-pencil"></i>`);
 var root_1$1e = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_3$F = /* @__PURE__ */ from_html(`<button type="button" class="attribute-pin-name truncate transparent-button"> </button>`);
-var root_7$k = /* @__PURE__ */ from_html(`<span> </span>`);
-var root_6$r = /* @__PURE__ */ from_html(`<span class="charged-text"><!> <i class="fas fa-bolt"></i></span>`);
-var root_8$j = /* @__PURE__ */ from_html(`<!> <span class="divider">/</span> <span class="max"> </span>`, 1);
-var root_4$u = /* @__PURE__ */ from_html(`<div><!></div>`);
-var root_9$e = /* @__PURE__ */ from_html(`<a class="attribute-pins-menu highlight-on-hover"><i class="fas fa-ellipsis-vertical"></i></a>`);
+var root_3$H = /* @__PURE__ */ from_html(`<button type="button" class="attribute-pin-name truncate transparent-button"> </button>`);
+var root_7$j = /* @__PURE__ */ from_html(`<span> </span>`);
+var root_6$q = /* @__PURE__ */ from_html(`<span class="charged-text"><!> <i class="fas fa-bolt"></i></span>`);
+var root_8$h = /* @__PURE__ */ from_html(`<!> <span class="divider">/</span> <span class="max"> </span>`, 1);
+var root_4$v = /* @__PURE__ */ from_html(`<div><!></div>`);
+var root_9$c = /* @__PURE__ */ from_html(`<a class="attribute-pins-menu highlight-on-hover"><i class="fas fa-ellipsis-vertical"></i></a>`);
 var root$28 = /* @__PURE__ */ from_html(`<div class="sheet-pin attribute-pin" data-tidy-draggable="" data-configurable="true"><div class="attribute-document-image"><!></div> <div class="attribute-pin-details"><div class="attribute-pin-name-container"><!> <!></div> <!></div> <!></div>`);
 function SheetPinActivity($$anchor, $$props) {
   push($$props, true);
@@ -85943,7 +85951,7 @@ function SheetPinActivity($$anchor, $$props) {
       var node_4 = sibling(node_3, 2);
       {
         var consequent = ($$anchor3) => {
-          var i = root_2$Y();
+          var i = root_2$W();
           append($$anchor3, i);
         };
         var d = /* @__PURE__ */ user_derived(() => !isNil($$props.ctx.alias?.trim(), ""));
@@ -85954,7 +85962,7 @@ function SheetPinActivity($$anchor, $$props) {
       append($$anchor2, fragment);
     };
     var alternate = ($$anchor2) => {
-      var button = root_3$F();
+      var button = root_3$H();
       var text2 = child(button, true);
       reset(button);
       template_effect(
@@ -85976,7 +85984,7 @@ function SheetPinActivity($$anchor, $$props) {
   var node_5 = sibling(div_3, 2);
   {
     var consequent_5 = ($$anchor2) => {
-      var div_4 = root_4$u();
+      var div_4 = root_4$v();
       var node_6 = child(div_4);
       {
         var consequent_2 = ($$anchor3) => {
@@ -85991,11 +85999,11 @@ function SheetPinActivity($$anchor, $$props) {
           });
         };
         var consequent_4 = ($$anchor3) => {
-          var span = root_6$r();
+          var span = root_6$q();
           var node_7 = child(span);
           {
             var consequent_3 = ($$anchor4) => {
-              var span_1 = root_7$k();
+              var span_1 = root_7$j();
               var text_1 = child(span_1, true);
               reset(span_1);
               template_effect(() => set_text(text_1, get(value)));
@@ -86011,7 +86019,7 @@ function SheetPinActivity($$anchor, $$props) {
           append($$anchor3, span);
         };
         var alternate_1 = ($$anchor3) => {
-          var fragment_2 = root_8$j();
+          var fragment_2 = root_8$h();
           var node_8 = first_child(fragment_2);
           TextInput(node_8, {
             get document() {
@@ -86048,7 +86056,7 @@ function SheetPinActivity($$anchor, $$props) {
   var node_9 = sibling(div_2, 2);
   {
     var consequent_6 = ($$anchor2) => {
-      var a = root_9$e();
+      var a = root_9$c();
       delegated("click", a, (ev) => EventHelper.triggerContextMenu(ev, "[data-activity-id]"));
       append($$anchor2, a);
     };
@@ -86187,7 +86195,7 @@ function HpBar($$anchor, $$props) {
     color: "var(--t5e-hp-bar-color)"
   });
 }
-var root_3$E = /* @__PURE__ */ from_html(`<span class="resource-value"> </span>`);
+var root_3$G = /* @__PURE__ */ from_html(`<span class="resource-value"> </span>`);
 var root_5$t = /* @__PURE__ */ from_html(`<span class="resource-max"> </span>`);
 var root$24 = /* @__PURE__ */ from_html(`<div class="resource-container svelte-ywdyqn"><!> <!> <span class="resource-separator">/</span> <!></div>`);
 function ResourceWithBar($$anchor, $$props) {
@@ -86242,7 +86250,7 @@ function ResourceWithBar($$anchor, $$props) {
       });
     };
     var alternate = ($$anchor2) => {
-      var span = root_3$E();
+      var span = root_3$G();
       var text2 = child(span, true);
       reset(span);
       template_effect(() => {
@@ -86372,13 +86380,13 @@ function GroupMemberListItemProfile($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_3$D = /* @__PURE__ */ from_html(`<span class="ac-value" data-attribution="attributes.ac" data-attribution-caption="DND5E.ArmorClass"> </span>`);
+var root_3$F = /* @__PURE__ */ from_html(`<span class="ac-value" data-attribution="attributes.ac" data-attribution-caption="DND5E.ArmorClass"> </span>`);
 var root_5$s = /* @__PURE__ */ from_html(`<i> </i>`);
-var root_6$q = /* @__PURE__ */ from_html(`<div class="flex-row extra-small-gap"><span><i class="fas fa-person-running fa-fw text-body-secondary"></i></span> <span data-attribution="attributes.movement" data-attribution-caption="DND5E.Speed"> </span></div>`);
-var root_7$j = /* @__PURE__ */ from_html(`<div class="flex-row extra-small-gap"><span><i class="fas fa-shield-virus fa-fw text-body-secondary"></i></span> <span> </span></div>`);
-var root_8$i = /* @__PURE__ */ from_html(`<button type="button" class="skill"> </button>`);
-var root_9$d = /* @__PURE__ */ from_html(`<span class="skill"> </span>`);
-var root_2$X = /* @__PURE__ */ from_html(`<div class="flex-row extra-small-gap"><!> <div class="flex-1"><div class="flex-row extra-small-gap"><span><i class="fas fa-eye fa-fw text-body-secondary"></i></span> <span><!></span></div> <!> <!></div></div> <div class="flex-row flex-wrap skills"><!> <!></div>`, 1);
+var root_6$p = /* @__PURE__ */ from_html(`<div class="flex-row extra-small-gap"><span><i class="fas fa-person-running fa-fw text-body-secondary"></i></span> <span data-attribution="attributes.movement" data-attribution-caption="DND5E.Speed"> </span></div>`);
+var root_7$i = /* @__PURE__ */ from_html(`<div class="flex-row extra-small-gap"><span><i class="fas fa-shield-virus fa-fw text-body-secondary"></i></span> <span> </span></div>`);
+var root_8$g = /* @__PURE__ */ from_html(`<button type="button" class="skill"> </button>`);
+var root_9$b = /* @__PURE__ */ from_html(`<span class="skill"> </span>`);
+var root_2$V = /* @__PURE__ */ from_html(`<div class="flex-row extra-small-gap"><!> <div class="flex-1"><div class="flex-row extra-small-gap"><span><i class="fas fa-eye fa-fw text-body-secondary"></i></span> <span><!></span></div> <!> <!></div></div> <div class="flex-row flex-wrap skills"><!> <!></div>`, 1);
 var root$22 = /* @__PURE__ */ from_html(`<div class="group-member-list-item flex-row small-gap align-items-flex-start" data-tidy-draggable=""><!> <div class="flex-column extra-small-gap flex-1 align-self-center"><div class="flex-row small-gap align-items-center justify-content-space-between"><button type="button" class="inline-transparent-button highlight-on-hover ff-title fs-lg"> </button> <!></div> <!></div></div>`);
 function GroupMemberListItem($$anchor, $$props) {
   push($$props, true);
@@ -86424,13 +86432,13 @@ function GroupMemberListItem($$anchor, $$props) {
   var node_2 = sibling(div_2, 2);
   {
     var consequent_5 = ($$anchor2) => {
-      var fragment_1 = root_2$X();
+      var fragment_1 = root_2$V();
       var div_3 = first_child(fragment_1);
       var node_3 = child(div_3);
       AcShieldBase(node_3, {
         cssClass: "group-ac-shield",
         children: ($$anchor3, $$slotProps) => {
-          var span = root_3$D();
+          var span = root_3$F();
           var text_1 = child(span, true);
           reset(span);
           template_effect(() => {
@@ -86471,7 +86479,7 @@ function GroupMemberListItem($$anchor, $$props) {
       var node_5 = sibling(div_5, 2);
       {
         var consequent_2 = ($$anchor3) => {
-          var div_6 = root_6$q();
+          var div_6 = root_6$p();
           var span_3 = child(div_6);
           var i_2 = child(span_3);
           reset(span_3);
@@ -86496,7 +86504,7 @@ function GroupMemberListItem($$anchor, $$props) {
       var node_6 = sibling(node_5, 2);
       {
         var consequent_3 = ($$anchor3) => {
-          var div_7 = root_7$j();
+          var div_7 = root_7$i();
           var span_5 = child(div_7);
           var i_3 = child(span_5);
           reset(span_5);
@@ -86526,7 +86534,7 @@ function GroupMemberListItem($$anchor, $$props) {
       var node_7 = child(div_8);
       {
         var consequent_4 = ($$anchor3) => {
-          var button_1 = root_8$i();
+          var button_1 = root_8$g();
           var text_6 = child(button_1);
           reset(button_1);
           template_effect(
@@ -86547,7 +86555,7 @@ function GroupMemberListItem($$anchor, $$props) {
       }
       var node_8 = sibling(node_7, 2);
       each$1(node_8, 17, () => $$props.ctx.topSkills, (skill) => skill.key, ($$anchor3, skill) => {
-        var span_7 = root_9$d();
+        var span_7 = root_9$b();
         var text_7 = child(span_7);
         reset(span_7);
         template_effect(
@@ -86579,9 +86587,9 @@ function GroupMemberListItem($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_4$t = /* @__PURE__ */ from_html(`<button type="button" class="section-refresh-npcs inline-icon-button"><i class="fas fa-arrows-rotate-reverse"></i></button>`);
-var root_3$C = /* @__PURE__ */ from_html(` <!>`, 1);
-var root_7$i = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_4$u = /* @__PURE__ */ from_html(`<button type="button" class="section-refresh-npcs inline-icon-button"><i class="fas fa-arrows-rotate-reverse"></i></button>`);
+var root_3$E = /* @__PURE__ */ from_html(` <!>`, 1);
+var root_7$h = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_5$r = /* @__PURE__ */ from_html(`<div class="flex-column small-gap mt-2"></div>`);
 function GroupMemberList($$anchor, $$props) {
   push($$props, true);
@@ -86598,12 +86606,12 @@ function GroupMemberList($$anchor, $$props) {
             primary: true,
             children: ($$anchor4, $$slotProps2) => {
               next();
-              var fragment_3 = root_3$C();
+              var fragment_3 = root_3$E();
               var text2 = first_child(fragment_3);
               var node = sibling(text2);
               {
                 var consequent = ($$anchor5) => {
-                  var button = root_4$t();
+                  var button = root_4$u();
                   template_effect(
                     ($02) => {
                       set_attribute(button, "title", $02);
@@ -86635,7 +86643,7 @@ function GroupMemberList($$anchor, $$props) {
         var node_1 = first_child(fragment_4);
         {
           var consequent_2 = ($$anchor4) => {
-            var fragment_5 = root_7$i();
+            var fragment_5 = root_7$h();
             var node_2 = first_child(fragment_5);
             GroupMemberListItem(node_2, {
               get member() {
@@ -86831,7 +86839,7 @@ function GroupSkills($$anchor, $$props) {
   pop();
 }
 delegate(["mouseover"]);
-var root_2$W = /* @__PURE__ */ from_html(`<i class="fa-solid fa-award color-text-gold-emphasis highlighted"></i>`);
+var root_2$U = /* @__PURE__ */ from_html(`<i class="fa-solid fa-award color-text-gold-emphasis highlighted"></i>`);
 var root_1$18 = /* @__PURE__ */ from_html(`<li class="group-ability-grid svelte-v16r22"><div></div> <div class="item-name truncate"> </div> <div class="text-align-right"><!> <span class="font-body-medium color-text-lighter"> </span> <span class="font-label-medium color-text-default"> </span></div> <div class="text-align-right"><span class="font-label-medium color-text-lighter"> </span></div> <div class="text-align-right"><span class="font-body-medium color-text-lighter"> </span> <span class="font-label-medium color-text-default"> </span></div> <div class="text-align-right"><i></i></div></li>`);
 var root$1_ = /* @__PURE__ */ from_html(`<div class="hidden"><div class="document-list-summary-tooltip"><h3 class="font-title-medium color-text-default"> </h3> <hr/> <ul><li class="group-ability-grid group-tooltip-header svelte-v16r22"><div></div> <div></div> <div class="text-align-right font-label-small color-text-lightest"> </div> <div class="text-align-right font-label-small color-text-lightest"> </div> <div class="text-align-right font-label-small color-text-lightest"> </div> <div class="text-align-right font-label-small color-text-lightest"> </div></li> <!></ul></div></div>`);
 function GroupAbilityTooltip($$anchor, $$props) {
@@ -86884,7 +86892,7 @@ function GroupAbilityTooltip($$anchor, $$props) {
     var node_1 = child(div_8);
     {
       var consequent = ($$anchor3) => {
-        var i = root_2$W();
+        var i = root_2$U();
         let styles;
         template_effect(() => styles = set_style(i, "", styles, { color: get(member).highlightColor }));
         append($$anchor3, i);
@@ -86966,8 +86974,8 @@ function GroupAbilityTooltip($$anchor, $$props) {
   return pop($$exports);
 }
 var root_1$17 = /* @__PURE__ */ from_html(`<i class="fas fa-hand-fist"></i> `, 1);
-var root_2$V = /* @__PURE__ */ from_html(`<i class="fas fa-shield-heart"></i> `, 1);
-var root_3$B = /* @__PURE__ */ from_html(`<button type="button" class="tag group-ability-tag svelte-ljzt7b" data-tooltip-direction="UP"> <!></button>`);
+var root_2$T = /* @__PURE__ */ from_html(`<i class="fas fa-shield-heart"></i> `, 1);
+var root_3$D = /* @__PURE__ */ from_html(`<button type="button" class="tag group-ability-tag svelte-ljzt7b" data-tooltip-direction="UP"> <!></button>`);
 var root$1Z = /* @__PURE__ */ from_html(`<div class="group-abilities svelte-ljzt7b"><div class="flex-row extra-small-gap align-items-center"><button type="button" class="group-abilities-view-toggle transparent-button inline-icon-button"><!> <i class="fa-solid fa-arrow-right-arrow-left"></i></button></div> <div class="flex-row extra-small-gap flex-wrap"></div></div> <!>`, 1);
 function GroupAbilities($$anchor, $$props) {
   push($$props, true);
@@ -86991,7 +86999,7 @@ function GroupAbilities($$anchor, $$props) {
       append($$anchor2, fragment_1);
     };
     var alternate = ($$anchor2) => {
-      var fragment_2 = root_2$V();
+      var fragment_2 = root_2$T();
       var text_1 = sibling(first_child(fragment_2));
       template_effect(($0) => set_text(text_1, ` ${$0 ?? ""}`), [() => localize("DND5E.ClassSaves")]);
       append($$anchor2, fragment_2);
@@ -87006,7 +87014,7 @@ function GroupAbilities($$anchor, $$props) {
   reset(div_1);
   var div_2 = sibling(div_1, 2);
   each$1(div_2, 21, () => get(context).groupAbilities, index$1, ($$anchor2, ability) => {
-    var button_1 = root_3$B();
+    var button_1 = root_3$D();
     var text_2 = child(button_1);
     var node_1 = sibling(text_2);
     {
@@ -87148,9 +87156,9 @@ function UnderlinedTabStrip($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$14 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_6$p = /* @__PURE__ */ from_html(`<!> <div class="group-member-info-panel"><div><!></div> <div><!></div> <div><!></div> <div><!></div></div>`, 1);
-var root_4$s = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_8$h = /* @__PURE__ */ from_html(`<div class="drop-zone full-height"> </div>`);
+var root_6$o = /* @__PURE__ */ from_html(`<!> <div class="group-member-info-panel"><div><!></div> <div><!></div> <div><!></div> <div><!></div></div>`, 1);
+var root_4$t = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_8$f = /* @__PURE__ */ from_html(`<div class="drop-zone full-height"> </div>`);
 var root$1W = /* @__PURE__ */ from_html(`<!> <!> <section class="scroll-container flex-column small-gap" data-tidy-track-scroll-y=""><!></section>`, 1);
 function GroupMembersTab($$anchor, $$props) {
   push($$props, true);
@@ -87229,7 +87237,7 @@ function GroupMembersTab($$anchor, $$props) {
   var node_4 = child(section_1);
   {
     var consequent_2 = ($$anchor2) => {
-      var fragment_4 = root_4$s();
+      var fragment_4 = root_4$t();
       var node_5 = first_child(fragment_4);
       {
         var consequent_1 = ($$anchor3) => {
@@ -87238,7 +87246,7 @@ function GroupMembersTab($$anchor, $$props) {
               return get(context).showGroupMemberTabInfoPanel;
             },
             children: ($$anchor4, $$slotProps) => {
-              var fragment_6 = root_6$p();
+              var fragment_6 = root_6$o();
               var node_6 = first_child(fragment_6);
               {
                 let $0 = /* @__PURE__ */ user_derived(() => Object.values(aggregateTabs));
@@ -87308,7 +87316,7 @@ function GroupMembersTab($$anchor, $$props) {
       append($$anchor2, fragment_4);
     };
     var alternate = ($$anchor2) => {
-      var div_5 = root_8$h();
+      var div_5 = root_8$f();
       var text2 = child(div_5, true);
       reset(div_5);
       template_effect(($0) => set_text(text2, $0), [() => localize("TIDY5E.Group.EmptyMembersTabHint")]);
@@ -87342,15 +87350,15 @@ function GridPaneFavoriteIcon($$anchor, $$props) {
   append($$anchor, i);
   pop();
 }
-var root_3$A = /* @__PURE__ */ from_html(`<span class="inventory-primary-column-label svelte-eiuhmx"> </span>`);
-var root_6$o = /* @__PURE__ */ from_html(`<i></i>`);
-var root_8$g = /* @__PURE__ */ from_html(`<button type="button" class="item-control item-edit" style="display:none" data-action="itemEdit"><i class="fas fa-edit fa-fw svelte-eiuhmx"></i></button>`);
-var root_9$c = /* @__PURE__ */ from_html(`<i class="fas fa-bolt svelte-eiuhmx"></i> <!>`, 1);
+var root_3$C = /* @__PURE__ */ from_html(`<span class="inventory-primary-column-label svelte-eiuhmx"> </span>`);
+var root_6$n = /* @__PURE__ */ from_html(`<i></i>`);
+var root_8$e = /* @__PURE__ */ from_html(`<button type="button" class="item-control item-edit" style="display:none" data-action="itemEdit"><i class="fas fa-edit fa-fw svelte-eiuhmx"></i></button>`);
+var root_9$a = /* @__PURE__ */ from_html(`<i class="fas fa-bolt svelte-eiuhmx"></i> <!>`, 1);
 var root_5$q = /* @__PURE__ */ from_html(`<a data-tidy-draggable="" data-tidy-grid-item=""><div class="item-name svelte-eiuhmx"><div><i class="fa fa-dice-d20 svelte-eiuhmx"></i></div> <div role="presentation" aria-hidden="true"><i class="fas fa-question svelte-eiuhmx"></i></div></div> <!> <!> <!> <div class="item-stats svelte-eiuhmx"><div class="item-detail item-uses svelte-eiuhmx"><!></div> <span><!></span></div></a>`);
-var root_12$k = /* @__PURE__ */ from_html(`<i></i>`);
+var root_12$i = /* @__PURE__ */ from_html(`<i></i>`);
 var root_11$h = /* @__PURE__ */ from_html(`<button type="button" class="footer-command icon-button svelte-eiuhmx"><!> </button>`);
-var root_10$a = /* @__PURE__ */ from_html(`<div class="items-footer svelte-eiuhmx"><button type="button" class="footer-command icon-button svelte-eiuhmx"><i class="fas fa-plus-circle svelte-eiuhmx"></i></button> <!></div>`);
-var root_4$r = /* @__PURE__ */ from_html(`<div class="items svelte-eiuhmx"><!> <!></div>`);
+var root_10$b = /* @__PURE__ */ from_html(`<div class="items-footer svelte-eiuhmx"><button type="button" class="footer-command icon-button svelte-eiuhmx"><i class="fas fa-plus-circle svelte-eiuhmx"></i></button> <!></div>`);
+var root_4$s = /* @__PURE__ */ from_html(`<div class="items svelte-eiuhmx"><!> <!></div>`);
 function InventoryGrid($$anchor, $$props) {
   push($$props, true);
   let expandedOverride = prop($$props, "expandedOverride", 19, () => void 0);
@@ -87395,7 +87403,7 @@ function InventoryGrid($$anchor, $$props) {
           ItemTableColumn($$anchor3, {
             primary: true,
             children: ($$anchor4, $$slotProps2) => {
-              var span = root_3$A();
+              var span = root_3$C();
               var text2 = child(span);
               reset(span);
               template_effect(($02, $1) => set_text(text2, `${$02 ?? ""} (${$1 ?? ""})`), [
@@ -87411,7 +87419,7 @@ function InventoryGrid($$anchor, $$props) {
       });
     };
     const body = ($$anchor2) => {
-      var div = root_4$r();
+      var div = root_4$s();
       var node = child(div);
       each$1(node, 17, () => get(itemEntries), ({ item, ctx }) => item.id, ($$anchor3, $$item) => {
         let item = () => get($$item).item;
@@ -87428,7 +87436,7 @@ function InventoryGrid($$anchor, $$props) {
         var node_1 = sibling(div_1, 2);
         {
           var consequent = ($$anchor4) => {
-            var i = root_6$o();
+            var i = root_6$n();
             template_effect(
               ($02) => {
                 set_class(i, 1, `fas fa-sun icon-attuned ${ctx().attunement?.cls ?? "" ?? ""} no-pointer-events`, "svelte-eiuhmx");
@@ -87455,7 +87463,7 @@ function InventoryGrid($$anchor, $$props) {
         var node_3 = sibling(node_2, 2);
         {
           var consequent_2 = ($$anchor4) => {
-            var button = root_8$g();
+            var button = root_8$e();
             template_effect(
               ($02) => {
                 set_attribute(button, "title", $02);
@@ -87474,7 +87482,7 @@ function InventoryGrid($$anchor, $$props) {
         var node_4 = child(div_5);
         {
           var consequent_3 = ($$anchor4) => {
-            var fragment_4 = root_9$c();
+            var fragment_4 = root_9$a();
             var node_5 = sibling(first_child(fragment_4), 2);
             {
               let $02 = /* @__PURE__ */ user_derived(() => item().system.uses?.value);
@@ -87567,7 +87575,7 @@ function InventoryGrid($$anchor, $$props) {
       var node_7 = sibling(node, 2);
       {
         var consequent_5 = ($$anchor3) => {
-          var div_6 = root_10$a();
+          var div_6 = root_10$b();
           var button_1 = child(div_6);
           var node_8 = sibling(button_1, 2);
           each$1(node_8, 17, () => get(customCommands), index$1, ($$anchor4, command) => {
@@ -87575,7 +87583,7 @@ function InventoryGrid($$anchor, $$props) {
             var node_9 = child(button_2);
             {
               var consequent_4 = ($$anchor5) => {
-                var i_1 = root_12$k();
+                var i_1 = root_12$i();
                 template_effect(() => set_class(i_1, 1, clsx(get(command).iconClass), "svelte-eiuhmx"));
                 append($$anchor5, i_1);
               };
@@ -87734,8 +87742,8 @@ function ContainerPanel($$anchor, $$props) {
 }
 delegate(["click"]);
 var root_1$12 = /* @__PURE__ */ from_html(`<!> <!> <!> <!>`, 1);
-var root_12$j = /* @__PURE__ */ from_html(` <span class="item-table-count"> </span>`, 1);
-var root_6$n = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_12$h = /* @__PURE__ */ from_html(` <span class="item-table-count"> </span>`, 1);
+var root_6$m = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root$1S = /* @__PURE__ */ from_html(`<!> <!> <div class="tidy-inventory-container scroll-container flex-column small-gap"><!> <!></div>`, 1);
 function GroupInventoryTab($$anchor, $$props) {
   push($$props, true);
@@ -87850,7 +87858,7 @@ function GroupInventoryTab($$anchor, $$props) {
     };
     var alternate_1 = ($$anchor2) => {
       const containerPanelExpanded = /* @__PURE__ */ user_derived(() => get(context).showContainerPanel && !!get(context).containerPanelItems.length);
-      var fragment_6 = root_6$n();
+      var fragment_6 = root_6$m();
       var node_8 = first_child(fragment_6);
       {
         let $0 = /* @__PURE__ */ user_derived(() => get(containerPanelExpanded) ? "container-panel-expanded" : "");
@@ -87890,7 +87898,7 @@ function GroupInventoryTab($$anchor, $$props) {
                     {
                       const primaryColumn = ($$anchor7) => {
                         next();
-                        var fragment_12 = root_12$j();
+                        var fragment_12 = root_12$h();
                         var text_1 = first_child(fragment_12);
                         var span = sibling(text_1);
                         var text_2 = child(span, true);
@@ -87961,9 +87969,9 @@ function GroupInventoryTab($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$U = /* @__PURE__ */ from_html(`<button type="button"><span class="value"> </span><span class="separator">&sol;</span><span class="max"> </span></button>`);
-var root_3$z = /* @__PURE__ */ from_html(`<div class="bastion-occupancy svelte-ewoee2"><span class="value"> </span><span class="separator">&sol;</span><span class="max"> </span></div>`);
-var root_4$q = /* @__PURE__ */ from_html(`<span class="color-text-lightest">&mdash;</span>`);
+var root_2$S = /* @__PURE__ */ from_html(`<button type="button" class="inline-transparent-button bastion-occupancy interactive svelte-ewoee2"><span class="value"> </span><span class="separator">&sol;</span><span class="max"> </span></button>`);
+var root_3$B = /* @__PURE__ */ from_html(`<div class="bastion-occupancy svelte-ewoee2"><span class="value"> </span><span class="separator">&sol;</span><span class="max"> </span></div>`);
+var root_4$r = /* @__PURE__ */ from_html(`<span class="text-body-tertiary">&mdash;</span>`);
 function GroupBastionOccupancy($$anchor, $$props) {
   push($$props, true);
   const localize = FoundryAdapter.localize;
@@ -87987,8 +87995,7 @@ function GroupBastionOccupancy($$anchor, $$props) {
       var node_1 = first_child(fragment_1);
       {
         var consequent = ($$anchor3) => {
-          var button = root_2$U();
-          set_class(button, 1, clsx(["unbutton bastion-occupancy interactive"]), "svelte-ewoee2");
+          var button = root_2$S();
           var span = child(button);
           var text2 = child(span, true);
           reset(span);
@@ -88009,7 +88016,7 @@ function GroupBastionOccupancy($$anchor, $$props) {
           append($$anchor3, button);
         };
         var alternate = ($$anchor3) => {
-          var div = root_3$z();
+          var div = root_3$B();
           var span_2 = child(div);
           var text_2 = child(span_2, true);
           reset(span_2);
@@ -88035,7 +88042,7 @@ function GroupBastionOccupancy($$anchor, $$props) {
       append($$anchor2, fragment_1);
     };
     var alternate_1 = ($$anchor2) => {
-      var span_4 = root_4$q();
+      var span_4 = root_4$r();
       append($$anchor2, span_4);
     };
     if_block(node, ($$render) => {
@@ -88047,90 +88054,112 @@ function GroupBastionOccupancy($$anchor, $$props) {
   pop();
 }
 delegate(["click", "mouseover"]);
-var root_2$T = /* @__PURE__ */ from_html(`<i></i>`);
-var root_1$11 = /* @__PURE__ */ from_html(`<div class="facility-progress-meter" role="meter" aria-valuemin="0"><div class="label"><span class="order"><!> <span class="progress-meter-label truncate"><!></span></span> <span class="counter"><span class="value"> </span> &sol; <span class="max"> </span></span></div></div>`);
-var root_7$h = /* @__PURE__ */ from_html(`<a><img class="crafting-item svelte-s70bse"/></a>`);
-var root_8$f = /* @__PURE__ */ from_html(`<div class="facility-progress-adjust svelte-s70bse"><a role="button"><i class="fa-solid fa-minus"></i></a> <!> <a role="button"><i class="fa-solid fa-plus"></i></a></div>`);
-var root_6$m = /* @__PURE__ */ from_html(`<div class="craft-and-meter svelte-s70bse"><!> <!></div>`);
+var root_1$11 = /* @__PURE__ */ from_html(`<i></i>`);
+var root_3$A = /* @__PURE__ */ from_html(`<span class="counter"><span class="value"> </span> &sol; <span class="max"> </span></span>`);
+var root$1R = /* @__PURE__ */ from_html(`<div role="meter" aria-valuemin="0"><div class="label"><span class="order"><!> <span class="progress-meter-label truncate"> </span></span> <!></div></div>`);
+function FacilityOrderProgressMeter($$anchor, $$props) {
+  push($$props, true);
+  let showCraftName = prop($$props, "showCraftName", 3, true), showWhenDisabled = prop($$props, "showWhenDisabled", 3, false);
+  let icon = /* @__PURE__ */ user_derived(() => getTidyFacilityIcon($$props.chosen.progress.order));
+  let orderLabel = /* @__PURE__ */ user_derived(() => CONFIG.DND5E.facilities.orders[$$props.chosen.progress.order]?.label ?? $$props.chosen.progress.order);
+  const showProgress = /* @__PURE__ */ user_derived(() => !$$props.chosen.disabled || showWhenDisabled());
+  const label = /* @__PURE__ */ user_derived(() => get(showProgress) && $$props.chosen.craft && showCraftName() ? FoundryAdapter.localize("TIDY5E.Facilities.Progress.OrderAndCraftLabel", {
+    orderName: get(orderLabel),
+    craftingItemName: $$props.chosen.craft.name
+  }) : get(orderLabel));
+  var div = root$1R();
+  var div_1 = child(div);
+  var span = child(div_1);
+  var node = child(span);
+  {
+    var consequent = ($$anchor2) => {
+      var i = root_1$11();
+      template_effect(() => set_class(i, 1, clsx(get(icon).className)));
+      append($$anchor2, i);
+    };
+    var consequent_1 = ($$anchor2) => {
+      Dnd5eIcon($$anchor2, {
+        get src() {
+          return get(icon).src;
+        }
+      });
+    };
+    if_block(node, ($$render) => {
+      if (get(icon)?.type === "fa-icon-class") $$render(consequent);
+      else if (get(icon)?.type === "dnd5e-icon") $$render(consequent_1, 1);
+    });
+  }
+  var span_1 = sibling(node, 2);
+  var text2 = child(span_1, true);
+  reset(span_1);
+  reset(span);
+  var node_1 = sibling(span, 2);
+  {
+    var consequent_2 = ($$anchor2) => {
+      var span_2 = root_3$A();
+      var span_3 = child(span_2);
+      var text_1 = child(span_3, true);
+      reset(span_3);
+      var span_4 = sibling(span_3, 2);
+      var text_2 = child(span_4, true);
+      reset(span_4);
+      reset(span_2);
+      template_effect(() => {
+        set_text(text_1, $$props.chosen.progress.value);
+        set_text(text_2, $$props.chosen.progress.max);
+      });
+      append($$anchor2, span_2);
+    };
+    if_block(node_1, ($$render) => {
+      if (get(showProgress)) $$render(consequent_2);
+    });
+  }
+  reset(div_1);
+  reset(div);
+  template_effect(
+    ($0) => {
+      set_class(div, 1, `facility-progress-meter ${$$props.class ?? "" ?? ""}`);
+      set_attribute(div, "aria-valuenow", $$props.chosen.progress.value);
+      set_attribute(div, "aria-label", get(label));
+      set_attribute(div, "data-tooltip", $$props.tooltip);
+      set_attribute(div, "aria-valuetext", $0);
+      set_attribute(div, "aria-valuemax", $$props.chosen.progress.max);
+      set_style(div, `--bar-percentage: ${$$props.chosen.progress.pct ?? ""}%`);
+      set_attribute(span_1, "title", get(label));
+      set_text(text2, get(label));
+    },
+    [() => $$props.chosen.progress.value?.toString()]
+  );
+  append($$anchor, div);
+  pop();
+}
+var root_3$z = /* @__PURE__ */ from_html(`<button type="button" class="inline-transparent-button"><img class="crafting-item svelte-s70bse"/></button>`);
+var root_4$q = /* @__PURE__ */ from_html(`<div class="facility-progress-adjust svelte-s70bse"><button type="button" class="command decrementer inline-transparent-button svelte-s70bse"><i class="fa-solid fa-minus"></i></button> <!> <button type="button" class="command incrementer inline-transparent-button svelte-s70bse"><i class="fa-solid fa-plus"></i></button></div>`);
+var root_2$R = /* @__PURE__ */ from_html(`<div class="craft-and-meter svelte-s70bse"><!> <!></div>`);
 function GroupBastionProgress($$anchor, $$props) {
   push($$props, true);
   const meter = ($$anchor2) => {
-    var div = root_1$11();
-    var div_1 = child(div);
-    var span = child(div_1);
-    var node = child(span);
     {
-      var consequent = ($$anchor3) => {
-        var i = root_2$T();
-        template_effect(() => set_class(i, 1, clsx(get(icon).className), "svelte-s70bse"));
-        append($$anchor3, i);
-      };
-      var consequent_1 = ($$anchor3) => {
-        Dnd5eIcon($$anchor3, {
-          get src() {
-            return get(icon).src;
-          }
-        });
-      };
-      if_block(node, ($$render) => {
-        if (get(icon)?.type === "fa-icon-class") $$render(consequent);
-        else if (get(icon)?.type === "dnd5e-icon") $$render(consequent_1, 1);
+      let $0 = /* @__PURE__ */ user_derived(() => ({
+        progress: $$props.progress,
+        craft: craft(),
+        disabled: $$props.disabled
+      }));
+      let $1 = /* @__PURE__ */ user_derived(() => localize("DND5E.TimeDay"));
+      FacilityOrderProgressMeter($$anchor2, {
+        get chosen() {
+          return get($0);
+        },
+        showWhenDisabled: true,
+        get tooltip() {
+          return get($1);
+        }
       });
     }
-    var span_1 = sibling(node, 2);
-    var node_1 = child(span_1);
-    {
-      var consequent_2 = ($$anchor3) => {
-        var text$1 = text();
-        template_effect(($0) => set_text(text$1, $0), [
-          () => localize("TIDY5E.Facilities.Progress.OrderAndCraftLabel", { orderName: get(orderLabel), craftingItemName: craft().name })
-        ]);
-        append($$anchor3, text$1);
-      };
-      var alternate = ($$anchor3) => {
-        var text_1 = text();
-        template_effect(() => set_text(text_1, get(orderLabel)));
-        append($$anchor3, text_1);
-      };
-      if_block(node_1, ($$render) => {
-        if (craft()) $$render(consequent_2);
-        else $$render(alternate, -1);
-      });
-    }
-    reset(span_1);
-    reset(span);
-    var span_2 = sibling(span, 2);
-    var span_3 = child(span_2);
-    var text_2 = child(span_3, true);
-    reset(span_3);
-    var span_4 = sibling(span_3, 2);
-    var text_3 = child(span_4, true);
-    reset(span_4);
-    reset(span_2);
-    reset(div_1);
-    reset(div);
-    template_effect(
-      ($0, $1) => {
-        set_attribute(div, "aria-valuenow", $$props.progress.pct);
-        set_attribute(div, "aria-valuetext", $0);
-        set_attribute(div, "aria-valuemax", $$props.progress.max);
-        set_style(div, `--bar-percentage: ${$$props.progress.pct ?? ""}%`);
-        set_attribute(div, "data-tooltip", $1);
-        set_text(text_2, $$props.progress.value);
-        set_text(text_3, $$props.progress.max);
-      },
-      [
-        () => $$props.progress.value?.toString(),
-        () => localize("DND5E.TimeDay")
-      ]
-    );
-    append($$anchor2, div);
   };
   let craft = prop($$props, "craft", 3, null);
   let context = /* @__PURE__ */ user_derived(getGroupSheetClassicContext);
   const localize = FoundryAdapter.localize;
-  let icon = /* @__PURE__ */ user_derived(() => getTidyFacilityIcon($$props.progress.order));
-  let orderLabel = /* @__PURE__ */ user_derived(() => CONFIG.DND5E.facilities.orders[$$props.progress.order]?.label ?? $$props.progress.order);
   let canAdjustProgress = /* @__PURE__ */ user_derived(() => FoundryAdapter.userIsGm() && get(context).unlocked && !$$props.disabled && $$props.progress.max > 0 && !!$$props.memberUuid && !!$$props.facilityId);
   function adjust(toAdjust) {
     get(context).actor.sheet.adjustMemberFacilityProgress({
@@ -88142,99 +88171,79 @@ function GroupBastionProgress($$anchor, $$props) {
   function editCraftingItem() {
     craft()?.sheet.render(true);
   }
-  var fragment_3 = comment();
-  var node_2 = first_child(fragment_3);
+  var fragment_1 = comment();
+  var node = first_child(fragment_1);
   {
-    var consequent_5 = ($$anchor2) => {
-      var div_2 = root_6$m();
-      var node_3 = child(div_2);
+    var consequent_2 = ($$anchor2) => {
+      var div = root_2$R();
+      var node_1 = child(div);
       {
-        var consequent_3 = ($$anchor3) => {
-          var a = root_7$h();
-          set_attribute(a, "data-info-card", "item");
-          var img = child(a);
-          reset(a);
+        var consequent = ($$anchor3) => {
+          var button = root_3$z();
+          set_attribute(button, "data-info-card", "item");
+          var img = child(button);
+          reset(button);
           template_effect(() => {
-            set_attribute(a, "data-info-card-entity-uuid", craft().uuid);
+            set_attribute(button, "data-info-card-entity-uuid", craft().uuid);
             set_attribute(img, "data-uuid", craft().uuid);
             set_attribute(img, "src", craft().img);
             set_attribute(img, "alt", craft().name);
           });
-          delegated("click", a, editCraftingItem);
-          append($$anchor3, a);
+          delegated("click", button, editCraftingItem);
+          append($$anchor3, button);
         };
-        if_block(node_3, ($$render) => {
-          if (craft()) $$render(consequent_3);
+        if_block(node_1, ($$render) => {
+          if (craft()) $$render(consequent);
         });
       }
-      var node_4 = sibling(node_3, 2);
+      var node_2 = sibling(node_1, 2);
       {
-        var consequent_4 = ($$anchor3) => {
-          var div_3 = root_8$f();
-          var a_1 = child(div_3);
-          set_attribute(a_1, "tabindex", 0);
-          var node_5 = sibling(a_1, 2);
-          meter(node_5);
-          var a_2 = sibling(node_5, 2);
-          set_attribute(a_2, "tabindex", 0);
-          reset(div_3);
+        var consequent_1 = ($$anchor3) => {
+          var div_1 = root_4$q();
+          var button_1 = child(div_1);
+          var node_3 = sibling(button_1, 2);
+          meter(node_3);
+          var button_2 = sibling(node_3, 2);
+          reset(div_1);
           template_effect(
             ($0, $1) => {
-              set_class(
-                a_1,
-                1,
-                clsx([
-                  "command decrementer",
-                  { disabled: $$props.progress.value <= 0 }
-                ]),
-                "svelte-s70bse"
-              );
-              set_attribute(a_1, "aria-label", $0);
-              set_class(
-                a_2,
-                1,
-                clsx([
-                  "command incrementer",
-                  { disabled: $$props.progress.value >= $$props.progress.max }
-                ]),
-                "svelte-s70bse"
-              );
-              set_attribute(a_2, "aria-label", $1);
+              button_1.disabled = $$props.progress.value <= 0;
+              set_attribute(button_1, "aria-label", `${$0 ?? ""} −1`);
+              button_2.disabled = $$props.progress.value >= $$props.progress.max;
+              set_attribute(button_2, "aria-label", `${$1 ?? ""} +1`);
             },
             [
               () => localize("DND5E.FACILITY.Progress"),
               () => localize("DND5E.FACILITY.Progress")
             ]
           );
-          delegated("click", a_1, () => adjust(-1));
-          delegated("keydown", a_1, (ev) => ev.key === "Enter" && adjust(-1));
-          delegated("click", a_2, () => adjust(1));
-          delegated("keydown", a_2, (ev) => ev.key === "Enter" && adjust(1));
-          append($$anchor3, div_3);
+          delegated("click", button_1, () => adjust(-1));
+          delegated("click", button_2, () => adjust(1));
+          append($$anchor3, div_1);
         };
-        var alternate_1 = ($$anchor3) => {
+        var alternate = ($$anchor3) => {
           meter($$anchor3);
         };
-        if_block(node_4, ($$render) => {
-          if (get(canAdjustProgress)) $$render(consequent_4);
-          else $$render(alternate_1, -1);
+        if_block(node_2, ($$render) => {
+          if (get(canAdjustProgress)) $$render(consequent_1);
+          else $$render(alternate, -1);
         });
       }
-      reset(div_2);
-      append($$anchor2, div_2);
+      reset(div);
+      append($$anchor2, div);
     };
-    if_block(node_2, ($$render) => {
-      if ($$props.progress.order) $$render(consequent_5);
+    if_block(node, ($$render) => {
+      if ($$props.progress.order) $$render(consequent_2);
     });
   }
-  append($$anchor, fragment_3);
+  append($$anchor, fragment_1);
   pop();
 }
-delegate(["click", "keydown"]);
-var root_2$S = /* @__PURE__ */ from_html(`<img class="facility-image svelte-1mr7mw"/>`);
-var root_3$y = /* @__PURE__ */ from_html(`<a class="facility-name svelte-1mr7mw"><h4 class="truncate svelte-1mr7mw"> </h4> <span class="subtitle truncate svelte-1mr7mw"></span></a>`);
-var root_7$g = /* @__PURE__ */ from_html(`<a class="inline-icon-button"><i class="fas fa-ellipsis-vertical"></i></a>`);
-var root$1R = /* @__PURE__ */ from_html(`<div><a class="facility-use-button svelte-1mr7mw"><!></a> <!> <!> <!> <!> <!></div>`);
+delegate(["click"]);
+var root_3$y = /* @__PURE__ */ from_html(`<img class="facility-image" alt=""/>`);
+var root_1$10 = /* @__PURE__ */ from_html(`<button type="button" class="inline-transparent-button facility-use-button svelte-1mr7mw"><span data-info-card="item" class="svelte-1mr7mw"><!></span> <span class="facility-name svelte-1mr7mw"><span class="truncate"> </span> <span class="subtitle truncate svelte-1mr7mw"></span></span></button>`);
+var root_7$g = /* @__PURE__ */ from_html(`<button type="button" aria-haspopup="menu" class="inline-icon-button"><i class="fas fa-ellipsis-vertical"></i></button>`);
+var root$1Q = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
 function GroupBastionFacilityRow($$anchor, $$props) {
   push($$props, true);
   const localize = FoundryAdapter.localize;
@@ -88253,58 +88262,60 @@ function GroupBastionFacilityRow($$anchor, $$props) {
   }
   let hirelingsOccupancy = /* @__PURE__ */ user_derived(() => calculateOccupancy([$$props.chosen], "hirelings"));
   let defendersOccupancy = /* @__PURE__ */ user_derived(() => calculateOccupancy([$$props.chosen], "defenders"));
-  var div = root$1R();
-  var a = child(div);
-  set_attribute(a, "data-info-card", "item");
-  var node = child(a);
-  {
-    var consequent = ($$anchor2) => {
-      InlineSvg($$anchor2, {
-        class: "facility-image",
-        get svgUrl() {
-          return get(img);
-        }
-      });
-    };
-    var d = /* @__PURE__ */ user_derived(() => isSvg(get(img)));
-    var alternate = ($$anchor2) => {
-      var img_1 = root_2$S();
-      template_effect(() => {
-        set_attribute(img_1, "src", get(img));
-        set_attribute(img_1, "alt", $$props.chosen.name);
-      });
-      append($$anchor2, img_1);
-    };
-    if_block(node, ($$render) => {
-      if (get(d)) $$render(consequent);
-      else $$render(alternate, -1);
-    });
-  }
-  reset(a);
-  var node_1 = sibling(a, 2);
-  TidyTableCell$1(node_1, {
+  var fragment = root$1Q();
+  var node = first_child(fragment);
+  TidyTableCell$1(node, {
     primary: true,
     class: "text-cell facility-label",
     children: ($$anchor2, $$slotProps) => {
-      var a_1 = root_3$y();
-      var h4 = child(a_1);
-      var text2 = child(h4, true);
-      reset(h4);
-      var span = sibling(h4, 2);
-      html(span, () => $$props.chosen.subtitle, true);
+      var button = root_1$10();
+      var span = child(button);
+      var node_1 = child(span);
+      {
+        var consequent = ($$anchor3) => {
+          InlineSvg($$anchor3, {
+            class: "facility-image",
+            get svgUrl() {
+              return get(img);
+            }
+          });
+        };
+        var d = /* @__PURE__ */ user_derived(() => isSvg(get(img)));
+        var alternate = ($$anchor3) => {
+          var img_1 = root_3$y();
+          template_effect(() => set_attribute(img_1, "src", get(img)));
+          append($$anchor3, img_1);
+        };
+        if_block(node_1, ($$render) => {
+          if (get(d)) $$render(consequent);
+          else $$render(alternate, -1);
+        });
+      }
       reset(span);
-      reset(a_1);
-      template_effect(() => set_text(text2, $$props.chosen.name));
-      delegated("mousedown", a_1, (ev) => FoundryAdapter.editOnMiddleClick(ev, $$props.chosen.facility));
-      delegated("click", a_1, useFacility2);
-      append($$anchor2, a_1);
+      var span_1 = sibling(span, 2);
+      var span_2 = child(span_1);
+      var text2 = child(span_2, true);
+      reset(span_2);
+      var span_3 = sibling(span_2, 2);
+      html(span_3, () => $$props.chosen.subtitle, true);
+      reset(span_3);
+      reset(span_1);
+      reset(button);
+      template_effect(() => {
+        set_attribute(button, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
+        set_attribute(span, "data-info-card-entity-uuid", $$props.chosen.facility.uuid);
+        set_attribute(span_2, "title", $$props.chosen.name);
+        set_text(text2, $$props.chosen.name);
+      });
+      delegated("mousedown", button, (ev) => FoundryAdapter.editOnMiddleClick(ev, $$props.chosen.facility));
+      delegated("click", button, useFacility2);
+      append($$anchor2, button);
     },
     $$slots: { default: true }
   });
-  var node_2 = sibling(node_1, 2);
+  var node_2 = sibling(node, 2);
   TidyTableCell$1(node_2, {
     class: "bastion-facility-progress",
-    baseWidth: "10rem",
     children: ($$anchor2, $$slotProps) => {
       GroupBastionProgress($$anchor2, {
         get disabled() {
@@ -88331,7 +88342,6 @@ function GroupBastionFacilityRow($$anchor, $$props) {
     let $0 = /* @__PURE__ */ user_derived(() => localize("DND5E.FACILITY.FIELDS.hirelings.max.label"));
     TidyTableCell$1(node_3, {
       class: "bastion-facility-occupancy",
-      baseWidth: "2.5rem",
       get title() {
         return get($0);
       },
@@ -88356,7 +88366,6 @@ function GroupBastionFacilityRow($$anchor, $$props) {
     let $0 = /* @__PURE__ */ user_derived(() => localize("DND5E.FACILITY.FIELDS.defenders.max.label"));
     TidyTableCell$1(node_4, {
       class: "bastion-facility-occupancy",
-      baseWidth: "2.5rem",
       get title() {
         return get($0);
       },
@@ -88379,55 +88388,41 @@ function GroupBastionFacilityRow($$anchor, $$props) {
   var node_5 = sibling(node_4, 2);
   TidyTableCell$1(node_5, {
     class: "bastion-facility-actions",
-    baseWidth: "1.5rem",
     children: ($$anchor2, $$slotProps) => {
-      var a_2 = root_7$g();
-      template_effect(() => set_attribute(a_2, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1));
-      delegated("click", a_2, (ev) => EventHelper.triggerContextMenu(ev, "[data-context-menu]"));
-      append($$anchor2, a_2);
+      var button_1 = root_7$g();
+      template_effect(() => {
+        set_attribute(button_1, "aria-label", $$props.chosen.name);
+        set_attribute(button_1, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
+      });
+      delegated("click", button_1, (ev) => EventHelper.triggerContextMenu(ev, "[data-context-menu]"));
+      append($$anchor2, button_1);
     },
     $$slots: { default: true }
   });
-  reset(div);
-  template_effect(() => {
-    set_class(
-      div,
-      1,
-      clsx([
-        "bastion-facility-row flex-row small-gap align-items-center flex-1",
-        $$props.chosen.isSpecial ? CONSTANTS.FACILITY_TYPE_SPECIAL : CONSTANTS.FACILITY_TYPE_BASIC,
-        {
-          disabled: $$props.chosen.disabled,
-          building: $$props.chosen.building.built === false
-        }
-      ]),
-      "svelte-1mr7mw"
-    );
-    set_attribute(div, "data-item-id", $$props.chosen.id);
-    set_attribute(div, "data-facility-id", $$props.chosen.id);
-    set_attribute(div, "data-member-uuid", get(memberUuid));
-    set_attribute(div, "data-context-menu", CONSTANTS.CONTEXT_MENU_TYPE_GROUP_BASTION_FACILITY);
-    set_attribute(a, "data-info-card-entity-uuid", $$props.chosen.facility.uuid);
-    set_attribute(a, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
-  });
-  delegated("click", a, useFacility2);
-  append($$anchor, div);
+  append($$anchor, fragment);
   pop();
 }
-delegate(["click", "mousedown"]);
-var root_5$p = /* @__PURE__ */ from_html(`<span class="divider-dot svelte-f46fka"></span>`);
-var root_4$p = /* @__PURE__ */ from_html(`<span> </span> <!>`, 1);
-var root_3$x = /* @__PURE__ */ from_html(`<div class="bastion-member-header flex-row small-gap align-items-center svelte-f46fka"><img class="member-portrait svelte-f46fka"/> <div class="flex-column flex-1 member-titles svelte-f46fka"><button type="button" class="inline-transparent-button highlight-on-hover member-name ff-title svelte-f46fka"> </button> <div class="separated-list member-subtitle svelte-f46fka"></div></div></div>`);
-var root_8$e = /* @__PURE__ */ from_html(`<a class="inline-icon-button"><i class="fas fa-ellipsis-vertical"></i></a>`);
-var root_2$R = /* @__PURE__ */ from_html(`<!> <!> <!> <!>`, 1);
-var root_12$i = /* @__PURE__ */ from_html(`<div class="bastion-empty-note svelte-f46fka"> </div>`);
-var root_9$b = /* @__PURE__ */ from_html(`<div class="flex-column extra-small-gap"><!> <!></div>`);
+delegate(["mousedown", "click"]);
+var root_3$x = /* @__PURE__ */ from_html(`<div class="bastion-member-header flex-row small-gap align-items-center svelte-f46fka"><img class="member-portrait svelte-f46fka"/> <div class="flex-column no-gap flex-1 min-width-0"><button type="button" class="inline-transparent-button highlight-on-hover member-name svelte-f46fka"><span class="truncate"> </span></button> <div class="member-subtitle truncate svelte-f46fka"> </div></div></div>`);
+var root_4$p = /* @__PURE__ */ from_html(`<i class="fas fa-user" aria-hidden="true"></i> <!>`, 1);
+var root_5$p = /* @__PURE__ */ from_html(`<i class="fas fa-shield" aria-hidden="true"></i> <!>`, 1);
+var root_6$l = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button" aria-haspopup="menu"><i class="fas fa-ellipsis-vertical"></i></button>`);
+var root_2$Q = /* @__PURE__ */ from_html(`<!> <!> <!> <!>`, 1);
+var root_10$a = /* @__PURE__ */ from_html(`<div class="bastion-empty-note"> </div>`);
 function GroupBastionMemberSection($$anchor, $$props) {
   push($$props, true);
   const localize = FoundryAdapter.localize;
   let context = /* @__PURE__ */ user_derived(getGroupSheetClassicContext);
   const searchResults = getSearchResultsContext();
   let actor = /* @__PURE__ */ user_derived(() => $$props.member.actor);
+  const facilityColumns = [
+    { name: "Facility", width: "minmax(0, 1fr)" },
+    { name: "Progress", width: "minmax(12rem, 40%)" },
+    { name: "Hirelings", width: "4rem" },
+    { name: "Defenders", width: "4rem" },
+    { name: "Controls", width: "1.5rem" }
+  ];
+  let memberTitle = /* @__PURE__ */ user_derived(() => isNil($$props.member.name, "") ? get(actor).name : `${get(actor).name} — ${$$props.member.name}`);
   let facilities = /* @__PURE__ */ user_derived(() => [
     ...$$props.member.facilities.special.chosen,
     ...$$props.member.facilities.basic.chosen
@@ -88442,51 +88437,40 @@ function GroupBastionMemberSection($$anchor, $$props) {
     const header = ($$anchor2) => {
       TidyTableHeaderRow$1($$anchor2, {
         children: ($$anchor3, $$slotProps) => {
-          var fragment_2 = root_2$R();
+          var fragment_2 = root_2$Q();
           var node = first_child(fragment_2);
           TidyTableHeaderCell$1(node, {
             primary: true,
+            class: "member-heading",
             children: ($$anchor4, $$slotProps2) => {
               var div = root_3$x();
               var img = child(div);
               var div_1 = sibling(img, 2);
               var button = child(div_1);
-              var text2 = child(button);
+              var span = child(button);
+              var text2 = child(span, true);
+              reset(span);
               reset(button);
               var div_2 = sibling(button, 2);
-              each$1(div_2, 21, () => get(subtitleParts), index$1, ($$anchor5, part, index2) => {
-                var fragment_3 = root_4$p();
-                var span = first_child(fragment_3);
-                var text_1 = child(span, true);
-                reset(span);
-                var node_1 = sibling(span, 2);
-                {
-                  var consequent = ($$anchor6) => {
-                    var span_1 = root_5$p();
-                    append($$anchor6, span_1);
-                  };
-                  if_block(node_1, ($$render) => {
-                    if (index2 < get(subtitleParts).length - 1) $$render(consequent);
-                  });
-                }
-                template_effect(() => set_text(text_1, get(part)));
-                append($$anchor5, fragment_3);
-              });
+              var text_1 = child(div_2, true);
               reset(div_2);
               reset(div_1);
               reset(div);
               template_effect(
-                ($02) => {
+                ($02, $1) => {
                   set_attribute(div, "data-member-uuid", get(actor).uuid);
                   set_attribute(div, "data-context-menu", CONSTANTS.CONTEXT_MENU_TYPE_GROUP_BASTION_MEMBER);
                   set_attribute(img, "src", get(actor).img);
                   set_attribute(img, "alt", get(actor).name);
+                  set_attribute(button, "title", get(memberTitle));
                   set_attribute(button, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
-                  set_text(text2, `${get(actor).name ?? ""}
-              ${$02 ?? ""}`);
+                  set_text(text2, get(memberTitle));
+                  set_attribute(div_2, "title", $02);
+                  set_text(text_1, $1);
                 },
                 [
-                  () => isNil($$props.member.name, "") ? "" : ` — ${$$props.member.name}`
+                  () => get(subtitleParts).join(" • "),
+                  () => get(subtitleParts).join(" • ")
                 ]
               );
               delegated("click", button, () => get(context).actor.sheet.viewBastionMember(get(actor)));
@@ -88494,15 +88478,17 @@ function GroupBastionMemberSection($$anchor, $$props) {
             },
             $$slots: { default: true }
           });
-          var node_2 = sibling(node, 2);
+          var node_1 = sibling(node, 2);
           {
             let $02 = /* @__PURE__ */ user_derived(() => localize("DND5E.FACILITY.FIELDS.hirelings.max.label"));
-            TidyTableHeaderCell$1(node_2, {
+            TidyTableHeaderCell$1(node_1, {
               get title() {
                 return get($02);
               },
               children: ($$anchor4, $$slotProps2) => {
-                GroupBastionOccupancy($$anchor4, {
+                var fragment_3 = root_4$p();
+                var node_2 = sibling(first_child(fragment_3), 2);
+                GroupBastionOccupancy(node_2, {
                   get occupancy() {
                     return $$props.member.hirelings;
                   },
@@ -88510,11 +88496,12 @@ function GroupBastionMemberSection($$anchor, $$props) {
                     return get(actor).uuid;
                   }
                 });
+                append($$anchor4, fragment_3);
               },
               $$slots: { default: true }
             });
           }
-          var node_3 = sibling(node_2, 2);
+          var node_3 = sibling(node_1, 2);
           {
             let $02 = /* @__PURE__ */ user_derived(() => localize("DND5E.FACILITY.FIELDS.defenders.max.label"));
             TidyTableHeaderCell$1(node_3, {
@@ -88522,7 +88509,9 @@ function GroupBastionMemberSection($$anchor, $$props) {
                 return get($02);
               },
               children: ($$anchor4, $$slotProps2) => {
-                GroupBastionOccupancy($$anchor4, {
+                var fragment_4 = root_5$p();
+                var node_4 = sibling(first_child(fragment_4), 2);
+                GroupBastionOccupancy(node_4, {
                   get occupancy() {
                     return $$props.member.defenders;
                   },
@@ -88530,18 +88519,24 @@ function GroupBastionMemberSection($$anchor, $$props) {
                     return get(actor).uuid;
                   }
                 });
+                append($$anchor4, fragment_4);
               },
               $$slots: { default: true }
             });
           }
-          var node_4 = sibling(node_3, 2);
-          TidyTableHeaderCell$1(node_4, {
+          var node_5 = sibling(node_3, 2);
+          TidyTableHeaderCell$1(node_5, {
             class: "header-cell-actions",
             children: ($$anchor4, $$slotProps2) => {
-              var a = root_8$e();
-              template_effect(() => set_attribute(a, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1));
-              delegated("click", a, (ev) => EventHelper.triggerContextMenu(ev, "[data-context-menu]"));
-              append($$anchor4, a);
+              var button_1 = root_6$l();
+              template_effect(() => {
+                set_attribute(button_1, "data-member-uuid", get(actor).uuid);
+                set_attribute(button_1, "data-context-menu", CONSTANTS.CONTEXT_MENU_TYPE_GROUP_BASTION_MEMBER);
+                set_attribute(button_1, "aria-label", get(memberTitle));
+                set_attribute(button_1, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
+              });
+              delegated("click", button_1, (ev) => EventHelper.triggerContextMenu(ev, "[data-context-menu]"));
+              append($$anchor4, button_1);
             },
             $$slots: { default: true }
           });
@@ -88551,44 +88546,61 @@ function GroupBastionMemberSection($$anchor, $$props) {
       });
     };
     const body = ($$anchor2) => {
-      var div_3 = root_9$b();
-      var node_5 = child(div_3);
-      each$1(node_5, 17, () => get(facilities), (chosen) => chosen.id, ($$anchor3, chosen) => {
-        {
-          let $02 = /* @__PURE__ */ user_derived(() => !searchResults.show(get(chosen).facility.uuid));
-          TidyTableRow$1($$anchor3, {
-            get hidden() {
-              return get($02);
-            },
-            children: ($$anchor4, $$slotProps) => {
-              GroupBastionFacilityRow($$anchor4, {
-                get member() {
-                  return $$props.member;
-                },
-                get chosen() {
-                  return get(chosen);
-                }
-              });
-            },
-            $$slots: { default: true }
-          });
-        }
-      });
-      var node_6 = sibling(node_5, 2);
-      {
-        var consequent_1 = ($$anchor3) => {
-          var div_4 = root_12$i();
-          var text_2 = child(div_4, true);
-          reset(div_4);
+      var fragment_5 = comment();
+      var node_6 = first_child(fragment_5);
+      each$1(
+        node_6,
+        17,
+        () => get(facilities),
+        (chosen) => chosen.id,
+        ($$anchor3, chosen) => {
+          {
+            let $02 = /* @__PURE__ */ user_derived(() => !searchResults.show(get(chosen).facility.uuid));
+            let $1 = /* @__PURE__ */ user_derived(() => [
+              "bastion-facility-row",
+              get(chosen).isSpecial ? CONSTANTS.FACILITY_TYPE_SPECIAL : CONSTANTS.FACILITY_TYPE_BASIC,
+              get(chosen).disabled ? "disabled" : "",
+              get(chosen).building.built === false ? "building" : ""
+            ].join(" "));
+            let $2 = /* @__PURE__ */ user_derived(() => ({
+              "data-item-id": get(chosen).id,
+              "data-facility-id": get(chosen).id,
+              "data-member-uuid": get(actor).uuid,
+              "data-context-menu": CONSTANTS.CONTEXT_MENU_TYPE_GROUP_BASTION_FACILITY
+            }));
+            TidyTableRow$1($$anchor3, {
+              get hidden() {
+                return get($02);
+              },
+              get rowClass() {
+                return get($1);
+              },
+              get rowAttributes() {
+                return get($2);
+              },
+              children: ($$anchor4, $$slotProps) => {
+                GroupBastionFacilityRow($$anchor4, {
+                  get member() {
+                    return $$props.member;
+                  },
+                  get chosen() {
+                    return get(chosen);
+                  }
+                });
+              },
+              $$slots: { default: true }
+            });
+          }
+        },
+        ($$anchor3) => {
+          var div_3 = root_10$a();
+          var text_2 = child(div_3, true);
+          reset(div_3);
           template_effect(($02) => set_text(text_2, $02), [() => localize("TIDY5E.BASTION.Group.Facilities.Empty")]);
-          append($$anchor3, div_4);
-        };
-        if_block(node_6, ($$render) => {
-          if (!get(facilities).length) $$render(consequent_1);
-        });
-      }
-      reset(div_3);
-      append($$anchor2, div_3);
+          append($$anchor3, div_3);
+        }
+      );
+      append($$anchor2, fragment_5);
     };
     let $0 = /* @__PURE__ */ user_derived(() => searchResults.isSearching ? get(visibleFacilityCount) > 0 : void 0);
     TidyTable$1($$anchor, {
@@ -88596,6 +88608,9 @@ function GroupBastionMemberSection($$anchor, $$props) {
         return get(actor).uuid;
       },
       class: "bastion-member-section",
+      get gridTemplateColumns() {
+        return facilityColumns;
+      },
       get expandedOverride() {
         return get($0);
       },
@@ -88607,28 +88622,28 @@ function GroupBastionMemberSection($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$Q = /* @__PURE__ */ from_html(`<i></i>`);
-var root_1$10 = /* @__PURE__ */ from_html(`<span class="bastion-order truncate svelte-jkssgx"><!> <span class="truncate"> </span></span>`);
+var root_2$P = /* @__PURE__ */ from_html(`<i></i>`);
+var root_1$$ = /* @__PURE__ */ from_html(`<span class="bastion-order truncate svelte-jkssgx"><!> <span class="truncate"> </span></span>`);
 var root_4$o = /* @__PURE__ */ from_html(`<span class="truncate"> </span>`);
-var root_5$o = /* @__PURE__ */ from_html(`<a class="truncate"> </a>`);
+var root_5$o = /* @__PURE__ */ from_html(`<button type="button" class="inline-transparent-button truncate"> </button>`);
 var root_8$d = /* @__PURE__ */ from_html(`<span> </span>`);
-var root_9$a = /* @__PURE__ */ from_html(`<span class="color-text-lightest">&mdash;</span>`);
-var root_10$9 = /* @__PURE__ */ from_html(`<a class="inline-icon-button"><i class="fas fa-ellipsis-vertical"></i></a>`);
-var root$1Q = /* @__PURE__ */ from_html(`<div class="bastion-order-row flex-row small-gap align-items-center flex-1 svelte-jkssgx"><!> <!> <!> <!> <!> <!></div>`);
+var root_9$9 = /* @__PURE__ */ from_html(`<span class="text-body-tertiary">&mdash;</span>`);
+var root_10$9 = /* @__PURE__ */ from_html(`<button type="button" aria-haspopup="menu" class="inline-icon-button"><i class="fas fa-ellipsis-vertical"></i></button>`);
+var root$1P = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!> <!>`, 1);
 function GroupBastionOrderRow($$anchor, $$props) {
   push($$props, true);
   let icon = /* @__PURE__ */ user_derived(() => getTidyFacilityIcon($$props.order.key));
-  var div = root$1Q();
-  var node = child(div);
+  var fragment = root$1P();
+  var node = first_child(fragment);
   TidyTableCell$1(node, {
     primary: true,
     class: "text-cell bastion-order-label",
     children: ($$anchor2, $$slotProps) => {
-      var span = root_1$10();
+      var span = root_1$$();
       var node_1 = child(span);
       {
         var consequent = ($$anchor3) => {
-          var i = root_2$Q();
+          var i = root_2$P();
           template_effect(() => set_class(i, 1, clsx(get(icon).className), "svelte-jkssgx"));
           append($$anchor3, i);
         };
@@ -88648,7 +88663,10 @@ function GroupBastionOrderRow($$anchor, $$props) {
       var text2 = child(span_1, true);
       reset(span_1);
       reset(span);
-      template_effect(() => set_text(text2, $$props.order.label));
+      template_effect(() => {
+        set_attribute(span, "title", $$props.order.label);
+        set_text(text2, $$props.order.label);
+      });
       append($$anchor2, span);
     },
     $$slots: { default: true }
@@ -88656,7 +88674,9 @@ function GroupBastionOrderRow($$anchor, $$props) {
   var node_2 = sibling(node, 2);
   TidyTableCell$1(node_2, {
     class: "bastion-order-member",
-    baseWidth: "8rem",
+    get title() {
+      return $$props.order.member.name;
+    },
     children: ($$anchor2, $$slotProps) => {
       var span_2 = root_4$o();
       var text_1 = child(span_2, true);
@@ -88669,26 +88689,27 @@ function GroupBastionOrderRow($$anchor, $$props) {
   var node_3 = sibling(node_2, 2);
   TidyTableCell$1(node_3, {
     class: "bastion-order-facility",
-    baseWidth: "8rem",
+    get title() {
+      return $$props.order.facilityName;
+    },
     children: ($$anchor2, $$slotProps) => {
-      var a = root_5$o();
-      set_attribute(a, "data-info-card", "item");
-      var text_2 = child(a, true);
-      reset(a);
+      var button = root_5$o();
+      set_attribute(button, "data-info-card", "item");
+      var text_2 = child(button, true);
+      reset(button);
       template_effect(() => {
-        set_attribute(a, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
-        set_attribute(a, "data-info-card-entity-uuid", $$props.order.facility.uuid);
+        set_attribute(button, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
+        set_attribute(button, "data-info-card-entity-uuid", $$props.order.facility.uuid);
         set_text(text_2, $$props.order.facilityName);
       });
-      delegated("click", a, () => $$props.order.facility.sheet.render(true));
-      append($$anchor2, a);
+      delegated("click", button, () => $$props.order.facility.sheet.render(true));
+      append($$anchor2, button);
     },
     $$slots: { default: true }
   });
   var node_4 = sibling(node_3, 2);
   TidyTableCell$1(node_4, {
     class: "bastion-order-progress",
-    baseWidth: "10rem",
     children: ($$anchor2, $$slotProps) => {
       GroupBastionProgress($$anchor2, {
         get disabled() {
@@ -88713,10 +88734,9 @@ function GroupBastionOrderRow($$anchor, $$props) {
   var node_5 = sibling(node_4, 2);
   TidyTableCell$1(node_5, {
     class: "bastion-order-cost",
-    baseWidth: "3rem",
     children: ($$anchor2, $$slotProps) => {
-      var fragment_2 = comment();
-      var node_6 = first_child(fragment_2);
+      var fragment_3 = comment();
+      var node_6 = first_child(fragment_3);
       {
         var consequent_2 = ($$anchor3) => {
           var span_3 = root_8$d();
@@ -88735,7 +88755,7 @@ function GroupBastionOrderRow($$anchor, $$props) {
           append($$anchor3, span_3);
         };
         var alternate = ($$anchor3) => {
-          var span_4 = root_9$a();
+          var span_4 = root_9$9();
           append($$anchor3, span_4);
         };
         if_block(node_6, ($$render) => {
@@ -88743,40 +88763,35 @@ function GroupBastionOrderRow($$anchor, $$props) {
           else $$render(alternate, -1);
         });
       }
-      append($$anchor2, fragment_2);
+      append($$anchor2, fragment_3);
     },
     $$slots: { default: true }
   });
   var node_7 = sibling(node_5, 2);
   TidyTableCell$1(node_7, {
     class: "bastion-order-actions",
-    baseWidth: "1.5rem",
     children: ($$anchor2, $$slotProps) => {
-      var a_1 = root_10$9();
-      template_effect(() => set_attribute(a_1, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1));
-      delegated("click", a_1, (ev) => EventHelper.triggerContextMenu(ev, "[data-context-menu]"));
-      append($$anchor2, a_1);
+      var button_1 = root_10$9();
+      template_effect(() => {
+        set_attribute(button_1, "aria-label", $$props.order.facilityName);
+        set_attribute(button_1, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
+      });
+      delegated("click", button_1, (ev) => EventHelper.triggerContextMenu(ev, "[data-context-menu]"));
+      append($$anchor2, button_1);
     },
     $$slots: { default: true }
   });
-  reset(div);
-  template_effect(() => {
-    set_attribute(div, "data-item-id", $$props.order.facility.id);
-    set_attribute(div, "data-facility-id", $$props.order.facility.id);
-    set_attribute(div, "data-member-uuid", $$props.order.member.uuid);
-    set_attribute(div, "data-context-menu", CONSTANTS.CONTEXT_MENU_TYPE_GROUP_BASTION_FACILITY);
-  });
-  append($$anchor, div);
+  append($$anchor, fragment);
   pop();
 }
 delegate(["click"]);
-var root_1$$ = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_8$c = /* @__PURE__ */ from_html(`<h3 class="bastion-orders-title svelte-18dk3yz"><i class="fas fa-scroll"></i> <span class="counter svelte-18dk3yz"><span class="value svelte-18dk3yz"> </span></span></h3>`);
-var root_12$h = /* @__PURE__ */ from_html(`<div class="bastion-empty-note svelte-18dk3yz"> </div>`);
-var root_9$9 = /* @__PURE__ */ from_html(`<div class="flex-column extra-small-gap"><!> <!></div>`);
+var root_1$_ = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_8$c = /* @__PURE__ */ from_html(` <span class="item-table-count"> </span>`, 1);
+var root_7$f = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!> <!>`, 1);
+var root_16$a = /* @__PURE__ */ from_html(`<div class="bastion-empty-note"> </div>`);
 var root_4$n = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root_15$8 = /* @__PURE__ */ from_html(`<div class="bastion-empty-note svelte-18dk3yz"> </div>`);
-var root$1P = /* @__PURE__ */ from_html(`<!> <!> <!> <section class="scroll-container flex-column small-gap" data-tidy-track-scroll-y=""><!></section>`, 1);
+var root_19$9 = /* @__PURE__ */ from_html(`<div class="bastion-empty-note"> </div>`);
+var root$1O = /* @__PURE__ */ from_html(`<!> <!> <!> <section class="scroll-container flex-column small-gap" data-tidy-track-scroll-y=""><!></section>`, 1);
 function GroupBastionsTab($$anchor, $$props) {
   push($$props, true);
   const tabId = getContext(CONSTANTS.SVELTE_CONTEXT.TAB_ID);
@@ -88791,6 +88806,14 @@ function GroupBastionsTab($$anchor, $$props) {
   let utilityBarCommands = /* @__PURE__ */ user_derived(() => get(context).utilities[tabId]?.utilityToolbarCommands ?? []);
   let members = /* @__PURE__ */ user_derived(() => get(context).bastionsContext.members);
   let orders = /* @__PURE__ */ user_derived(() => get(context).bastionsContext.orders);
+  const orderColumns = [
+    { name: "Order", width: "minmax(0, 1fr)" },
+    { name: "Member", width: "minmax(0, 1.2fr)" },
+    { name: "Facility", width: "minmax(0, 1.5fr)" },
+    { name: "Progress", width: "minmax(12rem, 2.25fr)" },
+    { name: "Cost", width: "4.5rem" },
+    { name: "Controls", width: "1.5rem" }
+  ];
   let hasMembers = /* @__PURE__ */ user_derived(() => get(members).length > 0);
   let visibleOrders = /* @__PURE__ */ user_derived(() => get(orders).filter((order) => searchResults.show(order.facility.uuid)));
   let showOrdersTable = /* @__PURE__ */ user_derived(() => get(visibleOrders).length > 0 || !searchResults.isSearching);
@@ -88833,11 +88856,11 @@ function GroupBastionsTab($$anchor, $$props) {
     }
     return uuids;
   }
-  var fragment = root$1P();
+  var fragment = root$1O();
   var node = first_child(fragment);
   UtilityToolbar(node, {
     children: ($$anchor2, $$slotProps) => {
-      var fragment_1 = root_1$$();
+      var fragment_1 = root_1$_();
       var node_1 = first_child(fragment_1);
       Search$1(node_1, {
         get value() {
@@ -88894,82 +88917,137 @@ function GroupBastionsTab($$anchor, $$props) {
   var section = sibling(node_4, 2);
   var node_5 = child(section);
   {
-    var consequent_4 = ($$anchor2) => {
+    var consequent_3 = ($$anchor2) => {
       var fragment_4 = root_4$n();
       var node_6 = first_child(fragment_4);
       {
-        var consequent_2 = ($$anchor3) => {
+        var consequent_1 = ($$anchor3) => {
           {
             const header = ($$anchor4) => {
               TidyTableHeaderRow$1($$anchor4, {
                 children: ($$anchor5, $$slotProps) => {
-                  TidyTableHeaderCell$1($$anchor5, {
+                  var fragment_7 = root_7$f();
+                  var node_7 = first_child(fragment_7);
+                  TidyTableHeaderCell$1(node_7, {
                     primary: true,
                     children: ($$anchor6, $$slotProps2) => {
-                      var h3 = root_8$c();
-                      var text2 = sibling(child(h3));
+                      next();
+                      var fragment_8 = root_8$c();
+                      var text2 = first_child(fragment_8);
                       var span = sibling(text2);
-                      var span_1 = child(span);
-                      var text_1 = child(span_1, true);
-                      reset(span_1);
+                      var text_1 = child(span, true);
                       reset(span);
-                      reset(h3);
                       template_effect(
                         ($02) => {
-                          set_text(text2, ` ${$02 ?? ""} `);
+                          set_text(text2, `${$02 ?? ""} `);
                           set_text(text_1, get(visibleOrders).length);
                         },
                         [() => localize("DND5E.FACILITY.Orders.Label")]
                       );
-                      append($$anchor6, h3);
+                      append($$anchor6, fragment_8);
                     },
                     $$slots: { default: true }
                   });
+                  var node_8 = sibling(node_7, 2);
+                  TidyTableHeaderCell$1(node_8, {
+                    children: ($$anchor6, $$slotProps2) => {
+                      next();
+                      var text_2 = text();
+                      template_effect(($02) => set_text(text_2, $02), [() => localize("DND5E.Group.Member.one")]);
+                      append($$anchor6, text_2);
+                    },
+                    $$slots: { default: true }
+                  });
+                  var node_9 = sibling(node_8, 2);
+                  TidyTableHeaderCell$1(node_9, {
+                    children: ($$anchor6, $$slotProps2) => {
+                      next();
+                      var text_3 = text();
+                      template_effect(($02) => set_text(text_3, $02), [() => localize("TYPES.Item.facility")]);
+                      append($$anchor6, text_3);
+                    },
+                    $$slots: { default: true }
+                  });
+                  var node_10 = sibling(node_9, 2);
+                  TidyTableHeaderCell$1(node_10, {
+                    children: ($$anchor6, $$slotProps2) => {
+                      next();
+                      var text_4 = text();
+                      template_effect(($02) => set_text(text_4, $02), [() => localize("DND5E.FACILITY.Progress")]);
+                      append($$anchor6, text_4);
+                    },
+                    $$slots: { default: true }
+                  });
+                  var node_11 = sibling(node_10, 2);
+                  TidyTableHeaderCell$1(node_11, {
+                    children: ($$anchor6, $$slotProps2) => {
+                      next();
+                      var text_5 = text();
+                      template_effect(($02) => set_text(text_5, $02), [() => localize("DND5E.CostGP")]);
+                      append($$anchor6, text_5);
+                    },
+                    $$slots: { default: true }
+                  });
+                  var node_12 = sibling(node_11, 2);
+                  TidyTableHeaderCell$1(node_12, {});
+                  append($$anchor5, fragment_7);
                 },
                 $$slots: { default: true }
               });
             };
             const body = ($$anchor4) => {
-              var div = root_9$9();
-              var node_7 = child(div);
-              each$1(node_7, 17, () => get(orders), (order) => order.facility.uuid, ($$anchor5, order) => {
-                {
-                  let $02 = /* @__PURE__ */ user_derived(() => !searchResults.show(get(order).facility.uuid));
-                  TidyTableRow$1($$anchor5, {
-                    get hidden() {
-                      return get($02);
-                    },
-                    children: ($$anchor6, $$slotProps) => {
-                      GroupBastionOrderRow($$anchor6, {
-                        get order() {
-                          return get(order);
-                        }
-                      });
-                    },
-                    $$slots: { default: true }
-                  });
+              var fragment_13 = comment();
+              var node_13 = first_child(fragment_13);
+              each$1(
+                node_13,
+                17,
+                () => get(orders),
+                (order) => order.facility.uuid,
+                ($$anchor5, order) => {
+                  {
+                    let $02 = /* @__PURE__ */ user_derived(() => !searchResults.show(get(order).facility.uuid));
+                    let $1 = /* @__PURE__ */ user_derived(() => ({
+                      "data-item-id": get(order).facility.id,
+                      "data-facility-id": get(order).facility.id,
+                      "data-member-uuid": get(order).member.uuid,
+                      "data-context-menu": CONSTANTS.CONTEXT_MENU_TYPE_GROUP_BASTION_FACILITY
+                    }));
+                    TidyTableRow$1($$anchor5, {
+                      get hidden() {
+                        return get($02);
+                      },
+                      rowClass: "bastion-order-row",
+                      get rowAttributes() {
+                        return get($1);
+                      },
+                      children: ($$anchor6, $$slotProps) => {
+                        GroupBastionOrderRow($$anchor6, {
+                          get order() {
+                            return get(order);
+                          }
+                        });
+                      },
+                      $$slots: { default: true }
+                    });
+                  }
+                },
+                ($$anchor5) => {
+                  var div = root_16$a();
+                  var text_6 = child(div, true);
+                  reset(div);
+                  template_effect(($02) => set_text(text_6, $02), [() => localize("TIDY5E.BASTION.Group.Orders.Empty")]);
+                  append($$anchor5, div);
                 }
-              });
-              var node_8 = sibling(node_7, 2);
-              {
-                var consequent_1 = ($$anchor5) => {
-                  var div_1 = root_12$h();
-                  var text_2 = child(div_1, true);
-                  reset(div_1);
-                  template_effect(($02) => set_text(text_2, $02), [() => localize("TIDY5E.BASTION.Group.Orders.Empty")]);
-                  append($$anchor5, div_1);
-                };
-                if_block(node_8, ($$render) => {
-                  if (!get(orders).length) $$render(consequent_1);
-                });
-              }
-              reset(div);
-              append($$anchor4, div);
+              );
+              append($$anchor4, fragment_13);
             };
             let $0 = /* @__PURE__ */ user_derived(() => searchResults.isSearching ? get(visibleOrders).length > 0 : void 0);
             TidyTable$1($$anchor3, {
               key: "bastion-orders",
               class: "bastion-orders",
+              get gridTemplateColumns() {
+                return orderColumns;
+              },
               get expandedOverride() {
                 return get($0);
               },
@@ -88980,15 +89058,15 @@ function GroupBastionsTab($$anchor, $$props) {
           }
         };
         if_block(node_6, ($$render) => {
-          if (get(showOrdersTable)) $$render(consequent_2);
+          if (get(showOrdersTable)) $$render(consequent_1);
         });
       }
-      var node_9 = sibling(node_6, 2);
-      each$1(node_9, 17, () => get(members), (member) => member.actor.uuid, ($$anchor3, member) => {
-        var fragment_10 = comment();
-        var node_10 = first_child(fragment_10);
+      var node_14 = sibling(node_6, 2);
+      each$1(node_14, 17, () => get(members), (member) => member.actor.uuid, ($$anchor3, member) => {
+        var fragment_16 = comment();
+        var node_15 = first_child(fragment_16);
         {
-          var consequent_3 = ($$anchor4) => {
+          var consequent_2 = ($$anchor4) => {
             GroupBastionMemberSection($$anchor4, {
               get member() {
                 return get(member);
@@ -88996,23 +89074,23 @@ function GroupBastionsTab($$anchor, $$props) {
             });
           };
           var d = /* @__PURE__ */ user_derived(() => searchResults.show(get(member).actor.uuid));
-          if_block(node_10, ($$render) => {
-            if (get(d)) $$render(consequent_3);
+          if_block(node_15, ($$render) => {
+            if (get(d)) $$render(consequent_2);
           });
         }
-        append($$anchor3, fragment_10);
+        append($$anchor3, fragment_16);
       });
       append($$anchor2, fragment_4);
     };
     var alternate = ($$anchor2) => {
-      var div_2 = root_15$8();
-      var text_3 = child(div_2, true);
-      reset(div_2);
-      template_effect(($0) => set_text(text_3, $0), [() => localize("TIDY5E.BASTION.Group.Empty")]);
-      append($$anchor2, div_2);
+      var div_1 = root_19$9();
+      var text_7 = child(div_1, true);
+      reset(div_1);
+      template_effect(($0) => set_text(text_7, $0), [() => localize("TIDY5E.BASTION.Group.Empty")]);
+      append($$anchor2, div_1);
     };
     if_block(node_5, ($$render) => {
-      if (get(hasMembers)) $$render(consequent_4);
+      if (get(hasMembers)) $$render(consequent_3);
       else $$render(alternate, -1);
     });
   }
@@ -89020,16 +89098,16 @@ function GroupBastionsTab($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_1$_ = /* @__PURE__ */ from_html(`<article class="editor-container mt-3"><!></article>`);
-var root$1O = /* @__PURE__ */ from_html(`<div class="sidebar"></div> <div class="flex-1 full-height flex-column me-1"><!></div>`, 1);
+var root_1$Z = /* @__PURE__ */ from_html(`<article class="editor-container mt-3"><!></article>`);
+var root$1N = /* @__PURE__ */ from_html(`<div class="sidebar"></div> <div class="flex-1 full-height flex-column me-1"><!></div>`, 1);
 function GroupDescriptionTab($$anchor, $$props) {
   push($$props, true);
   const context = /* @__PURE__ */ user_derived(getGroupSheetClassicContext);
-  var fragment = root$1O();
+  var fragment = root$1N();
   var div = sibling(first_child(fragment), 2);
   var node = child(div);
   key(node, () => get(context).actor.system.description.full, ($$anchor2) => {
-    var article = root_1$_();
+    var article = root_1$Z();
     var node_1 = child(article);
     {
       let $0 = /* @__PURE__ */ user_derived(() => ({ editable: get(context).editable }));
@@ -89060,9 +89138,9 @@ function GroupDescriptionTab($$anchor, $$props) {
   pop();
 }
 var root_3$w = /* @__PURE__ */ from_html(`<span>&nbsp;</span>`);
-var root$1N = /* @__PURE__ */ from_html(`<div class="tidy5e-classic-controls svelte-17l6hqr"></div>`);
+var root$1M = /* @__PURE__ */ from_html(`<div class="tidy5e-classic-controls svelte-17l6hqr"></div>`);
 function ClassicControls($$anchor, $$props) {
-  var div = root$1N();
+  var div = root$1M();
   each$1(div, 21, () => $$props.controls, index$1, ($$anchor2, control) => {
     var fragment = comment();
     var node = first_child(fragment);
@@ -89158,15 +89236,15 @@ function ActorEffectToggleControl($$anchor, $$props) {
   pop();
 }
 var root_3$v = /* @__PURE__ */ from_html(`<span class="effect-change-name svelte-jnuiw6"> </span>`);
-var root_2$P = /* @__PURE__ */ from_html(`<tr><td class="truncate svelte-jnuiw6" style="word-wrap: break-all"><span class="effect-change-label flex-column"><span class="effect-change-key"> </span> <!></span></td><td class="svelte-jnuiw6"> </td><td class="break-word svelte-jnuiw6"> </td></tr>`);
-var root_1$Z = /* @__PURE__ */ from_html(`<table class="effect-summary-changes-table svelte-jnuiw6"><colgroup><col width="50%"/><col width="25%"/><col width="25%"/></colgroup><thead><tr><th class="svelte-jnuiw6"> </th><th class="svelte-jnuiw6"> </th><th class="svelte-jnuiw6"> </th></tr></thead><tbody></tbody></table>`);
+var root_2$O = /* @__PURE__ */ from_html(`<tr><td class="truncate svelte-jnuiw6" style="word-wrap: break-all"><span class="effect-change-label flex-column"><span class="effect-change-key"> </span> <!></span></td><td class="svelte-jnuiw6"> </td><td class="break-word svelte-jnuiw6"> </td></tr>`);
+var root_1$Y = /* @__PURE__ */ from_html(`<table class="effect-summary-changes-table svelte-jnuiw6"><colgroup><col width="50%"/><col width="25%"/><col width="25%"/></colgroup><thead><tr><th class="svelte-jnuiw6"> </th><th class="svelte-jnuiw6"> </th><th class="svelte-jnuiw6"> </th></tr></thead><tbody></tbody></table>`);
 var root_4$l = /* @__PURE__ */ from_html(`<div class="inline-wrapped-elements"></div>`);
-var root$1M = /* @__PURE__ */ from_html(`<div class="item-summary"><!> <!> <!> <!></div>`);
+var root$1L = /* @__PURE__ */ from_html(`<div class="item-summary"><!> <!> <!> <!></div>`);
 function EffectSummary($$anchor, $$props) {
   push($$props, true);
   let pills = /* @__PURE__ */ user_derived(() => ActiveEffectsHelper.getActiveEffectPills($$props.activeEffect));
   const localize = FoundryAdapter.localize;
-  var div = root$1M();
+  var div = root$1L();
   var node = child(div);
   html(node, () => $$props.summaryData.description.value);
   var node_1 = sibling(node, 2);
@@ -89174,7 +89252,7 @@ function EffectSummary($$anchor, $$props) {
   var node_2 = sibling(node_1, 2);
   {
     var consequent_1 = ($$anchor2) => {
-      var table = root_1$Z();
+      var table = root_1$Y();
       var thead = sibling(child(table));
       var tr = child(thead);
       var th = child(tr);
@@ -89191,7 +89269,7 @@ function EffectSummary($$anchor, $$props) {
       var tbody = sibling(thead);
       each$1(tbody, 21, () => $$props.summaryData.changes ?? $$props.activeEffect.changes, index$1, ($$anchor3, change) => {
         const modeLabel = /* @__PURE__ */ user_derived(() => ActiveEffectsHelper.findMode(get(change)));
-        var tr_1 = root_2$P();
+        var tr_1 = root_2$O();
         var td = child(tr_1);
         var span = child(td);
         var span_1 = child(span);
@@ -89276,7 +89354,7 @@ function EffectSummary($$anchor, $$props) {
   append($$anchor, div);
   pop();
 }
-var root$1L = /* @__PURE__ */ from_html(`<div><div><!></div> <!></div>`);
+var root$1K = /* @__PURE__ */ from_html(`<div><div><!></div> <!></div>`);
 function EffectTableRow($$anchor, $$props) {
   push($$props, true);
   let activeEffect = prop($$props, "activeEffect", 3, null), cssClass = prop($$props, "cssClass", 3, ""), hidden = prop($$props, "hidden", 3, false);
@@ -89322,7 +89400,7 @@ function EffectTableRow($$anchor, $$props) {
       }
     })();
   });
-  var div = root$1L();
+  var div = root$1K();
   var event_handler = (event2) => FoundryAdapter.editOnMiddleClick(event2, get(effectDocument));
   attribute_effect(
     div,
@@ -89383,7 +89461,7 @@ var root_19$8 = /* @__PURE__ */ from_html(`<span class="truncate"> </span>`);
 var root_20$6 = /* @__PURE__ */ from_html(`<span class="truncate"> </span>`);
 var root_17$6 = /* @__PURE__ */ from_html(`<!> <!> <!> <!>`, 1);
 var root_15$7 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root$1K = /* @__PURE__ */ from_html(`<div class="scroll-container flex-column small-gap"><!> <!></div>`);
+var root$1J = /* @__PURE__ */ from_html(`<div class="scroll-container flex-column small-gap"><!> <!></div>`);
 function ActorEffectsTab($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
@@ -89421,7 +89499,7 @@ function ActorEffectsTab($$anchor, $$props) {
   });
   let classicControlsIconWidth = 1.25;
   let classicControlsColumnWidth = /* @__PURE__ */ user_derived(() => `${classicControlsIconWidth * get(controls).length}rem`);
-  var div = root$1K();
+  var div = root$1J();
   var node = child(div);
   {
     var consequent = ($$anchor2) => {
@@ -89758,13 +89836,13 @@ const defaultGroupClassicTabs = [
   }
 ];
 const singleton$5 = new ActorSheetRuntime(defaultGroupClassicTabs, []);
-var root_1$Y = /* @__PURE__ */ from_html(`<i class="encumbrance-breakpoint encumbrance-low arrow-up svelte-1beyydr"></i> <i class="encumbrance-breakpoint encumbrance-low arrow-down svelte-1beyydr"></i> <i class="encumbrance-breakpoint encumbrance-high arrow-up svelte-1beyydr"></i> <i class="encumbrance-breakpoint encumbrance-high arrow-down svelte-1beyydr"></i>`, 1);
-var root$1J = /* @__PURE__ */ from_html(`<div><span class="encumbrance-bar svelte-1beyydr"></span> <span class="encumbrance-label svelte-1beyydr"> </span> <!></div>`);
+var root_1$X = /* @__PURE__ */ from_html(`<i class="encumbrance-breakpoint encumbrance-low arrow-up svelte-1beyydr"></i> <i class="encumbrance-breakpoint encumbrance-low arrow-down svelte-1beyydr"></i> <i class="encumbrance-breakpoint encumbrance-high arrow-up svelte-1beyydr"></i> <i class="encumbrance-breakpoint encumbrance-high arrow-down svelte-1beyydr"></i>`, 1);
+var root$1I = /* @__PURE__ */ from_html(`<div><span class="encumbrance-bar svelte-1beyydr"></span> <span class="encumbrance-label svelte-1beyydr"> </span> <!></div>`);
 function EncumbranceBar($$anchor, $$props) {
   push($$props, true);
   let showStops = prop($$props, "showStops", 3, true);
   const localize = FoundryAdapter.localize;
-  var div = root$1J();
+  var div = root$1I();
   let classes;
   var span = child(div);
   var span_1 = sibling(span, 2);
@@ -89773,7 +89851,7 @@ function EncumbranceBar($$anchor, $$props) {
   var node = sibling(span_1, 2);
   {
     var consequent = ($$anchor2) => {
-      var fragment = root_1$Y();
+      var fragment = root_1$X();
       next(6);
       append($$anchor2, fragment);
     };
@@ -89798,25 +89876,25 @@ function EncumbranceBar($$anchor, $$props) {
   append($$anchor, div);
   pop();
 }
-var root$1I = /* @__PURE__ */ from_html(`<footer><!></footer>`);
+var root$1H = /* @__PURE__ */ from_html(`<footer><!></footer>`);
 function TabFooter($$anchor, $$props) {
   let cssClass = prop($$props, "cssClass", 3, null);
-  var footer = root$1I();
+  var footer = root$1H();
   var node = child(footer);
   snippet(node, () => $$props.children ?? noop);
   reset(footer);
   template_effect(() => set_class(footer, 1, `tab-footer ${cssClass() ?? ""} ${$$props.mode ?? ""}`, "svelte-1uq0xt"));
   append($$anchor, footer);
 }
-var root_2$O = /* @__PURE__ */ from_html(`<span class="attuned-items-max"> </span>`);
-var root$1H = /* @__PURE__ */ from_html(`<!> <div data-tooltip-direction="UP"><i class="attunement-icon fas fa-sun"></i> <span class="attuned-items-current"> </span> / <!></div>`, 1);
+var root_2$N = /* @__PURE__ */ from_html(`<span class="attuned-items-max"> </span>`);
+var root$1G = /* @__PURE__ */ from_html(`<!> <div data-tooltip-direction="UP"><i class="attunement-icon fas fa-sun"></i> <span class="attuned-items-current"> </span> / <!></div>`, 1);
 function AttunementTracker($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
   const localize = FoundryAdapter.localize;
   let attunedItems = /* @__PURE__ */ user_derived(() => get(context).actor.items.filter((i) => i.system.attuned).sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang)));
   let attunementSummaryTooltip;
-  var fragment = root$1H();
+  var fragment = root$1G();
   var node = first_child(fragment);
   bind_this(
     AttunementSummaryTooltip(node, {
@@ -89863,7 +89941,7 @@ function AttunementTracker($$anchor, $$props) {
     };
     var d = /* @__PURE__ */ user_derived(() => get(context).editable && FoundryAdapter.userIsGm());
     var alternate = ($$anchor2) => {
-      var span_1 = root_2$O();
+      var span_1 = root_2$N();
       var text_1 = child(span_1, true);
       reset(span_1);
       template_effect(
@@ -89896,11 +89974,11 @@ function AttunementTracker($$anchor, $$props) {
   pop();
 }
 delegate(["mouseover"]);
-var root_1$X = /* @__PURE__ */ from_html(`<!> <!> <!> <!>`, 1);
+var root_1$W = /* @__PURE__ */ from_html(`<!> <!> <!> <!>`, 1);
 var root_12$g = /* @__PURE__ */ from_html(` <span class="item-table-count"> </span>`, 1);
-var root_6$l = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root_6$k = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_14$7 = /* @__PURE__ */ from_html(`<div class="attunement-and-currency svelte-1o2g5se"><!> <!></div> <!>`, 1);
-var root$1G = /* @__PURE__ */ from_html(`<!> <!> <div class="tidy-inventory-container scroll-container flex-column small-gap svelte-1o2g5se"><!></div> <!>`, 1);
+var root$1F = /* @__PURE__ */ from_html(`<!> <!> <div class="tidy-inventory-container scroll-container flex-column small-gap svelte-1o2g5se"><!></div> <!>`, 1);
 function ActorInventoryTab($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
@@ -89922,11 +90000,11 @@ function ActorInventoryTab($$anchor, $$props) {
   let layoutMode = /* @__PURE__ */ user_derived(() => TidyFlags.inventoryGrid.get(get(context).actor) ? "grid" : "list");
   let noItems = /* @__PURE__ */ user_derived(() => get(inventory).some((section) => section.items.length > 0) === false);
   let utilityBarCommands = /* @__PURE__ */ user_derived(() => get(context).utilities[$$props.tabId]?.utilityToolbarCommands ?? []);
-  var fragment = root$1G();
+  var fragment = root$1F();
   var node = first_child(fragment);
   UtilityToolbar(node, {
     children: ($$anchor2, $$slotProps) => {
-      var fragment_1 = root_1$X();
+      var fragment_1 = root_1$W();
       var node_1 = first_child(fragment_1);
       Search$1(node_1, {
         get value() {
@@ -90007,7 +90085,7 @@ function ActorInventoryTab($$anchor, $$props) {
     };
     var alternate_1 = ($$anchor2) => {
       const containerPanelExpanded = /* @__PURE__ */ user_derived(() => get(context).showContainerPanel && !!get(context).containerPanelItems.length);
-      var fragment_6 = root_6$l();
+      var fragment_6 = root_6$k();
       var node_7 = first_child(fragment_6);
       {
         let $0 = /* @__PURE__ */ user_derived(() => get(containerPanelExpanded) ? "container-panel-expanded" : "");
@@ -90147,15 +90225,15 @@ function ActorInventoryTab($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_1$W = /* @__PURE__ */ from_html(`<div class="counter lair svelte-1l155b5"><h4 class="svelte-1l155b5"> </h4> <div class="counter-value svelte-1l155b5"><!></div></div>`);
-var root_2$N = /* @__PURE__ */ from_html(`<div class="counter lair svelte-1l155b5"><h4 class="svelte-1l155b5"> </h4> <div class="counter-value svelte-1l155b5"><!></div></div>`);
+var root_1$V = /* @__PURE__ */ from_html(`<div class="counter lair svelte-1l155b5"><h4 class="svelte-1l155b5"> </h4> <div class="counter-value svelte-1l155b5"><!></div></div>`);
+var root_2$M = /* @__PURE__ */ from_html(`<div class="counter lair svelte-1l155b5"><h4 class="svelte-1l155b5"> </h4> <div class="counter-value svelte-1l155b5"><!></div></div>`);
 var root_3$u = /* @__PURE__ */ from_html(`<div class="counter lair svelte-1l155b5"><h4 class="svelte-1l155b5"> </h4> <div class="counter-value svelte-1l155b5"><!></div></div>`);
-var root$1F = /* @__PURE__ */ from_html(`<div class="counters svelte-1l155b5"><div class="counter legendary svelte-1l155b5"><h4 class="svelte-1l155b5"> </h4> <div class="counter-value svelte-1l155b5"><!> <span class="sep">/</span> <!></div></div> <div class="counter legendary svelte-1l155b5"><h4 class="svelte-1l155b5"> </h4> <div class="counter-value svelte-1l155b5"><!> <span class="sep">/</span> <!></div></div> <!></div>`);
+var root$1E = /* @__PURE__ */ from_html(`<div class="counters svelte-1l155b5"><div class="counter legendary svelte-1l155b5"><h4 class="svelte-1l155b5"> </h4> <div class="counter-value svelte-1l155b5"><!> <span class="sep">/</span> <!></div></div> <div class="counter legendary svelte-1l155b5"><h4 class="svelte-1l155b5"> </h4> <div class="counter-value svelte-1l155b5"><!> <span class="sep">/</span> <!></div></div> <!></div>`);
 function NpcLegendaryActions($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getNpcSheetContext);
   const localize = FoundryAdapter.localize;
-  var div = root$1F();
+  var div = root$1E();
   var div_1 = child(div);
   var h4 = child(div_1);
   var text2 = child(h4, true);
@@ -90259,7 +90337,7 @@ function NpcLegendaryActions($$anchor, $$props) {
   var node_4 = sibling(div_3, 2);
   {
     var consequent = ($$anchor2) => {
-      var div_5 = root_1$W();
+      var div_5 = root_1$V();
       var h4_2 = child(div_5);
       var text_2 = child(h4_2, true);
       reset(h4_2);
@@ -90286,7 +90364,7 @@ function NpcLegendaryActions($$anchor, $$props) {
       append($$anchor2, div_5);
     };
     var consequent_1 = ($$anchor2) => {
-      var div_7 = root_2$N();
+      var div_7 = root_2$M();
       var h4_3 = child(div_7);
       var text_3 = child(h4_3, true);
       reset(h4_3);
@@ -90366,13 +90444,13 @@ function NpcLegendaryActions($$anchor, $$props) {
   append($$anchor, div);
   pop();
 }
-var root_1$V = /* @__PURE__ */ from_html(`<span> </span>`);
+var root_1$U = /* @__PURE__ */ from_html(`<span> </span>`);
 function SpellComponents($$anchor, $$props) {
   push($$props, true);
   var fragment = comment();
   var node = first_child(fragment);
   each$1(node, 17, () => $$props.spell.labels.components.all, index$1, ($$anchor2, component2) => {
-    var span = root_1$V();
+    var span = root_1$U();
     let classes;
     var text2 = child(span, true);
     reset(span);
@@ -90404,12 +90482,12 @@ function SpellPrepareControl($$anchor, $$props) {
   });
   pop();
 }
-var root$1E = /* @__PURE__ */ from_html(`<button type="button" class="spell-slot-config inline-icon-button"><i class="fas fa-pencil"></i></button>`);
+var root$1D = /* @__PURE__ */ from_html(`<button type="button" class="spell-slot-config inline-icon-button"><i class="fas fa-pencil"></i></button>`);
 function SpellSlotConfigButton($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
   const localize = FoundryAdapter.localize;
-  var button = root$1E();
+  var button = root$1D();
   template_effect(
     ($0, $1) => {
       set_attribute(button, "title", $0);
@@ -90426,14 +90504,14 @@ function SpellSlotConfigButton($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root$1D = /* @__PURE__ */ from_html(`<div class="spell-slots-detail svelte-eq4gdi"><!> <span class="sep">/</span> <span class="spell-max svelte-eq4gdi"> </span></div>`);
+var root$1C = /* @__PURE__ */ from_html(`<div class="spell-slots-detail svelte-eq4gdi"><!> <span class="sep">/</span> <span class="spell-max svelte-eq4gdi"> </span></div>`);
 function SpellSlotUses($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
   let uses = /* @__PURE__ */ user_derived(() => $$props.section.uses ?? 0);
   let slots = /* @__PURE__ */ user_derived(() => $$props.section.slots ?? 0);
   let hasTempSlots = /* @__PURE__ */ user_derived(() => get(uses) > get(slots));
-  var div = root$1D();
+  var div = root$1C();
   var node = child(div);
   {
     let $0 = /* @__PURE__ */ user_derived(() => [
@@ -90474,11 +90552,11 @@ function SpellSlotUses($$anchor, $$props) {
   append($$anchor, div);
   pop();
 }
-var root$1C = /* @__PURE__ */ from_html(`<div class="flex-row extra-small-gap"><!> <!> <!></div>`);
+var root$1B = /* @__PURE__ */ from_html(`<div class="flex-row extra-small-gap"><!> <!> <!></div>`);
 function SpellSlotManagement($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
-  var div = root$1C();
+  var div = root$1B();
   var node = child(div);
   {
     var consequent = ($$anchor2) => {
@@ -90518,7 +90596,7 @@ function SpellSlotManagement($$anchor, $$props) {
   append($$anchor, div);
   pop();
 }
-var root_1$U = /* @__PURE__ */ from_html(`<i class="concentration-overlay fas fa-arrow-rotate-left fa-spin fa-spin-reverse svelte-1exydtq"></i>`);
+var root_1$T = /* @__PURE__ */ from_html(`<i class="concentration-overlay fas fa-arrow-rotate-left fa-spin fa-spin-reverse svelte-1exydtq"></i>`);
 function ConcentrationOverlayIcon($$anchor, $$props) {
   push($$props, true);
   const localize = FoundryAdapter.localize;
@@ -90526,7 +90604,7 @@ function ConcentrationOverlayIcon($$anchor, $$props) {
   var node = first_child(fragment);
   {
     var consequent = ($$anchor2) => {
-      var i = root_1$U();
+      var i = root_1$T();
       template_effect(($0) => set_attribute(i, "aria-label", $0), [() => localize("DND5E.Concentration")]);
       append($$anchor2, i);
     };
@@ -90584,10 +90662,10 @@ function DeleteOrOpenActivity($$anchor, $$props) {
   pop();
 }
 var root_3$t = /* @__PURE__ */ from_html(`<span class="spell-primary-column-label svelte-xny97z"> <span class="item-table-count"> </span></span> <!>`, 1);
-var root_6$k = /* @__PURE__ */ from_html(`<i class="fas fa-mortar-pestle"></i>`);
+var root_6$j = /* @__PURE__ */ from_html(`<i class="fas fa-mortar-pestle"></i>`);
 var root_8$b = /* @__PURE__ */ from_html(`<i class="fas fa-hat-wizard"></i>`);
 var root_11$f = /* @__PURE__ */ from_html(`<i class="fas fa-mortar-pestle"></i>`);
-var root_2$M = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!> <!> <!> <!>`, 1);
+var root_2$L = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!> <!> <!> <!>`, 1);
 var root_22$5 = /* @__PURE__ */ from_html(`<i class="linked-source-tooltip-icon fa-solid fa-circle-info fa-fw"></i>`);
 var root_21$8 = /* @__PURE__ */ from_html(`<span class="truncate flex-1"> <!></span>`);
 var root_23$1 = /* @__PURE__ */ from_html(`<span class="primary-cell-uses"><!></span>`);
@@ -90598,7 +90676,7 @@ var root_31$1 = /* @__PURE__ */ from_html(`<i></i>`);
 var root_32$2 = /* @__PURE__ */ from_html(`<svelte-css-wrapper style="display: contents"><!></svelte-css-wrapper>`, 1);
 var root_18$8 = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!> <!> <!> <!>`, 1);
 var root_16$9 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root$1B = /* @__PURE__ */ from_html(`<section><!></section>`);
+var root$1A = /* @__PURE__ */ from_html(`<section><!></section>`);
 function SpellbookList($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
@@ -90652,14 +90730,14 @@ function SpellbookList($$anchor, $$props) {
   const localize = FoundryAdapter.localize;
   let classicControlsColumnWidth = /* @__PURE__ */ user_derived(() => `${get(controls).length * 1.25}rem`);
   declareLocation("spellbook-list-view");
-  var section_1 = root$1B();
+  var section_1 = root$1A();
   var node = child(section_1);
   {
     const header = ($$anchor2) => {
       const visibleItemCount = /* @__PURE__ */ user_derived(() => ItemVisibility.countVisibleItems($$props.section.items, searchResults.uuids));
       ItemTableHeaderRow($$anchor2, {
         children: ($$anchor3, $$slotProps) => {
-          var fragment_1 = root_2$M();
+          var fragment_1 = root_2$L();
           var node_1 = first_child(fragment_1);
           ItemTableColumn(node_1, {
             primary: true,
@@ -90708,7 +90786,7 @@ function SpellbookList($$anchor, $$props) {
                     return get($02);
                   },
                   children: ($$anchor5, $$slotProps2) => {
-                    var i = root_6$k();
+                    var i = root_6$j();
                     append($$anchor5, i);
                   },
                   $$slots: { default: true }
@@ -91259,14 +91337,14 @@ function SpellbookList($$anchor, $$props) {
   append($$anchor, section_1);
   pop();
 }
-var root_2$L = /* @__PURE__ */ from_html(`<button type="button" class="create-spell-btn flex-row align-items-center extra-small-gap svelte-1yr7vo1"><i class="fas fa-plus-circle"></i> </button>`);
-var root$1A = /* @__PURE__ */ from_html(`<div><!> <!></div>`);
+var root_2$K = /* @__PURE__ */ from_html(`<button type="button" class="create-spell-btn flex-row align-items-center extra-small-gap svelte-1yr7vo1"><i class="fas fa-plus-circle"></i> </button>`);
+var root$1z = /* @__PURE__ */ from_html(`<div><!> <!></div>`);
 function NoSpells($$anchor, $$props) {
   push($$props, true);
   let cssClass = prop($$props, "cssClass", 3, null);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
   const localize = FoundryAdapter.localize;
-  var div = root$1A();
+  var div = root$1z();
   var node = child(div);
   Notice(node, {
     children: ($$anchor2, $$slotProps) => {
@@ -91280,7 +91358,7 @@ function NoSpells($$anchor, $$props) {
   var node_1 = sibling(node, 2);
   {
     var consequent = ($$anchor2) => {
-      var button = root_2$L();
+      var button = root_2$K();
       var text_1 = sibling(child(button));
       reset(button);
       template_effect(
@@ -91305,12 +91383,12 @@ function NoSpells($$anchor, $$props) {
 delegate(["click"]);
 var root_3$s = /* @__PURE__ */ from_html(`<button type="button" class="inline-transparent-button spell-attack-mod-button rollable svelte-9mwcoc"><i class="fa-solid fa-wand-magic-sparkles svelte-9mwcoc"></i> <span class="spell-attack-mod"> </span></button> <button type="button" class="inline-transparent-button spell-attack-mod-button rollable svelte-9mwcoc"><i class="fa-solid fa-hand-sparkles svelte-9mwcoc"></i> <span class="spell-attack-mod"> </span></button>`, 1);
 var root_4$k = /* @__PURE__ */ from_html(`<button type="button" class="inline-transparent-button spell-attack-mod-button rollable svelte-9mwcoc"><span class="spell-attack-mod"> </span></button>`);
-var root_2$K = /* @__PURE__ */ from_html(`<span>|</span> <span> </span> <!>`, 1);
+var root_2$J = /* @__PURE__ */ from_html(`<span>|</span> <span> </span> <!>`, 1);
 var root_5$n = /* @__PURE__ */ from_html(`<button type="button" class="transparent-button secondary-footer-field highlight-on-hover svelte-9mwcoc"><p class="svelte-9mwcoc"> </p> <span class="spells-prepared"> </span> / <span class="spells-max-prepared"> </span></button>`);
-var root_7$f = /* @__PURE__ */ from_html(`<option> </option>`);
-var root_6$j = /* @__PURE__ */ from_html(`<option> </option> <!>`, 1);
+var root_7$e = /* @__PURE__ */ from_html(`<option> </option>`);
+var root_6$i = /* @__PURE__ */ from_html(`<option> </option> <!>`, 1);
 var root_8$a = /* @__PURE__ */ from_html(`<div class="spellcasting-level-container secondary-footer-field svelte-9mwcoc"><p class="truncate svelte-9mwcoc"> </p> <!></div>`);
-var root_1$T = /* @__PURE__ */ from_html(`<h3 class="spell-dc spell-mod flex-row extra-small-gap svelte-9mwcoc"><div class="flex-row extra-small-gap" style="align-items: baseline;"><div> </div> <div class="dc-container svelte-9mwcoc"> </div> <!></div></h3> <!> <div class="spellcasting-attribute secondary-footer-field svelte-9mwcoc"><p class="svelte-9mwcoc"> </p> <!></div> <!>`, 1);
+var root_1$S = /* @__PURE__ */ from_html(`<h3 class="spell-dc spell-mod flex-row extra-small-gap svelte-9mwcoc"><div class="flex-row extra-small-gap" style="align-items: baseline;"><div> </div> <div class="dc-container svelte-9mwcoc"> </div> <!></div></h3> <!> <div class="spellcasting-attribute secondary-footer-field svelte-9mwcoc"><p class="svelte-9mwcoc"> </p> <!></div> <!>`, 1);
 function SpellbookFooter($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
@@ -91323,7 +91401,7 @@ function SpellbookFooter($$anchor, $$props) {
     },
     mode: "horizontal",
     children: ($$anchor2, $$slotProps) => {
-      var fragment_1 = root_1$T();
+      var fragment_1 = root_1$S();
       var h3 = first_child(fragment_1);
       var div = child(h3);
       var div_1 = child(div);
@@ -91335,7 +91413,7 @@ function SpellbookFooter($$anchor, $$props) {
       var node = sibling(div_2, 2);
       {
         var consequent_1 = ($$anchor3) => {
-          var fragment_2 = root_2$K();
+          var fragment_2 = root_2$J();
           var span = sibling(first_child(fragment_2), 2);
           var text_2 = child(span);
           reset(span);
@@ -91463,14 +91541,14 @@ function SpellbookFooter($$anchor, $$props) {
           },
           blankValue: "",
           children: ($$anchor3, $$slotProps2) => {
-            var fragment_4 = root_6$j();
+            var fragment_4 = root_6$i();
             var option = first_child(fragment_4);
             var text_10 = child(option, true);
             reset(option);
             option.value = option.__value = "";
             var node_4 = sibling(option, 2);
             each$1(node_4, 17, () => get(abilities), index$1, ($$anchor4, ability) => {
-              var option_1 = root_7$f();
+              var option_1 = root_7$e();
               var text_11 = child(option_1, true);
               reset(option_1);
               var option_1_value = {};
@@ -91552,7 +91630,7 @@ function SpellbookFooter($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$J = /* @__PURE__ */ from_html(`<button type="button" class="icon-button"><i></i></button>`);
+var root_2$I = /* @__PURE__ */ from_html(`<button type="button" class="icon-button"><i></i></button>`);
 var root_3$r = /* @__PURE__ */ from_html(`<span>😞</span>`);
 function ItemFilterLayoutToggle($$anchor, $$props) {
   push($$props, true);
@@ -91573,7 +91651,7 @@ function ItemFilterLayoutToggle($$anchor, $$props) {
     var node_1 = first_child(fragment_1);
     {
       var consequent = ($$anchor3) => {
-        var button = root_2$J();
+        var button = root_2$I();
         var i = child(button);
         reset(button);
         template_effect(() => {
@@ -91602,13 +91680,13 @@ function ItemFilterLayoutToggle($$anchor, $$props) {
 delegate(["click"]);
 var root_3$q = /* @__PURE__ */ from_html(`<span class="spell-primary-column-label svelte-1qc5u4r"> </span> <!>`, 1);
 var root_8$9 = /* @__PURE__ */ from_html(`<i class="fa fa-dice-d20 svelte-1qc5u4r"></i>`);
-var root_6$i = /* @__PURE__ */ from_html(`<a data-tidy-draggable="" data-tidy-grid-item=""><!> <div class="spell-name svelte-1qc5u4r"><div class="spell-image svelte-1qc5u4r"><!> <svelte-css-wrapper style="display: contents"><!></svelte-css-wrapper></div></div></a>`);
+var root_6$h = /* @__PURE__ */ from_html(`<a data-tidy-draggable="" data-tidy-grid-item=""><!> <div class="spell-name svelte-1qc5u4r"><div class="spell-image svelte-1qc5u4r"><!> <svelte-css-wrapper style="display: contents"><!></svelte-css-wrapper></div></div></a>`);
 var root_10$7 = /* @__PURE__ */ from_html(`<button type="button" class="footer-command icon-button svelte-1qc5u4r"><i class="fas fa-plus-circle svelte-1qc5u4r"></i></button>`);
 var root_12$f = /* @__PURE__ */ from_html(`<i></i>`);
 var root_11$e = /* @__PURE__ */ from_html(`<button type="button" class="footer-command icon-button svelte-1qc5u4r"><!> </button>`);
 var root_9$8 = /* @__PURE__ */ from_html(`<div class="spells-footer svelte-1qc5u4r"><!> <!></div>`);
 var root_5$m = /* @__PURE__ */ from_html(`<div class="spells svelte-1qc5u4r"><!> <!></div>`);
-var root$1z = /* @__PURE__ */ from_html(`<section><!></section>`);
+var root$1y = /* @__PURE__ */ from_html(`<section><!></section>`);
 function SpellbookGrid($$anchor, $$props) {
   push($$props, true);
   let cssClass = prop($$props, "cssClass", 3, null), expandedOverride = prop($$props, "expandedOverride", 19, () => void 0);
@@ -91643,7 +91721,7 @@ function SpellbookGrid($$anchor, $$props) {
     event2.dataTransfer?.setData("text/plain", JSON.stringify(dragData));
   }
   declareLocation("spellbook-grid-view");
-  var section_1 = root$1z();
+  var section_1 = root$1y();
   var node = child(section_1);
   {
     const header = ($$anchor2) => {
@@ -91686,7 +91764,7 @@ function SpellbookGrid($$anchor, $$props) {
         let ctx = () => get($$item).ctx;
         let spellImgUrl = () => get($$item).spellImgUrl;
         const hidden = /* @__PURE__ */ user_derived(() => !searchResultContext.show(item().uuid));
-        var a = root_6$i();
+        var a = root_6$h();
         let classes;
         var node_3 = child(a);
         {
@@ -91841,20 +91919,20 @@ function SpellbookGrid($$anchor, $$props) {
   pop();
 }
 delegate(["click", "contextmenu", "mousedown"]);
-var root_2$I = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button" data-testid="section-config-hide"><i class="far fa-eye fa-fw"></i></button>`);
+var root_2$H = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button" data-testid="section-config-hide"><i class="far fa-eye fa-fw"></i></button>`);
 var root_3$p = /* @__PURE__ */ from_html(`<button type="button" class="inline-icon-button" data-testid="section-config-show"><i class="far fa-eye-slash fa-fw"></i></button>`);
-var root_1$S = /* @__PURE__ */ from_html(`<span data-testid="section-config-item-label"> </span> <!>`, 1);
-var root$1y = /* @__PURE__ */ from_html(`<section class="document-tab-section-config flex-column small-gap full-height"><!> <div class="flex-row small-gap"><button type="button" class="use-default-btn flex-1" data-testid="section-config-use-default"><i class="fas fa-rotate-right"></i> </button> <button type="button" data-testid="section-config-save-changes" class="save-changes-btn flex-1"><i class="fas fa-save"></i> </button> <button type="button" class="apply-changes-btn flex-1" data-testid="section-config-apply-changes"><i class="fas fa-check"></i> </button></div></section>`);
+var root_1$R = /* @__PURE__ */ from_html(`<span data-testid="section-config-item-label"> </span> <!>`, 1);
+var root$1x = /* @__PURE__ */ from_html(`<section class="document-tab-section-config flex-column small-gap full-height"><!> <div class="flex-row small-gap"><button type="button" class="use-default-btn flex-1" data-testid="section-config-use-default"><i class="fas fa-rotate-right"></i> </button> <button type="button" data-testid="section-config-save-changes" class="save-changes-btn flex-1"><i class="fas fa-save"></i> </button> <button type="button" class="apply-changes-btn flex-1" data-testid="section-config-apply-changes"><i class="fas fa-check"></i> </button></div></section>`);
 function DocumentTabSectionConfig($$anchor, $$props) {
   push($$props, true);
   let sections = prop($$props, "sections", 15);
   const localize = FoundryAdapter.localize;
-  var section = root$1y();
+  var section = root$1x();
   var node = child(section);
   {
     const itemTemplate = ($$anchor2, $$arg0) => {
       let item = () => ($$arg0?.()).item;
-      var fragment = root_1$S();
+      var fragment = root_1$R();
       var span = first_child(fragment);
       let classes;
       var text2 = child(span, true);
@@ -91862,7 +91940,7 @@ function DocumentTabSectionConfig($$anchor, $$props) {
       var node_1 = sibling(span, 2);
       {
         var consequent = ($$anchor3) => {
-          var button = root_2$I();
+          var button = root_2$H();
           template_effect(($0) => set_attribute(button, "title", $0), [() => localize("TIDY5E.Section.ConfigDialog.hideTooltip")]);
           delegated("click", button, () => {
             item().show = false;
@@ -92015,7 +92093,7 @@ class DocumentTabSectionConfigApplication extends DocumentSheetDialog() {
     await this.close();
   }
 }
-var root_1$R = /* @__PURE__ */ from_html(`<!> <!> <!> <!>`, 1);
+var root_1$Q = /* @__PURE__ */ from_html(`<!> <!> <!> <!>`, 1);
 var root_12$e = /* @__PURE__ */ from_html(` <span class="item-table-count"> </span>`, 1);
 var root_11$d = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
 var root_27$1 = /* @__PURE__ */ from_html(`<i class="fa-solid fa-link-slash align-self-center"></i>`);
@@ -92034,7 +92112,7 @@ var root_49 = /* @__PURE__ */ from_html(`<h2 class="spellbook-title svelte-1n3ct
 var root_51 = /* @__PURE__ */ from_html(`<div class="flex-1 small-padding-bottom flex-column small-gap"></div>`);
 var root_45 = /* @__PURE__ */ from_html(`<!> <div><!> <!></div>`, 1);
 var root_56 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root$1x = /* @__PURE__ */ from_html(`<!> <!> <section class="npc-abilities-content svelte-1n3ct2k" data-tidy-track-scroll-y=""><div class="side-panel svelte-1n3ct2k"><!> <!></div> <div class="main-panel svelte-1n3ct2k"><!> <!> <!> <!></div></section> <!>`, 1);
+var root$1w = /* @__PURE__ */ from_html(`<!> <!> <section class="npc-abilities-content svelte-1n3ct2k" data-tidy-track-scroll-y=""><div class="side-panel svelte-1n3ct2k"><!> <!></div> <div class="main-panel svelte-1n3ct2k"><!> <!> <!> <!></div></section> <!>`, 1);
 function NpcAbilitiesTab($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getNpcSheetContext);
@@ -92093,12 +92171,12 @@ function NpcAbilitiesTab($$anchor, $$props) {
   });
   let classicControlsIconWidth = 1.25;
   let classicControlsColumnWidth = /* @__PURE__ */ user_derived(() => `${classicControlsIconWidth * get(controls).length}rem`);
-  var fragment = root$1x();
+  var fragment = root$1w();
   var node = first_child(fragment);
   UtilityToolbar(node, {
     class: "abilities-toolbar",
     children: ($$anchor2, $$slotProps) => {
-      var fragment_1 = root_1$R();
+      var fragment_1 = root_1$Q();
       var node_1 = first_child(fragment_1);
       Search$1(node_1, {
         get value() {
@@ -92894,10 +92972,10 @@ function NpcAbilitiesTab($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$H = /* @__PURE__ */ from_html(`<div class="filter-option-group"><label class="filter-option flex-row no-gap align-items-center"><input type="checkbox"/> <span> </span></label></div>`);
-var root_1$Q = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
+var root_2$G = /* @__PURE__ */ from_html(`<div class="filter-option-group"><label class="filter-option flex-row no-gap align-items-center"><input type="checkbox"/> <span> </span></label></div>`);
+var root_1$P = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
 var root_11$c = /* @__PURE__ */ from_html(`<div><!></div>`);
-var root$1w = /* @__PURE__ */ from_html(`<!> <!> <div class="scroll-container flex-column small-gap"><!></div> <!>`, 1);
+var root$1v = /* @__PURE__ */ from_html(`<!> <!> <div class="scroll-container flex-column small-gap"><!></div> <!>`, 1);
 function NpcSpellbookTab($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getNpcSheetContext);
@@ -92921,11 +92999,11 @@ function NpcSpellbookTab($$anchor, $$props) {
   let noSpellLevels = /* @__PURE__ */ user_derived(() => !get(context).spellbook.length);
   let utilityBarCommands = /* @__PURE__ */ user_derived(() => get(context).utilities[tabId]?.utilityToolbarCommands ?? []);
   const localize = FoundryAdapter.localize;
-  var fragment = root$1w();
+  var fragment = root$1v();
   var node = first_child(fragment);
   UtilityToolbar(node, {
     children: ($$anchor2, $$slotProps) => {
-      var fragment_1 = root_1$Q();
+      var fragment_1 = root_1$P();
       var node_1 = first_child(fragment_1);
       Search$1(node_1, {
         get value() {
@@ -92950,7 +93028,7 @@ function NpcSpellbookTab($$anchor, $$props) {
       var node_3 = sibling(node_2, 2);
       {
         const beforeClearButton = ($$anchor3) => {
-          var div = root_2$H();
+          var div = root_2$G();
           var label = child(div);
           var input2 = child(label);
           remove_input_defaults(input2);
@@ -93241,20 +93319,20 @@ function ContentEditableFormField($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_2$G = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
-var root_1$P = /* @__PURE__ */ from_html(`<article class="svelte-1isvtrz"><div class="section-titles biopage flex-row justify-content-space-between"><span> </span> <a class="icon-button"><i class="fa-solid fa-feather"></i></a></div> <!></article>`);
+var root_2$F = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
+var root_1$O = /* @__PURE__ */ from_html(`<article class="svelte-1isvtrz"><div class="section-titles biopage flex-row justify-content-space-between"><span> </span> <a class="icon-button"><i class="fa-solid fa-feather"></i></a></div> <!></article>`);
 var root_4$j = /* @__PURE__ */ from_html(`<article class="editor-container flex-column full-height singleton svelte-1isvtrz"><!></article>`);
 var root_5$l = /* @__PURE__ */ from_html(`<li class="svelte-1isvtrz"><span> </span> <!></li>`);
-var root_6$h = /* @__PURE__ */ from_html(`<i class="fas fa-angle-double-left"></i>`);
-var root_7$e = /* @__PURE__ */ from_html(`<i class="fas fa-angle-double-right"></i>`);
+var root_6$g = /* @__PURE__ */ from_html(`<i class="fas fa-angle-double-left"></i>`);
+var root_7$d = /* @__PURE__ */ from_html(`<i class="fas fa-angle-double-right"></i>`);
 var root_8$8 = /* @__PURE__ */ from_html(`<div><!> <!> <!> <!></div>`);
 var root_9$7 = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
 var root_10$6 = /* @__PURE__ */ from_html(`<div class="editor"><div data-field="system.details.biography.value" class="user-select-text"></div></div>`);
-var root$1v = /* @__PURE__ */ from_html(`<div class="scroll-container"><!> <div><div><article><ul class="character-details svelte-1isvtrz"></ul></article></div> <div class="bottom-notes svelte-1isvtrz"><button type="button" class="toggle-personality-info svelte-1isvtrz"><!></button> <div class="main-notes svelte-1isvtrz"><!> <div><article class="appearance-notes svelte-1isvtrz"><div class="section-titles biopage flex-row justify-content-space-between"><span> </span> <a class="icon-button"><i class="fa-solid fa-feather"></i></a></div> <!></article> <article class="biography-notes svelte-1isvtrz"><div class="section-titles flex-row justify-content-space-between"><span> </span> <a class="icon-button"><i class="fa-solid fa-feather"></i></a></div> <!></article></div></div></div></div></div>`);
+var root$1u = /* @__PURE__ */ from_html(`<div class="scroll-container"><!> <div><div><article><ul class="character-details svelte-1isvtrz"></ul></article></div> <div class="bottom-notes svelte-1isvtrz"><button type="button" class="toggle-personality-info svelte-1isvtrz"><!></button> <div class="main-notes svelte-1isvtrz"><!> <div><article class="appearance-notes svelte-1isvtrz"><div class="section-titles biopage flex-row justify-content-space-between"><span> </span> <a class="icon-button"><i class="fa-solid fa-feather"></i></a></div> <!></article> <article class="biography-notes svelte-1isvtrz"><div class="section-titles flex-row justify-content-space-between"><span> </span> <a class="icon-button"><i class="fa-solid fa-feather"></i></a></div> <!></article></div></div></div></div></div>`);
 function NpcBiographyTab($$anchor, $$props) {
   push($$props, true);
   const biopage = ($$anchor2, label = noop, value = noop, enrichedHTML = noop, target = noop) => {
-    var article = root_1$P();
+    var article = root_1$O();
     var div = child(article);
     var span = child(div);
     var text2 = child(span, true);
@@ -93263,7 +93341,7 @@ function NpcBiographyTab($$anchor, $$props) {
     reset(div);
     var node = sibling(div, 2);
     key(node, enrichedHTML, ($$anchor3) => {
-      var div_1 = root_2$G();
+      var div_1 = root_2$F();
       var div_2 = child(div_1);
       html(div_2, enrichedHTML, true);
       reset(div_2);
@@ -93338,7 +93416,7 @@ function NpcBiographyTab($$anchor, $$props) {
     set(enrichedText, enriched, true);
     set(editing, true);
   }
-  var div_3 = root$1v();
+  var div_3 = root$1u();
   var node_1 = child(div_3);
   {
     var consequent = ($$anchor2) => {
@@ -93425,11 +93503,11 @@ function NpcBiographyTab($$anchor, $$props) {
   var node_5 = child(button);
   {
     var consequent_1 = ($$anchor2) => {
-      var i = root_6$h();
+      var i = root_6$g();
       append($$anchor2, i);
     };
     var alternate = ($$anchor2) => {
-      var i_1 = root_7$e();
+      var i_1 = root_7$d();
       append($$anchor2, i_1);
     };
     if_block(node_5, ($$render) => {
@@ -93531,7 +93609,7 @@ function NpcBiographyTab($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_1$O = /* @__PURE__ */ from_html(`<!> <span class="flex-1 truncate"> </span>`, 1);
+var root_1$N = /* @__PURE__ */ from_html(`<!> <span class="flex-1 truncate"> </span>`, 1);
 function ConditionToggle($$anchor, $$props) {
   push($$props, true);
   const context = /* @__PURE__ */ user_derived(getSheetContext);
@@ -93572,7 +93650,7 @@ function ConditionToggle($$anchor, $$props) {
         return CONSTANTS.SHEET_PARTS.CONDITION_TOGGLE;
       },
       children: ($$anchor2, $$slotProps) => {
-        var fragment_1 = root_1$O();
+        var fragment_1 = root_1$N();
         var node = first_child(fragment_1);
         Dnd5eIcon(node, {
           get src() {
@@ -93590,7 +93668,7 @@ function ConditionToggle($$anchor, $$props) {
   }
   pop();
 }
-var root$1u = /* @__PURE__ */ from_html(`<div class="condition-toggle-label flex-row small-gap tidy-condition-toggle svelte-1ruzc04"><!> <span class="flex-1 truncate"> </span> <!></div>`);
+var root$1t = /* @__PURE__ */ from_html(`<div class="condition-toggle-label flex-row small-gap tidy-condition-toggle svelte-1ruzc04"><!> <span class="flex-1 truncate"> </span> <!></div>`);
 function ExhaustionConditionToggle($$anchor, $$props) {
   push($$props, true);
   const context = /* @__PURE__ */ user_derived(getSheetContext);
@@ -93609,7 +93687,7 @@ function ExhaustionConditionToggle($$anchor, $$props) {
       get(context).actor.sheet?.render();
     }
   }
-  var div = root$1u();
+  var div = root$1t();
   var node = child(div);
   Dnd5eIcon(node, {
     get src() {
@@ -93733,7 +93811,7 @@ var root_20$4 = /* @__PURE__ */ from_html(`<span class="truncate"> </span>`);
 var root_21$6 = /* @__PURE__ */ from_html(`<span class="truncate"> </span>`);
 var root_18$7 = /* @__PURE__ */ from_html(`<!> <!> <!> <!>`, 1);
 var root_16$8 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root$1t = /* @__PURE__ */ from_html(`<!> <div class="scroll-container flex-column small-gap"><!> <!> <!></div>`, 1);
+var root$1s = /* @__PURE__ */ from_html(`<!> <div class="scroll-container flex-column small-gap"><!> <!> <!></div>`, 1);
 function NpcEffectsTab($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
@@ -93781,7 +93859,7 @@ function NpcEffectsTab($$anchor, $$props) {
   });
   let classicControlsIconWidth = 1.25;
   let classicControlsColumnWidth = /* @__PURE__ */ user_derived(() => `${classicControlsIconWidth * get(controls).length}rem`);
-  var fragment = root$1t();
+  var fragment = root$1s();
   var node = first_child(fragment);
   {
     var consequent = ($$anchor2) => {
@@ -94085,13 +94163,13 @@ function NpcEffectsTab($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_2$F = /* @__PURE__ */ from_html(`<article class="editor-container flex-column full-height singleton svelte-1jku3sd"><!></article>`);
+var root_2$E = /* @__PURE__ */ from_html(`<article class="editor-container flex-column full-height singleton svelte-1jku3sd"><!></article>`);
 var root_3$o = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
 var root_4$h = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
 var root_5$j = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
-var root_6$g = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
-var root_7$d = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
-var root$1s = /* @__PURE__ */ from_html(`<div class="scroll-container journal-container svelte-1jku3sd"><!> <div><article class="svelte-1jku3sd"><div class="section-titles flex-row"><!> <a class="icon-button"><i class="fa-solid fa-feather"></i></a></div> <!></article> <article class="svelte-1jku3sd"><div class="section-titles flex-row"><!> <a class="icon-button"><i class="fa-solid fa-feather"></i></a></div> <!></article> <article class="svelte-1jku3sd"><div class="section-titles flex-row"><!> <a class="icon-button"><i class="fa-solid fa-feather"></i></a></div> <!></article> <article class="svelte-1jku3sd"><div class="section-titles flex-row"><!> <a class="icon-button"><i class="fa-solid fa-feather"></i></a></div> <!></article></div> <div><article class="journal-notes svelte-1jku3sd"><div class="section-titles flex-row justify-content-space-between"><span> </span> <a class="icon-button"><i class="fa-solid fa-feather"></i></a></div> <!></article></div></div>`);
+var root_6$f = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
+var root_7$c = /* @__PURE__ */ from_html(`<div class="editor"><div class="user-select-text"></div></div>`);
+var root$1r = /* @__PURE__ */ from_html(`<div class="scroll-container journal-container svelte-1jku3sd"><!> <div><article class="svelte-1jku3sd"><div class="section-titles flex-row"><!> <a class="icon-button"><i class="fa-solid fa-feather"></i></a></div> <!></article> <article class="svelte-1jku3sd"><div class="section-titles flex-row"><!> <a class="icon-button"><i class="fa-solid fa-feather"></i></a></div> <!></article> <article class="svelte-1jku3sd"><div class="section-titles flex-row"><!> <a class="icon-button"><i class="fa-solid fa-feather"></i></a></div> <!></article> <article class="svelte-1jku3sd"><div class="section-titles flex-row"><!> <a class="icon-button"><i class="fa-solid fa-feather"></i></a></div> <!></article></div> <div><article class="journal-notes svelte-1jku3sd"><div class="section-titles flex-row justify-content-space-between"><span> </span> <a class="icon-button"><i class="fa-solid fa-feather"></i></a></div> <!></article></div></div>`);
 function ActorJournalTab($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getCharacterSheetContext);
@@ -94109,14 +94187,14 @@ function ActorJournalTab($$anchor, $$props) {
     set(editing, true);
   }
   const localize = FoundryAdapter.localize;
-  var div = root$1s();
+  var div = root$1r();
   var node = child(div);
   {
     var consequent = ($$anchor2) => {
       var fragment = comment();
       var node_1 = first_child(fragment);
       key(node_1, () => get(contentToEdit), ($$anchor3) => {
-        var article = root_2$F();
+        var article = root_2$E();
         var node_2 = child(article);
         {
           let $0 = /* @__PURE__ */ user_derived(() => ({ editable: get(context).editable, toggled: false }));
@@ -94307,7 +94385,7 @@ function ActorJournalTab($$anchor, $$props) {
   reset(div_11);
   var node_10 = sibling(div_11, 2);
   key(node_10, () => get(context).notes4EnrichedHtml, ($$anchor2) => {
-    var div_12 = root_6$g();
+    var div_12 = root_6$f();
     var div_13 = child(div_12);
     html(div_13, () => get(context).notes4EnrichedHtml, true);
     reset(div_13);
@@ -94329,7 +94407,7 @@ function ActorJournalTab($$anchor, $$props) {
   reset(div_15);
   var node_11 = sibling(div_15, 2);
   key(node_11, () => get(context).notesEnrichedHtml, ($$anchor2) => {
-    var div_16 = root_7$d();
+    var div_16 = root_7$c();
     var div_17 = child(div_16);
     html(div_17, () => get(context).notesEnrichedHtml, true);
     reset(div_17);
@@ -94364,8 +94442,8 @@ function ActorJournalTab($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_1$N = /* @__PURE__ */ from_html(`<!> <!> <!> <!>`, 1);
-var root_7$c = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
+var root_1$M = /* @__PURE__ */ from_html(`<!> <!> <!> <!>`, 1);
+var root_7$b = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
 var root_20$3 = /* @__PURE__ */ from_html(` <!>`, 1);
 var root_22$3 = /* @__PURE__ */ from_html(` <!>`, 1);
 var root_18$6 = /* @__PURE__ */ from_html(`<div class="flex-1 min-width-0"><div class="truncate flex-1"> </div> <small class="svelte-a96ewx"><!></small></div>`);
@@ -94384,7 +94462,7 @@ var root_40 = /* @__PURE__ */ from_html(`<div class="truncate flex-row align-ite
 var root_15$6 = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!>`, 1);
 var root_44 = /* @__PURE__ */ from_html(`<svelte-css-wrapper style="display: contents"><!></svelte-css-wrapper>`, 1);
 var root_14$6 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root$1r = /* @__PURE__ */ from_html(`<!> <!> <div class="actions-tab-container scroll-container flex-column small-gap svelte-a96ewx"></div>`, 1);
+var root$1q = /* @__PURE__ */ from_html(`<!> <!> <div class="actions-tab-container scroll-container flex-column small-gap svelte-a96ewx"></div>`, 1);
 function ActorActionsTab($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
@@ -94408,12 +94486,12 @@ function ActorActionsTab($$anchor, $$props) {
   const localize = FoundryAdapter.localize;
   declareLocation("actions");
   const damageHealingTypeIconMap = Actions.damageAndHealingTypesIconSrcMap;
-  var fragment = root$1r();
+  var fragment = root$1q();
   var node = first_child(fragment);
   UtilityToolbar(node, {
     class: "abilities-toolbar",
     children: ($$anchor2, $$slotProps) => {
-      var fragment_1 = root_1$N();
+      var fragment_1 = root_1$M();
       var node_1 = first_child(fragment_1);
       Search$1(node_1, {
         get value() {
@@ -94489,7 +94567,7 @@ function ActorActionsTab($$anchor, $$props) {
           const header = ($$anchor4) => {
             ItemTableHeaderRow($$anchor4, {
               children: ($$anchor5, $$slotProps) => {
-                var fragment_7 = root_7$c();
+                var fragment_7 = root_7$b();
                 var node_7 = first_child(fragment_7);
                 ItemTableColumn(node_7, {
                   primary: true,
@@ -95038,21 +95116,21 @@ function ActorActionsTab($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_1$M = /* @__PURE__ */ from_html(`<span class="units"> </span>`);
+var root_1$L = /* @__PURE__ */ from_html(`<span class="units"> </span>`);
 var root_3$n = /* @__PURE__ */ from_html(`<p class="hint"> </p>`);
-var root$1q = /* @__PURE__ */ from_html(`<div><label> <!></label> <div class="form-fields"></div> <!></div>`);
+var root$1p = /* @__PURE__ */ from_html(`<div><label> <!></label> <div class="form-fields"></div> <!></div>`);
 function FormGroupBuilderClassic($$anchor, $$props) {
   push($$props, true);
   const localize = FoundryAdapter.localize;
   let label = /* @__PURE__ */ user_derived(() => $$props.label ?? "");
   let labelFor = /* @__PURE__ */ user_derived(() => $$props.inputs.length === 1 ? $$props.inputs[0].props.id : void 0);
-  var div = root$1q();
+  var div = root$1p();
   var label_1 = child(div);
   var text2 = child(label_1);
   var node = sibling(text2);
   {
     var consequent = ($$anchor2) => {
-      var span = root_1$M();
+      var span = root_1$L();
       var text_1 = child(span, true);
       reset(span);
       template_effect(($0) => set_text(text_1, $0), [() => localize($$props.units)]);
@@ -95276,15 +95354,15 @@ function FormGroupClassic($$anchor, $$props) {
   ));
   pop();
 }
-var root_2$E = /* @__PURE__ */ from_html(`<fieldset><legend> </legend> <!></fieldset>`);
-var root$1p = /* @__PURE__ */ from_html(`<div class="special-traits-container scroll-container tidy-form"><fieldset><legend> </legend> <div class="form-group"><label> </label> <!></div></fieldset> <!></div>`);
+var root_2$D = /* @__PURE__ */ from_html(`<fieldset><legend> </legend> <!></fieldset>`);
+var root$1o = /* @__PURE__ */ from_html(`<div class="special-traits-container scroll-container tidy-form"><fieldset><legend> </legend> <div class="form-group"><label> </label> <!></div></fieldset> <!></div>`);
 function SpecialTraitsTab($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getSheetContext);
   let flags2 = /* @__PURE__ */ user_derived(() => get(context).flags);
   let appId = /* @__PURE__ */ user_derived(() => get(context).appId);
   const localize = FoundryAdapter.localize;
-  var div = root$1p();
+  var div = root$1o();
   var fieldset = child(div);
   var legend = child(fieldset);
   var text2 = child(legend, true);
@@ -95323,7 +95401,7 @@ function SpecialTraitsTab($$anchor, $$props) {
   reset(fieldset);
   var node_1 = sibling(fieldset, 2);
   each$1(node_1, 17, () => get(flags2).sections, index$1, ($$anchor2, section) => {
-    var fieldset_1 = root_2$E();
+    var fieldset_1 = root_2$D();
     var legend_1 = child(fieldset_1);
     var text_2 = child(legend_1, true);
     reset(legend_1);
@@ -95437,8 +95515,8 @@ const defaultNpcClassicTabs = [
 ];
 const singleton$4 = new ActorSheetRuntime(defaultNpcClassicTabs, []);
 var root_5$i = /* @__PURE__ */ from_html(`<span class="action-stations-label"> </span>`);
-var root_6$f = /* @__PURE__ */ from_html(`<div class="counter-flex svelte-noadg8"><!> <div class="counter actions"><h4 class="svelte-noadg8"> </h4> <div class="counter-value svelte-noadg8"><!></div></div> <!> <div class="counter action-thresholds svelte-noadg8"><h4 class="svelte-noadg8"> </h4> <div class="counter-value svelte-noadg8"><span class="sep">&lt;</span> <!> <span class="sep">&lt;</span> <!> <span class="sep">&lt;</span> <!></div></div> <!> <div class="counter action-summary"><h4 class="svelte-noadg8"> </h4> <div class="counter-value svelte-noadg8"> </div></div> <!> <div class="counter action-summary"><h4 class="svelte-noadg8"> </h4> <div class="counter-value svelte-noadg8"> </div></div></div>`);
-var root$1o = /* @__PURE__ */ from_html(`<div class="counters counter-flex svelte-noadg8"><div class="counter vehicle-weight"><h4 class="svelte-noadg8"> </h4> <div class="counter-value flexrow svelte-noadg8"><!> <!></div></div> <!> <div class="counter vehicle-keel"><h4 class="svelte-noadg8"> </h4> <div class="counter-value flexrow svelte-noadg8"><!> <!></div></div> <!> <div class="counter vehicle-beam"><h4 class="svelte-noadg8"> </h4> <div class="counter-value flexrow svelte-noadg8"><!> <!></div></div> <!> <div class="counter cargo-cap"><h4 class="flex-1 svelte-noadg8"> </h4> <div class="counter-value flexrow svelte-noadg8"><!> <!></div></div> <!> <div class="counter vehicle-crew"><h4 class="svelte-noadg8"> </h4> <div class="counter-value flexrow svelte-noadg8"><!></div></div> <!> <div class="counter vehicle-passengers"><h4 class="svelte-noadg8"> </h4> <div class="counter-value flexrow svelte-noadg8"><!></div></div> <!> <div class="counter stations svelte-noadg8"><div class="counter-value svelte-noadg8"><!></div></div> <!></div>`);
+var root_6$e = /* @__PURE__ */ from_html(`<div class="counter-flex svelte-noadg8"><!> <div class="counter actions"><h4 class="svelte-noadg8"> </h4> <div class="counter-value svelte-noadg8"><!></div></div> <!> <div class="counter action-thresholds svelte-noadg8"><h4 class="svelte-noadg8"> </h4> <div class="counter-value svelte-noadg8"><span class="sep">&lt;</span> <!> <span class="sep">&lt;</span> <!> <span class="sep">&lt;</span> <!></div></div> <!> <div class="counter action-summary"><h4 class="svelte-noadg8"> </h4> <div class="counter-value svelte-noadg8"> </div></div> <!> <div class="counter action-summary"><h4 class="svelte-noadg8"> </h4> <div class="counter-value svelte-noadg8"> </div></div></div>`);
+var root$1n = /* @__PURE__ */ from_html(`<div class="counters counter-flex svelte-noadg8"><div class="counter vehicle-weight"><h4 class="svelte-noadg8"> </h4> <div class="counter-value flexrow svelte-noadg8"><!> <!></div></div> <!> <div class="counter vehicle-keel"><h4 class="svelte-noadg8"> </h4> <div class="counter-value flexrow svelte-noadg8"><!> <!></div></div> <!> <div class="counter vehicle-beam"><h4 class="svelte-noadg8"> </h4> <div class="counter-value flexrow svelte-noadg8"><!> <!></div></div> <!> <div class="counter cargo-cap"><h4 class="flex-1 svelte-noadg8"> </h4> <div class="counter-value flexrow svelte-noadg8"><!> <!></div></div> <!> <div class="counter vehicle-crew"><h4 class="svelte-noadg8"> </h4> <div class="counter-value flexrow svelte-noadg8"><!></div></div> <!> <div class="counter vehicle-passengers"><h4 class="svelte-noadg8"> </h4> <div class="counter-value flexrow svelte-noadg8"><!></div></div> <!> <div class="counter stations svelte-noadg8"><div class="counter-value svelte-noadg8"><!></div></div> <!></div>`);
 function VehicleAttributes($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getVehicleSheetContext);
@@ -95447,7 +95525,7 @@ function VehicleAttributes($$anchor, $$props) {
   let totalActions = /* @__PURE__ */ user_derived(() => get(context).system.attributes.actions.value ?? 0);
   let actionsPerTurn = /* @__PURE__ */ user_derived(() => get(totalCrew) >= get(context).system.attributes.actions.thresholds[2] ? get(totalActions) : get(totalCrew) >= get(context).system.attributes.actions.thresholds[1] ? Math.max(get(totalActions) - 1, 0) : get(totalCrew) >= get(context).system.attributes.actions.thresholds[0] ? Math.max(get(totalActions) - 2, 0) : 0);
   let crewTallyDescription = /* @__PURE__ */ user_derived(() => get(actionsPerTurn) === get(totalActions) ? localize("DND5E.VehicleActionThresholdsFull") : get(actionsPerTurn) === get(totalActions) - 1 ? localize("DND5E.VehicleActionThresholdsMid") : get(actionsPerTurn) === get(totalActions) - 2 ? localize("DND5E.VehicleActionThresholdsMin") : null);
-  var div = root$1o();
+  var div = root$1n();
   var div_1 = child(div);
   var h4 = child(div_1);
   var text2 = child(h4, true);
@@ -95725,7 +95803,7 @@ function VehicleAttributes($$anchor, $$props) {
   var node_17 = sibling(div_13, 2);
   {
     var consequent = ($$anchor2) => {
-      var div_15 = root_6$f();
+      var div_15 = root_6$e();
       var node_18 = child(div_15);
       HorizontalLineSeparator(node_18, {});
       var div_16 = sibling(node_18, 2);
@@ -95925,7 +96003,7 @@ var root_42 = /* @__PURE__ */ from_html(`<div class="item-hp svelte-a39to9"><!><
 var root_37$1 = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!> <!>`, 1);
 var root_35 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_50 = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
-var root$1n = /* @__PURE__ */ from_html(`<div class="attributes-tab-contents svelte-a39to9" data-tidy-track-scroll-y=""><div class="side-panel svelte-a39to9"><!> <!></div> <div class="main-panel flex-column small-gap svelte-a39to9"><!> <!></div></div>`);
+var root$1m = /* @__PURE__ */ from_html(`<div class="attributes-tab-contents svelte-a39to9" data-tidy-track-scroll-y=""><div class="side-panel svelte-a39to9"><!> <!></div> <div class="main-panel flex-column small-gap svelte-a39to9"><!> <!></div></div>`);
 function VehicleAttributesTab($$anchor, $$props) {
   push($$props, true);
   const featuresTable = ($$anchor2) => {
@@ -96574,7 +96652,7 @@ function VehicleAttributesTab($$anchor, $$props) {
   });
   let classicControlsIconWidth = 1.25;
   let classicControlsColumnWidth = /* @__PURE__ */ user_derived(() => `${classicControlsIconWidth * get(controls).length}rem`);
-  var div_1 = root$1n();
+  var div_1 = root$1m();
   var div_2 = child(div_1);
   var node_34 = child(div_2);
   VehicleAttributes(node_34, {});
@@ -96624,10 +96702,10 @@ function VehicleAttributesTab($$anchor, $$props) {
   append($$anchor, div_1);
   pop();
 }
-var root_1$L = /* @__PURE__ */ from_html(`<article class="editor-container flex-column full-height singleton"><!></article>`);
+var root_1$K = /* @__PURE__ */ from_html(`<article class="editor-container flex-column full-height singleton"><!></article>`);
 var root_3$m = /* @__PURE__ */ from_html(`<div class="editor"><div data-field="system.details.biography.value" class="user-select-text"></div></div>`);
-var root_2$D = /* @__PURE__ */ from_html(`<div class="biography-notes svelte-dkfa0a"><a class="edit-button icon-button svelte-dkfa0a"><i class="fa-solid fa-feather"></i></a> <!></div>`);
-var root$1m = /* @__PURE__ */ from_html(`<div class="note-entries svelte-dkfa0a" data-tidy-track-scroll-y=""><!></div>`);
+var root_2$C = /* @__PURE__ */ from_html(`<div class="biography-notes svelte-dkfa0a"><a class="edit-button icon-button svelte-dkfa0a"><i class="fa-solid fa-feather"></i></a> <!></div>`);
+var root$1l = /* @__PURE__ */ from_html(`<div class="note-entries svelte-dkfa0a" data-tidy-track-scroll-y=""><!></div>`);
 function VehicleDescriptionTab($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getVehicleSheetContext);
@@ -96635,11 +96713,11 @@ function VehicleDescriptionTab($$anchor, $$props) {
   async function stopEditing() {
     set(editing, false);
   }
-  var div = root$1m();
+  var div = root$1l();
   var node = child(div);
   {
     var consequent = ($$anchor2) => {
-      var article = root_1$L();
+      var article = root_1$K();
       var node_1 = child(article);
       {
         let $0 = /* @__PURE__ */ user_derived(() => ({ editable: get(context).editable, toggled: false }));
@@ -96667,7 +96745,7 @@ function VehicleDescriptionTab($$anchor, $$props) {
       append($$anchor2, article);
     };
     var consequent_1 = ($$anchor2) => {
-      var div_1 = root_2$D();
+      var div_1 = root_2$C();
       var a = child(div_1);
       var node_2 = sibling(a, 2);
       key(node_2, () => get(context).biographyHTML, ($$anchor3) => {
@@ -96700,9 +96778,9 @@ var root_13$6 = /* @__PURE__ */ from_html(`<i class="fas fa-link-slash item-imag
 var root_14$5 = /* @__PURE__ */ from_html(`<input type="number" class="text-align-center"/>`);
 var root_18$5 = /* @__PURE__ */ from_html(`<button type="button" class="item-list-button"><i class="fas fa-trash fa-fw"></i></button>`);
 var root_10$5 = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
-var root_2$C = /* @__PURE__ */ from_html(`<div style="display: contents;" class="member-list-container"><!></div>`);
+var root_2$B = /* @__PURE__ */ from_html(`<div style="display: contents;" class="member-list-container"><!></div>`);
 var root_19$4 = /* @__PURE__ */ from_html(`<a class="drop-zone highlight-on-hover" data-action="browseActors"> </a>`);
-var root$1l = /* @__PURE__ */ from_html(`<div class="scroll-container flex-column small-gap"><!> <!> <!></div>`);
+var root$1k = /* @__PURE__ */ from_html(`<div class="scroll-container flex-column small-gap"><!> <!> <!></div>`);
 function VehiclePassengersAndCrewTab($$anchor, $$props) {
   push($$props, true);
   const MemberTable = ($$anchor2, section = noop, area = noop) => {
@@ -96711,7 +96789,7 @@ function VehiclePassengersAndCrewTab($$anchor, $$props) {
     var node = first_child(fragment);
     {
       var consequent_4 = ($$anchor3) => {
-        var div = root_2$C();
+        var div = root_2$B();
         var node_1 = child(div);
         {
           const header = ($$anchor4) => {
@@ -96918,7 +96996,7 @@ function VehiclePassengersAndCrewTab($$anchor, $$props) {
   const context = /* @__PURE__ */ user_derived(getVehicleSheetContext);
   const localize = FoundryAdapter.localize;
   const classicControlsEditableRowBaseWidth = "1.5rem";
-  var div_1 = root$1l();
+  var div_1 = root$1k();
   var node_11 = child(div_1);
   MemberTable(node_11, () => get(context).crew, () => "crew");
   var node_12 = sibling(node_11, 2);
@@ -96930,10 +97008,10 @@ function VehiclePassengersAndCrewTab($$anchor, $$props) {
   pop();
 }
 delegate(["click", "change"]);
-var root_1$K = /* @__PURE__ */ from_html(`<!> <!> <!> <!>`, 1);
+var root_1$J = /* @__PURE__ */ from_html(`<!> <!> <!> <!>`, 1);
 var root_11$9 = /* @__PURE__ */ from_html(` <span class="item-table-count"> </span>`, 1);
 var root_13$5 = /* @__PURE__ */ from_html(`<div class="attunement-and-currency"><!></div> <!>`, 1);
-var root$1k = /* @__PURE__ */ from_html(`<!> <!> <div class="tidy-inventory-container scroll-container flex-column small-gap"><!></div> <!>`, 1);
+var root$1j = /* @__PURE__ */ from_html(`<!> <!> <div class="tidy-inventory-container scroll-container flex-column small-gap"><!></div> <!>`, 1);
 function VehicleCargoTab($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getVehicleSheetContext);
@@ -96955,11 +97033,11 @@ function VehicleCargoTab($$anchor, $$props) {
   let layoutMode = /* @__PURE__ */ user_derived(() => TidyFlags.inventoryGrid.get(get(context).actor) ? "grid" : "list");
   let noItems = /* @__PURE__ */ user_derived(() => get(inventory).some((section) => section.items.length > 0) === false);
   let utilityBarCommands = /* @__PURE__ */ user_derived(() => get(context).utilities[$$props.tabId]?.utilityToolbarCommands ?? []);
-  var fragment = root$1k();
+  var fragment = root$1j();
   var node = first_child(fragment);
   UtilityToolbar(node, {
     children: ($$anchor2, $$slotProps) => {
-      var fragment_1 = root_1$K();
+      var fragment_1 = root_1$J();
       var node_1 = first_child(fragment_1);
       Search$1(node_1, {
         get value() {
@@ -97246,7 +97324,7 @@ const TidySvelteApi = {
   }
 };
 var root_4$e = /* @__PURE__ */ from_html(`<span> </span>&nbsp;`, 1);
-var root_2$B = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!> <!> <!>`, 1);
+var root_2$A = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!> <!> <!>`, 1);
 var root_12$a = /* @__PURE__ */ from_html(`<button type="button" class="inline-transparent-button"><img class="encounter-member-list-item-image"/></button> <button type="button" class="encounter-member-name transparent-button highlight-on-hover"> </button>`, 1);
 var root_16$5 = /* @__PURE__ */ from_html(`<span class="text-body" data-attribution="attributes.movement" data-attribution-caption="DND5E.Speed"> </span>`);
 var root_17$4 = /* @__PURE__ */ from_html(`<span class="text-body semibold" data-attribution="attributes.ac" data-attribution-caption="DND5E.ArmorClass"> </span>`);
@@ -97254,7 +97332,7 @@ var root_21$4 = /* @__PURE__ */ from_html(`&nbsp;—&nbsp; <span class="text-bod
 var root_20$2 = /* @__PURE__ */ from_html(`<abbr class="text-body-secondary"> </abbr>&nbsp; <span class="text-body semibold"> </span> <!>`, 1);
 var root_11$8 = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!> <!> <!>`, 1);
 var root_9$5 = /* @__PURE__ */ from_html(`<div class="flex-column no-gap"></div>`);
-var root$1j = /* @__PURE__ */ from_html(`<section class="encounter-member-list-section"><!></section>`);
+var root$1i = /* @__PURE__ */ from_html(`<section class="encounter-member-list-section"><!></section>`);
 function EncounterMemberList($$anchor, $$props) {
   push($$props, true);
   const context = /* @__PURE__ */ user_derived(getEncounterSheetClassicContext);
@@ -97294,13 +97372,13 @@ function EncounterMemberList($$anchor, $$props) {
   function memberMovementUnitAbbr(units) {
     return CONFIG.DND5E.movementUnits?.[units]?.abbreviation ?? Object.values(CONFIG.DND5E.movementUnits ?? {})[0]?.abbreviation ?? "";
   }
-  var section_1 = root$1j();
+  var section_1 = root$1i();
   var node = child(section_1);
   {
     const header = ($$anchor2) => {
       TidyTableHeaderRow$1($$anchor2, {
         children: ($$anchor3, $$slotProps) => {
-          var fragment_1 = root_2$B();
+          var fragment_1 = root_2$A();
           var node_1 = first_child(fragment_1);
           TidyTableHeaderCell$1(node_1, {
             primary: true,
@@ -97629,10 +97707,10 @@ function EncounterMemberList($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root_6$e = /* @__PURE__ */ from_html(`<!> <div class="group-member-info-panel"><div><!></div> <div><!></div></div>`, 1);
+var root_6$d = /* @__PURE__ */ from_html(`<!> <div class="group-member-info-panel"><div><!></div> <div><!></div></div>`, 1);
 var root_4$d = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_8$7 = /* @__PURE__ */ from_html(`<div class="drop-zone full-height"> </div>`);
-var root$1i = /* @__PURE__ */ from_html(`<!> <!> <section class="scroll-container flex-column small-gap" data-tidy-track-scroll-y=""><!></section>`, 1);
+var root$1h = /* @__PURE__ */ from_html(`<!> <!> <section class="scroll-container flex-column small-gap" data-tidy-track-scroll-y=""><!></section>`, 1);
 function EncounterMembersTab($$anchor, $$props) {
   push($$props, true);
   const tabId = getContext(CONSTANTS.SVELTE_CONTEXT.TAB_ID);
@@ -97648,7 +97726,7 @@ function EncounterMembersTab($$anchor, $$props) {
     skills: localize("DND5E.Skills")
   };
   let selectedAggregateTab = /* @__PURE__ */ state(proxy(aggregateTabs.languages));
-  var fragment = root$1i();
+  var fragment = root$1h();
   var node = first_child(fragment);
   UtilityToolbar(node, {
     children: ($$anchor2, $$slotProps) => {
@@ -97703,7 +97781,7 @@ function EncounterMembersTab($$anchor, $$props) {
               return get(context).showGroupMemberTabInfoPanel;
             },
             children: ($$anchor4, $$slotProps) => {
-              var fragment_6 = root_6$e();
+              var fragment_6 = root_6$d();
               var node_5 = first_child(fragment_6);
               {
                 let $0 = /* @__PURE__ */ user_derived(() => Object.values(aggregateTabs));
@@ -97772,10 +97850,10 @@ function EncounterMembersTab($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_1$J = /* @__PURE__ */ from_html(`<!> <!> <!> <!>`, 1);
+var root_1$I = /* @__PURE__ */ from_html(`<!> <!> <!> <!>`, 1);
 var root_12$9 = /* @__PURE__ */ from_html(` <span class="item-table-count"> </span>`, 1);
-var root_6$d = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root$1h = /* @__PURE__ */ from_html(`<!> <!> <div class="tidy-inventory-container scroll-container flex-column small-gap"><!> <!></div>`, 1);
+var root_6$c = /* @__PURE__ */ from_html(`<!> <!>`, 1);
+var root$1g = /* @__PURE__ */ from_html(`<!> <!> <div class="tidy-inventory-container scroll-container flex-column small-gap"><!> <!></div>`, 1);
 function EncounterInventoryTab($$anchor, $$props) {
   push($$props, true);
   let tabId = getContext(CONSTANTS.SVELTE_CONTEXT.TAB_ID);
@@ -97798,11 +97876,11 @@ function EncounterInventoryTab($$anchor, $$props) {
   let layoutMode = /* @__PURE__ */ user_derived(() => TidyFlags.inventoryGrid.get(get(context).actor) ? "grid" : "list");
   let noItems = /* @__PURE__ */ user_derived(() => get(inventory).some((section) => section.items.length > 0) === false);
   let utilityBarCommands = /* @__PURE__ */ user_derived(() => get(context).utilities[tabId]?.utilityToolbarCommands ?? []);
-  var fragment = root$1h();
+  var fragment = root$1g();
   var node = first_child(fragment);
   UtilityToolbar(node, {
     children: ($$anchor2, $$slotProps) => {
-      var fragment_1 = root_1$J();
+      var fragment_1 = root_1$I();
       var node_1 = first_child(fragment_1);
       Search$1(node_1, {
         get value() {
@@ -97889,7 +97967,7 @@ function EncounterInventoryTab($$anchor, $$props) {
     };
     var alternate_1 = ($$anchor2) => {
       const containerPanelExpanded = /* @__PURE__ */ user_derived(() => get(context).showContainerPanel && !!get(context).containerPanelItems.length);
-      var fragment_6 = root_6$d();
+      var fragment_6 = root_6$c();
       var node_8 = first_child(fragment_6);
       {
         let $0 = /* @__PURE__ */ user_derived(() => get(containerPanelExpanded) ? "container-panel-expanded" : "");
@@ -98000,16 +98078,16 @@ function EncounterInventoryTab($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-var root_1$I = /* @__PURE__ */ from_html(`<article class="editor-container mt-3"><!></article>`);
-var root$1g = /* @__PURE__ */ from_html(`<div class="tab-right-column"><div class="tab-content"><!></div></div>`);
+var root_1$H = /* @__PURE__ */ from_html(`<article class="editor-container mt-3"><!></article>`);
+var root$1f = /* @__PURE__ */ from_html(`<div class="tab-right-column"><div class="tab-content"><!></div></div>`);
 function EncounterDescriptionTab($$anchor, $$props) {
   push($$props, true);
   const context = /* @__PURE__ */ user_derived(getGroupSheetClassicContext);
-  var div = root$1g();
+  var div = root$1f();
   var div_1 = child(div);
   var node = child(div_1);
   key(node, () => get(context).actor.system.description.full, ($$anchor2) => {
-    var article = root_1$I();
+    var article = root_1$H();
     var node_1 = child(article);
     {
       let $0 = /* @__PURE__ */ user_derived(() => ({ editable: get(context).editable }));
@@ -99306,7 +99384,7 @@ class Tidy5eSheetsApi {
     TabDocumentItemTypesRuntime.registerTypes(params, options2);
   }
 }
-var root$1f = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" data-tooltip=""><i></i></a>`);
+var root$1e = /* @__PURE__ */ from_html(`<a role="button" tabindex="0" data-tooltip=""><i></i></a>`);
 function EncounterCombatVisibilityToggle($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getEncounterSheetQuadroneContext);
@@ -99314,7 +99392,7 @@ function EncounterCombatVisibilityToggle($$anchor, $$props) {
   const visible = /* @__PURE__ */ user_derived(() => $$props.rowContext.visible);
   const label = /* @__PURE__ */ user_derived(() => FoundryAdapter.localize(get(visible) ? "TIDY5E.Encounter.CombatVisibility.Visible.Label" : "TIDY5E.Encounter.CombatVisibility.Hidden.Label"));
   const iconClass = /* @__PURE__ */ user_derived(() => get(visible) ? "fa-solid fa-eye" : "fa-solid fa-eye-slash disabled");
-  var a = root$1f();
+  var a = root$1e();
   var i = child(a);
   reset(a);
   template_effect(() => {
@@ -99335,7 +99413,7 @@ function EncounterCombatVisibilityToggle($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root$1e = /* @__PURE__ */ from_html(`<a data-tooltip=""><i class="fa-solid fa-trash fa-fw"></i></a>`);
+var root$1d = /* @__PURE__ */ from_html(`<a data-tooltip=""><i class="fa-solid fa-trash fa-fw"></i></a>`);
 function DeleteEncounterEntityButton($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getEncounterSheetQuadroneContext);
@@ -99347,7 +99425,7 @@ function DeleteEncounterEntityButton($$anchor, $$props) {
       get(context).sheet.deletePlaceholder($$props.rowContext.id);
     }
   }
-  var a = root$1e();
+  var a = root$1d();
   template_effect(() => {
     set_class(a, 1, clsx(["tidy-table-button", { disabled: !get(context).editable }]));
     set_attribute(a, "aria-label", get(label));
@@ -99357,7 +99435,7 @@ function DeleteEncounterEntityButton($$anchor, $$props) {
   pop();
 }
 delegate(["click"]);
-var root$1d = /* @__PURE__ */ from_html(`<a><i></i></a>`);
+var root$1c = /* @__PURE__ */ from_html(`<a><i></i></a>`);
 function GenericActionButton($$anchor, $$props) {
   push($$props, true);
   let attributes = /* @__PURE__ */ rest_props($$props, [
@@ -99369,7 +99447,7 @@ function GenericActionButton($$anchor, $$props) {
     "iconClasses",
     "tooltip"
   ]);
-  var a = root$1d();
+  var a = root$1c();
   var event_handler = () => $$props.callback?.();
   attribute_effect(a, () => ({
     ...attributes,
@@ -100227,9 +100305,9 @@ function ActionFilterOverrideControl($$anchor, $$props) {
   pop();
 }
 var root_3$l = /* @__PURE__ */ from_html(` <!>`, 1);
-var root_6$c = /* @__PURE__ */ from_html(`<i class="fas fa-weight-hanging"></i>`);
-var root_7$b = /* @__PURE__ */ from_html(`<i class="fas fa-bolt"></i>`);
-var root_2$A = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!> <!>`, 1);
+var root_6$b = /* @__PURE__ */ from_html(`<i class="fas fa-weight-hanging"></i>`);
+var root_7$a = /* @__PURE__ */ from_html(`<i class="fas fa-bolt"></i>`);
+var root_2$z = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!> <!>`, 1);
 var root_16$4 = /* @__PURE__ */ from_html(`<span class="truncate flex-1"> </span>`);
 var root_17$3 = /* @__PURE__ */ from_html(`<div class="item-detail weapon-mastery svelte-1y27zgd"><i class="item-state-icon fas fa-circle-star highlighted"></i></div>`);
 var root_19$3 = /* @__PURE__ */ from_html(`<div class="item-detail attunement svelte-1y27zgd"><i></i></div>`);
@@ -100240,7 +100318,7 @@ var root_25$1 = /* @__PURE__ */ from_html(`<span class="text-body-tertiary">&mda
 var root_13$4 = /* @__PURE__ */ from_html(`<!> <!> <!> <!> <!> <!>`, 1);
 var root_12$8 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_11$7 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
-var root$1c = /* @__PURE__ */ from_html(`<section class="inventory-list-section svelte-1y27zgd"><!></section>`);
+var root$1b = /* @__PURE__ */ from_html(`<section class="inventory-list-section svelte-1y27zgd"><!></section>`);
 function InventoryList($$anchor, $$props) {
   push($$props, true);
   let extraInventoryRowClasses = prop($$props, "extraInventoryRowClasses", 3, ""), lockControls = prop($$props, "lockControls", 3, false), allowFavoriteIconNextToName = prop($$props, "allowFavoriteIconNextToName", 3, true), includeWeightColumn = prop($$props, "includeWeightColumn", 3, true), allowAttuneControl = prop($$props, "allowAttuneControl", 3, true), allowEquipControl = prop($$props, "allowEquipControl", 3, true), expandedOverride = prop($$props, "expandedOverride", 19, () => void 0);
@@ -100314,13 +100392,13 @@ function InventoryList($$anchor, $$props) {
     }
     return FoundryAdapter.getInventoryRowClasses(item, get(context).itemContext[item.id], extras);
   }
-  var section_1 = root$1c();
+  var section_1 = root$1b();
   var node = child(section_1);
   {
     const header = ($$anchor2) => {
       ItemTableHeaderRow($$anchor2, {
         children: ($$anchor3, $$slotProps) => {
-          var fragment_1 = root_2$A();
+          var fragment_1 = root_2$z();
           var node_1 = first_child(fragment_1);
           ItemTableColumn(node_1, {
             primary: true,
@@ -100357,7 +100435,7 @@ function InventoryList($$anchor, $$props) {
                   },
                   baseWidth: "4rem",
                   children: ($$anchor5, $$slotProps2) => {
-                    var i = root_6$c();
+                    var i = root_6$b();
                     append($$anchor5, i);
                   },
                   $$slots: { default: true }
@@ -100377,7 +100455,7 @@ function InventoryList($$anchor, $$props) {
               },
               baseWidth: "3.125rem",
               children: ($$anchor4, $$slotProps2) => {
-                var i_1 = root_7$b();
+                var i_1 = root_7$a();
                 append($$anchor4, i_1);
               },
               $$slots: { default: true }
@@ -100795,7 +100873,7 @@ function InventoryList($$anchor, $$props) {
   pop();
 }
 var root_3$k = /* @__PURE__ */ from_html(` <span class="item-table-count"> </span>`, 1);
-var root_2$z = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
+var root_2$y = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
 var root_10$4 = /* @__PURE__ */ from_html(`<span class="truncate flex-1"> </span>`);
 var root_9$4 = /* @__PURE__ */ from_html(`<!> <!>`, 1);
 var root_14$3 = /* @__PURE__ */ from_html(`<span> </span>`);
@@ -100815,7 +100893,7 @@ function FavoriteFeaturesList($$anchor, $$props) {
       const visibleItemCount = /* @__PURE__ */ user_derived(() => ItemVisibility.countVisibleItems($$props.section.items, searchResults.uuids));
       ItemTableHeaderRow($$anchor2, {
         children: ($$anchor3, $$slotProps) => {
-          var fragment_2 = root_2$z();
+          var fragment_2 = root_2$y();
           var node = first_child(fragment_2);
           ItemTableColumn(node, {
             primary: true,
@@ -101041,15 +101119,15 @@ function FavoriteFeaturesList($$anchor, $$props) {
 }
 var root_5$f = /* @__PURE__ */ from_html(`<span class="spell-primary-column-label svelte-oszylj"> </span>`);
 var root_3$j = /* @__PURE__ */ from_html(`<!> <span class="item-table-count"> </span> <!>`, 1);
-var root_7$a = /* @__PURE__ */ from_html(`<i class="fas fa-mortar-pestle"></i>`);
-var root_2$y = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
+var root_7$9 = /* @__PURE__ */ from_html(`<i class="fas fa-mortar-pestle"></i>`);
+var root_2$x = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
 var root_14$2 = /* @__PURE__ */ from_html(`<span class="truncate flex-1"> </span>`);
 var root_15$5 = /* @__PURE__ */ from_html(`<div class="primary-cell-uses"><!></div>`);
 var root_16$2 = /* @__PURE__ */ from_html(`<div class="primary-cell-uses"><div class="inline-item-uses"><span class="uses-value"> </span> / <span class="uses-max"> </span></div></div>`);
 var root_17$2 = /* @__PURE__ */ from_html(`<span class="primary-cell-uses"><!></span>`);
 var root_12$7 = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
 var root_11$6 = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
-var root$1b = /* @__PURE__ */ from_html(`<section class="spellbook-list-section"><!></section>`);
+var root$1a = /* @__PURE__ */ from_html(`<section class="spellbook-list-section"><!></section>`);
 function FavoriteSpellsList($$anchor, $$props) {
   push($$props, true);
   let expandedOverride = prop($$props, "expandedOverride", 19, () => void 0);
@@ -101062,14 +101140,14 @@ function FavoriteSpellsList($$anchor, $$props) {
   })));
   const searchResults = getSearchResultsContext();
   const localize = FoundryAdapter.localize;
-  var section_1 = root$1b();
+  var section_1 = root$1a();
   var node = child(section_1);
   {
     const header = ($$anchor2) => {
       const visibleItemCount = /* @__PURE__ */ user_derived(() => ItemVisibility.countVisibleItems($$props.section.items, searchResults.uuids));
       ItemTableHeaderRow($$anchor2, {
         children: ($$anchor3, $$slotProps) => {
-          var fragment_1 = root_2$y();
+          var fragment_1 = root_2$x();
           var node_1 = first_child(fragment_1);
           ItemTableColumn(node_1, {
             primary: true,
@@ -101126,7 +101204,7 @@ function FavoriteSpellsList($$anchor, $$props) {
                 return get($02);
               },
               children: ($$anchor4, $$slotProps2) => {
-                var i = root_7$a();
+                var i = root_7$9();
                 append($$anchor4, i);
               },
               $$slots: { default: true }
@@ -101347,9 +101425,9 @@ function FavoriteSpellsList($$anchor, $$props) {
   pop();
 }
 var root_3$i = /* @__PURE__ */ from_html(` <span class="item-table-count"> </span>`, 1);
-var root_2$x = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
-var root_7$9 = /* @__PURE__ */ from_html(`<!> <span class="align-self-center truncate"> </span>`, 1);
-var root_6$b = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
+var root_2$w = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
+var root_7$8 = /* @__PURE__ */ from_html(`<!> <span class="align-self-center truncate"> </span>`, 1);
+var root_6$a = /* @__PURE__ */ from_html(`<!> <!> <!>`, 1);
 function FavoriteEffectsList($$anchor, $$props) {
   push($$props, true);
   let visibleEffectIdSubset = prop($$props, "visibleEffectIdSubset", 3, null), expandedOverride = prop($$props, "expandedOverride", 19, () => void 0);
@@ -101363,7 +101441,7 @@ function FavoriteEffectsList($$anchor, $$props) {
     const header = ($$anchor2) => {
       ItemTableHeaderRow($$anchor2, {
         children: ($$anchor3, $$slotProps) => {
-          var fragment_2 = root_2$x();
+          var fragment_2 = root_2$w();
           var node = first_child(fragment_2);
           ItemTableColumn(node, {
             primary: true,
@@ -101420,7 +101498,7 @@ function FavoriteEffectsList($$anchor, $$props) {
               return get(effectContext).effect;
             },
             children: ($$anchor4, $$slotProps) => {
-              var fragment_6 = root_6$b();
+              var fragment_6 = root_6$a();
               var node_4 = first_child(fragment_6);
               {
                 let $02 = /* @__PURE__ */ user_derived(() => ({
@@ -101433,7 +101511,7 @@ function FavoriteEffectsList($$anchor, $$props) {
                     return get($02);
                   },
                   children: ($$anchor5, $$slotProps2) => {
-                    var fragment_7 = root_7$9();
+                    var fragment_7 = root_7$8();
                     var node_5 = first_child(fragment_7);
                     ItemImage(node_5, {
                       get src() {
@@ -101500,130 +101578,6 @@ function FavoriteEffectsList($$anchor, $$props) {
       $$slots: { header: true, body: true }
     });
   }
-  pop();
-}
-var root_2$w = /* @__PURE__ */ from_html(`<i></i>`);
-var root_1$H = /* @__PURE__ */ from_html(`<span class="order"><!> <span class="progress-meter-label truncate"><!></span></span> <span class="counter"><span class="value"> </span> &sol; <span class="max"> </span></span>`, 1);
-var root_7$8 = /* @__PURE__ */ from_html(`<i></i>`);
-var root_6$a = /* @__PURE__ */ from_html(`<span class="order"><!> <span class="progress-meter-label truncate"> </span></span>`);
-var root$1a = /* @__PURE__ */ from_html(`<div role="meter" aria-valuemin="0"><div class="label"><!></div></div>`);
-function FacilityOrderProgressMeter($$anchor, $$props) {
-  push($$props, true);
-  let showCraftName = prop($$props, "showCraftName", 3, true);
-  let icon = /* @__PURE__ */ user_derived(() => getTidyFacilityIcon($$props.chosen.progress.order));
-  let orderLabel = /* @__PURE__ */ user_derived(() => CONFIG.DND5E.facilities.orders[$$props.chosen.progress.order]?.label ?? $$props.chosen.progress.order);
-  const localize = FoundryAdapter.localize;
-  var div = root$1a();
-  var div_1 = child(div);
-  var node = child(div_1);
-  {
-    var consequent_3 = ($$anchor2) => {
-      var fragment = root_1$H();
-      var span = first_child(fragment);
-      var node_1 = child(span);
-      {
-        var consequent = ($$anchor3) => {
-          var i = root_2$w();
-          template_effect(() => set_class(i, 1, clsx(get(icon).className)));
-          append($$anchor3, i);
-        };
-        var consequent_1 = ($$anchor3) => {
-          Dnd5eIcon($$anchor3, {
-            get src() {
-              return get(icon).src;
-            }
-          });
-        };
-        if_block(node_1, ($$render) => {
-          if (get(icon)?.type === "fa-icon-class") $$render(consequent);
-          else if (get(icon)?.type === "dnd5e-icon") $$render(consequent_1, 1);
-        });
-      }
-      var span_1 = sibling(node_1, 2);
-      var node_2 = child(span_1);
-      {
-        var consequent_2 = ($$anchor3) => {
-          var text$1 = text();
-          template_effect(($0) => set_text(text$1, $0), [
-            () => localize("TIDY5E.Facilities.Progress.OrderAndCraftLabel", {
-              orderName: get(orderLabel),
-              craftingItemName: $$props.chosen.craft.name
-            })
-          ]);
-          append($$anchor3, text$1);
-        };
-        var alternate = ($$anchor3) => {
-          var text_1 = text();
-          template_effect(() => set_text(text_1, get(orderLabel)));
-          append($$anchor3, text_1);
-        };
-        if_block(node_2, ($$render) => {
-          if ($$props.chosen.craft && showCraftName()) $$render(consequent_2);
-          else $$render(alternate, -1);
-        });
-      }
-      reset(span_1);
-      reset(span);
-      var span_2 = sibling(span, 2);
-      var span_3 = child(span_2);
-      var text_2 = child(span_3, true);
-      reset(span_3);
-      var span_4 = sibling(span_3, 2);
-      var text_3 = child(span_4, true);
-      reset(span_4);
-      reset(span_2);
-      template_effect(() => {
-        set_text(text_2, $$props.chosen.progress.value);
-        set_text(text_3, $$props.chosen.progress.max);
-      });
-      append($$anchor2, fragment);
-    };
-    var alternate_1 = ($$anchor2) => {
-      var span_5 = root_6$a();
-      var node_3 = child(span_5);
-      {
-        var consequent_4 = ($$anchor3) => {
-          var i_1 = root_7$8();
-          template_effect(() => set_class(i_1, 1, clsx(get(icon).className)));
-          append($$anchor3, i_1);
-        };
-        var consequent_5 = ($$anchor3) => {
-          Dnd5eIcon($$anchor3, {
-            get src() {
-              return get(icon).src;
-            }
-          });
-        };
-        if_block(node_3, ($$render) => {
-          if (get(icon)?.type === "fa-icon-class") $$render(consequent_4);
-          else if (get(icon)?.type === "dnd5e-icon") $$render(consequent_5, 1);
-        });
-      }
-      var span_6 = sibling(node_3, 2);
-      var text_4 = child(span_6, true);
-      reset(span_6);
-      reset(span_5);
-      template_effect(() => set_text(text_4, get(orderLabel)));
-      append($$anchor2, span_5);
-    };
-    if_block(node, ($$render) => {
-      if (!$$props.chosen.disabled) $$render(consequent_3);
-      else $$render(alternate_1, -1);
-    });
-  }
-  reset(div_1);
-  reset(div);
-  template_effect(
-    ($0) => {
-      set_class(div, 1, `facility-progress-meter ${$$props.class ?? "" ?? ""}`);
-      set_attribute(div, "aria-valuenow", $$props.chosen.progress.pct);
-      set_attribute(div, "aria-valuetext", $0);
-      set_attribute(div, "aria-valuemax", $$props.chosen.progress.max);
-      set_style(div, `--bar-percentage: ${$$props.chosen.progress.pct ?? ""}%`);
-    },
-    [() => $$props.chosen.progress.value?.toString()]
-  );
-  append($$anchor, div);
   pop();
 }
 var root_5$e = /* @__PURE__ */ from_html(`<i class="fas fa-shield"></i>`);
@@ -102855,12 +102809,12 @@ var root_18$1 = /* @__PURE__ */ from_html(`<img class="facility-image"/>`);
 var root_16$1 = /* @__PURE__ */ from_html(`<li><div class="facility-header"><a class="facility-header-details"><!> <div class="title-and-subtitle"><span class="title"> </span> <span class="subtitle"></span></div></a> <a class="facility-menu highlight-on-hover"><i class="fas fa-ellipsis-vertical"></i></a></div> <!></li>`);
 var root_20$1 = /* @__PURE__ */ from_html(`<i class="fa-solid fa-trowel"></i>`);
 var root_21$2 = /* @__PURE__ */ from_html(`<i class="fas fa-chess-rook"></i>`);
-var root_19$2 = /* @__PURE__ */ from_html(`<div class="facility empty"><a class="highlight-on-hover"><!> </a></div>`);
+var root_19$2 = /* @__PURE__ */ from_html(`<li class="facility empty"><a class="highlight-on-hover"><!> </a></li>`);
 var root_22$1 = /* @__PURE__ */ from_html(`<section class="roster defenders"><h3><i class="fa-solid fa-shield"></i> </h3> <ul class="roster-list"></ul></section>`);
 var root_26$2 = /* @__PURE__ */ from_html(`<section class="roster hirelings"><h3><i class="fa-solid fa-users"></i> </h3> <ul class="roster-list"></ul></section>`);
 var root_30$1 = /* @__PURE__ */ from_html(`<section class="roster creatures"><h3><i class="fa-solid fa-horse-head"></i> </h3> <ul class="roster-list"></ul></section>`);
 var root_36$1 = /* @__PURE__ */ from_html(`<div class="editor"><div data-field="system.bastion.description" class="user-select-text"></div></div>`);
-var root$15 = /* @__PURE__ */ from_html(`<div class="bastion-container scroll-container"><section class="name"><!></section> <section class="facility-panels"><section class="facilities special"><h3><i class="fas fa-building-columns"></i> <span class="counter"><span class="value"> </span> / <span class="max"> </span></span></h3> <ul class="facility-list"><!> <!></ul></section> <section class="facilities basic"><h3><i class="fas fa-chess-rook"></i> </h3> <ul class="facility-list"><!> <!></ul></section></section> <!> <!> <!> <section class="description"><h3><i class="fa-solid fa-books"></i> Description</h3> <!></section></div>`);
+var root$15 = /* @__PURE__ */ from_html(`<div class="bastion-container scroll-container"><section class="name"><!></section> <section class="facility-panels"><section class="facilities special"><h3><i class="fas fa-building-columns"></i> <span class="counter"><span class="value"> </span> / <span class="max"> </span></span></h3> <ul class="facility-list"><!> <!></ul></section> <section class="facilities basic"><h3><i class="fas fa-chess-rook"></i> </h3> <ul class="facility-list"><!> <!></ul></section></section> <!> <!> <!> <section class="description"><h3><i class="fa-solid fa-books"></i> </h3> <!></section></div>`);
 function CharacterBastionTab($$anchor, $$props) {
   push($$props, true);
   let context = /* @__PURE__ */ user_derived(getCharacterSheetContext);
@@ -103282,8 +103236,8 @@ function CharacterBastionTab($$anchor, $$props) {
   });
   var node_14 = sibling(node_11, 2);
   each$1(node_14, 17, () => get(context).facilities.basic.available, index$1, ($$anchor2, available) => {
-    var div_12 = root_19$2();
-    var a_5 = child(div_12);
+    var li_4 = root_19$2();
+    var a_5 = child(li_4);
     var node_15 = child(a_5);
     {
       var consequent_8 = ($$anchor3) => {
@@ -103302,10 +103256,10 @@ function CharacterBastionTab($$anchor, $$props) {
     }
     var text_11 = sibling(node_15);
     reset(a_5);
-    reset(div_12);
+    reset(li_4);
     template_effect(($0) => set_text(text_11, ` ${$0 ?? ""}`), [() => localize(get(available).label)]);
     delegated("click", a_5, (ev) => get(context).editable && addFacility2(ev, CONSTANTS.FACILITY_TYPE_BASIC));
-    append($$anchor2, div_12);
+    append($$anchor2, li_4);
   });
   reset(ul_4);
   reset(section_3);
@@ -103470,7 +103424,10 @@ function CharacterBastionTab($$anchor, $$props) {
     });
   }
   var section_7 = sibling(node_22, 2);
-  var node_25 = sibling(child(section_7), 2);
+  var h3_5 = child(section_7);
+  var text_15 = sibling(child(h3_5));
+  reset(h3_5);
+  var node_25 = sibling(h3_5, 2);
   key(node_25, () => get(context).bastion.description, ($$anchor2) => {
     var fragment_15 = comment();
     var node_26 = first_child(fragment_15);
@@ -103492,13 +103449,13 @@ function CharacterBastionTab($$anchor, $$props) {
         });
       };
       var alternate_4 = ($$anchor3) => {
-        var div_13 = root_36$1();
-        var div_14 = child(div_13);
-        html(div_14, () => get(context).bastion.description, true);
-        reset(div_14);
+        var div_12 = root_36$1();
+        var div_13 = child(div_12);
+        html(div_13, () => get(context).bastion.description, true);
         reset(div_13);
-        action(div_13, ($$node, $$action_arg) => manageSecrets?.($$node, $$action_arg), () => ({ document: get(context).document }));
-        append($$anchor3, div_13);
+        reset(div_12);
+        action(div_12, ($$node, $$action_arg) => manageSecrets?.($$node, $$action_arg), () => ({ document: get(context).document }));
+        append($$anchor3, div_12);
       };
       if_block(node_26, ($$render) => {
         if (get(context).unlocked) $$render(consequent_15);
@@ -103510,15 +103467,17 @@ function CharacterBastionTab($$anchor, $$props) {
   reset(section_7);
   reset(div);
   template_effect(
-    ($0, $1) => {
+    ($0, $1, $2) => {
       set_text(text_1, ` ${$0 ?? ""} `);
       set_text(text_2, get(context).facilities.special.value);
       set_text(text_3, get(context).facilities.special.max);
       set_text(text_9, ` ${$1 ?? ""}`);
+      set_text(text_15, ` ${$2 ?? ""}`);
     },
     [
       () => localize("DND5E.FACILITY.Types.Special.Label.other"),
-      () => localize("DND5E.FACILITY.Types.Basic.Label.other")
+      () => localize("DND5E.FACILITY.Types.Basic.Label.other"),
+      () => localize("DND5E.Description")
     ]
   );
   append($$anchor, div);

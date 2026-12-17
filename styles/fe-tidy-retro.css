@@ -3475,6 +3475,29 @@ body.fe-retro-theme :is(.fe-tidy-sheet, .tidy5e-sheet).application.classic.actor
     rgb(0 0 0 / 0.30) 2px 4px) !important;
 }
 
+/* Keep small labels readable as the fill passes behind the order and day count. */
+body.fe-retro-theme .fe-tidy-sheet.application.classic.actor .facility-progress-meter::before {
+  opacity: 0.65;
+}
+
+body.fe-retro-theme .fe-tidy-sheet.application.classic.actor
+  .facility-progress-meter .label :is(span, i) {
+  color: var(--fe-tidy-mono-text) !important;
+  text-shadow: 0 1px 1px #000, 0 -1px 1px #000 !important;
+}
+
+body.fe-retro-theme .fe-tidy-sheet.application.classic.actor
+  .tidy-tab.bastions button.bastion-occupancy {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+body.fe-retro-theme .fe-tidy-sheet.application.classic.actor
+  .tidy-tab.bastions button.bastion-occupancy:is(:hover, :focus-visible, .occupant-dropzone) {
+  background: var(--fe-tidy-mono-hover) !important;
+  box-shadow: inset 0 0 0 1px var(--fe-tidy-mono-line-strong) !important;
+}
+
 /* HP/resource bar fill — keep the bar's own colour (set inline per bar via
    --bar-color, remapped to accent tokens); readability comes from the
    outlined text above, not from repainting the fill. */

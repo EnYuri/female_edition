@@ -57,6 +57,15 @@
   let members = $derived(context.bastionsContext.members);
   let orders = $derived(context.bastionsContext.orders);
 
+  const orderColumns = [
+    { name: 'Order', width: 'minmax(0, 1fr)' },
+    { name: 'Member', width: 'minmax(0, 1.2fr)' },
+    { name: 'Facility', width: 'minmax(0, 1.5fr)' },
+    { name: 'Progress', width: 'minmax(12rem, 2.25fr)' },
+    { name: 'Cost', width: '4.5rem' },
+    { name: 'Controls', width: '1.5rem' },
+  ];
+
   let hasMembers = $derived(members.length > 0);
 
   let visibleOrders = $derived(
@@ -168,6 +177,7 @@
       <TidyTable
         key="bastion-orders"
         class="bastion-orders"
+        gridTemplateColumns={orderColumns}
         expandedOverride={searchResults.isSearching
           ? visibleOrders.length > 0
           : undefined}
@@ -175,30 +185,35 @@
         {#snippet header()}
           <TidyTableHeaderRow>
             <TidyTableHeaderCell primary={true}>
-              <h3 class="bastion-orders-title">
-                <i class="fas fa-scroll"></i>
-                {localize('DND5E.FACILITY.Orders.Label')}
-                <span class="counter">
-                  <span class="value">{visibleOrders.length}</span>
-                </span>
-              </h3>
+              {localize('DND5E.FACILITY.Orders.Label')}
+              <span class="item-table-count">{visibleOrders.length}</span>
             </TidyTableHeaderCell>
+            <TidyTableHeaderCell>{localize('DND5E.Group.Member.one')}</TidyTableHeaderCell>
+            <TidyTableHeaderCell>{localize('TYPES.Item.facility')}</TidyTableHeaderCell>
+            <TidyTableHeaderCell>{localize('DND5E.FACILITY.Progress')}</TidyTableHeaderCell>
+            <TidyTableHeaderCell>{localize('DND5E.CostGP')}</TidyTableHeaderCell>
+            <TidyTableHeaderCell />
           </TidyTableHeaderRow>
         {/snippet}
         {#snippet body()}
-          <div class="flex-column extra-small-gap">
-            {#each orders as order (order.facility.uuid)}
-              <TidyTableRow hidden={!searchResults.show(order.facility.uuid)}>
-                <GroupBastionOrderRow {order} />
-              </TidyTableRow>
-            {/each}
-
-            {#if !orders.length}
-              <div class="bastion-empty-note">
-                {localize('TIDY5E.BASTION.Group.Orders.Empty')}
-              </div>
-            {/if}
-          </div>
+          {#each orders as order (order.facility.uuid)}
+            <TidyTableRow
+              hidden={!searchResults.show(order.facility.uuid)}
+              rowClass="bastion-order-row"
+              rowAttributes={{
+                'data-item-id': order.facility.id,
+                'data-facility-id': order.facility.id,
+                'data-member-uuid': order.member.uuid,
+                'data-context-menu': CONSTANTS.CONTEXT_MENU_TYPE_GROUP_BASTION_FACILITY,
+              }}
+            >
+              <GroupBastionOrderRow {order} />
+            </TidyTableRow>
+          {:else}
+            <div class="bastion-empty-note">
+              {localize('TIDY5E.BASTION.Group.Orders.Empty')}
+            </div>
+          {/each}
         {/snippet}
       </TidyTable>
     {/if}
@@ -214,27 +229,3 @@
     </div>
   {/if}
 </section>
-
-<style lang="less">
-  .bastion-orders-title {
-    margin: 0;
-    display: flex;
-    gap: 0.25rem;
-    align-items: center;
-
-    .counter {
-      padding-left: 0.25rem;
-      color: var(--t5e-tertiary-color);
-
-      .value {
-        color: var(--t5e-secondary-color);
-      }
-    }
-  }
-
-  .bastion-empty-note {
-    padding: 0.5rem;
-    color: var(--t5e-secondary-color);
-    font-style: italic;
-  }
-</style>

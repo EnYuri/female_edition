@@ -331,3 +331,304 @@
 :is(.fe-tidy-sheet, .tidy5e-sheet).classic [data-magic-suppressed] :is(.item-name, .spell-name) {
   opacity: 0.7;
 }
+
+/* Classic uses separate group (bastions) and character (bastion) tabs.
+ * Keep these adjustments local to our fork, including when official Tidy is enabled. */
+.fe-tidy-sheet.application.classic.actor .tidy-tab.bastions {
+  .tidy-table-header-row {
+    padding-inline-start: 0.5rem; /* Match the inset of Classic table rows. */
+  }
+
+  .bastion-orders .tidy-table-header-cell:not(.primary) {
+    color: var(--t5e-secondary-color);
+  }
+
+  .member-heading {
+    grid-column: span 2;
+  }
+
+  .bastion-member-header,
+  .tidy-table-cell,
+  .tidy-table-header-cell {
+    min-width: 0;
+  }
+
+  .tidy-table-header-cell > i:not(.expand-indicator) {
+    margin-inline-end: 0.25rem;
+    color: var(--t5e-secondary-color);
+  }
+
+  .member-name {
+    display: flex;
+    min-width: 0;
+  }
+
+  .tidy-table-cell {
+    padding-inline: 0.25rem;
+  }
+
+  .tidy-table-cell:not(.primary) {
+    border-inline-start: 1px solid var(--t5e-faintest-color);
+  }
+
+  .facility-label {
+    padding: 0.125rem 0.25rem 0.125rem 0.125rem;
+  }
+
+  .tidy-table-cell .inline-transparent-button {
+    min-width: 0;
+    height: auto;
+    font: inherit;
+  }
+
+  .craft-and-meter > button {
+    flex: none;
+    display: flex;
+  }
+
+  .facility-progress-adjust .command {
+    flex: 0 0 1.25rem;
+    min-height: 1.5rem;
+  }
+
+  /* InlineSvg puts a full-size SVG inside the thumbnail wrapper. */
+  .facility-image,
+  .facility-image > :is(svg, img) {
+    --icon-fill: var(--t5e-secondary-color);
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.1875rem;
+    object-fit: cover;
+  }
+
+  .bastion-facility-row.disabled {
+    filter: grayscale(1);
+  }
+
+  .bastion-occupancy {
+    display: inline-flex;
+    padding: 0.125rem 0.25rem;
+    gap: 0.125rem;
+    min-width: 0;
+    height: auto;
+    color: var(--t5e-secondary-color);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bastion-occupancy .value {
+    color: var(--t5e-primary-font-color);
+  }
+
+  .bastion-occupancy.occupant-dropzone {
+    outline: 1px solid var(--t5e-primary-accent-color);
+  }
+
+  .bastion-occupancy.occupant-dropzone > * {
+    pointer-events: none;
+  }
+
+  .tidy-table .inline-icon-button {
+    width: 100%;
+    min-height: 1.25rem;
+  }
+}
+
+.fe-tidy-sheet.application.classic.actor .tidy-tab:is(.bastion, .bastions) {
+  .facility-progress-meter,
+  .facility-progress-meter .label {
+    min-width: 0;
+  }
+
+  .facility-progress-meter .label {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    font-size: 0.75rem;
+    gap: 0.25rem;
+    padding-inline: 0.375rem;
+  }
+
+  .facility-progress-meter .counter {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .crafting-item,
+  .member-portrait,
+  .occupant-with-menu img {
+    background-color: var(--t5e-light-color);
+    object-fit: cover;
+  }
+}
+
+/* Keep the character's facility artwork, with Classic section headers and
+ * label/value rows like the rest of the sheet. */
+.fe-tidy-sheet.application.classic.actor .tidy-tab.bastion {
+  .bastion-container > :is(.name, .facility-panels, .roster) {
+    margin-block-end: 0.5rem;
+  }
+
+  .name:empty {
+    display: none;
+  }
+
+  .name .document-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .name .document-name::before,
+  .name .document-name::after {
+    flex: 1 0 0.5rem;
+  }
+
+  .facility-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  :is(.facilities, .roster, .description) > h3 {
+    margin: 0 0 0.25rem;
+    padding: 0.25rem 0.375rem 0.125rem;
+    height: auto;
+    align-items: center;
+    border: none;
+    border-radius: 0.3125rem;
+    background: var(--t5e-table-header-row-color);
+    box-shadow: inset 0 0 0.1875rem var(--t5e-table-header-row-border-color);
+    color: var(--t5e-primary-font-color);
+    font: 700 0.75rem/1rem var(--t5e-body-font-family);
+  }
+
+  .facilities .facility-list {
+    gap: 0.25rem;
+  }
+
+  .facility:not(.empty) {
+    display: grid;
+    grid-template-columns: minmax(4rem, max-content) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.375rem;
+    font-size: 0.75rem;
+  }
+
+  .facility-header,
+  .facility > .facility-occupants {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .facility-header .facility-image {
+    flex: none;
+    object-fit: cover;
+  }
+
+  .facility > .facility-occupants {
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+
+  .facility:not(.empty) :is(.slots, .sub-header) {
+    margin: 0;
+  }
+
+  .facility-header :is(.title, .subtitle) {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .facility-header .facility-menu {
+    padding: 0.5rem;
+  }
+
+  .facility.empty a {
+    height: 2rem;
+    font-size: 0.75rem;
+  }
+}
+
+.fe-tidy-sheet.application.classic.actor .tidy-tab.renown {
+  .renown-name {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    padding-inline: 0.375rem;
+    justify-content: flex-start;
+    font: inherit;
+  }
+
+  .item-list-footer-button {
+    align-self: flex-end;
+  }
+}
+
+.fe-tidy-sheet.application.classic.actor :is(.bastion-empty-note, .renown-empty-note) {
+  margin: 0;
+  padding: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--t5e-secondary-color);
+}
+
+/* Detached summary lists use the same portrait column and type scale as
+ * Classic rows. A subgrid keeps the numeric columns aligned across members. */
+.fe-tidy-sheet.application.classic.tooltip {
+  color: var(--t5e-primary-font-color);
+  font: 0.75rem/1rem var(--t5e-body-font-family);
+  max-width: min(26rem, 90vw);
+
+  h3 {
+    margin: 0;
+    font: inherit;
+    font-weight: 700;
+    color: inherit;
+  }
+
+  hr {
+    margin-block: 0.375rem;
+  }
+
+  .document-list-summary-tooltip ul {
+    list-style: none;
+  }
+
+  .image-and-name,
+  .weight-distribution li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .item-image {
+    border-radius: 0.1875rem;
+    object-fit: cover;
+  }
+
+  .document-list-summary-tooltip ul:has(> .group-tooltip-header, > .group-trait-grid) {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(4rem, 10rem) repeat(var(--summary-columns, 1), auto);
+    column-gap: 0.5rem;
+
+    &:has(.group-tool-grid) { --summary-columns: 2; }
+    &:has(.group-skill-grid) { --summary-columns: 3; }
+    &:has(.group-ability-grid) { --summary-columns: 4; }
+
+    > li {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      align-items: center;
+    }
+  }
+
+  .text-align-right {
+    text-align: right;
+  }
+
+  .group-tooltip-header,
+  .color-text-lighter {
+    color: var(--t5e-secondary-color);
+  }
+}

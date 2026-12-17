@@ -1,6 +1,5 @@
 <script lang="ts">
-  import Dnd5eIcon from 'src/components/icon/Dnd5eIcon.svelte';
-  import { getTidyFacilityIcon } from 'src/features/facility/facility';
+  import FacilityOrderProgressMeter from 'src/sheets/classic/character/parts/FacilityOrderProgressMeter.svelte';
   import { FoundryAdapter } from 'src/foundry/foundry-adapter';
   import { getGroupSheetClassicContext } from 'src/sheets/sheet-context.svelte';
   import type { Item5e } from 'src/types/item.types';
@@ -24,12 +23,6 @@
   let context = $derived(getGroupSheetClassicContext());
 
   const localize = FoundryAdapter.localize;
-
-  let icon = $derived(getTidyFacilityIcon(progress.order));
-
-  let orderLabel = $derived(
-    CONFIG.DND5E.facilities.orders[progress.order]?.label ?? progress.order,
-  );
 
   // Nudging an order along is a GM correction, so it stays out of the way
   // until the sheet is unlocked. Facilities without an order have nothing to
@@ -57,46 +50,19 @@
 </script>
 
 {#snippet meter()}
-  <div
-    class="facility-progress-meter"
-    role="meter"
-    aria-valuemin="0"
-    aria-valuenow={progress.pct}
-    aria-valuetext={progress.value?.toString()}
-    aria-valuemax={progress.max}
-    style="--bar-percentage: {progress.pct}%"
-    data-tooltip={localize('DND5E.TimeDay')}
-  >
-    <div class="label">
-      <span class="order">
-        {#if icon?.type === 'fa-icon-class'}
-          <i class={icon.className}></i>
-        {:else if icon?.type === 'dnd5e-icon'}
-          <Dnd5eIcon src={icon.src}></Dnd5eIcon>
-        {/if}
-        <span class="progress-meter-label truncate">
-          {#if craft}
-            {localize('TIDY5E.Facilities.Progress.OrderAndCraftLabel', {
-              orderName: orderLabel,
-              craftingItemName: craft.name,
-            })}
-          {:else}
-            {orderLabel}
-          {/if}
-        </span>
-      </span>
-      <span class="counter">
-        <span class="value">{progress.value}</span> &sol;
-        <span class="max">{progress.max}</span>
-      </span>
-    </div>
-  </div>
+  <FacilityOrderProgressMeter
+    chosen={{ progress, craft, disabled }}
+    showWhenDisabled
+    tooltip={localize('DND5E.TimeDay')}
+  />
 {/snippet}
 
 {#if progress.order}
   <div class="craft-and-meter">
     {#if craft}
-      <a
+      <button
+        type="button"
+        class="inline-transparent-button"
         onclick={editCraftingItem}
         data-info-card={'item'}
         data-info-card-entity-uuid={craft.uuid}
@@ -107,37 +73,32 @@
           src={craft.img}
           alt={craft.name}
         />
-      </a>
+      </button>
     {/if}
 
     {#if canAdjustProgress}
       <div class="facility-progress-adjust">
-        <a
-          class={['command decrementer', { disabled: progress.value <= 0 }]}
-          role="button"
-          tabindex={0}
+        <button
+          type="button"
+          class="command decrementer inline-transparent-button"
+          disabled={progress.value <= 0}
           onclick={() => adjust(-1)}
-          onkeydown={(ev) => ev.key === 'Enter' && adjust(-1)}
-          aria-label={localize('DND5E.FACILITY.Progress')}
+          aria-label="{localize('DND5E.FACILITY.Progress')} −1"
         >
           <i class="fa-solid fa-minus"></i>
-        </a>
+        </button>
 
         {@render meter()}
 
-        <a
-          class={[
-            'command incrementer',
-            { disabled: progress.value >= progress.max },
-          ]}
-          role="button"
-          tabindex={0}
+        <button
+          type="button"
+          class="command incrementer inline-transparent-button"
+          disabled={progress.value >= progress.max}
           onclick={() => adjust(1)}
-          onkeydown={(ev) => ev.key === 'Enter' && adjust(1)}
-          aria-label={localize('DND5E.FACILITY.Progress')}
+          aria-label="{localize('DND5E.FACILITY.Progress')} +1"
         >
           <i class="fa-solid fa-plus"></i>
-        </a>
+        </button>
       </div>
     {:else}
       {@render meter()}
@@ -167,6 +128,7 @@
 
     .facility-progress-adjust {
       display: flex;
+      min-width: 0;
       align-items: center;
       gap: 0.125rem;
       flex: 1;
@@ -183,7 +145,7 @@
           color: var(--t5e-primary-font-color);
         }
 
-        &.disabled {
+        &:disabled {
           opacity: 0.4;
           pointer-events: none;
         }

@@ -28,6 +28,18 @@
 
   let actor = $derived(member.actor);
 
+  const facilityColumns = [
+    { name: 'Facility', width: 'minmax(0, 1fr)' },
+    { name: 'Progress', width: 'minmax(12rem, 40%)' },
+    { name: 'Hirelings', width: '4rem' },
+    { name: 'Defenders', width: '4rem' },
+    { name: 'Controls', width: '1.5rem' },
+  ];
+
+  let memberTitle = $derived(
+    isNil(member.name, '') ? actor.name : `${actor.name} — ${member.name}`,
+  );
+
   /** Special facilities first, mirroring the character sheet's bastion tab. */
   let facilities = $derived([
     ...member.facilities.special.chosen,
@@ -55,34 +67,30 @@
 <TidyTable
   key={actor.uuid}
   class="bastion-member-section"
+  gridTemplateColumns={facilityColumns}
   expandedOverride={searchResults.isSearching ? visibleFacilityCount > 0 : undefined}
 >
   {#snippet header()}
     <TidyTableHeaderRow>
-      <TidyTableHeaderCell primary={true}>
+      <TidyTableHeaderCell primary={true} class="member-heading">
         <div
           class="bastion-member-header flex-row small-gap align-items-center"
           data-member-uuid={actor.uuid}
           data-context-menu={CONSTANTS.CONTEXT_MENU_TYPE_GROUP_BASTION_MEMBER}
         >
           <img class="member-portrait" src={actor.img} alt={actor.name} />
-          <div class="flex-column flex-1 member-titles">
+          <div class="flex-column no-gap flex-1 min-width-0">
             <button
               type="button"
-              class="inline-transparent-button highlight-on-hover member-name ff-title"
+              class="inline-transparent-button highlight-on-hover member-name"
+              title={memberTitle}
               onclick={() => context.actor.sheet.viewBastionMember(actor)}
               tabindex={settings.value.useAccessibleKeyboardSupport ? 0 : -1}
             >
-              {actor.name}
-              {isNil(member.name, '') ? '' : ` — ${member.name}`}
+              <span class="truncate">{memberTitle}</span>
             </button>
-            <div class="separated-list member-subtitle">
-              {#each subtitleParts as part, index}
-                <span>{part}</span>
-                {#if index < subtitleParts.length - 1}
-                  <span class="divider-dot"></span>
-                {/if}
-              {/each}
+            <div class="member-subtitle truncate" title={subtitleParts.join(' • ')}>
+              {subtitleParts.join(' • ')}
             </div>
           </div>
         </div>
@@ -91,6 +99,7 @@
       <TidyTableHeaderCell
         title={localize('DND5E.FACILITY.FIELDS.hirelings.max.label')}
       >
+        <i class="fas fa-user" aria-hidden="true"></i>
         <GroupBastionOccupancy
           occupancy={member.hirelings}
           memberUuid={actor.uuid}
@@ -100,6 +109,7 @@
       <TidyTableHeaderCell
         title={localize('DND5E.FACILITY.FIELDS.defenders.max.label')}
       >
+        <i class="fas fa-shield" aria-hidden="true"></i>
         <GroupBastionOccupancy
           occupancy={member.defenders}
           memberUuid={actor.uuid}
@@ -107,31 +117,46 @@
       </TidyTableHeaderCell>
 
       <TidyTableHeaderCell class="header-cell-actions">
-        <a
+        <button
+          type="button"
           class="inline-icon-button"
+          data-member-uuid={actor.uuid}
+          data-context-menu={CONSTANTS.CONTEXT_MENU_TYPE_GROUP_BASTION_MEMBER}
+          aria-haspopup="menu"
+          aria-label={memberTitle}
           onclick={(ev) =>
             EventHelper.triggerContextMenu(ev, '[data-context-menu]')}
           tabindex={settings.value.useAccessibleKeyboardSupport ? 0 : -1}
         >
           <i class="fas fa-ellipsis-vertical"></i>
-        </a>
+        </button>
       </TidyTableHeaderCell>
     </TidyTableHeaderRow>
   {/snippet}
   {#snippet body()}
-    <div class="flex-column extra-small-gap">
-      {#each facilities as chosen (chosen.id)}
-        <TidyTableRow hidden={!searchResults.show(chosen.facility.uuid)}>
-          <GroupBastionFacilityRow {member} {chosen} />
-        </TidyTableRow>
-      {/each}
-
-      {#if !facilities.length}
-        <div class="bastion-empty-note">
-          {localize('TIDY5E.BASTION.Group.Facilities.Empty')}
-        </div>
-      {/if}
-    </div>
+    {#each facilities as chosen (chosen.id)}
+      <TidyTableRow
+        hidden={!searchResults.show(chosen.facility.uuid)}
+        rowClass={[
+          'bastion-facility-row',
+          chosen.isSpecial ? CONSTANTS.FACILITY_TYPE_SPECIAL : CONSTANTS.FACILITY_TYPE_BASIC,
+          chosen.disabled ? 'disabled' : '',
+          chosen.building.built === false ? 'building' : '',
+        ].join(' ')}
+        rowAttributes={{
+          'data-item-id': chosen.id,
+          'data-facility-id': chosen.id,
+          'data-member-uuid': actor.uuid,
+          'data-context-menu': CONSTANTS.CONTEXT_MENU_TYPE_GROUP_BASTION_FACILITY,
+        }}
+      >
+        <GroupBastionFacilityRow {member} {chosen} />
+      </TidyTableRow>
+    {:else}
+      <div class="bastion-empty-note">
+        {localize('TIDY5E.BASTION.Group.Facilities.Empty')}
+      </div>
+    {/each}
   {/snippet}
 </TidyTable>
 
@@ -146,35 +171,16 @@
       flex: none;
     }
 
-    .member-titles {
-      min-width: 0;
-    }
-
     .member-name {
-      font-size: 0.9375rem;
-      font-weight: 500;
-      text-align: left;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      justify-content: flex-start;
+      font: inherit;
+      line-height: 1rem;
     }
 
     .member-subtitle {
-      display: flex;
-      gap: 0.25rem;
-      align-items: center;
-      font-size: 0.8125rem;
-      color: var(--t5e-tertiary-color);
-
-      .divider-dot::before {
-        content: '•';
-      }
+      line-height: 1rem;
+      font-weight: 400;
+      color: var(--t5e-secondary-color);
     }
-  }
-
-  .bastion-empty-note {
-    padding: 0.5rem;
-    color: var(--t5e-secondary-color);
-    font-style: italic;
   }
 </style>

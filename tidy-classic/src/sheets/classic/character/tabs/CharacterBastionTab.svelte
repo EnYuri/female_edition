@@ -371,7 +371,7 @@
           </li>
         {/each}
         {#each context.facilities.basic.available as available}
-          <div class="facility empty">
+          <li class="facility empty">
             <a
               class="highlight-on-hover"
               onclick={(ev) =>
@@ -385,7 +385,7 @@
               {/if}
               {localize(available.label)}
             </a>
-          </div>
+          </li>
         {/each}
       </ul>
     </section>
@@ -478,7 +478,7 @@
   <!-- Description -->
 
   <section class="description">
-    <h3><i class="fa-solid fa-books"></i> Description</h3>
+    <h3><i class="fa-solid fa-books"></i> {localize('DND5E.Description')}</h3>
 
     {#key context.bastion.description}
       {#if context.unlocked}
