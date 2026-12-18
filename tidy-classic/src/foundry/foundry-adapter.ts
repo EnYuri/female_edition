@@ -18,6 +18,7 @@ import { debug, error } from 'src/utils/logging';
 import { TidyFlags } from './TidyFlags';
 import { TidyHooks } from './TidyHooks';
 import { hasAdvancement, isNil } from 'src/utils/data';
+import { deleteClassicActorItem } from 'src/utils/actor-item-delete.js';
 import { clamp } from 'src/utils/numbers';
 import { processInputChangeDelta } from 'src/utils/form';
 import { calculateSpellAttackAndDc } from 'src/utils/formula';
@@ -1018,15 +1019,18 @@ export const FoundryAdapter = {
     // Item5e probes for reverse advancement steps by cloning the entire actor.
     // For an ordinary item its only remaining action is the core confirmation.
     if (
-      actor?.system.metadata?.supportsAdvancement &&
+      actor && item.actor === actor &&
       item.type !== 'class' &&
       !hasAdvancement(item.system.advancement) &&
       systemDeleteDialog && item.deleteDialog === systemDeleteDialog &&
-      !game.settings.get('dnd5e', 'disableAdvancements') &&
       (!('contentsCount' in item.system) ||
         (item.type === 'container' && item.isEmbedded && !item.pack && item.system.contents?.size === 0))
     ) {
-      return Object.getPrototypeOf(dnd5e.documents.Item5e.prototype).deleteDialog.call(item);
+      const dialog = actor.system.metadata?.supportsAdvancement &&
+        !game.settings.get('dnd5e', 'disableAdvancements')
+        ? Object.getPrototypeOf(dnd5e.documents.Item5e.prototype).deleteDialog
+        : systemDeleteDialog;
+      return deleteClassicActorItem(item, dialog);
     }
     // dnd5e handles class levels, advancement reversal and container contents.
     return item.deleteDialog();

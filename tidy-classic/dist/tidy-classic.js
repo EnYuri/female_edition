@@ -17744,8 +17744,8 @@ class Activities {
     const activities = item.system.activities;
     const listeners2 = Hooks.events["tidy5e-sheet.getActivitiesForPlay"];
     const hasListeners = !!listeners2?.length;
-    const deleting = renderContext === "deleteitems" || renderContext === "deleteItem";
-    if (hasListeners && (!deleting || listeners2.some((entry) => entry.once))) {
+    const deleting2 = renderContext === "deleteitems" || renderContext === "deleteItem";
+    if (hasListeners && (!deleting2 || listeners2.some((entry) => entry.once))) {
       context.activities = Activities.getVisibleActivities(item, activities)?.map(Activities.getActivityItemContext);
       return;
     }
@@ -48123,6 +48123,55 @@ function configureActorJournalContextMenu(element2, app) {
     }
   ];
 }
+function afterSheetPaint(win) {
+  if (!win?.requestAnimationFrame || win.document.hidden) return Promise.resolve();
+  return new Promise((resolve) => {
+    const frame = win.requestAnimationFrame(() => {
+      clearTimeout(timeout);
+      setTimeout(resolve, 0);
+    });
+    const timeout = setTimeout(() => {
+      win.cancelAnimationFrame(frame);
+      resolve();
+    }, 64);
+  });
+}
+const deleting = /* @__PURE__ */ new WeakSet();
+async function deleteClassicActorItem(item, deleteDialog) {
+  const actor = item.actor;
+  if (deleting.has(item)) return;
+  let submitted;
+  const confirmed = await deleteDialog.call(item, {
+    form: { closeOnSubmit: false },
+    yes: { callback: () => true },
+    submit: (_result, dialog) => {
+      submitted = dialog;
+    }
+  });
+  if (submitted) await submitted.close({ submitted: true, animate: false });
+  if (confirmed !== true) return confirmed;
+  if (deleting.has(item) || actor.items.get(item.id) !== item) return;
+  deleting.add(item);
+  const rows = [];
+  try {
+    for (const app of Object.values(actor.apps ?? {})) {
+      const root2 = app.element;
+      if (app.document !== actor || !root2?.matches?.(".fe-tidy-sheet.classic")) continue;
+      for (const row of root2.querySelectorAll(`[data-item-id="${CSS.escape(item.id)}"]`)) {
+        rows.push(row);
+        row.setAttribute("data-fe-deleting", "");
+      }
+    }
+    if (rows.length) await afterSheetPaint(rows[0].ownerDocument.defaultView);
+    if (actor.items.get(item.id) !== item) return;
+    return await item.delete();
+  } finally {
+    deleting.delete(item);
+    if (actor.items.has(item.id)) {
+      for (const row of rows) row.removeAttribute("data-fe-deleting");
+    }
+  }
+}
 function injectHTMLAndReturnNodes(target, position, html2, renderScheme) {
   const range = document.createRange();
   const fragment = range.createContextualFragment(html2);
@@ -48651,6 +48700,9 @@ function TidyExtensibleDocumentSheetMixin(sheetType, BaseApplication) {
       this.sheetMode = mode ?? this.sheetMode ?? CONSTANTS.SHEET_MODE_PLAY;
     }
     async _prepareContext(options2) {
+      if (!options2.isFirstRender && this.document.documentName === "Actor" && (options2.renderContext === "deleteitems" || options2.renderContext === "deleteItem")) {
+        await afterSheetPaint(this.element?.ownerDocument.defaultView);
+      }
       const context = await super._prepareContext(options2);
       const sheetModeConfig = {
         unlocked: this.sheetMode === CONSTANTS.SHEET_MODE_EDIT && this.isEditable
@@ -111215,8 +111267,9 @@ const FoundryAdapter = {
     ).render(true);
   },
   onActorItemDelete(actor, item) {
-    if (actor?.system.metadata?.supportsAdvancement && item.type !== "class" && !hasAdvancement(item.system.advancement) && systemDeleteDialog && item.deleteDialog === systemDeleteDialog && !game.settings.get("dnd5e", "disableAdvancements") && (!("contentsCount" in item.system) || item.type === "container" && item.isEmbedded && !item.pack && item.system.contents?.size === 0)) {
-      return Object.getPrototypeOf(dnd5e.documents.Item5e.prototype).deleteDialog.call(item);
+    if (actor && item.actor === actor && item.type !== "class" && !hasAdvancement(item.system.advancement) && systemDeleteDialog && item.deleteDialog === systemDeleteDialog && (!("contentsCount" in item.system) || item.type === "container" && item.isEmbedded && !item.pack && item.system.contents?.size === 0)) {
+      const dialog = actor.system.metadata?.supportsAdvancement && !game.settings.get("dnd5e", "disableAdvancements") ? Object.getPrototypeOf(dnd5e.documents.Item5e.prototype).deleteDialog : systemDeleteDialog;
+      return deleteClassicActorItem(item, dialog);
     }
     return item.deleteDialog();
   },

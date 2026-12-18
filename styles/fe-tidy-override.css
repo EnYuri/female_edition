@@ -1,3 +1,7 @@
+.fe-tidy-sheet.classic [data-item-id][data-fe-deleting] {
+  display: none !important;
+}
+
 /* Tidy 5e Sheets - numeric values can look better with the light face */
 :where(body.fe-fonts-enabled) :is(.tidy5e, .fe-tidy-sheet, .tidy5e-sheet, .tidy5e2, .tidy5e-sheet-actor, .tidy5e-sheet-item)
   :is(
