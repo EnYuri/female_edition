@@ -14,7 +14,15 @@ const feTidySiblingSelectors = new Set([
   `:is(${feTidyAbility}:hover, ${feTidyAbility}:active, ${feTidyAbility}:focus, ${feTidyAbility}:focus-within) ~ *`,
 ]);
 
-function feTidyScopeSiblingRules(sheet) {
+// Tidy 15's settings preview contains <i class="fa-solid fa-palette">.
+// A bare descendant i after [style] makes Blink restyle every icon when
+// Foundry changes a window's z-index, e.g. the next click after a dialog.
+// Put the class first for Blink's invalidation index. :is(i) keeps the
+// original type specificity and :where adds none.
+const feTidyPreview = '.tidy5e-sheet:where(.application):where(.tidy-sheet-settings) .color-picker-preview[style^="--bg-color"]';
+const feTidyPreviewSelectors = new Set([`${feTidyPreview} i`, `${feTidyPreview}:hover i`]);
+
+function feTidyScopeRules(sheet) {
   if (!sheet || feTidyPatchedSheets.has(sheet)) return;
   const official = feTidyCssPath.test(sheet.href);
   if (sheet.href && !official) return;
@@ -25,13 +33,15 @@ function feTidyScopeSiblingRules(sheet) {
   // from tidy5e-sheet.css. Revisit imports on ready in case loading was late.
   for (const rule of rules) {
     if (rule.type === 3) { // CSSImportRule, also in detached windows
-      feTidyScopeSiblingRules(rule.styleSheet);
+      feTidyScopeRules(rule.styleSheet);
       continue;
     }
     if (!official) continue;
     const selector = rule.selectorText;
     if (feTidySiblingSelectors.has(selector)) {
       rule.selectorText = selector.slice(0, -1) + ":where(.tidy5e-sheet *)";
+    } else if (feTidyPreviewSelectors.has(selector)) {
+      rule.selectorText = selector.slice(0, -1) + ":where(.fa-palette):is(i)";
     }
   }
   if (official && rules[0].type !== 3) feTidyPatchedSheets.add(sheet);
@@ -39,7 +49,7 @@ function feTidyScopeSiblingRules(sheet) {
 
 function feTidyScopeDocument(doc) {
   if (!game?.modules?.get?.("tidy5e-sheet")?.active) return;
-  for (const sheet of doc.styleSheets) feTidyScopeSiblingRules(sheet);
+  for (const sheet of doc.styleSheets) feTidyScopeRules(sheet);
 }
 
 // Apply before any sheet rows are mounted. Blink can retain sibling

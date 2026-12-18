@@ -35,7 +35,14 @@ export class ItemVisibility {
       'itemFilterService'
     );
 
-    // TODO: Have composed store always ready to use
+    // Undefined already means "show everything". A fresh Set on every actor
+    // update would invalidate every row again, including rows on hidden tabs.
+    // A false choice is an active exclusion, so check keys, not truthiness.
+    const choices = itemFilterService?.filterData[args.tabId];
+    if (!args.criteria.trim() && (!choices || !Object.keys(choices).length)) {
+      return undefined;
+    }
+
     const filter = itemFilterService?.compose(args.tabId) ?? (() => true);
 
     // Is there a better way to do this? We are iterating over these items quite a lot.

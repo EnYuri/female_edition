@@ -121,32 +121,33 @@ export function infoCardEventWatcher(
 
     const controller = new AbortController();
 
-    sheetNode?.addEventListener(
-      'mouseenter',
-      (ev) => {
-        const target = (
-          ev.target as HTMLElement | undefined
-        )?.closest<HTMLElement>(args.selector);
-
-        if (target) {
-          args.hoverOn(ev, target);
-        }
-      },
-      { passive: true, signal: controller.signal }
-    );
+    // Closing a dialog or removing a row can fire mouseover under a stationary
+    // pointer. Only prepare a card after movement, once per row. In particular
+    // don't build chat data for the item beneath a delete confirmation.
+    let current: HTMLElement | null = null;
+    let pending = false;
 
     sheetNode?.addEventListener(
       'mouseover',
       (ev) => {
-        const target = (
-          ev.target as HTMLElement | undefined
-        )?.closest<HTMLElement>(args.selector);
+        const el = ev.target as HTMLElement;
+        const target = el.closest('button.item-list-button')
+          ? null
+          : el.closest<HTMLElement>(args.selector);
+        if (target === current) return;
+        current = target;
+        pending = !!target;
+        args.hoverOff(ev);
+      },
+      { passive: true, signal: controller.signal }
+    );
 
-        if (target) {
-          args.hoverOn(ev, target);
-        } else {
-          args.hoverOff(ev);
-        }
+    sheetNode.addEventListener(
+      'mousemove',
+      (ev) => {
+        if (!pending || !current) return;
+        pending = false;
+        args.hoverOn(ev, current);
       },
       { passive: true, signal: controller.signal }
     );
@@ -154,6 +155,8 @@ export function infoCardEventWatcher(
     sheetNode?.addEventListener(
       'mouseleave',
       (ev) => {
+        current = null;
+        pending = false;
         args.hoverOff(ev);
       },
       { passive: true, signal: controller.signal }
@@ -162,6 +165,7 @@ export function infoCardEventWatcher(
     sheetNode?.addEventListener(
       'dragstart',
       (ev) => {
+        pending = false;
         if (ev.target === null) {
           return;
         }

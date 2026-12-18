@@ -1,5 +1,4 @@
 import { updateCatKitStatus } from 'src/integration/cat.js';
-import { afterSheetPaint } from 'src/utils/actor-item-delete.js';
 import { UserSheetPreferencesService } from 'src/features/user-preferences/SheetPreferencesService';
 import { FoundryAdapter } from 'src/foundry/foundry-adapter';
 import type {
@@ -370,12 +369,6 @@ export function TidyExtensibleDocumentSheetMixin<
     async _prepareContext(
       options: Partial<TidyDocumentSheetRenderOptions>
     ): Promise<DocumentSheetV2Context> {
-      // Core has just synchronously rebuilt the whole actor. Keep the sheet
-      // work in a separate frame inside ApplicationV2's render queue.
-      if (!options.isFirstRender && this.document.documentName === 'Actor' &&
-          (options.renderContext === 'deleteitems' || options.renderContext === 'deleteItem')) {
-        await afterSheetPaint(this.element?.ownerDocument.defaultView);
-      }
       const context = await super._prepareContext(options);
 
       const sheetModeConfig = {
