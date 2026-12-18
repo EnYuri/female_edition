@@ -48456,6 +48456,7 @@ function TidyExtensibleDocumentSheetMixin(sheetType, BaseApplication) {
       set(this.#_mode, value, true);
     }
     _headerControlSettings = /* @__PURE__ */ new Map();
+    #frameControls;
     _sectionForMenu;
     #emphasizedTabId = /* @__PURE__ */ state(void 0);
     get emphasizedTabId() {
@@ -48714,11 +48715,16 @@ function TidyExtensibleDocumentSheetMixin(sheetType, BaseApplication) {
       options2 ??= {};
       this._headerControlSettings = this._getHeaderControlSettings(this.document);
       removeTidyHeaderButtons(this.element);
-      for (const c of this._headerControlButtons("header")) {
-        insertHeaderButton(this, this.element, c);
-      }
       FoundryAdapter.mergeObject(options2, { window: { title: this.title, controls: true } });
-      super._updateFrame(options2);
+      this.#frameControls = Array.from(super._headerControlButtons());
+      try {
+        for (const c of this._headerControlButtons("header")) {
+          insertHeaderButton(this, this.element, c);
+        }
+        super._updateFrame(options2);
+      } finally {
+        this.#frameControls = void 0;
+      }
       updateCatKitStatus(this.document, this.element);
     }
     async _onEmbeddedDocumentInputChange(event2) {
@@ -49000,7 +49006,7 @@ function TidyExtensibleDocumentSheetMixin(sheetType, BaseApplication) {
      */
     *_headerControlButtons(position = "menu") {
       const uniqueControls = /* @__PURE__ */ new Set();
-      for (const c of super._headerControlButtons()) {
+      for (const c of this.#frameControls ?? super._headerControlButtons()) {
         const id = coalesce(c.label, c.icon);
         if (uniqueControls.has(id)) {
           continue;

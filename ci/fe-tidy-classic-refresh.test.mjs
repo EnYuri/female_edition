@@ -4,6 +4,38 @@ import test from 'node:test';
 
 const bundle = readFileSync(new URL('../tidy-classic/dist/tidy-classic.js', import.meta.url), 'utf8');
 
+test('Classic asks integrations for controls once per frame and again when opening the menu', () => {
+  const frame = bundle.match(/^ {4}_updateFrame\(options2\) \{\s*options2 \?\?= \{\};\s*this\._headerControlSettings[\s\S]*?^ {4}\}/m)[0];
+  const buttons = bundle.match(/^ {4}\*_headerControlButtons\(position = "menu"\) \{[\s\S]*?^ {4}\}/m)[0];
+  let scans = 0;
+  class Base {
+    *_headerControlButtons() {
+      scans++;
+      yield { label: 'top', position: 'header' };
+      yield { label: 'more', position: 'menu', scans };
+    }
+    _updateFrame() {
+      this.menu = [...this._headerControlButtons()];
+    }
+  }
+  const Sheet = Function('Base', 'FoundryAdapter', 'coalesce', 'removeTidyHeaderButtons',
+    'insertHeaderButton', 'updateCatKitStatus', `return class extends Base {
+      #frameControls;
+      _getHeaderControlSettings() { return new Map(); }
+      _headerControlIsConfiguredForPosition(c, id, position) { return c.position === position; }
+      ${frame}
+      ${buttons}
+    }`)(Base, { mergeObject: Object.assign }, x => x, () => {},
+    (app, el, control) => { app.top = control.label; }, () => {});
+  const sheet = new Sheet();
+  sheet._updateFrame({});
+  assert.equal(sheet.top, 'top');
+  assert.deepEqual(sheet.menu, [{ label: 'more', position: 'menu', scans: 1 }]);
+  assert.equal([...sheet._headerControlButtons()][0].scans, 2);
+  sheet._updateFrame({});
+  assert.equal(scans, 3);
+});
+
 test('Classic skips unfiltered row scans but keeps nested search and negative filters', () => {
   const definition = bundle.match(/^class ItemVisibility \{[\s\S]*?^\}/m)[0];
   const choices = {};

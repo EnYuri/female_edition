@@ -66,6 +66,7 @@ export function TidyExtensibleDocumentSheetMixin<
     _fixedMode: number | undefined;
     _mode = $state<number | undefined>();
     _headerControlSettings: Map<string, SheetHeaderControlPosition> = new Map();
+    #frameControls?: ApplicationHeaderControlsEntry[];
     _sectionForMenu?: TidySectionBase;
     /**
      * The tab that should be selected on the next render or on the next
@@ -495,12 +496,6 @@ export function TidyExtensibleDocumentSheetMixin<
       // Remove header bar controls
       removeTidyHeaderButtons(this.element);
 
-      // Add header bar controls
-      for (const c of this._headerControlButtons('header')) {
-        insertHeaderButton(this, this.element, c);
-      }
-
-      // For whatever reason, application v2 titles don't update themselves on _updateFrame without an implementing class specifiying window settings.
       FoundryAdapter.mergeObject(options, {
         window: {
           title: this.title,
@@ -508,7 +503,18 @@ export function TidyExtensibleDocumentSheetMixin<
         },
       });
 
-      super._updateFrame(options);
+      // Classic builds the header, then AppV2 checks the menu. Both enumerate
+      // the same controls. Run module hooks (including CAT's actor scan) once
+      // for this frame, but always get fresh controls when opening the menu.
+      this.#frameControls = Array.from(super._headerControlButtons());
+      try {
+        for (const c of this._headerControlButtons('header')) {
+          insertHeaderButton(this, this.element, c);
+        }
+        super._updateFrame(options);
+      } finally {
+        this.#frameControls = undefined;
+      }
       updateCatKitStatus(this.document, this.element);
     }
 
@@ -968,7 +974,7 @@ export function TidyExtensibleDocumentSheetMixin<
     *_headerControlButtons(position: SheetHeaderControlPosition = 'menu') {
       const uniqueControls = new Set<string>();
 
-      for (const c of super._headerControlButtons()) {
+      for (const c of this.#frameControls ?? super._headerControlButtons()) {
         const id = coalesce(c.label, c.icon);
         
         if (uniqueControls.has(id)) {
