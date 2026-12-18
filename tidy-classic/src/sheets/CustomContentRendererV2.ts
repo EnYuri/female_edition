@@ -138,7 +138,11 @@ export class CustomContentRendererV2 {
         );
       }
 
-      const canInsertHtml = !isNil(part.position) && !isNil(part.selector);
+      // Mounted Svelte tabs and unchanged force tabs have no HTML to
+      // insert. Avoid scanning the entire sheet for each empty insertion.
+      // A Handlebars tab can intentionally replace its contents with "".
+      const canInsertHtml = !isNil(part.position) && !isNil(part.selector) &&
+        !(part.tabSelector && part.renderScheme === 'force' && !part.content);
 
       const injectedNodes: Node[] = [];
 

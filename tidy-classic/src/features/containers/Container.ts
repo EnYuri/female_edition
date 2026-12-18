@@ -134,7 +134,7 @@ export class Container {
         );
       }
 
-      Activities.prepareItemContext(ctx, item);
+      Activities.prepareItemContext(ctx, item, context.renderContext);
 
       ctx.includeInCharacterSheetTab =
         inclusionMode !== undefined &&

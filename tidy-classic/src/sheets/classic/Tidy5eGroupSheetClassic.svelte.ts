@@ -570,7 +570,7 @@ export class Tidy5eGroupSheetClassic extends Tidy5eActorSheetBaseMixin(
 
     context.customContent = await GroupSheetClassicRuntime.getContent(context);
 
-    await this._prepareItems(context);
+    await this._prepareItems(context, options.renderContext);
 
     let tabs = await GroupSheetClassicRuntime.getTabs(context);
 
@@ -1094,10 +1094,10 @@ export class Tidy5eGroupSheetClassic extends Tidy5eActorSheetBaseMixin(
     return bastionsContext;
   }
 
-  async _prepareItems(context: GroupSheetClassicContext) {
+  async _prepareItems(context: GroupSheetClassicContext, renderContext?: string) {
     for (const item of context.items) {
       if (Inventory.isItemInventoryType(item)) {
-        context.itemContext[item.id] ??= await this._prepareItem(item, context);
+        context.itemContext[item.id] ??= await this._prepareItem(item, context, renderContext);
       }
     }
 
@@ -1107,6 +1107,7 @@ export class Tidy5eGroupSheetClassic extends Tidy5eActorSheetBaseMixin(
         panelItem.container,
         {
           hasActor: false,
+          renderContext,
           unlocked: context.unlocked,
         }
       );
@@ -1115,10 +1116,11 @@ export class Tidy5eGroupSheetClassic extends Tidy5eActorSheetBaseMixin(
 
   async _prepareItem(
     item: Item5e,
-    context: GroupSheetClassicContext
+    context: GroupSheetClassicContext,
+    renderContext?: string
   ): Promise<GroupItemContext> {
     const itemContext: GroupItemContext = {};
-    Activities.prepareItemContext(itemContext, item);
+    Activities.prepareItemContext(itemContext, item, renderContext);
     itemContext.canToggle = false;
     itemContext.containerContents = undefined;
     itemContext.hasUses = item.hasLimitedUses;

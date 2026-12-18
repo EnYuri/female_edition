@@ -49,13 +49,14 @@ export async function getActorActionSections(
 ): Promise<ActionSectionClassic[]> {
   try {
     let eligibleItems: ActionItem[] = [];
+    const formulas = new Map<string, string>();
 
     for (let item of actor.items) {
       if (!isItemInActionList(item)) {
         continue;
       }
 
-      eligibleItems.push(await mapActionItem(item));
+      eligibleItems.push(await mapActionItem(item, formulas));
     }
 
     return buildActionSections(actor, eligibleItems);
@@ -151,13 +152,14 @@ export async function getCharacterSheetTabActionSections(
 ): Promise<ActionSectionClassic[]> {
   try {
     let eligibleItems: ActionItem[] = [];
+    const formulas = new Map<string, string>();
 
     for (const item of actor.items) {
       if (!context.itemContext[item.id]?.includeInCharacterSheetTab) {
         continue;
       }
 
-      eligibleItems.push(await mapActionItem(item));
+      eligibleItems.push(await mapActionItem(item, formulas));
     }
 
     const sections = buildActionSections(actor, eligibleItems);
@@ -327,8 +329,7 @@ export function isItemInActionList(
         CONSTANTS.ACTIVATION_COST_BONUS;
 
       //ASSUMPTION: If the spell causes damage, it will have damageParts
-      const damage = getActivityFirstDamage(item);
-      const isDamageDealer = damage?.parts?.length > 0;
+      const isDamageDealer = getFirstDamageParts(item).length > 0;
       let shouldInclude = isReaction || isBonusAction || isDamageDealer;
       if (settings.value.actionListIncludeMinuteLongSpellsAsActions) {
         const isOneMinuter =
@@ -354,36 +355,29 @@ export function isItemInActionList(
   }
 }
 
-function getActivityFirstDamage(item: Item5e) {
+function getFirstDamageParts(item: Item5e) {
   const activity =
     item.system.activities?.getByType('attack')[0] ||
     item.system.activities?.getByType('damage')[0] ||
     item.system.activities?.getByType('save')[0];
-  return {
-    parts:
-      activity?.damage.parts.map((d: any) => [
-        d.formula,
-        d.types.first() ?? '',
-      ]) ?? [],
-    versatile: '',
-  };
+  return activity?.damage?.parts ?? [];
 }
 
-async function mapActionItem(item: Item5e): Promise<ActionItem> {
+async function mapActionItem(item: Item5e, formulas: Map<string, string>): Promise<ActionItem> {
   try {
-    let calculatedDerivedDamage = Array.isArray(item.labels.damages)
-      ? [...item.labels.damages].map(
-          ({ formula, label, damageType }: any, i: number) => {
-            const damage = getActivityFirstDamage(item);
-            const rawDamagePartFormula = damage.parts?.[0]?.[0];
-
-            if (rawDamagePartFormula?.trim() === '') {
+    const damages = item.labels.damages;
+    const blankFormula = Array.isArray(damages) && damages.length > 0 &&
+      getFirstDamageParts(item)[0]?.formula?.trim() === '';
+    const calculatedDerivedDamage = Array.isArray(damages)
+      ? damages.map(
+          ({ formula, label, damageType }: any) => {
+            if (blankFormula) {
               formula = '';
             }
 
             const formulaBeforeSimplificaton = formula;
 
-            formula = simplifyFormula(formula, true);
+            formula = simplifyFormula(formula, true, formulas);
 
             if (formula.includes('NaN')) {
               formula = formulaBeforeSimplificaton;

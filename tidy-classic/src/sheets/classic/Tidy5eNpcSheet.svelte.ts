@@ -790,6 +790,7 @@ export class Tidy5eNpcSheet
         panelItem.container,
         {
           hasActor: true,
+          renderContext: options.renderContext,
           unlocked: context.unlocked,
         }
       );
@@ -886,7 +887,7 @@ export class Tidy5eNpcSheet
     return context;
   }
 
-  _prepareItems(context: NpcSheetContext) {
+  _prepareItems(context: NpcSheetContext, renderContext?: string) {
     // Categorize Items as Features and Spells
     const features: Record<string, NpcAbilitySection> = {
       [CONSTANTS.NPC_ABILITY_SECTION_WEAPONS]: {
@@ -968,7 +969,7 @@ export class Tidy5eNpcSheet
         const ctx = (context.itemContext[item.id] ??= {});
 
         // Activities
-        Activities.prepareItemContext(ctx, item);
+        Activities.prepareItemContext(ctx, item, renderContext);
 
         ctx.linkedUses = Activities.getLinkedUses(item);
 

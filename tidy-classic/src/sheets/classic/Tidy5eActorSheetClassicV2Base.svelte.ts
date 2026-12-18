@@ -326,7 +326,7 @@ export function Tidy5eActorSheetClassicV2Base<
       });
 
       // Prepare owned items
-      this._prepareItems(context);
+      this._prepareItems(context, options.renderContext);
 
       // Prepare Special Traits
       this._prepareSpecialTraitsContext(context);
@@ -636,7 +636,7 @@ export function Tidy5eActorSheetClassicV2Base<
      * Each subclass overrides this method to implement type-specific logic.
      * @protected
      */
-    _prepareItems(context: ActorSheetContextV1) {}
+    _prepareItems(context: ActorSheetContextV1, renderContext?: string) {}
 
     /* -------------------------------------------- */
 

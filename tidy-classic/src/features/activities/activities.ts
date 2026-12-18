@@ -33,10 +33,17 @@ export class Activities {
   }
 
   /** Classic rows and extensions can read or replace the list for this render. */
-  static prepareItemContext(context: { activities?: ActivityItemContext[] }, item: Item5e) {
+  static prepareItemContext(
+    context: { activities?: ActivityItemContext[] }, item: Item5e, renderContext?: string
+  ) {
     const activities = item.system.activities;
-    // Preserve the preparation hook's timing for modules that subscribe to it.
-    if (Hooks.events['tidy5e-sheet.getActivitiesForPlay']?.length) {
+    const listeners = Hooks.events['tidy5e-sheet.getActivitiesForPlay'];
+    const hasListeners = !!listeners?.length;
+    // A delete refresh can otherwise build roll data twice per surviving
+    // activity (isHidden, then midi-qol's canUse), even for collapsed rows.
+    // Keep normal preparation and one-shot listener ordering unchanged.
+    const deleting = renderContext === 'deleteitems' || renderContext === 'deleteItem';
+    if (hasListeners && (!deleting || listeners.some(entry => entry.once))) {
       context.activities = Activities.getVisibleActivities(item, activities)
         ?.map(Activities.getActivityItemContext);
       return;
@@ -44,13 +51,18 @@ export class Activities {
 
     // On dnd5e 6, checking visibility builds roll data for each activity. Most
     // Classic rows never read this list. Cache it only within this render.
-    let cached: ActivityItemContext[];
+    let resolved = false;
+    let cached: ActivityItemContext[] | undefined;
     Object.defineProperty(context, 'activities', {
       configurable: true,
       enumerable: true,
       get() {
-        return cached ??= Activities.getVisibleActivities(item, activities, true)
-          .map(Activities.getActivityItemContext);
+        if (!resolved) {
+          cached = Activities.getVisibleActivities(item, activities, !hasListeners)
+            ?.map(Activities.getActivityItemContext);
+          resolved = true;
+        }
+        return cached;
       },
       set(value) {
         Object.defineProperty(this, 'activities', {

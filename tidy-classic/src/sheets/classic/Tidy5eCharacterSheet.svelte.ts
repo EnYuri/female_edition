@@ -959,6 +959,7 @@ export class Tidy5eCharacterSheet
         panelItem.container,
         {
           hasActor: true,
+          renderContext: options.renderContext,
           unlocked: context.unlocked,
         }
       );
@@ -1222,7 +1223,7 @@ export class Tidy5eCharacterSheet
     ].filter((s) => s.items?.length);
   }
 
-  _prepareItems(context: CharacterSheetContext) {
+  _prepareItems(context: CharacterSheetContext, renderContext?: string) {
     // Categorize items as inventory, spellbook, features, and classes
     const inventory: ActorInventoryTypes =
       Inventory.getDefaultInventorySections();
@@ -1297,7 +1298,7 @@ export class Tidy5eCharacterSheet
         }
 
         // Individual item preparation
-        this._prepareItem(item, ctx);
+        this._prepareItem(item, ctx, renderContext);
 
         const isWithinContainer = this.actor.items.has(item.system.container);
 
@@ -1540,7 +1541,7 @@ export class Tidy5eCharacterSheet
    * @param {object} context  Context data for display.
    * @protected
    */
-  protected _prepareItem(item: Item5e, context: CharacterItemContext) {
+  protected _prepareItem(item: Item5e, context: CharacterItemContext, renderContext?: string) {
     if (item.type === CONSTANTS.ITEM_TYPE_SPELL) {
       if (this._concentration.items.has(item)) {
         context.concentration = true;
@@ -1554,7 +1555,7 @@ export class Tidy5eCharacterSheet
     context.toHit = ItemContext.getToHit(item);
 
     // Activities
-    Activities.prepareItemContext(context, item);
+    Activities.prepareItemContext(context, item, renderContext);
 
     context.linkedUses = Activities.getLinkedUses(item);
   }

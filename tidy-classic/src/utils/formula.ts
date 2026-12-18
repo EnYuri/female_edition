@@ -19,7 +19,8 @@ import { getActorAttackBonus } from 'src/foundry/dnd5e-compat';
 
 export function simplifyFormula(
   formula: string,
-  removeFlavor: boolean = false
+  removeFlavor: boolean = false,
+  cache?: Map<string, string>
 ): string {
   try {
     if (removeFlavor) {
@@ -33,7 +34,13 @@ export function simplifyFormula(
       return '';
     }
 
+    const cached = cache?.get(formula);
+    if (cached !== undefined) return cached;
+
     const roll = Roll.create(formula);
+    // Only reuse formatting within this list. Intermediate terms are
+    // evaluated below and must run independently for each damage entry.
+    const reusable = !roll.terms.some((term: any) => term.isIntermediate);
 
     const simplifiedTerms = roll.terms.map((t: any) =>
       t.isIntermediate
@@ -44,7 +51,8 @@ export function simplifyFormula(
         : t
     );
 
-    let simplifiedFormula = Roll.fromTerms(simplifiedTerms).formula;
+    const simplifiedFormula = Roll.fromTerms(simplifiedTerms).formula;
+    if (reusable) cache?.set(formula, simplifiedFormula);
 
     return simplifiedFormula;
   } catch (e) {

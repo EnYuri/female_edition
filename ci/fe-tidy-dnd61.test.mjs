@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { isAntimagicItem } from '../tidy-classic/src/features/item/antimagic.js';
+import { bindActorDragDrop } from '../tidy-classic/src/utils/actor-drag-bindings.js';
 import { createMoveDocuments, createMovedItems, getDroppedGear, preparePlutoniumMoveData } from '../tidy-classic/src/utils/move-items.js';
 
 const bundle = readFileSync(new URL('../tidy-classic/dist/tidy-classic.js', import.meta.url), 'utf8');
@@ -67,6 +68,93 @@ function loadActivities(hooks, tidyHooks) {
   const definition = bundle.match(/^class Activities \{[\s\S]*?^\}/m)[0];
   return Function('Hooks', 'TidyHooks', `return ${definition}`)(hooks, tidyHooks);
 }
+
+test('Classic item deletion preserves surviving drag bindings and rebinds new rows and permissions', async () => {
+  const row = () => ({ getAttribute() { return this.draggable; } });
+  const rows = Array.from({ length: 218 }, row);
+  const root = { querySelectorAll: () => rows, classList: { contains: name => name === 'classic' } };
+  let writes = 0;
+  const permissions = { dragstart: true, drop: true };
+  const controller = {
+    dragSelector: '[data-tidy-draggable]', dropSelector: null,
+    can: action => permissions[action],
+    bind(frame) {
+      frame.drop = permissions.drop;
+      for (const target of frame.querySelectorAll(this.dragSelector)) {
+        writes++;
+        target.draggable = String(permissions.dragstart);
+        target.ondragstart = permissions.dragstart ? () => {} : null;
+      }
+    },
+  };
+  const definition = bundle.match(/^function DragAndDropMixin\([^\n]*\n[\s\S]*?^\}/m)[0];
+  const mixin = Function('CONFIG', 'bindActorDragDrop', `return (${definition})`)(
+    { ux: { DragDrop: class { constructor() { return controller; } } } }, bindActorDragDrop);
+  const Sheet = mixin(class {
+    document = { documentName: 'Actor' };
+    element = root;
+    options = { dragDrop: [{}] };
+    _onRender() {}
+  });
+  const sheet = new Sheet();
+  await sheet._onRender();
+  const survivor = rows[100];
+  const handler = survivor.ondragstart;
+  assert.equal(typeof handler, 'function');
+  rows.splice(2, 1);
+  await sheet._onRender();
+  assert.equal(writes, 218);
+  assert.equal(survivor.ondragstart, handler);
+  rows[1] = row();
+  await sheet._onRender();
+  assert.equal(typeof rows[1].ondragstart, 'function');
+  permissions.dragstart = false;
+  await sheet._onRender();
+  assert.equal(survivor.ondragstart, null);
+  permissions.drop = false;
+  await sheet._onRender();
+  assert.equal(root.drop, false);
+  sheet.element = { ...root, drop: undefined };
+  await sheet._onRender();
+  assert.equal(sheet.element.drop, false);
+});
+
+test('Classic delete refreshes defer activity filters until read, including a cleared list', () => {
+  const listener = { once: false };
+  let calls = 0, checks = 0;
+  const Activities = loadActivities({ events: { 'tidy5e-sheet.getActivitiesForPlay': [listener] } }, {
+    tidy5eSheetsGetActivitiesForPlay(item, data) {
+      calls++;
+      data.activities = item.clear ? null : data.activities.filter(a => a.canUse);
+    },
+  });
+  Activities.getActivityItemContext = a => a.id;
+  const item = { getFlag() {}, system: { activities: [
+    { id: 'hit', get isHidden() { checks++; return false; }, canUse: true },
+    { id: 'blocked', isHidden: false, canUse: false },
+  ] } };
+  for (const renderContext of ['deleteitems', 'deleteItem']) {
+    const before = calls;
+    const rows = Array.from({ length: 217 }, () => {
+      const row = {};
+      Activities.prepareItemContext(row, item, renderContext);
+      return row;
+    });
+    assert.equal(checks, before);
+    assert.equal(calls, before);
+    assert.deepEqual(rows[0].activities, ['hit']);
+    assert.equal(rows[0].activities, rows[0].activities);
+    assert.equal(calls, before + 1);
+  }
+  const cleared = {};
+  Activities.prepareItemContext(cleared, { ...item, clear: true }, 'deleteitems');
+  assert.equal(cleared.activities, undefined);
+  assert.equal(cleared.activities, undefined);
+  assert.equal(calls, 3);
+  listener.once = true;
+  Activities.prepareItemContext({}, item, 'deleteitems');
+  assert.equal(calls, 4);
+});
 
 test('Classic prepares item activities once per consuming render and honors preparation hooks', () => {
   const hooks = { events: {} };

@@ -182,6 +182,7 @@ export function feHQImageDownscale(url, tw, th) {
 // one URL before reading descriptors, so a whitespace-free base64 URL is a single candidate.
 
 function _clearSrcsetHQ(imgEl) {
+  imgEl._feHqRequestKey = null;
   if (!imgEl._feHqSrcset) return;
   imgEl.removeAttribute("srcset");
   imgEl._feHqSrcset = false;
@@ -202,8 +203,7 @@ function _watchSrcHQ(imgEl) {
 }
 
 function _applyEditableSrcsetHQ(imgEl, url, cssW, cssH) {
-  _clearSrcsetHQ(imgEl);
-  if (!url || url.startsWith("data:")) return;
+  if (!url || url.startsWith("data:")) return _clearSrcsetHQ(imgEl);
 
   const dpr = Math.min(3, window.devicePixelRatio || 1);
   const k = 2; // oversample factor
@@ -211,16 +211,24 @@ function _applyEditableSrcsetHQ(imgEl, url, cssW, cssH) {
   const th = Math.max(1, Math.ceil((cssH || 80) * dpr * k));
   const key = `${url}|${tw}x${th}`;
 
+  // Classic keeps this image across item updates. Avoid reselecting the
+  // original and resubmitting the same data URL on every sheet render.
+  if (imgEl._feHqRequestKey === key && (!imgEl._feHqSrcset || imgEl.hasAttribute("srcset"))) return;
+  _clearSrcsetHQ(imgEl);
+  imgEl._feHqRequestKey = key;
+  _watchSrcHQ(imgEl);
   const show = (dataURL) => {
-    if (imgEl.dataset.feHqSrc !== url) return; // swapped to another image meanwhile
-    if (!dataURL) return;                      // nothing to downscale / CORS → keep original
+    if (imgEl._feHqRequestKey !== key || imgEl.getAttribute("src") !== url) return;
+    if (!dataURL) {
+      imgEl._feHqRequestKey = null; // allow retry after a cached failure expires
+      return;
+    }
     // The 1x descriptor keeps the bitmap's natural size as the intrinsic size. _produce
     // preserves the aspect ratio, so layout is identical whether the portrait is sized by
     // CSS or by width:100%;height:auto. An unsized image never reaches here at all
     // (display size == source size → scale >= 1 → _produce returns null).
     imgEl.setAttribute("srcset", `${dataURL} 1x`);
     imgEl._feHqSrcset = true;
-    _watchSrcHQ(imgEl);
   };
 
   if (_hqValue.has(key)) { show(_hqValue.get(key)); return; }
@@ -244,8 +252,7 @@ export function feApplyHQPortrait(imgEl, url, cssW, cssH, opts) {
   // HQ through `srcset` instead (see _applyEditableSrcsetHQ). Non-editable images
   // (image-hover, directory thumbnails) are not form fields and keep the src swap below.
   if (imgEl.hasAttribute?.("data-edit") || opts?.assumeEditable) {
-    if (url) imgEl.dataset.feHqSrc = url; // let image-hover resolve the real high-res original
-    else imgEl.dataset.feHqSrc = "";
+    if (imgEl.dataset.feHqSrc !== (url || "")) imgEl.dataset.feHqSrc = url || "";
     _applyEditableSrcsetHQ(imgEl, url, cssW, cssH);
     return;
   }

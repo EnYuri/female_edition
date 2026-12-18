@@ -356,6 +356,10 @@ function feCtPrepareCentering(root) {
 function feCtSyncLayoutAndTurn(root) {
   feCtSyncLayout(root);
   if (!root?.isConnected || !feCtSetting(S.COMBAT_TRACKER_CENTER_TURN)) return;
+  if (root.classList.contains("fe-ct-collapsed")) {
+    _ctLastFollowLayoutKey = ""; // defer centering after a resize until the strip is visible
+    return;
+  }
   feCtPrepareCentering(root);
   feCtRevealActiveCombatant(root);
 }
@@ -868,15 +872,18 @@ function feCtRender() {
   // scroll position was already lost while it was hidden.
   const stripWasShown = root.classList.contains("fe-ct-active") &&
     !root.classList.contains("fe-ct-collapsed");
+  // Capture the value itself before hiding the old strip. Even a saved reference
+  // to that node reports scrollLeft = 0 as soon as display:none takes effect.
+  const rebuild = html !== _ctLastHtml;
+  const oldStrip = rebuild && stripWasShown ? root.querySelector(".fe-ct-combatants") : null;
+  if (oldStrip) _ctScrollLeft = oldStrip.scrollLeft;
   // Visibility goes on BEFORE the rebuild so that everything measured or written inside
   // it (centering width, restored scroll, preview anchor) hits a laid-out strip. Applied
   // after, a first appearance or an expand measured a display:none strip as 0 wide and
   // its restored scrollLeft was silently dropped.
   root.classList.add("fe-ct-active");
   root.classList.toggle("fe-ct-collapsed", _ctCollapsed);
-  if (html !== _ctLastHtml) {
-    const oldStrip = root.querySelector(".fe-ct-combatants");
-    if (stripWasShown && oldStrip) _ctScrollLeft = oldStrip.scrollLeft;
+  if (rebuild) {
     const previousScrollLeft = _ctScrollLeft;
     // Compared on DISPLAYED rounds: starting combat (0 → 1) keeps the same window, so
     // it must not be anchored to the old strip's next-round preview.
@@ -887,7 +894,7 @@ function feCtRender() {
     // the old strip. Keep that card at the same screen coordinate while the
     // three-round window moves, then let ordinary turn-follow reveal it.
     // A hidden old strip has no geometry to anchor against.
-    const preview = stripWasShown && Math.abs(roundStep) === 1 && activeId
+    const preview = stripWasShown && !_ctCollapsed && Math.abs(roundStep) === 1 && activeId
       ? oldStrip?.querySelector(`.fe-ct-portrait[data-combatant-id="${CSS.escape(activeId)}"][data-ct-round-offset="${roundStep}"]`)
       : null;
     const previewLeft = preview?.getBoundingClientRect().left;

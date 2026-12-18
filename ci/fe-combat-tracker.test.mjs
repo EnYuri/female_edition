@@ -59,9 +59,6 @@ test("the fixed tracker stays viewport-clamped while combatants scroll", () => {
 test("turn changes immediately reveal the active portrait without resetting manual scroll", () => {
   assert.match(ENTRY, /const activeChanged = activeKey !== _ctLastActiveKey/);
   assert.match(ENTRY, /if \(activeChanged && !_ctCollapsed\) \{[\s\S]*?feCtRevealActiveCombatant\(root, alignStart\);\s*_ctLastActiveKey = activeKey;/);
-  // A collapsed (display:none) strip has no scroll position, so the last VISIBLE one is
-  // remembered; otherwise minimize -> expand dropped the user on the leftmost previews.
-  assert.match(ENTRY, /if \(stripWasShown && oldStrip\) _ctScrollLeft = oldStrip\.scrollLeft;\s*const previousScrollLeft = _ctScrollLeft;/);
   // Visibility classes go on BEFORE the rebuild, so its measurements see a laid-out strip.
   const add = ENTRY.indexOf('root.classList.add("fe-ct-active")');
   assert.ok(add > 0 && add < ENTRY.indexOf("root.innerHTML = html"), "fe-ct-active is applied before the rebuild");
@@ -76,6 +73,41 @@ test("turn changes immediately reveal the active portrait without resetting manu
   assert.match(body, /getBoundingClientRect\(\)/, "the active zoom must count toward visibility");
   assert.match(body, /strip\.scrollLeft \+= delta/, "direct assignment keeps turn following immediate");
   assert.ok(!/scrollIntoView|behavior:\s*["']smooth/.test(body), "turn following must not animate or move the page");
+});
+
+test("collapse saves the visible scroll before display:none, even across hidden rebuilds", () => {
+  const classes = new Set(["fe-ct-active"]);
+  const hidden = () => classes.has("fe-ct-collapsed");
+  let left = 1580;
+  const strip = {
+    classList: { contains: () => false },
+    get scrollLeft() { return hidden() ? 0 : left; },
+    set scrollLeft(value) { if (!hidden()) left = value; },
+  };
+  const root = {
+    classList: {
+      contains: name => classes.has(name),
+      add: name => classes.add(name),
+      toggle: (name, on) => on ? classes.add(name) : classes.delete(name),
+    },
+    set innerHTML(value) { left = 0; },
+    querySelector: () => strip,
+    querySelectorAll: () => [],
+  };
+  const start = ENTRY.indexOf("const stripWasShown =");
+  const end = ENTRY.indexOf('root.classList.toggle("fe-ct-paused"', start);
+  const render = runInNewContext(`(html, _ctCollapsed) => { ${ENTRY.slice(start, end)} }`, {
+    root, _ctLastHtml: "expanded", _ctScrollLeft: 0, _ctLastCombatId: "", combat: { id: "test" },
+    size: 120, aspect: 1, S, feCtSetting: () => false, feCtPrepareCentering() {},
+  });
+  for (const position of [1580, 380, 0]) {
+    strip.scrollLeft = position;
+    render("collapsed", true);
+    assert.equal(strip.scrollLeft, 0);
+    render("HP updated", true);
+    render("expanded", false);
+    assert.equal(strip.scrollLeft, position);
+  }
 });
 
 test("round previews use the visible turn order, with round zero before round one", () => {
@@ -332,7 +364,7 @@ test("per-frame dial state stays out of the template", () => {
   // Comments may name it; only emitted markup matters.
   const HBS = read("templates/fe-combat-tracker.hbs").replace(/\{\{!--[\s\S]*?--\}\}/g, "");
   assert.ok(!HBS.includes("--fe-dbp-d"), "the offset must not be emitted into markup");
-  assert.match(ENTRY, /if \(html !== _ctLastHtml\)/);
+  assert.match(ENTRY, /const rebuild = html !== _ctLastHtml;[\s\S]*?if \(rebuild\) \{/);
 });
 
 // One bit, one flag. The dbp module owning a second actor flag is what let the same

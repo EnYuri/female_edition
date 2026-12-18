@@ -17740,18 +17740,26 @@ class Activities {
     return activity.canConfigure;
   }
   /** Classic rows and extensions can read or replace the list for this render. */
-  static prepareItemContext(context, item) {
+  static prepareItemContext(context, item, renderContext) {
     const activities = item.system.activities;
-    if (Hooks.events["tidy5e-sheet.getActivitiesForPlay"]?.length) {
+    const listeners2 = Hooks.events["tidy5e-sheet.getActivitiesForPlay"];
+    const hasListeners = !!listeners2?.length;
+    const deleting = renderContext === "deleteitems" || renderContext === "deleteItem";
+    if (hasListeners && (!deleting || listeners2.some((entry) => entry.once))) {
       context.activities = Activities.getVisibleActivities(item, activities)?.map(Activities.getActivityItemContext);
       return;
     }
+    let resolved = false;
     let cached;
     Object.defineProperty(context, "activities", {
       configurable: true,
       enumerable: true,
       get() {
-        return cached ??= Activities.getVisibleActivities(item, activities, true).map(Activities.getActivityItemContext);
+        if (!resolved) {
+          cached = Activities.getVisibleActivities(item, activities, !hasListeners)?.map(Activities.getActivityItemContext);
+          resolved = true;
+        }
+        return cached;
       },
       set(value) {
         Object.defineProperty(this, "activities", {
@@ -21229,7 +21237,7 @@ class ActionListRuntime {
     return { ...ActionListRuntime._activationTypeMappings };
   }
 }
-function simplifyFormula(formula, removeFlavor = false) {
+function simplifyFormula(formula, removeFlavor = false, cache) {
   try {
     if (removeFlavor) {
       formula = formula?.replace(foundry.dice.terms.RollTerm.FLAVOR_REGEXP, "")?.replace(foundry.dice.terms.RollTerm.FLAVOR_REGEXP_STRING, "")?.trim();
@@ -21237,14 +21245,18 @@ function simplifyFormula(formula, removeFlavor = false) {
     if (formula?.trim() === "") {
       return "";
     }
+    const cached = cache?.get(formula);
+    if (cached !== void 0) return cached;
     const roll = Roll.create(formula);
+    const reusable = !roll.terms.some((term) => term.isIntermediate);
     const simplifiedTerms = roll.terms.map(
       (t) => t.isIntermediate ? new foundry.dice.terms.NumericTerm({
         number: t.evaluate({ allowInteractive: false }).total,
         options: t.options
       }) : t
     );
-    let simplifiedFormula = Roll.fromTerms(simplifiedTerms).formula;
+    const simplifiedFormula = Roll.fromTerms(simplifiedTerms).formula;
+    if (reusable) cache?.set(formula, simplifiedFormula);
     return simplifiedFormula;
   } catch (e) {
     error("Unable to simplify formula due to an error.", false, e);
@@ -21510,6 +21522,17 @@ function getUsesRechargeDiceRange(uses) {
 }
 class UserSheetPreferencesService {
   static prop = `flags.${CONSTANTS.MODULE_ID}.sheetPreferences`;
+  static async saveDimensions(documentType, { width, height }) {
+    const saved = this.getByType(documentType);
+    const changes = {};
+    if (width !== void 0 && width !== saved.width) changes.width = width;
+    if (height !== void 0 && height !== saved.height) changes.height = height;
+    if (!Object.keys(changes).length) return;
+    await game.user.update(
+      { [`${this.prop}.${documentType}`]: changes },
+      { render: false }
+    );
+  }
   static getTabProp(documentType, tabId, property, includeFullPrefix) {
     const prefix = includeFullPrefix ? `flags.${CONSTANTS.MODULE_ID}.` : "";
     return `${prefix}sheetPreferences.${documentType}.tabs.${tabId}.${property}`;
@@ -48213,7 +48236,7 @@ class CustomContentRendererV2 {
           { error: e, part, sheet }
         );
       }
-      const canInsertHtml = !isNil(part.position) && !isNil(part.selector);
+      const canInsertHtml = !isNil(part.position) && !isNil(part.selector) && !(part.tabSelector && part.renderScheme === "force" && !part.content);
       const injectedNodes = [];
       if (canInsertHtml) {
         const anchorElements = Array.from(
@@ -48294,6 +48317,25 @@ function removeTidyHeaderButtons(sheetElement) {
 function firstOfSet(set2) {
   return set2.values().next().value;
 }
+const bindings = /* @__PURE__ */ new WeakMap();
+function bindActorDragDrop(controller, root2) {
+  const { dragSelector, dropSelector } = controller;
+  if (!dragSelector || dropSelector || typeof controller.can !== "function") {
+    bindings.delete(controller);
+    return controller.bind(root2);
+  }
+  const drag = !!controller.can("dragstart", dragSelector);
+  const drop = !!controller.can("drop", dropSelector);
+  const previous = bindings.get(controller);
+  const targets = root2.querySelectorAll(dragSelector);
+  if (previous?.root === root2 && previous.dragSelector === dragSelector && previous.drag === drag && previous.drop === drop) {
+    const expected = String(drag);
+    const unchanged = Array.prototype.every.call(targets, (target) => previous.nodes.has(target) && target.getAttribute("draggable") === expected);
+    if (unchanged) return;
+  }
+  controller.bind(root2);
+  bindings.set(controller, { root: root2, dragSelector, drag, drop, nodes: new WeakSet(targets) });
+}
 function DragAndDropMixin(BaseApplication) {
   class DragAndDrop extends BaseApplication {
     #dragDrop;
@@ -48353,7 +48395,11 @@ function DragAndDropMixin(BaseApplication) {
       return this.#dragDrop;
     }
     async _onRender(...args) {
-      this.#dragDrop.forEach((d) => d.bind(this.element));
+      for (const controller of this.#dragDrop) {
+        if (this.document?.documentName === "Actor" && this.element.classList.contains("classic")) {
+          bindActorDragDrop(controller, this.element);
+        } else controller.bind(this.element);
+      }
       await super._onRender(...args);
     }
     /**
@@ -48589,14 +48635,7 @@ function TidyExtensibleDocumentSheetMixin(sheetType, BaseApplication) {
       if (!position || this.minimized || this.element?.matches(":is(.minimizing, .minimized, .maximizing)")) {
         return;
       }
-      const { width, height } = position;
-      const { width: configuredWidth, height: configuredHeight } = UserSheetPreferencesService.getByType(sheetType);
-      if (width !== configuredWidth) {
-        await UserSheetPreferencesService.setDocumentTypePreference(sheetType, "width", width);
-      }
-      if (height !== configuredHeight) {
-        await UserSheetPreferencesService.setDocumentTypePreference(sheetType, "height", height);
-      }
+      await UserSheetPreferencesService.saveDimensions(sheetType, position);
     }
     #debouncePersistSheetPositionPreferences = FoundryAdapter.debounce(this.#persistSheetPositionPreferences.bind(this), 1e3);
     _onPosition(position) {
@@ -99900,7 +99939,7 @@ class Container {
           context
         );
       }
-      Activities.prepareItemContext(ctx, item);
+      Activities.prepareItemContext(ctx, item, context.renderContext);
       ctx.includeInCharacterSheetTab = inclusionMode !== void 0 && sheetTabOrganization !== void 0 && container.actor.sheet.shouldIncludeItemInSheetTab?.(
         item,
         inclusionMode,
@@ -99979,11 +100018,12 @@ const activationTypeSortValues = {
 async function getActorActionSections(actor) {
   try {
     let eligibleItems = [];
+    const formulas = /* @__PURE__ */ new Map();
     for (let item of actor.items) {
       if (!isItemInActionList(item)) {
         continue;
       }
-      eligibleItems.push(await mapActionItem(item));
+      eligibleItems.push(await mapActionItem(item, formulas));
     }
     return buildActionSections(actor, eligibleItems);
   } catch (e) {
@@ -100052,11 +100092,12 @@ function buildActionSections(actor, actionItems) {
 async function getCharacterSheetTabActionSections(actor, context) {
   try {
     let eligibleItems = [];
+    const formulas = /* @__PURE__ */ new Map();
     for (const item of actor.items) {
       if (!context.itemContext[item.id]?.includeInCharacterSheetTab) {
         continue;
       }
-      eligibleItems.push(await mapActionItem(item));
+      eligibleItems.push(await mapActionItem(item, formulas));
     }
     const sections = buildActionSections(actor, eligibleItems);
     for (const section of sections) {
@@ -100159,8 +100200,7 @@ function isItemInActionList(item, mode = "usable-and-flag") {
       }
       const isReaction = item.system.activities?.contents[0]?.activation.type === CONSTANTS.ACTIVATION_COST_REACTION;
       const isBonusAction = item.system.activities?.contents[0]?.activation.type === CONSTANTS.ACTIVATION_COST_BONUS;
-      const damage = getActivityFirstDamage(item);
-      const isDamageDealer = damage?.parts?.length > 0;
+      const isDamageDealer = getFirstDamageParts(item).length > 0;
       let shouldInclude = isReaction || isBonusAction || isDamageDealer;
       if (settings.value.actionListIncludeMinuteLongSpellsAsActions) {
         const isOneMinuter = item.system?.duration?.units === "minute" && item.system?.duration?.value === 1;
@@ -100181,23 +100221,20 @@ function isItemInActionList(item, mode = "usable-and-flag") {
     }
   }
 }
-function getActivityFirstDamage(item) {
+function getFirstDamageParts(item) {
   const activity = item.system.activities?.getByType("attack")[0] || item.system.activities?.getByType("damage")[0] || item.system.activities?.getByType("save")[0];
-  return {
-    parts: activity?.damage.parts.map((d) => [d.formula, d.types.first() ?? ""]) ?? [],
-    versatile: ""
-  };
+  return activity?.damage?.parts ?? [];
 }
-async function mapActionItem(item) {
+async function mapActionItem(item, formulas) {
   try {
-    let calculatedDerivedDamage = Array.isArray(item.labels.damages) ? [...item.labels.damages].map(({ formula, label, damageType }, i) => {
-      const damage = getActivityFirstDamage(item);
-      const rawDamagePartFormula = damage.parts?.[0]?.[0];
-      if (rawDamagePartFormula?.trim() === "") {
+    const damages = item.labels.damages;
+    const blankFormula = Array.isArray(damages) && damages.length > 0 && getFirstDamageParts(item)[0]?.formula?.trim() === "";
+    const calculatedDerivedDamage = Array.isArray(damages) ? damages.map(({ formula, label, damageType }) => {
+      if (blankFormula) {
         formula = "";
       }
       const formulaBeforeSimplificaton = formula;
-      formula = simplifyFormula(formula, true);
+      formula = simplifyFormula(formula, true, formulas);
       if (formula.includes("NaN")) {
         formula = formulaBeforeSimplificaton;
       }
@@ -115646,7 +115683,7 @@ function Tidy5eActorSheetClassicV2Base(sheetType) {
           entry.baseAbility = baseAbility(prop2, key2);
         }
       });
-      this._prepareItems(context);
+      this._prepareItems(context, options2.renderContext);
       this._prepareSpecialTraitsContext(context);
       this._applyConcentration(context);
       this._applyDamageModifications(context);
@@ -115842,7 +115879,7 @@ function Tidy5eActorSheetClassicV2Base(sheetType) {
      * Each subclass overrides this method to implement type-specific logic.
      * @protected
      */
-    _prepareItems(context) {
+    _prepareItems(context, renderContext) {
     }
     /* -------------------------------------------- */
     /**
@@ -116891,7 +116928,11 @@ class Tidy5eCharacterSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET
     }
     for (const panelItem of context.containerPanelItems) {
       const ctx = context.itemContext[panelItem.container.id];
-      ctx.containerContents = await Container.getContainerContents(panelItem.container, { hasActor: true, unlocked: context.unlocked });
+      ctx.containerContents = await Container.getContainerContents(panelItem.container, {
+        hasActor: true,
+        renderContext: options2.renderContext,
+        unlocked: context.unlocked
+      });
     }
     await this._prepareFacilities(context);
     let tabs = await singleton.getTabs(context);
@@ -117031,7 +117072,7 @@ class Tidy5eCharacterSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET
       ...Object.values(features)
     ].filter((s) => s.items?.length);
   }
-  _prepareItems(context) {
+  _prepareItems(context, renderContext) {
     const inventory = Inventory.getDefaultInventorySections();
     const favoriteInventory = Inventory.getDefaultInventorySections({ canCreate: false });
     const favoritesIdMap = this._getFavoritesIdMap();
@@ -117074,7 +117115,7 @@ class Tidy5eCharacterSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET
           default:
             ctx.group = "other";
         }
-        this._prepareItem(item, ctx);
+        this._prepareItem(item, ctx, renderContext);
         const isWithinContainer = this.actor.items.has(item.system.container);
         if (!isWithinContainer) {
           CharacterSheetSections.partitionItem(item, obj, inventory);
@@ -117187,7 +117228,7 @@ class Tidy5eCharacterSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET
    * @param {object} context  Context data for display.
    * @protected
    */
-  _prepareItem(item, context) {
+  _prepareItem(item, context, renderContext) {
     if (item.type === CONSTANTS.ITEM_TYPE_SPELL) {
       if (this._concentration.items.has(item)) {
         context.concentration = true;
@@ -117195,7 +117236,7 @@ class Tidy5eCharacterSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET
     }
     context.save = ItemContext.getItemSaveContext(item);
     context.toHit = ItemContext.getToHit(item);
-    Activities.prepareItemContext(context, item);
+    Activities.prepareItemContext(context, item, renderContext);
     context.linkedUses = Activities.getLinkedUses(item);
   }
   async setExpandedItemData() {
@@ -119645,7 +119686,11 @@ class Tidy5eNpcSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET_TYPE_
     context.hasLegendaries = this.actor.system.resources.legact.max || this.actor.system.resources.legres.max || context.modernRules && this.actor.system.resources.lair.value || !context.modernRules && this.actor.system.resources.lair.initiative;
     for (const panelItem of context.containerPanelItems) {
       const ctx = context.itemContext[panelItem.container.id];
-      ctx.containerContents = await Container.getContainerContents(panelItem.container, { hasActor: true, unlocked: context.unlocked });
+      ctx.containerContents = await Container.getContainerContents(panelItem.container, {
+        hasActor: true,
+        renderContext: options2.renderContext,
+        unlocked: context.unlocked
+      });
     }
     let details = this.actor.system.details;
     if (details?.habitat?.value.length || details?.habitat?.custom) {
@@ -119697,7 +119742,7 @@ class Tidy5eNpcSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET_TYPE_
     debug("NPC Sheet context data", context);
     return context;
   }
-  _prepareItems(context) {
+  _prepareItems(context, renderContext) {
     const features = {
       [CONSTANTS.NPC_ABILITY_SECTION_WEAPONS]: {
         type: CONSTANTS.SECTION_TYPE_FEATURE,
@@ -119779,7 +119824,7 @@ class Tidy5eNpcSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET_TYPE_
       (features2, item) => {
         const { quantity, uses } = item.system;
         const ctx = context.itemContext[item.id] ??= {};
-        Activities.prepareItemContext(ctx, item);
+        Activities.prepareItemContext(ctx, item, renderContext);
         ctx.linkedUses = Activities.getLinkedUses(item);
         ctx.attunement = FoundryAdapter.getAttunementContext(item);
         ctx.isStack = Number.isNumeric(quantity) && quantity !== 1;
@@ -120819,7 +120864,7 @@ class Tidy5eVehicleSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET_T
       },
       ...defaultDocumentContext
     };
-    this._prepareVehicleItems(context);
+    this._prepareVehicleItems(context, options2.renderContext);
     context.filterData = this.itemFilterService.getFilterData();
     context.filterPins = ItemFilterRuntime.defaultFilterPins[this.actor.type];
     context.useClassicControls = settings.value.useClassicControlsForVehicle;
@@ -120828,7 +120873,11 @@ class Tidy5eVehicleSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET_T
     for (const item of context.items) {
       const ctx = context.itemContext[item.id];
       if (item.type === CONSTANTS.ITEM_TYPE_CONTAINER) {
-        ctx.containerContents = await Container.getContainerContents(item, { hasActor: true, unlocked: context.unlocked });
+        ctx.containerContents = await Container.getContainerContents(item, {
+          hasActor: true,
+          renderContext: options2.renderContext,
+          unlocked: context.unlocked
+        });
       }
     }
     let tabs = await singleton$3.getTabs(context);
@@ -120859,11 +120908,11 @@ class Tidy5eVehicleSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET_T
     section.members = Object.values(memberCounts);
     return section;
   }
-  _prepareVehicleItems(context) {
+  _prepareVehicleItems(context, renderContext) {
     const inventory = Inventory.getDefaultInventorySections();
     const inventoryTypes = Inventory.getInventoryTypes();
     context.items.forEach((item) => {
-      context.itemContext[item.id] ??= this._prepareItem(item, context);
+      context.itemContext[item.id] ??= this._prepareItem(item, context, renderContext);
       if (item.system.isMountable && item.type === CONSTANTS.ITEM_TYPE_EQUIPMENT) {
         context.equipmentStations.items.push(item);
       } else if (item.system.isMountable && item.type === CONSTANTS.ITEM_TYPE_WEAPON) {
@@ -120876,13 +120925,13 @@ class Tidy5eVehicleSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET_T
     });
     context.inventory = Object.values(inventory);
   }
-  _prepareItem(item, context) {
+  _prepareItem(item, context, renderContext) {
     const { uses } = item.system;
     const ctx = {};
     ctx.hasUses = uses && uses.max > 0;
     ctx.save = ItemContext.getItemSaveContext(item);
     ctx.toHit = ItemContext.getToHit(item);
-    Activities.prepareItemContext(ctx, item);
+    Activities.prepareItemContext(ctx, item, renderContext);
     if (item.isMountable) {
       this._prepareCrewedItem(item, ctx);
     }
@@ -123607,7 +123656,7 @@ class Tidy5eGroupSheetClassic extends Tidy5eActorSheetBaseMixin(TidyExtensibleDo
       ...documentSheetContext
     };
     context.customContent = await singleton$5.getContent(context);
-    await this._prepareItems(context);
+    await this._prepareItems(context, options2.renderContext);
     let tabs = await singleton$5.getTabs(context);
     const selectedTabs = TidyFlags.selectedTabs.get(context.actor);
     if (selectedTabs?.length) {
@@ -123949,20 +123998,20 @@ class Tidy5eGroupSheetClassic extends Tidy5eActorSheetBaseMixin(TidyExtensibleDo
     bastionsContext.orders.sort((a, b) => b.progress.pct - a.progress.pct);
     return bastionsContext;
   }
-  async _prepareItems(context) {
+  async _prepareItems(context, renderContext) {
     for (const item of context.items) {
       if (Inventory.isItemInventoryType(item)) {
-        context.itemContext[item.id] ??= await this._prepareItem(item, context);
+        context.itemContext[item.id] ??= await this._prepareItem(item, context, renderContext);
       }
     }
     for (const panelItem of context.containerPanelItems) {
       const ctx = context.itemContext[panelItem.container.id];
-      ctx.containerContents = await Container.getContainerContents(panelItem.container, { hasActor: false, unlocked: context.unlocked });
+      ctx.containerContents = await Container.getContainerContents(panelItem.container, { hasActor: false, renderContext, unlocked: context.unlocked });
     }
   }
-  async _prepareItem(item, context) {
+  async _prepareItem(item, context, renderContext) {
     const itemContext = {};
-    Activities.prepareItemContext(itemContext, item);
+    Activities.prepareItemContext(itemContext, item, renderContext);
     itemContext.canToggle = false;
     itemContext.containerContents = void 0;
     itemContext.hasUses = item.hasLimitedUses;
@@ -125224,7 +125273,7 @@ class Tidy5eEncounterSheetClassic extends Tidy5eActorSheetBaseMixin(TidyExtensib
       ...documentSheetContext
     };
     context.customContent = await singleton$2.getContent(context);
-    await this._prepareItems(context);
+    await this._prepareItems(context, options2.renderContext);
     let tabs = await singleton$2.getTabs(context);
     const selectedTabs = TidyFlags.selectedTabs.get(context.actor);
     if (selectedTabs?.length) {
@@ -125367,20 +125416,20 @@ class Tidy5eEncounterSheetClassic extends Tidy5eActorSheetBaseMixin(TidyExtensib
     }
     return null;
   }
-  async _prepareItems(context) {
+  async _prepareItems(context, renderContext) {
     for (const item of context.items) {
       if (Inventory.isItemInventoryType(item)) {
-        context.itemContext[item.id] ??= await this._prepareItem(item, context);
+        context.itemContext[item.id] ??= await this._prepareItem(item, context, renderContext);
       }
     }
     for (const panelItem of context.containerPanelItems) {
       const ctx = context.itemContext[panelItem.container.id];
-      ctx.containerContents = await Container.getContainerContents(panelItem.container, { hasActor: false, unlocked: context.unlocked });
+      ctx.containerContents = await Container.getContainerContents(panelItem.container, { hasActor: false, renderContext, unlocked: context.unlocked });
     }
   }
-  async _prepareItem(item, context) {
+  async _prepareItem(item, context, renderContext) {
     const itemContext = {};
-    Activities.prepareItemContext(itemContext, item);
+    Activities.prepareItemContext(itemContext, item, renderContext);
     itemContext.canToggle = false;
     itemContext.containerContents = void 0;
     itemContext.hasUses = item.hasLimitedUses;

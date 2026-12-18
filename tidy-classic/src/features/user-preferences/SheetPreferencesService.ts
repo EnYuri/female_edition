@@ -43,6 +43,24 @@ import { TidyFlags } from 'src/foundry/TidyFlags';
 export class UserSheetPreferencesService {
   static readonly prop = `flags.${CONSTANTS.MODULE_ID}.sheetPreferences`;
 
+  static async saveDimensions(
+    documentType: string,
+    { width, height }: Pick<UserSheetPreference, 'width' | 'height'>
+  ) {
+    const saved = this.getByType(documentType);
+    const changes: Pick<UserSheetPreference, 'width' | 'height'> = {};
+    if (width !== undefined && width !== saved.width) changes.width = width;
+    if (height !== undefined && height !== saved.height) changes.height = height;
+    if (!Object.keys(changes).length) return;
+
+    // Only new windows read these defaults. Two separate user updates used
+    // to refresh every open sheet twice when the resize timer fired.
+    await game.user.update(
+      { [`${this.prop}.${documentType}`]: changes },
+      { render: false }
+    );
+  }
+
   static getTabProp<K extends keyof UserSheetTypeTabPreferences>(
     documentType: string,
     tabId: string,

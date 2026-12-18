@@ -3,6 +3,54 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
+test("Classic rerenders keep the same editable portrait and reject stale downscales", async () => {
+  const source = readFileSync(new URL("../scripts/fe-portrait-hq.js", import.meta.url), "utf8");
+  const jobs = [], writes = [];
+  let srcChanged;
+  const apply = runInNewContext(source.replace(/^export /gm, "") + `
+    feHQImageDownscale = () => new Promise(resolve => jobs.push(resolve));
+    feApplyHQPortrait
+  `, {
+    Hooks: { on() {} }, window: { devicePixelRatio: 1 }, jobs,
+    MutationObserver: class {
+      constructor(fn) { srcChanged = fn; }
+      observe() {}
+    },
+  });
+  const img = {
+    src: "hero.png", dataset: {},
+    hasAttribute(name) { return name === "data-edit" || name in this; },
+    getAttribute(name) { return this[name]; },
+    setAttribute(name, value) { writes.push(name); this[name] = value; },
+    removeAttribute(name) { writes.push(name); delete this[name]; },
+  };
+  const render = (width = 100) => apply(img, img.src, width, 100);
+  render();
+  render();
+  assert.equal(jobs.length, 1);
+  jobs.shift()("data:hero");
+  await Promise.resolve();
+  render();
+  assert.deepEqual(writes, ["srcset"]);
+  assert.equal(img.srcset, "data:hero 1x");
+  assert.equal(img.src, "hero.png");
+  render(200);
+  render(300);
+  jobs.pop()("data:large");
+  jobs.pop()("data:medium");
+  await Promise.resolve();
+  assert.equal(img.srcset, "data:large 1x");
+  img.src = "other.png";
+  srcChanged();
+  assert.equal(img.srcset, undefined);
+  render();
+  img.src = "picked.png";
+  jobs.shift()("data:other");
+  await Promise.resolve();
+  assert.equal(img.srcset, undefined);
+  assert.equal(img.src, "picked.png");
+});
+
 function setup() {
   const hooks = {}, idle = [], bitmaps = [], frames = [];
   let intersect;

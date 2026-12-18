@@ -323,7 +323,7 @@ export class Tidy5eVehicleSheet
       ...defaultDocumentContext,
     };
 
-    this._prepareVehicleItems(context);
+    this._prepareVehicleItems(context, options.renderContext);
 
     context.filterData = this.itemFilterService.getFilterData();
     context.filterPins = ItemFilterRuntime.defaultFilterPins[this.actor.type];
@@ -347,6 +347,7 @@ export class Tidy5eVehicleSheet
       if (item.type === CONSTANTS.ITEM_TYPE_CONTAINER) {
         ctx.containerContents = await Container.getContainerContents(item, {
           hasActor: true,
+          renderContext: options.renderContext,
           unlocked: context.unlocked,
         });
       }
@@ -416,12 +417,12 @@ export class Tidy5eVehicleSheet
     return section;
   }
 
-  _prepareVehicleItems(context: VehicleSheetContext) {
+  _prepareVehicleItems(context: VehicleSheetContext, renderContext?: string) {
     const inventory = Inventory.getDefaultInventorySections();
     const inventoryTypes = Inventory.getInventoryTypes();
 
     context.items.forEach((item) => {
-      context.itemContext[item.id] ??= this._prepareItem(item, context);
+      context.itemContext[item.id] ??= this._prepareItem(item, context, renderContext);
 
       // Stations - Equipment
       if (
@@ -453,7 +454,7 @@ export class Tidy5eVehicleSheet
     context.inventory = Object.values(inventory);
   }
 
-  _prepareItem(item: Item5e, context: VehicleSheetContext): VehicleItemContext {
+  _prepareItem(item: Item5e, context: VehicleSheetContext, renderContext?: string): VehicleItemContext {
     const { uses } = item.system;
     const ctx: VehicleItemContext = {};
     ctx.hasUses = uses && uses.max > 0;
@@ -465,7 +466,7 @@ export class Tidy5eVehicleSheet
     ctx.toHit = ItemContext.getToHit(item);
 
     // Activities
-    Activities.prepareItemContext(ctx, item);
+    Activities.prepareItemContext(ctx, item, renderContext);
 
     if (item.isMountable) {
       this._prepareCrewedItem(item, ctx);

@@ -339,26 +339,7 @@ export function TidyExtensibleDocumentSheetMixin<
         return;
       }
 
-      const { width, height } = position;
-
-      const { width: configuredWidth, height: configuredHeight } =
-        UserSheetPreferencesService.getByType(sheetType);
-
-      if (width !== configuredWidth) {
-        await UserSheetPreferencesService.setDocumentTypePreference(
-          sheetType,
-          'width',
-          width
-        );
-      }
-
-      if (height !== configuredHeight) {
-        await UserSheetPreferencesService.setDocumentTypePreference(
-          sheetType,
-          'height',
-          height
-        );
-      }
+      await UserSheetPreferencesService.saveDimensions(sheetType, position);
     }
 
     #debouncePersistSheetPositionPreferences = FoundryAdapter.debounce(

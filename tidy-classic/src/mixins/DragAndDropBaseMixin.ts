@@ -1,5 +1,6 @@
 import { CONSTANTS } from 'src/constants';
 import { firstOfSet } from 'src/utils/set';
+import { bindActorDragDrop } from 'src/utils/actor-drag-bindings.js';
 
 export type DropEffectValue = 'copy' | 'move' | 'link' | 'none';
 
@@ -90,7 +91,11 @@ export function DragAndDropMixin(BaseApplication: any) {
     }
 
     async _onRender(...args: any[]) {
-      this.#dragDrop.forEach((d: DragDrop) => d.bind(this.element));
+      for (const controller of this.#dragDrop) {
+        if (this.document?.documentName === 'Actor' && this.element.classList.contains('classic')) {
+          bindActorDragDrop(controller, this.element);
+        } else controller.bind(this.element);
+      }
       await super._onRender(...args);
     }
 

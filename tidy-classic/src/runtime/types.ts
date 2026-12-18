@@ -197,6 +197,7 @@ export type RegisteredTraitOpenConfigurationParams = {
 export type ContainerContentsRowActionsContext = {
   unlocked: boolean;
   hasActor: boolean;
+  renderContext?: string;
 };
 
 export type ColumnSpecificationCalculatedWidthArgs = {
