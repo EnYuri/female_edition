@@ -82,7 +82,7 @@ test("choosing face art initializes its dimensions from the decoded image", () =
 test("canvas placement and face changes enforce the current face's exact size", () => {
   assert.match(PANEL_JS, /function feResolvedPanelFaceSize\(actor, face, natW, natH\)/);
   assert.match(PANEL_JS, /if \(faceW > 0 && faceH > 0\) return \{ w: Math\.round\(faceW\), h: Math\.round\(faceH\) \}/);
-  assert.match(PANEL_JS, /const face = fePanelFace\(actor, flag\.currentFace \?\? 0\);[\s\S]*?feResolvedPanelFaceSize\(actor, face, natW, natH\)/);
+  assert.match(PANEL_JS, /const face = fePanelFace\(actor, flag\);[\s\S]*?feResolvedPanelFaceSize\(actor, face, natW, natH\)/);
   assert.match(PANEL_JS, /texture: \{ src: img \|\| "", fit: "fill"/);
   assert.match(PANEL_JS, /flagChange\.currentFace[\s\S]*?enforcePanelTileSize\(obj, \{ concreteOnly: textureChanged \}\);/);
   const updateStart = PANEL_JS.indexOf("function onPanelPlaceableUpdate(doc, changes)");

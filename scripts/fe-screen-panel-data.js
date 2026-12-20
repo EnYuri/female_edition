@@ -20,7 +20,7 @@ import { MODULE_ID } from "./fe-constants.js";
 const FE_PANEL_SUBTYPE = "screenPanel";
 const FE_PANEL_TYPE = `${MODULE_ID}.${FE_PANEL_SUBTYPE}`;
 
-// Tile flag: flags.female_edition.panel = { actorId, currentFace, disabled }
+// Placement flag: flags.female_edition.panel = { actorId, currentFace, faceId, disabled }
 const FE_PANEL_TILE_FLAG = "panel";
 
 // Socket discriminators (shared "module.female_edition" channel — every consumer
@@ -139,6 +139,7 @@ class ScreenPanelData extends foundry.abstract.TypeDataModel {
     return {
       faces: new f.ArrayField(
         new f.SchemaField({
+          faceId: new f.StringField({ required: false, blank: true, initial: "" }),
           name: new f.StringField({ required: true, blank: true, initial: "" }),
           img: new f.FilePathField({ categories: ["IMAGE"], required: false, blank: true }),
           // Canvas size in scene pixels. 0 exists only as a migration sentinel for
@@ -293,21 +294,37 @@ class ScreenPanelData extends foundry.abstract.TypeDataModel {
   }
 }
 
+// A legacy placement knows only its original slot. Freeze that identity on
+// existing faces BEFORE the first structural edit, even when no GM is online.
+function fePanelFaceId(face, index) {
+  return face?.faceId || `legacy-${index}`;
+}
+
 /**
- * Resolve a face object (with safe fallbacks) for a given index.
+ * Resolve an explicit index (picker/default) or a placement's saved identity.
+ * If the displayed face was deleted, use its successor or the new last face.
  * @param {Actor} actor
- * @param {number} index
- * @returns {{name:string,img:string,description:string,index:number,count:number}}
+ * @param {number|object} selection
  */
-function fePanelFace(actor, index) {
+function fePanelFace(actor, selection) {
   const faces = actor?.system?.faces ?? [];
   const count = faces.length;
+  const flag = typeof selection === "object" ? selection : null;
+  const index = flag ? flag.currentFace : selection;
   let i = Number.isInteger(index) ? index : 0;
-  if (count === 0) return { name: "", img: "", width: 0, height: 0, description: "", overlays: [], linkedActorUuid: "", linkMode: "copy", token: {}, index: 0, count: 0 };
+  if (count === 0) return { faceId: "", name: "", img: "", width: 0, height: 0, description: "", overlays: [], linkedActorUuid: "", linkMode: "copy", token: {}, index: 0, count: 0 };
+  if (flag) {
+    const id = fePanelFaceId(flag, i);
+    if (fePanelFaceId(faces[i], i) !== id || !faces[i]) {
+      const moved = faces.findIndex((face, n) => fePanelFaceId(face, n) === id);
+      if (moved >= 0) i = moved;
+    }
+  }
   if (i < 0) i = 0;
   if (i >= count) i = count - 1;
   const face = faces[i] ?? {};
   return {
+    faceId: fePanelFaceId(face, i),
     name: face.name ?? "",
     img: face.img ?? "",
     width: Math.max(0, Number(face.width) || 0),
@@ -342,6 +359,7 @@ function feFaceTokenPinsSize(face) {
 }
 
 export {
+  fePanelFaceId,
   FE_PANEL_SUBTYPE,
   FE_PANEL_TYPE,
   FE_PANEL_TILE_FLAG,

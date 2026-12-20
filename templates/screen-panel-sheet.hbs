@@ -116,6 +116,7 @@
           <textarea name="system.faces.{{face.index}}.description" rows="2"
                     placeholder="{{localize "FESP.Sheet.DescPh"}}"
                     {{#unless ../fe.editable}}disabled{{/unless}}>{{face.description}}</textarea>
+          <input type="hidden" name="system.faces.{{face.index}}.faceId" value="{{face.faceId}}">
           <input type="hidden" name="system.faces.{{face.index}}.linkedActorUuid" value="{{face.linkedActorUuid}}">
           {{!-- The visible active-face control lives in the Attributes tab. Every face
                 still needs this hidden value here so ArrayField auto-submit is complete. --}}
@@ -148,8 +149,9 @@
             <input type="hidden" name="system.faces.{{face.index}}.attributes.{{fa.index}}.attr" value="{{fa.attr}}">
           {{/each}}
 
-          {{#if face.img}}
-          <div class="fe-sp-overlay-section">
+          {{!-- Keep every overlay input in the submitted array even after clearing the artwork. --}}
+          <div class="fe-sp-overlay-section" {{#unless face.img}}hidden{{/unless}}>
+            {{#if face.img}}
             {{! No tooltip on the viewport itself. Core's TooltipManager reads the dataset of
                 the element the pointer entered (tooltip-manager.mjs #onActivate) — the stage
                 and image cover this box, so it would fire only over the letterboxing, and a
@@ -191,6 +193,7 @@
                 {{/each}}
               </div>
             </div>
+            {{/if}}
             <ol class="fe-sp-overlay-rows">
               {{#each face.overlays as |ov|}}
                 <li class="fe-sp-overlay-row{{#if ov.attrWarn}} fe-sp-overlay-warn{{/if}}">
@@ -250,7 +253,6 @@
               </button>
             {{/if}}
           </div>
-          {{/if}}
         </div>
       </li>
     {{/each}}

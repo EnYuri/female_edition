@@ -13,7 +13,7 @@ const api = { HandlebarsApplicationMixin: Base => Base, DialogV2: {} };
 globalThis.foundry = {
   abstract: { TypeDataModel: class {} }, canvas: { containers: { PreciseText: class {} } },
   applications: { api, sheets: { ActorSheetV2: class {} } },
-  utils: { deepClone: structuredClone, mergeObject: (base, data) => ({ ...base, ...data }) },
+  utils: { deepClone: structuredClone, randomID: () => "new-face", mergeObject: (base, data) => ({ ...base, ...data }) },
 };
 const gm = { isGM: true };
 globalThis.game = {
@@ -69,6 +69,7 @@ test("placement waits only for legacy artwork and never carries drop coordinates
   const [token] = created;
   assert.deepEqual([token.x, token.y, token.width, token.height], [50, 50, 1, 1]);
   assert.equal(token.flags.female_edition.panel.gridSnap, false);
+  assert.equal(token.flags.female_edition.panel.faceId, "legacy-0");
   const doc = { ...token, documentName: "Token", parent: scene, getFlag: () => token.flags.female_edition.panel,
     updateSource(data) { Object.assign(this, data); } };
   actor.system.faces[0].width = 150;
@@ -161,7 +162,7 @@ test("recopying linked attributes preserves face edits made while the actor reso
   resolveActor({}); // An actor with no trackable attributes yields an empty snapshot.
   await pending;
   assert.deepEqual(sheet.document.system.faces, [
-    { name: "two" },
-    { name: "one", linkedActorUuid: "Actor.foo", overlays: [{ text: "edited" }], attributes: [] },
+    { name: "two", faceId: "legacy-1" },
+    { name: "one", faceId: "legacy-0", linkedActorUuid: "Actor.foo", overlays: [{ text: "edited" }], attributes: [] },
   ]);
 });

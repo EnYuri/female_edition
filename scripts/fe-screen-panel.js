@@ -36,6 +36,7 @@ import {
   feEscapeHtml,
   feFaceTokenPinsSize,
   fePanelFace,
+  fePanelFaceId,
 } from "./fe-screen-panel-data.js";
 import { ScreenPanelSheet } from "./fe-screen-panel-sheet.js";
 import {
@@ -304,7 +305,7 @@ function pickPanelTileAt(world, { tiles = true, tokens = false } = {}) {
     const doc = tile.document;
     const flag = doc.getFlag(MODULE_ID, FE_PANEL_TILE_FLAG);
     if (!flag?.actorId) continue;
-    if (doc.hidden && !game.user.isGM) continue; // hidden tiles are a GM secret
+    if (!fePanelIsVisible(tile)) continue;
     const actor = game.actors.get(flag.actorId);
     if (!actor || !actor.testUserPermission(game.user, "OBSERVER")) continue;
     const r = panelTileRect(tile);
@@ -354,7 +355,9 @@ function tokenOccludesAt(world, panelDoc) {
 // --------------------------------
 
 let _boardEl = null;
-let _lastMove = 0;
+let _lastMove = -Infinity;
+let _hoverTimer = null;
+let _hoverTile = null;
 let _cancelPanelPointer = null;
 
 function attachBoardListeners() {
@@ -364,13 +367,13 @@ function attachBoardListeners() {
     _boardEl.removeEventListener("pointerdown", onBoardPointerDown, true);
     _boardEl.removeEventListener("contextmenu", onBoardContextMenu, true);
     _boardEl.removeEventListener("mousemove", onBoardMouseMove, false);
-    _boardEl.removeEventListener("mouseleave", onBoardMouseLeave, false);
+    _boardEl.removeEventListener("mouseleave", clearPanelHover, false);
   }
   _boardEl = view;
   view.addEventListener("pointerdown", onBoardPointerDown, true);
   view.addEventListener("contextmenu", onBoardContextMenu, true);
   view.addEventListener("mousemove", onBoardMouseMove, false);
-  view.addEventListener("mouseleave", onBoardMouseLeave, false);
+  view.addEventListener("mouseleave", clearPanelHover, false);
 }
 
 const FE_PANEL_DRAG_THRESHOLD = 6; // px of pointer travel before a click becomes a drag
@@ -432,7 +435,7 @@ function onBoardPointerDown(event) {
     // the token to GRABBED and armed its drag handlers. Without unwinding it the
     // value-editor dialog opens AND the token drags along under the cursor.
     feCancelCanvasDragWorkflows(tokenHit.tile);
-    feHidePanelTooltip();
+    clearPanelHover();
     feOpenBarValueEditor(bar.linkedActor, bar.attr, bar.value);
     return;
   }
@@ -455,7 +458,7 @@ function onBoardPointerDown(event) {
   // `cancel()` vs `reset()` detail lives there). Our own panel drag runs on independent
   // window listeners, so this only cancels the stray canvas selection, not the move.
   feCancelCanvasDragWorkflows();
-  feHidePanelTooltip();
+  clearPanelHover();
 
   // A click landing on a value bar (only "there" for users with OWNER on its
   // linked actor — see pickPanelBarAt) opens its quick-edit dialog instead of
@@ -497,7 +500,7 @@ function onBoardContextMenu(event) {
   }
   event.preventDefault();
   event.stopImmediatePropagation();
-  feHidePanelTooltip();
+  clearPanelHover();
   feOpenPanelMenu({ tile: hit.tile, actor: hit.actor, clientX: event.clientX, clientY: event.clientY });
 }
 
@@ -537,6 +540,12 @@ function startPanelPointer(hit, downEvent, canDrag) {
     if (_cancelPanelPointer === onCancel) _cancelPanelPointer = null;
   };
   const onUp = (e) => {
+    // The GM may also disconnect between pointerdown and pointerup.
+    if (dragging && !game.user.isGM && !game.users.activeGM) {
+      onCancel();
+      ui.notifications?.warn(game.i18n.localize("FESP.Menu.NoGM"));
+      return;
+    }
     cleanup();
     if (dragging) {
       // Optimistic local sync — but ONLY for non-GM clients. The authoritative
@@ -576,22 +585,38 @@ function startPanelPointer(hit, downEvent, canDrag) {
   _cancelPanelPointer = onCancel;
 }
 
-function onBoardMouseMove(event) {
-  if (!isPanelFeatureEnabled() || !canvas?.ready) return;
-  const now = performance.now();
-  if (now - _lastMove < 30) return;
-  _lastMove = now;
+function onBoardMouseMove({ clientX, clientY }) {
+  // Always deliver the last move, including a short hop across a panel edge.
+  clearTimeout(_hoverTimer);
+  _hoverTimer = null;
+  if (!isPanelFeatureEnabled() || !canvas?.ready || _cancelPanelPointer) return;
+  const remaining = 30 - (performance.now() - _lastMove);
+  if (remaining > 0) {
+    _hoverTimer = setTimeout(() => updatePanelHover(clientX, clientY), remaining);
+  } else updatePanelHover(clientX, clientY);
+}
+
+function updatePanelHover(clientX, clientY) {
+  _hoverTimer = null;
+  _hoverTile = null;
+  _lastMove = performance.now();
+  if (!isPanelFeatureEnabled() || !canvas?.ready) { feHidePanelTooltip(); return; }
   if (isPanelMenuOpen()) { feHidePanelTooltip(); return; }
-  const world = clientToWorld(event.clientX, event.clientY);
+  const world = clientToWorld(clientX, clientY);
   if (!world) { feHidePanelTooltip(); return; }
   const hit = pickPanelTileAt(world, { tokens: true });
   if (!hit) { feHidePanelTooltip(); return; }
   if (!feIsPanelToken(hit.tile) && tokenOccludesAt(world, hit.doc)) { feHidePanelTooltip(); return; }
-  const face = fePanelFace(hit.actor, hit.flag.currentFace ?? 0);
-  feShowPanelTooltip(face.description, event.clientX, event.clientY);
+  const face = fePanelFace(hit.actor, hit.flag);
+  _hoverTile = hit.tile;
+  feShowPanelTooltip(face.description, clientX, clientY);
 }
 
-function onBoardMouseLeave() {
+function clearPanelHover() {
+  clearTimeout(_hoverTimer);
+  _hoverTimer = null;
+  _hoverTile = null;
+  _lastMove = -Infinity;
   feHidePanelTooltip();
 }
 
@@ -619,7 +644,7 @@ function enforcePanelTileSize(tile, { concreteOnly = false } = {}) {
     // longer exists. Let the user's own dimensions stand.
     const actor = feResolvePanelPlacementActor(doc);
     if (!actor) return;
-    const face = fePanelFace(actor, flag.currentFace ?? 0);
+    const face = fePanelFace(actor, flag);
     if (concreteOnly && (!(Number(face?.width) > 0) || !(Number(face?.height) > 0))) return;
     // A concrete per-face width/height does not depend on a bitmap. This deliberately
     // continues with undefined natural dimensions when the face is blank or its texture
@@ -662,6 +687,11 @@ function enforcePanelTileSize(tile, { concreteOnly = false } = {}) {
   } catch { /* no-op */ }
 }
 
+// Labels are siblings of the mesh on canvas.primary and don't inherit its visibility.
+function fePanelIsVisible(tile) {
+  return (!tile.document.hidden || game.user.isGM) && tile.visible !== false && tile.mesh?.visible !== false;
+}
+
 function applyPanelTileVisibility(tile) {
   try {
     const flag = tile?.document?.getFlag?.(MODULE_ID, FE_PANEL_TILE_FLAG);
@@ -675,19 +705,13 @@ function applyPanelTileVisibility(tile) {
     // core's own visibility (recomputed first, see onPanelPlaceableUpdate) stands.
     const panelActor = feResolvePanelPlacementActor(tile.document);
     if (!panelActor) return;
-    const overlays = tile._fePanelOverlays;
-    if (!flag.disabled) {
-      if (overlays) for (const t of overlays) t.visible = true;
-      return;
-    }
-    const canSee = panelActor.testUserPermission(game.user, "OBSERVER");
-    if (!canSee) {
+    if (flag.disabled && !panelActor.testUserPermission(game.user, "OBSERVER")) {
       if (tile.mesh) tile.mesh.visible = false;
       tile.visible = false;
-      if (overlays) for (const t of overlays) t.visible = false;
-    } else if (overlays) {
-      for (const t of overlays) t.visible = true;
     }
+    const visible = fePanelIsVisible(tile);
+    if (!visible && _hoverTile === tile) clearPanelHover();
+    for (const overlay of tile._fePanelOverlays ?? []) overlay.visible = visible;
   } catch { /* no-op */ }
 }
 
@@ -739,7 +763,7 @@ function feIndexPanelTile(tile) {
     if (!panelActor) return;
 
     const linkedActorIds = new Set();
-    const face = fePanelFace(panelActor, flag.currentFace ?? 0);
+    const face = fePanelFace(panelActor, flag);
     for (const overlay of face.overlays ?? []) {
       if (!overlay?.linkedActorUuid) continue;
       try {
@@ -785,7 +809,7 @@ function feResetPanelCanvasState() {
   _cancelPanelPointer = null;
   _lastPanelClick = null;
   closePanelMenu();
-  feHidePanelTooltip();
+  clearPanelHover();
   for (const tile of fePanelPlaceables()) {
     feClearPanelOverlays(tile);
     feRemovePanelTileFromIndex(tile);
@@ -952,7 +976,7 @@ function feRebuildPanelOverlays(tile) {
     const flag = doc?.getFlag?.(MODULE_ID, FE_PANEL_TILE_FLAG);
     if (!flag?.actorId) return;
     const actor = game.actors.get(flag.actorId);
-    const face = fePanelFace(actor, flag.currentFace ?? 0);
+    const face = fePanelFace(actor, flag);
     if (!face.overlays?.length) return;
     const natW = tile.texture?.width, natH = tile.texture?.height;
     if (!(natW > 0) || !(natH > 0)) return;
@@ -1049,6 +1073,10 @@ function feRebuildPanelOverlays(tile) {
     }
     if (tile._fePanelOverlays.length) canvas.primary.sortDirty = true;
   } catch (err) { console.warn(feFormat("FE.Diagnostics.ScreenPanel.feRebuildPanelOverlays", { MODULE_ID: MODULE_ID }), err); }
+  finally {
+    // Actor updates can recreate labels without a corresponding draw/refresh hook.
+    applyPanelTileVisibility(tile);
+  }
 }
 
 /**
@@ -1170,7 +1198,7 @@ function feCyclePanelFace(tile, actor) {
   const faceCount = actor?.system?.faces?.length ?? 0;
   if (faceCount < 2) return false;
   const flag = tile.document.getFlag(MODULE_ID, FE_PANEL_TILE_FLAG);
-  const cur = Number.isInteger(flag?.currentFace) ? flag.currentFace : 0;
+  const cur = fePanelFace(actor, flag).index;
   const next = (cur + 1) % faceCount;
   feActionFlip(tile, next);
   return true;
@@ -1229,6 +1257,25 @@ async function feScreenPanelGrantRights(actor) {
 // the same frame cannot race each other into opening duplicate dialogs.
 let _barValueEditor = null; // { app: DialogV2|null, promise: Promise|null }
 
+// ArrayField replaces the entire array even for a change to a single leaf.
+// Read at submit time so edits made while the dialog was open survive.
+function feUpdateBarValue(actor, attr, value) {
+  const path = actor.type === FE_PANEL_TYPE && /^system\.(customAttributes|faces)\.(.+)$/.exec(attr);
+  if (!path) return actor.update({ [attr]: value });
+  const [, key, relative] = path;
+  const items = foundry.utils.deepClone(actor.system[key]);
+  const parts = relative.split(".");
+  const leaf = parts.pop();
+  let row = items;
+  for (const part of parts) {
+    if (!row || !Object.hasOwn(row, part)) return;
+    row = row[part];
+  }
+  if (!row || !Object.hasOwn(row, leaf)) return;
+  row[leaf] = typeof row[leaf] === "string" ? String(value) : value;
+  return actor.update({ [`system.${key}`]: items });
+}
+
 /**
  * Quick numeric editor for a value-bar overlay's live attribute, opened by
  * clicking the bar during actual play (see pickPanelBarAt / onBoardPointerDown).
@@ -1266,7 +1313,7 @@ async function feOpenBarValueEditor(linkedActor, attr, currentValue) {
         const form = button.form ?? button.closest?.("form");
         const v = Number(form?.elements?.value?.value);
         if (!Number.isFinite(v)) return;
-        await linkedActor.update({ [attr]: v });
+        await feUpdateBarValue(linkedActor, attr, v);
       },
     },
   });
@@ -1315,6 +1362,7 @@ async function feScreenPanelPlaceOnScene(actor, center = {}) {
     height: h,
     img: face.img,
     currentFace: face.index,
+    faceId: face.faceId,
     gridSnap: isGridSnapEnabled(), // initiator's intent → companion token size branch
   });
 }
@@ -1398,7 +1446,7 @@ function fePanelTileTextureData(img) {
  * version — unlike a Tile's, see feTileTopLeft).
  */
 async function fePanelTokenData(scene, actor, { corner, pxWidth, pxHeight, flag, hidden = false, snap = flag?.gridSnap ?? isGridSnapEnabled() }) {
-  const face = fePanelFace(actor, flag?.currentFace ?? 0);
+  const face = fePanelFace(actor, flag);
   const { width, height } = feCompanionTokenSize(scene, pxWidth, pxHeight, snap);
   const tokenDoc = await actor.getTokenDocument({
     x: corner.x, y: corner.y, width, height, hidden,
@@ -1421,6 +1469,7 @@ function fePanelFaceChanges(face, isToken) {
   const changes = {
     "texture.src": face.img || "",
     [`flags.${MODULE_ID}.${FE_PANEL_TILE_FLAG}.currentFace`]: face.index,
+    [`flags.${MODULE_ID}.${FE_PANEL_TILE_FLAG}.faceId`]: face.faceId,
   };
   if (!isToken) return changes;
   // Expanded, not dot-flattened: a face's stored token data is a partial source object and
@@ -1507,14 +1556,29 @@ async function feSyncPanelPlacementImages(actor) {
   }
 }
 
-async function feWritePanelPlacementImages(actor) {
+// A single pass on GM startup also catches reorders made while the GM was offline.
+// Only repair stale face references then. Leave unrelated scene art untouched.
+async function feWritePanelPlacementImages(actor = null) {
   const writes = [];
   for (const scene of game.scenes) {
     const updates = { Tile: [], Token: [] };
-    for (const { doc, flag, isToken } of fePanelPlacementsIn(scene, actor.id)) {
-      const { img } = fePanelFace(actor, flag.currentFace ?? 0);
-      if ((doc.texture?.src ?? "") === img) continue;
-      updates[isToken ? "Token" : "Tile"].push({ _id: doc.id, "texture.src": img });
+    const placements = feFilterPanelPlacementsIn(scene, flag => !actor || flag.actorId === actor.id);
+    for (const { doc, flag, isToken } of placements) {
+      const panel = actor ?? game.actors.get(flag.actorId);
+      if (panel?.type !== FE_PANEL_TYPE) continue;
+      const face = fePanelFace(panel, flag);
+      const current = flag.currentFace ?? 0;
+      const replaced = face.count ? face.faceId !== fePanelFaceId(flag, current) : !!flag.faceId;
+      let patch;
+      if (face.index !== current || replaced) {
+        // Reordering must also work when two faces share the same image.
+        // Reapply token settings only when the displayed face itself was removed.
+        patch = fePanelFaceChanges(face, isToken && replaced);
+      } else {
+        if (!actor || (doc.texture?.src ?? "") === face.img) continue;
+        patch = { "texture.src": face.img };
+      }
+      updates[isToken ? "Token" : "Tile"].push({ _id: doc.id, ...patch });
     }
     for (const [kind, batch] of Object.entries(updates)) {
       if (batch.length) writes.push(scene.updateEmbeddedDocuments(kind, batch)
@@ -1632,7 +1696,7 @@ async function feConvertPanelTileToToken(scene, tileDoc, actor) {
 /** Token placement → Tile placement (same spot, same flag). GM-only. */
 async function feConvertPanelTokenToTile(scene, tokenDoc, actor) {
   const flag = tokenDoc.getFlag(MODULE_ID, FE_PANEL_TILE_FLAG) ?? {};
-  const face = fePanelFace(actor, flag.currentFace ?? 0);
+  const face = fePanelFace(actor, flag);
   const gridSize = scene?.grid?.size || canvas?.grid?.size || 100;
   return feReplacePanelPlacement(scene, tokenDoc, "Tile", {
     ...fePanelTileTextureData(face.img),
@@ -1679,7 +1743,8 @@ async function applyPanelOp(type, data, requester) {
     if (!actor || !actor.testUserPermission(requester, "OWNER")) return;
     const scene = game.scenes.get(data.sceneId);
     if (!scene) return;
-    const flag = { actorId: data.actorId, currentFace: data.currentFace ?? 0, disabled: false };
+    const face = fePanelFace(actor, data);
+    const flag = { actorId: actor.id, currentFace: face.index, faceId: face.faceId, disabled: false };
 
     // A panel is placed as EXACTLY ONE placeable — a Token when tokenized, a Tile
     // otherwise. (The old model made a Tile plus a "companion" Token, which drew the
@@ -1696,7 +1761,7 @@ async function applyPanelOp(type, data, requester) {
       return;
     }
     await scene.createEmbeddedDocuments("Tile", [{
-      ...fePanelTileTextureData(data.img),
+      ...fePanelTileTextureData(face.img),
       x: data.x, y: data.y, width: data.width, height: data.height,
       flags: { [MODULE_ID]: { [FE_PANEL_TILE_FLAG]: flag } },
     }]);
@@ -1909,6 +1974,7 @@ Hooks.once("ready", () => {
   // independently guarded and the render-time fallback remains correct while it runs.
   if (game.user === game.users.activeGM) {
     for (const actor of game.actors ?? []) void feMigratePanelFaceSizes(actor);
+    if (isPanelFeatureEnabled()) void feWritePanelPlacementImages();
   }
 
   if (canvas?.ready) attachBoardListeners();
@@ -1961,7 +2027,7 @@ Hooks.on("deleteActor", (actor) => {
 // reads the just-resized mesh (via panelTileRect) to position labels against the
 // actually-drawn art, so enforcePanelTileSize must have run first.
 for (const kind of ["Tile", "Token"]) {
-  for (const handler of [enforcePanelTileSize, feRebuildPanelOverlays, feIndexPanelTile, applyPanelTileVisibility]) {
+  for (const handler of [enforcePanelTileSize, feRebuildPanelOverlays, feIndexPanelTile]) {
     Hooks.on(`draw${kind}`, fePanelGated(handler));
   }
   for (const handler of [feRepositionPanelOverlays, applyPanelTileVisibility]) {
@@ -1972,6 +2038,7 @@ for (const kind of ["Tile", "Token"]) {
 // has live overlay PIXI objects, and they must be destroyed with their placeable either way.
 Hooks.on("destroyToken", (token) => {
   if (!token) return;
+  if (_hoverTile === token) clearPanelHover();
   feClearPanelOverlays(token);
   feRemovePanelTileFromIndex(token);
 });
@@ -1979,6 +2046,7 @@ Hooks.on("destroyToken", (token) => {
 // (canvas.primary.removeTile only destroys the mesh it tracks itself).
 Hooks.on("deleteTile", (doc) => {
   if (!doc?.object) return;
+  if (_hoverTile === doc.object) clearPanelHover();
   feClearPanelOverlays(doc.object);
   feRemovePanelTileFromIndex(doc.object);
 });
@@ -2030,7 +2098,7 @@ function onPanelPlaceableUpdate(doc, changes) {
   //    Skip when the texture IS changing: the redraw rebuilds it anyway, and doing it
   //    here would measure the OLD texture (`tile.texture` still holds the previous
   //    bitmap at update time), scaling every label to the wrong size.
-  if (flagChange.currentFace === undefined) return;
+  if (flagChange.currentFace === undefined && flagChange.faceId === undefined) return;
   const textureChanged = foundry.utils.getProperty(changes ?? {}, "texture.src") !== undefined;
   // v14.367 does not reliably fire drawTile/drawToken for an already-drawn placeable
   // after texture.src changes. Per-face dimensions are authoritative and do not need

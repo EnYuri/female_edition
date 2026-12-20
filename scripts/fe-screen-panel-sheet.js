@@ -9,7 +9,7 @@ import { feLocalize, feFormat } from "./fe-i18n.js";
 // AppV2 so it is forward-clean for v14; it also runs on v13.
 
 import { MODULE_ID, feIsDx3rdSystemId } from "./fe-constants.js";
-import { FE_PANEL_COMMON_ATTR_NAMES, FE_PANEL_DEFAULT_SIZE, feCleanFaceTokenData, feEscapeHtml, feNextCustomAttrName, feSortAttrItems } from "./fe-screen-panel-data.js";
+import { FE_PANEL_COMMON_ATTR_NAMES, FE_PANEL_DEFAULT_SIZE, feCleanFaceTokenData, feEscapeHtml, feNextCustomAttrName, fePanelFaceId, feSortAttrItems } from "./fe-screen-panel-data.js";
 
 // Overlay-preview zoom limits, relative to the contain-fit that zoom 1 means. The ceiling
 // is well above fe-token-preview's 4x because the fit itself can be tiny here — a 200x3000
@@ -504,6 +504,7 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         num: index + 1,
         active,
         isDefault: index === (sys.defaultFace ?? 0),
+        faceId: face.faceId ?? "",
         name: face.name ?? "",
         img: face.img ?? "",
         width: Math.max(0, Number(face.width) || 0),
@@ -755,7 +756,7 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /**
    * Rebuild index-keyed sheet state through an old-index → new-index mapping (`null` = that
-   * face is gone). A face's identity IS its array index — the schema has no per-face id — so
+   * face is gone). Sheet-local view state and DOM inputs are keyed by array index, so
    * every structural face operation has to carry the camera and any pending image decode
    * along with it, exactly as it already carries `#activeFaceIndex` and `defaultFace`.
    * Four operations shift indices: remove,
@@ -1560,9 +1561,16 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this.render();
   }
 
+  #facesForReorder() {
+    const faces = this.#cloneFaces();
+    faces.forEach((face, i) => { face.faceId = fePanelFaceId(face, i); });
+    return faces;
+  }
+
   static async #onAddFace() {
     const faces = this.#cloneFaces();
     faces.push({
+      faceId: foundry.utils.randomID(),
       name: "", img: "", description: "",
       width: FE_PANEL_DEFAULT_SIZE, height: FE_PANEL_DEFAULT_SIZE,
     });
@@ -1572,7 +1580,7 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static async #onRemoveFace(event, target) {
     const i = Number(target.dataset.index);
-    const faces = this.#cloneFaces();
+    const faces = this.#facesForReorder();
     if (!Number.isInteger(i) || i < 0 || i >= faces.length) return;
     faces.splice(i, 1);
     this.#remapPreviewView((idx) => (idx === i ? null : idx > i ? idx - 1 : idx));
@@ -1591,9 +1599,10 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    */
   static async #onDuplicateFace(event, target) {
     const i = Number(target.dataset.index);
-    const faces = this.#cloneFaces();
+    const faces = this.#facesForReorder();
     if (!Number.isInteger(i) || i < 0 || i >= faces.length) return;
     const copy = foundry.utils.deepClone(faces[i]);
+    copy.faceId = foundry.utils.randomID();
     copy.name = game.i18n.format("FESP.Sheet.DuplicateFaceName", {
       name: faces[i].name || game.i18n.format("FESP.Sheet.FaceN", { n: i + 1 }),
     });
@@ -1625,7 +1634,7 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    */
   async #swapFaces(a, b) {
     if (!Number.isInteger(a) || !Number.isInteger(b)) return;
-    const faces = this.#cloneFaces();
+    const faces = this.#facesForReorder();
     if (a < 0 || b < 0 || a >= faces.length || b >= faces.length) return;
     [faces[a], faces[b]] = [faces[b], faces[a]];
     this.#remapPreviewView((idx) => ScreenPanelSheet.#swapIndex(idx, a, b));

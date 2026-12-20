@@ -9,7 +9,7 @@
 // arbitrary screen coordinates (the canvas tile has no DOM element of its own).
 
 import { MODULE_ID } from "./fe-constants.js";
-import { FE_PANEL_TILE_FLAG } from "./fe-screen-panel-data.js";
+import { FE_PANEL_TILE_FLAG, fePanelFace } from "./fe-screen-panel-data.js";
 
 const MENU_ID = "fe-sp-menu";
 const TOOLTIP_ID = "fe-sp-tooltip";
@@ -176,6 +176,7 @@ function feOpenPanelMenu({ tile, actor, clientX, clientY }) {
 
   // --- Face switcher (OBSERVER+) ---
   if (faces.length > 1) {
+    const current = fePanelFace(actor, flag).index;
     const facesSection = section();
     const label = document.createElement("div");
     label.className = "fe-sp-menu-label";
@@ -186,7 +187,7 @@ function feOpenPanelMenu({ tile, actor, clientX, clientY }) {
         icon: "fa-solid fa-clone",
         label: face.name?.trim() || game.i18n.format("FESP.Sheet.FaceN", { n: i + 1 }),
         extraClass: "fe-sp-face-item",
-        active: i === (flag.currentFace ?? 0),
+        active: i === current,
         disabled: relayDown,
         onClick: () => _actions.flip?.(tile, i),
       }));
