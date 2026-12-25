@@ -235,9 +235,10 @@ async function feClearGmPriorityBackupKey(key) {
 
 async function feMirrorGmPrioritySetting(key, value) {
   try {
-    // The accent setting also calls this directly from onChange. A forced
-    // write must never be mirrored as a deliberate edit that clears its backup.
-    if (feSyncingLocalGmPrioritySettings || !game.user?.isGM) return false;
+    // Both world hydration and priority sync fire clientSettingChanged (and
+    // the accent's direct onChange). Neither is a GM edit. Publishing a saved
+    // client value here would overwrite the world's policy and clear its backup.
+    if (feHydratingWorldSettings || feSyncingLocalGmPrioritySettings || !game.user?.isGM) return false;
     if (!feIsGmPriorityEnabled()) return false;
     if (!feIsGmPrioritySettingKey(key)) return false;
     // A deliberate GM change makes any pre-force backup of this key obsolete: the

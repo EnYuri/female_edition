@@ -163,8 +163,16 @@ function loader(fetch, { size = 16, count = 2, timers = {} } = {}) {
   const s = setup({
     fetch,
     // Fast forward backoff, but let the normal fetch timeout be cancelled.
-    setTimeout: (fn, ms) => ms < 30000 ? setImmediate(fn) : setTimeout(fn, ms),
-    clearTimeout: timer => { clearImmediate(timer); clearTimeout(timer); },
+    // Node 20 can corrupt the immediate queue if clearImmediate gets a Timeout.
+    setTimeout: (fn, ms) => {
+      if (ms < 30000) {
+        const handle = setImmediate(fn);
+        return () => clearImmediate(handle);
+      }
+      const handle = setTimeout(fn, ms);
+      return () => clearTimeout(handle);
+    },
+    clearTimeout: cancel => cancel(),
     ...timers,
     ImageDecoder: class {
       static async isTypeSupported() { return true; }

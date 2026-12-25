@@ -1,10 +1,43 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { feSyncLocalGmPrioritySettings, feRestoreLocalGmPrioritySettings,
-  feCaptureWorldSettings, feHydrateWorldSettings } from "../scripts/fe-gm-priority.js";
+  feCaptureWorldSettings, feHydrateWorldSettings, feMirrorGmPrioritySetting } from "../scripts/fe-gm-priority.js";
 import { feSyncLocalCoreSettings, feRestoreLocalCoreSettings } from "../scripts/fe-core-priority.js";
 import { S, FE_GM_PRIORITY_BACKUP_KEY, FE_GM_PRIORITY_OVERRIDES_KEY,
   FE_CORE_PRIORITY_BACKUP_KEY, FE_CORE_PRIORITY_OVERRIDES_KEY, FE_WORLD_SETTINGS_KEY } from "../scripts/fe-settings-data.js";
+
+test("switching worlds as GM never publishes a stale client preference as a manual edit", async t => {
+  const oldGame = globalThis.game, oldFoundry = globalThis.foundry;
+  t.after(() => { globalThis.game = oldGame; globalThis.foundry = oldFoundry; });
+  const key = S.STYLE_HEADER_CONTENT_GAP;
+  const values = {
+    [key]: 4, [S.GM_PRIORITY_ENABLED]: true,
+    [FE_WORLD_SETTINGS_KEY]: { __activeWorld: "other", other: { [key]: 4 }, table: { [key]: 18 } },
+    [FE_GM_PRIORITY_BACKUP_KEY]: { table: { [key]: 18 } },
+    [FE_GM_PRIORITY_OVERRIDES_KEY]: { [key]: 8 },
+  };
+  const mirrors = [];
+  globalThis.foundry = { utils: { deepClone: structuredClone } };
+  globalThis.game = { world: { id: "table" }, user: { isGM: true }, settings: {
+    settings: new Map([["female_edition." + key, { scope: "client" }]]),
+    get: (_, name) => values[name],
+    set: async (_, name, value) => {
+      values[name] = value;
+      // As in the clientSettingChanged hook, start the mirror synchronously.
+      if (name === key) mirrors.push(feMirrorGmPrioritySetting(name, value));
+    },
+  } };
+  await feHydrateWorldSettings();
+  await Promise.all(mirrors);
+  assert.equal(values[FE_GM_PRIORITY_OVERRIDES_KEY][key], 8);
+  await feSyncLocalGmPrioritySettings();
+  assert.equal(values[key], 8);
+  assert.equal(values[FE_GM_PRIORITY_BACKUP_KEY].table[key], 18);
+  await game.settings.set("female_edition", key, 12);
+  await Promise.all(mirrors);
+  assert.equal(values[FE_GM_PRIORITY_OVERRIDES_KEY][key], 12);
+  assert.equal(values[FE_GM_PRIORITY_BACKUP_KEY].table[key], undefined);
+});
 
 test("a failed read cannot replace the saved settings of this or another world", async t => {
   const oldGame = globalThis.game, oldFoundry = globalThis.foundry;
