@@ -68,6 +68,8 @@ Female-cupwhi는 Foundry VTT v13·v14의 채팅, 화면, 전투, 이미지, 음�
 
 같은 이미지 경로를 쓰는 토큰은 재생 시점과 텍스처를 공유합니다. 모두 화면 밖에 있으면 그리기를 건너뛰고, 해당 파일을 쓰는 마지막 토큰이나 타일을 지우면 프레임을 해제합니다. 서로 다른 대형 애니메이션을 많이 사용할 때는 해상도와 프레임 수를 줄이면 메모리를 아낄 수 있습니다.
 
+캔버스에서는 서로 다른 파일을 최대 3개씩 불러옵니다. 일시적인 네트워크 오류나 서버 오류는 최대 두 번 재시도합니다. 미리 읽을 프레임의 예상 용량이 파일당 96 MiB 또는 전체 256 MiB를 넘으면 원본 해상도를 유지하고 재생 중에 다음 프레임을 읽습니다. 이 기준은 압축 파일 크기나 앱 전체 메모리 사용량과는 별개입니다.
+
 **시트만 움직일 때**는 접속 주소를 확인하세요. 캔버스 재생에는 해당 형식을 지원하는 `ImageDecoder`가 필요합니다. 외부 플레이어는 HTTPS로 접속하세요. 일반 HTTP로 서버 IP에 접속하면 첫 프레임에서 멈출 수 있습니다.
 
 ### 전투와 시스템별 기능
@@ -178,6 +180,8 @@ Female-cupwhiはFoundry VTT v13・v14でチャット、画面表示、戦闘、�
 
 同じ画像パスのトークンは同期して再生し、テクスチャを共有します。すべて画面外にある間は描画を省略し、同じ画像を使う最後のトークンやタイルを削除するとフレームを解放します。異なる大きな画像を多数使う場合は、解像度やフレーム数を下げるとメモリを節約できます。
 
+キャンバスでは最大3ファイルを同時に読み込みます。ネットワークやサーバーの一時的なエラーには最大2回再試行します。フレームの事前読み込みに必要な推定容量が1ファイルあたり96 MiBまたは合計256 MiBを超えると、元の解像度を保ったまま再生中に次のフレームを読み込みます。この基準は圧縮ファイルのサイズやアプリ全体のメモリ使用量には適用されません。
+
 **シートだけが動く場合**は接続先を確認してください。キャンバスでの再生には対象形式を扱える `ImageDecoder` が必要です。外部からは HTTPS で接続してください。サーバーの IP アドレスに HTTP で接続すると、最初のフレームで止まることがあります。
 
 ### 戦闘とシステム固有の機能
@@ -272,6 +276,8 @@ In **Archive**, choose whether to embed images and fonts, set PDF image quality,
 3. To animate the sheet too, select the animated file as the actor portrait. The browser plays the original even when canvas animation is off. Saving the sheet preserves the image path.
 
 Tokens using the same image path play in sync and share one texture. Drawing pauses when all copies are offscreen. Removing the last token or tile using the file releases its frames. When using many different animations, lower their resolution or frame count to reduce memory use.
+
+The canvas loads up to three files at a time and retries temporary network or server failures twice. If preloading frames would exceed an estimated 96 MiB per file or 256 MiB in total, the player decodes frames during playback at the original resolution. These thresholds apply only to preloaded frames. Compressed files, browser memory and GPU textures are separate.
 
 **If only the sheet animates**, check the connection. Canvas playback requires `ImageDecoder` support for the file format. Remote players should connect over HTTPS. Plain HTTP connections to a server IP can leave the token on its first frame.
 

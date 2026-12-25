@@ -8,18 +8,18 @@ function script(name) {
   return readFileSync(new URL("../scripts/" + name, import.meta.url), "utf8");
 }
 
-function setup() {
+function setup(env) {
   const events = {}, ticks = new Set(), closed = [];
   let enabled = true, toggle, now = 0, decodes = 0;
   const register = (name, fn) => { events[name] = fn; };
   const ctx = {
-    AbortController, queueMicrotask,
+    AbortController, queueMicrotask, setTimeout, clearTimeout, URL, feFormat: k => k,
     Hooks: { on: register, once: register },
     S: { ANIMATED_TILE_ENABLED: "ceAnimatedTileEnabled" }, MODULE_ID: "female_edition",
     game: { settings: { get: () => enabled } },
     feRegisterSetting: (_, fn) => { toggle = fn; },
     performance: { now: () => now },
-    document: { createElement: () => ({ getContext: () => ({ drawImage() {}, clearRect() {} }) }) },
+    document: { baseURI: "http://localhost/game", createElement: () => ({ getContext: () => ({ drawImage() {}, clearRect() {} }) }) },
     canvas: {
       tiles: { placeables: [] }, tokens: { placeables: [] },
       app: { screen: { width: 300, height: 200 }, ticker: { add: fn => ticks.add(fn), remove: fn => ticks.delete(fn) } },
@@ -37,7 +37,7 @@ function setup() {
     },
   };
   runInNewContext(script("fe-animated-tile.js").replace(/^import .*$/gm, "") +
-    "\nfeAtDecodeAnimation = decode;", ctx);
+    (env ? "" : "\nfeAtDecodeAnimation = decode;"), Object.assign(ctx, env));
   events.init();
   function draw(type, src, opts = {}) {
     const obj = {
@@ -156,4 +156,157 @@ test("identical tokens share one surface, cull only when all are offscreen and r
   assert.equal(s.debug().cached.length, 0);
   assert.equal(s.debug().players, 0);
   assert.equal(s.debug().tickerBound, false);
+});
+
+function loader(fetch, { size = 16, count = 2, timers = {} } = {}) {
+  const decoded = [], released = [], closed = [];
+  const s = setup({
+    fetch,
+    // Fast forward backoff, but let the normal fetch timeout be cancelled.
+    setTimeout: (fn, ms) => ms < 30000 ? setImmediate(fn) : setTimeout(fn, ms),
+    clearTimeout: timer => { clearImmediate(timer); clearTimeout(timer); },
+    ...timers,
+    ImageDecoder: class {
+      static async isTypeSupported() { return true; }
+      tracks = { ready: Promise.resolve(), selectedTrack: { frameCount: count } };
+      async decode({ frameIndex }) {
+        decoded.push(frameIndex);
+        return { image: { duration: 40000, close: () => released.push(frameIndex) } };
+      }
+      close() { closed.push(this); }
+    },
+    createImageBitmap: async () => ({ width: size, height: size, close() {} }),
+  });
+  return { ...s, decoded, released, closed };
+}
+
+const ok = () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) });
+
+test("transient requests retry together and a failed URL can be drawn again", async () => {
+  let calls = 0;
+  const s = loader(async () => {
+    if (++calls === 1) throw new TypeError("offline");
+    if (calls === 2) return { ok: false, status: 503 };
+    return ok();
+  });
+  s.draw("Token", "same.webp");
+  s.draw("Token", "same.webp");
+  for (let i = 0; i < 4; i++) await flush();
+  assert.equal(calls, 3);
+  assert.equal(s.debug().active, 2);
+  assert.equal(s.debug().players, 1);
+
+  let attempts = 0;
+  const fail = loader(async () => ++attempts <= 3 ? { ok: false, status: 503 } : ok());
+  const token = fail.draw("Token", "retry.webp");
+  await flush(); await flush(); await flush(); await flush();
+  assert.equal(attempts, 3);
+  assert.equal(fail.debug().cached.length, 0);
+  fail.events.drawToken(token);
+  await flush();
+  assert.equal(fail.debug().active, 1);
+  assert.equal(attempts, 4);
+});
+
+test("missing files do not retry, and teardown cancels backoff", async () => {
+  let calls = 0;
+  const s = loader(async url => {
+    calls++;
+    return { ok: false, status: url.includes("missing") ? 404 : 503 };
+  });
+  s.draw("Token", "missing.webp");
+  s.draw("Token", "offline.webp");
+  await flush();
+  s.events.canvasTearDown();
+  await flush(); await flush();
+  assert.equal(calls, 2);
+  assert.equal(s.debug().cached.length, 0);
+});
+
+test("a burst of token probes is bounded and queued work is discarded on scene change", async () => {
+  const pending = [];
+  const s = loader((url, { signal }) => new Promise((resolve, reject) => {
+    signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+    pending.push(() => resolve(ok()));
+  }));
+  for (let i = 0; i < 30; i++) s.draw("Token", i + ".webp");
+  await flush();
+  assert.equal(pending.length, 3);
+  assert.equal(s.debug().queued, 27);
+  pending[0]();
+  await flush();
+  assert.equal(pending.length, 4);
+  s.events.canvasTearDown();
+  await flush();
+  assert.equal(pending.length, 4);
+  assert.equal(s.debug().loading + s.debug().queued, 0);
+  assert.equal(s.debug().preloadedBytes, 0);
+});
+
+test("only a restored original texture is reclaimed, including on a non-leading shared token", async () => {
+  const s = setup();
+  s.draw("Token", "walk.webp");
+  const t = s.draw("Token", "walk.webp");
+  const original = t.mesh.texture;
+  await flush();
+  const animated = t.mesh.texture;
+  t.mesh.texture = original;
+  s.events.refreshToken(t);
+  assert.equal(t.mesh.texture, animated);
+  const other = {};
+  t.mesh.texture = other;
+  s.events.refreshToken(t);
+  s.tick();
+  assert.equal(t.mesh.texture, other);
+  t.mesh.texture = original;
+  for (let i = 0; i < 15; i++) s.tick();
+  assert.equal(t.mesh.texture, animated);
+});
+
+test("large animations decode on demand and stop at the last frame of a non-looping tile", async () => {
+  const s = loader(ok, { size: 4096, count: 3 });
+  const tile = s.draw("Tile", "large.webp", { video: { loop: false } });
+  await flush();
+  assert.deepEqual(s.decoded, [0]);
+  assert.equal(s.debug().tiles[0].streaming, true);
+  tile.visible = false;
+  s.tick();
+  assert.deepEqual(s.decoded, [0]);
+  tile.visible = true;
+  for (let i = 0; i < 4; i++) { s.tick(); await flush(); }
+  assert.deepEqual(s.decoded, [0, 1, 2]);
+  assert.deepEqual(s.released, s.decoded);
+  assert.equal(s.debug().tiles[0].playing, false);
+  assert.equal(s.debug().tiles[0].index, 2);
+  s.events.destroyTile(tile);
+  await flush();
+  assert.equal(s.closed.length, 1);
+});
+
+test("the shared preloading budget is released when scenes change", async () => {
+  const s = loader(ok, { size: 2048, count: 5 });
+  for (let i = 0; i < 4; i++) s.draw("Token", i + ".webp");
+  await flush();
+  assert.equal(s.debug().preloadedBytes, 240 * 1024 * 1024);
+  assert.equal(s.debug().tokens.filter(t => t.streaming).length, 1);
+  s.events.canvasTearDown();
+  await flush();
+  assert.equal(s.debug().preloadedBytes, 0);
+  assert.equal(s.closed.length, 4);
+});
+
+test("an effect covering the token during loading retains its texture until it restores the original", async () => {
+  const s = setup();
+  const token = s.draw("Token", "walk.webp");
+  const original = token.mesh.texture, effect = {};
+  token.mesh.texture = effect;
+  await flush();
+  s.events.refreshToken(token);
+  assert.equal(token.mesh.texture, effect);
+  token.mesh.texture = original;
+  s.events.refreshToken(token);
+  assert.equal(s.debug().tokens[0].textureSwapped, true);
+  assert.equal(s.decodes(), 1);
+  s.events.canvasTearDown();
+  assert.equal(token.mesh.texture, original);
 });

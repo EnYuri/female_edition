@@ -1158,7 +1158,7 @@
 	"FE.Common.Print": "Print",
 	"FE.Music.Open": "Emanim Music",
 	"FE.Diagnostics.ChatBgStripper.feInstallChatContextMenuSurfaceSync": "{MODULE_ID} | failed to install chat context-menu surface sync",
-	"FE.Diagnostics.AnimatedTile.feAtDecodeAnimation": "[{MODULE_ID}] Could not decode animated image {src}",
+	"FE.Diagnostics.AnimatedTile.feAtDecodeAnimation": "[{MODULE_ID}] Could not load or play animated image {src}",
 	"FE.Diagnostics.ArchiveSnapshot.feBuildArchiveHTMLSnapshotBlob": "female_edition | HTML export: failed to embed fonts",
 	"FE.Diagnostics.ArchiveSnapshot.feBuildArchiveHTMLSnapshotBlob2": "female_edition | HTML export: pre-embed downscale failed",
 	"FE.Diagnostics.ArchiveSnapshot.feBuildArchiveHTMLSnapshotBlob3": "female_edition | HTML export: failed to embed images",

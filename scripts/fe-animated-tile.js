@@ -95,82 +95,152 @@ function feAtMimeOf(src) {
 /*  Decoding                                    */
 /* -------------------------------------------- */
 
-/**
- * Fully decode every frame of an animated image.
- *
- * Frames are decoded eagerly and kept as ImageBitmaps with NO size or frame-count ceiling — a
- * deliberate choice: playback must be smooth and predictable, and a decode-on-demand scheme
- * drops frames whenever the decoder lags. The cost is bounded only by what the GM actually
- * places on the scene.
- *
- * Each decoded frame is already fully composed (the decoder applies GIF disposal/blending), so
- * playback is a plain clear+draw per frame, not a delta composite.
- *
- * @param {string} src
- * @returns {Promise<object|null>} null when the file is static, undecodable, or unreachable.
- */
+const FE_AT_CONCURRENCY = 3;
+const FE_AT_RETRY_MS = [250, 1000];
+const FE_AT_FILE_BYTES = 96 * 1024 * 1024;
+const FE_AT_CACHE_BYTES = 256 * 1024 * 1024;
+const _feAtQueue = new Set();
+let _feAtLoading = 0;
+let _feAtReserved = 0;
+
+// Limit the entire initial fetch + decode, including probes of static WebPs.
+// Jobs for the same URL already share a promise. Waiting to retry costs no slot.
+function feAtPump() {
+  while (_feAtLoading < FE_AT_CONCURRENCY && _feAtQueue.size) {
+    const job = _feAtQueue.values().next().value;
+    _feAtQueue.delete(job);
+    job.signal.removeEventListener("abort", job.cancel);
+    _feAtLoading++;
+    feAtDecodeAnimation(job.src, job.signal).then(job.resolve, job.reject).finally(() => {
+      _feAtLoading--;
+      feAtPump();
+    });
+  }
+}
+
+function feAtEnqueue(src, signal) {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    const job = { src, signal, resolve, reject, cancel() {
+      _feAtQueue.delete(job);
+      resolve(null);
+    } };
+    signal.addEventListener("abort", job.cancel, { once: true });
+    _feAtQueue.add(job);
+    feAtPump();
+  });
+}
+
+function feAtBackoff(ms, signal) {
+  return new Promise(resolve => {
+    const done = () => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    signal.addEventListener("abort", done, { once: true });
+  });
+}
+
+async function feAtLoad(src, signal) {
+  for (let attempt = 0; !signal.aborted; attempt++) {
+    try {
+      return await feAtEnqueue(src, signal);
+    } catch (err) {
+      if (signal.aborted) return null;
+      if (!err.retryable || attempt >= FE_AT_RETRY_MS.length) {
+        console.warn(feFormat("FE.Diagnostics.AnimatedTile.feAtDecodeAnimation", { MODULE_ID, src }), err);
+        // A later draw must get a fresh attempt, even with old tokens still placed.
+        return undefined;
+      }
+      await feAtBackoff(FE_AT_RETRY_MS[attempt], signal);
+    }
+  }
+  return null;
+}
+
+async function feAtFetch(url, signal) {
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  signal.addEventListener("abort", cancel, { once: true });
+  const timeout = setTimeout(cancel, 30000);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) {
+      void response.body?.cancel().catch(() => {});
+      const status = response.status;
+      const error = new Error("HTTP " + status);
+      error.retryable = [408, 425, 429].includes(status) || status >= 500;
+      throw error;
+    }
+    return await response.arrayBuffer();
+  } catch (cause) {
+    if (signal.aborted || cause?.retryable !== undefined) throw cause;
+    throw Object.assign(new Error("Animation fetch failed", { cause }), { retryable: true });
+  } finally {
+    clearTimeout(timeout);
+    signal.removeEventListener("abort", cancel);
+  }
+}
+
+function feAtDelay(image) {
+  const ms = Number.isFinite(image.duration) ? image.duration / 1000 : FE_AT_DEFAULT_DELAY_MS;
+  return ms <= 10 ? FE_AT_ZERO_DELAY_MS : Math.max(FE_AT_MIN_DELAY_MS, ms);
+}
+
+// Budgets cover the estimated RGBA size of preloaded frames only. When a clip
+// won't fit, keep its first frame and decode subsequent frames during playback.
+// This preserves the original resolution, aspect ratio and frame count.
 async function feAtDecodeAnimation(src, signal) {
   const type = feAtMimeOf(src);
-  if (!type) return null;
-  if (typeof globalThis.ImageDecoder !== "function") return null;
-
-  let decoder = null;
-  const frames = [];
+  if (!type || typeof globalThis.ImageDecoder !== "function") return null;
+  if (!(await globalThis.ImageDecoder.isTypeSupported(type))) return null;
+  signal.throwIfAborted();
+  const data = await feAtFetch(new URL(src, document.baseURI).href, signal);
+  signal.throwIfAborted();
+  const decoder = new globalThis.ImageDecoder({ data, type });
+  const stop = () => decoder.close();
+  signal.addEventListener("abort", stop, { once: true });
+  const frames = [], delays = [];
+  let reserved = 0, streaming = false;
   try {
-    if (!(await globalThis.ImageDecoder.isTypeSupported(type))) return null;
-
-    // Resolve exactly the way the loader/<img> would. A bare relative fetch resolves against the
-    // current URL, which is /game (or /join) — NOT the app root — so "worlds/x/a.gif" would 404.
-    const url = new URL(src, document.baseURI).href;
-    const response = await fetch(url, { signal });
-    if (!response.ok) return null;
-    const data = await response.arrayBuffer();
-    signal.throwIfAborted();
-
-    decoder = new globalThis.ImageDecoder({ data, type });
-    // BOTH awaits are required and they are not interchangeable: `completed` says the encoded
-    // bytes are buffered (so frameCount is final, not a streaming estimate), `tracks.ready` says
-    // the track list is populated. Without the latter `selectedTrack` can still be undefined and
-    // every animation silently decodes to null.
-    await decoder.completed;
-    await decoder.tracks.ready;
-
-    const track = decoder.tracks?.selectedTrack;
-    // Gate on frameCount, not `track.animated` — some encoders leave `animated` false on a file
-    // that genuinely carries multiple frames, and frameCount is the thing we actually need.
-    const frameCount = track?.frameCount ?? 0;
+    await Promise.all([decoder.completed, decoder.tracks.ready]);
+    const frameCount = decoder.tracks.selectedTrack?.frameCount ?? 0;
     if (frameCount < 2) return null;
 
-    const delays = [];
     for (let i = 0; i < frameCount; i++) {
       signal.throwIfAborted();
       const { image } = await decoder.decode({ frameIndex: i });
-      // `duration` is in microseconds and MUST be read before close().
-      const micro = image.duration;
-      let ms = Number.isFinite(micro) ? micro / 1000 : FE_AT_DEFAULT_DELAY_MS;
-      if (ms <= 10) ms = FE_AT_ZERO_DELAY_MS;
-      delays.push(Math.max(FE_AT_MIN_DELAY_MS, ms));
-      try { frames.push(await createImageBitmap(image)); }
-      finally { image.close(); }
+      try {
+        delays.push(feAtDelay(image));
+        frames.push(await createImageBitmap(image));
+      } finally { image.close(); }
+      signal.throwIfAborted();
+      if (i === 0) {
+        const { width, height } = frames[0];
+        if (!width || !height) throw new Error("Decoded frame has no dimensions");
+        const size = width * height * 4 * frameCount;
+        if (size > FE_AT_FILE_BYTES || _feAtReserved + size > FE_AT_CACHE_BYTES) {
+          streaming = true;
+          return { frames, delays, width, height, frameCount, decoder, src, totalMs: null };
+        }
+        _feAtReserved += size;
+        reserved = size;
+      }
     }
-
-    const width = frames[0].width;
-    const height = frames[0].height;
-    if (!width || !height) throw new Error("decoded frame has no dimensions");
-
     return {
-      frames,
-      delays,
-      width,
-      height,
+      frames, delays, frameCount, reserved,
+      width: frames[0].width, height: frames[0].height,
       totalMs: delays.reduce((a, b) => a + b, 0),
     };
   } catch (err) {
-    if (!signal.aborted) console.warn(feFormat("FE.Diagnostics.AnimatedTile.feAtDecodeAnimation", { MODULE_ID: MODULE_ID, src: src }), err);
-    for (const bitmap of frames) { try { bitmap.close(); } catch (_) {} }
-    return null;
+    _feAtReserved -= reserved;
+    for (const frame of frames) frame.close();
+    throw err;
   } finally {
-    try { decoder?.close(); } catch (_) {}
+    signal.removeEventListener("abort", stop);
+    if (!streaming && !signal.aborted) decoder.close();
   }
 }
 
@@ -178,7 +248,7 @@ function feAtAcquire(src) {
   let resource = _feAtCache.get(src);
   if (!resource) {
     const controller = new AbortController();
-    resource = { controller, promise: feAtDecodeAnimation(src, controller.signal), refs: 0, tokenPlayer: null };
+    resource = { controller, promise: feAtLoad(src, controller.signal), refs: 0, tokenPlayer: null };
     _feAtCache.set(src, resource);
   }
   resource.refs++;
@@ -190,6 +260,8 @@ function feAtDispose(src, resource) {
   _feAtCache.delete(src);
   resource.controller.abort();
   resource.promise.then(anim => {
+    _feAtReserved -= anim?.reserved ?? 0;
+    anim?.decoder?.close();
     for (const frame of anim?.frames ?? []) frame.close();
   });
 }
@@ -287,9 +359,8 @@ function feAtPlaybackOf(doc) {
   return { loop: video.loop !== false, playing: video.autoplay !== false };
 }
 
-function feAtPaintFrame(entry, index) {
+function feAtPaintFrame(entry, index, bitmap = entry.anim.frames[index]) {
   if (entry.paintedIndex === index) return;
-  const bitmap = entry.anim.frames[index];
   if (!bitmap) return;
   entry.paintedIndex = index;
   entry.ctx.clearRect(0, 0, entry.anim.width, entry.anim.height);
@@ -331,6 +402,67 @@ function feAtOnScreen(placeable, mesh) {
   return b.x < screen.width && b.y < screen.height && b.x + b.width > 0 && b.y + b.height > 0;
 }
 
+// A module or the core ring can put the cached still image back without a
+// redraw. Only reclaim our exact original, never another module's replacement.
+function feAtRestoreMesh(placeable, entry) {
+  const { mesh, original, player } = entry;
+  if (mesh === placeable.mesh && !mesh.destroyed && mesh.texture === original
+      && feAtSource(placeable) === _feAtRequests.get(placeable)?.src) {
+    mesh.texture = player.texture;
+  }
+}
+
+function feAtCanPaint(player) {
+  for (const placeable of player.users) {
+    const { mesh } = _feAtActive.get(placeable);
+    if (placeable.destroyed || mesh.destroyed) { feAtDetach(placeable); continue; }
+    if (mesh.texture === player.texture && feAtOnScreen(placeable, mesh)) return true;
+  }
+  return false;
+}
+
+// Keep only one frame in flight per player. The surface retains the previous
+// image while decoding. Closing a scene or disabling playback invalidates it.
+async function feAtStreamNext(player, next) {
+  const anim = player.anim;
+  player.pending = true;
+  let image;
+  try {
+    if (next) ({ image } = await anim.decoder.decode({ frameIndex: next }));
+    if (!player.users.size || !player.playing) return;
+    if (image) anim.delays[next] = feAtDelay(image);
+    feAtPaintFrame(player, next, image || anim.frames[0]);
+    player.index = next;
+  } catch (err) {
+    if (!player.users.size) return;
+    player.playing = false;
+    console.warn(feFormat("FE.Diagnostics.AnimatedTile.feAtDecodeAnimation", { MODULE_ID, src: anim.src }), err);
+  } finally {
+    image?.close();
+    player.pending = false;
+  }
+}
+
+function feAtStreamTick(player) {
+  if (player.pending) return;
+  const delay = player.anim.delays[player.index];
+  if (player.elapsed < delay) return;
+  const next = (player.index + 1) % player.anim.frameCount;
+  if (!next && !player.loop) {
+    player.playing = false;
+    player.elapsed = 0;
+    return;
+  }
+  if (!feAtCanPaint(player)) {
+    player.elapsed = delay;
+    return;
+  }
+  player.elapsed = Math.min(delay, player.elapsed - delay);
+  void feAtStreamNext(player, next);
+}
+
+let _feAtNextCheck = 0;
+
 function feAtTick() {
   const now = performance.now();
   // A backgrounded tab resumes with an enormous gap; clamp so we advance one step, not hundreds.
@@ -338,10 +470,24 @@ function feAtTick() {
   _feAtLastTime = now;
   if (!_feAtActive.size) { feAtReleaseTicker(); return; }
 
+  // Cover texture resets without a refresh hook, including when the first
+  // visible copy would otherwise short-circuit checks of its siblings.
+  if (now >= _feAtNextCheck) {
+    _feAtNextCheck = now + 500;
+    for (const [placeable, entry] of _feAtActive) {
+      if (placeable.destroyed || entry.mesh.destroyed) feAtDetach(placeable);
+      else feAtRestoreMesh(placeable, entry);
+    }
+  }
   let stillPlaying = false;
   for (const entry of _feAtPlayers) {
     if (!entry.playing) continue;
     entry.elapsed += dt;
+    if (entry.anim.decoder) {
+      feAtStreamTick(entry);
+      if (entry.playing) stillPlaying = true;
+      continue;
+    }
     const { delays } = entry.anim;
     const last = delays.length - 1;
     let index = entry.index;
@@ -359,15 +505,8 @@ function feAtTick() {
     if (guard <= 0) entry.elapsed = 0;  // pathologically long frame: resync instead of spinning
     entry.index = index;
     // Upload a finished clip's final frame even if hidden: no further ticker will paint it.
-    if (index !== entry.paintedIndex) {
-      for (const placeable of entry.users) {
-        const { mesh } = _feAtActive.get(placeable);
-        if (placeable.destroyed || mesh.destroyed) { feAtDetach(placeable); continue; }
-        if (!entry.playing || feAtOnScreen(placeable, mesh)) {
-          feAtPaintFrame(entry, index);
-          break;
-        }
-      }
+    if (index !== entry.paintedIndex && (!entry.playing || feAtCanPaint(entry))) {
+      feAtPaintFrame(entry, index);
     }
     if (entry.playing) stillPlaying = true;
   }
@@ -393,11 +532,16 @@ async function feAtConsider(placeable) {
   request.resource = feAtAcquire(src);
   const anim = await request.resource.promise;
   if (_feAtRequests.get(placeable) !== request) return;
+  if (anim === undefined) { feAtDetach(placeable); return; }
   // Keep the source and mesh identity on static images too. A refresh can
   // then detect a new source without probing on every token movement.
   if (!anim || placeable.destroyed || placeable.mesh !== mesh || mesh.destroyed) return;
   if (feAtSource(placeable) !== src || !feAtEnabled()) return;
-  if (mesh.texture !== request.original) return;
+  if (mesh.texture !== request.original) {
+    // Another effect may be covering the mesh while the file loads.
+    request.deferred = anim;
+    return;
+  }
   feAtAttach(placeable, request, anim);
 }
 
@@ -438,10 +582,10 @@ for (const type of ["Tile", "Token"]) {
       return;
     }
     const entry = _feAtActive.get(placeable);
-    if (!entry) return;
-    // Ring reconfiguration can put its cached subject back on the same mesh.
-    if (placeable.document.ring?.enabled && entry.mesh.texture === entry.original) {
-      entry.mesh.texture = entry.player.texture;
+    if (entry) feAtRestoreMesh(placeable, entry);
+    else if (request.deferred && !request.mesh.destroyed && request.mesh.texture === request.original) {
+      feAtAttach(placeable, request, request.deferred);
+      request.deferred = null;
     }
   });
 }
@@ -543,7 +687,8 @@ globalThis.feAnimatedTileDebug = function feAnimatedTileDebug() {
       // Call this twice a second apart: `index` MUST differ. If it does not, playback is stalled;
       // if it does but the canvas looks frozen, the texture upload is the problem, not the clock.
       index: e.index,
-      frames: e.anim.frames.length,
+      frames: e.anim.frameCount ?? e.anim.frames.length,
+      streaming: !!e.anim.decoder,
       totalMs: e.anim.totalMs,
       playing: e.playing,
       loop: e.loop,
@@ -561,6 +706,9 @@ globalThis.feAnimatedTileDebug = function feAnimatedTileDebug() {
     active: _feAtActive.size,
     players: _feAtPlayers.size,
     cached: [..._feAtCache.keys()],
+    preloadedBytes: _feAtReserved,
+    loading: _feAtLoading,
+    queued: _feAtQueue.size,
     tiles: inspect(canvas?.tiles),
     tokens: inspect(canvas?.tokens),
   };
