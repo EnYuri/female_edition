@@ -47,13 +47,34 @@ function _enqueue(task) {
   });
 }
 
+// A static HQ srcset would freeze an animated sheet portrait. Check the blob
+// already fetched for resizing and let the browser play the original <img>.
+// Keep this cache separate from directory snapshots of the same size.
+async function _nativePortrait(blob) {
+  const bytes = new Uint8Array(await blob.slice(0, 64).arrayBuffer());
+  const header = String.fromCharCode(...bytes);
+  if (header.startsWith("GIF")) return true;
+  if (header.startsWith("RIFF") && header.slice(8, 16) === "WEBPVP8X") return !!(bytes[20] & 2);
+  if (header.slice(4, 8) === "ftyp") return header.includes("avis");
+  if (header.slice(1, 4) !== "PNG") return false;
+  // APNG's animation control chunk may follow arbitrary metadata before IDAT.
+  const view = new DataView(await blob.arrayBuffer());
+  for (let offset = 8; offset + 12 <= view.byteLength; offset += 12 + view.getUint32(offset)) {
+    const type = view.getUint32(offset + 4);
+    if (type === 0x6163544c) return true;  // acTL
+    if (type === 0x49444154) break;        // IDAT
+  }
+  return false;
+}
+
 // Fast path: fetch → blob → createImageBitmap({resizeQuality: "high"}). Reduction happens
 // during decode, so no full-size canvas is ever allocated. The probe only reads the source
 // dimensions and is closed immediately.
-async function _viaImageBitmap(url, tw, th) {
+async function _viaImageBitmap(url, tw, th, sheet) {
   const resp = await fetch(url);
   if (!resp.ok) throw new Error("http " + resp.status);
   const blob = await resp.blob();
+  if (sheet && await _nativePortrait(blob)) return null;
   const probe = await createImageBitmap(blob);
   const w = probe.width, h = probe.height;
   probe.close?.();
@@ -124,12 +145,13 @@ async function _viaImg(url, tw, th) {
   catch { try { return fc.toDataURL("image/png"); } catch { return null; } }
 }
 
-async function _produce(url, tw, th) {
+async function _produce(url, tw, th, sheet) {
   if (typeof createImageBitmap === "function") {
-    try { return await _viaImageBitmap(url, tw, th); }
+    try { return await _viaImageBitmap(url, tw, th, sheet); }
     catch { /* CORS/network failure → try the <img> fallback */ }
   }
-  return _viaImg(url, tw, th);
+  // When a sheet image cannot be inspected, keep the real artwork.
+  return sheet ? null : _viaImg(url, tw, th);
 }
 
 // Evict down to the LRU cap. Both maps MUST be keyed off _hqCache — a key present in only
@@ -143,10 +165,10 @@ function _hqEvict() {
 }
 
 // Convert url into a high-quality data URL covering tw x th. null on failure. Queued + cached.
-export function feHQImageDownscale(url, tw, th) {
+export function feHQImageDownscale(url, tw, th, sheet = false) {
   if (!url || typeof url !== "string") return Promise.resolve(null);
   if (url.startsWith("data:")) return Promise.resolve(null); // already a processed bitmap
-  const key = `${url}|${tw}x${th}`;
+  const key = (sheet ? "sheet:" : "") + `${url}|${tw}x${th}`;
   const cached = _hqCache.get(key);
   if (cached) { _hqCache.delete(key); _hqCache.set(key, cached); return cached; } // LRU bump
 
@@ -160,7 +182,7 @@ export function feHQImageDownscale(url, tw, th) {
     return job;
   }
 
-  const job = _enqueue(() => _produce(url, tw, th)).then(v => { _hqValue.set(key, v); return v; });
+  const job = _enqueue(() => _produce(url, tw, th, sheet)).then(v => { _hqValue.set(key, v); return v; });
   _hqCache.set(key, job);
   _hqEvict();
   return job;
@@ -209,7 +231,7 @@ function _applyEditableSrcsetHQ(imgEl, url, cssW, cssH) {
   const k = 2; // oversample factor
   const tw = Math.max(1, Math.ceil((cssW || 98) * dpr * k));
   const th = Math.max(1, Math.ceil((cssH || 80) * dpr * k));
-  const key = `${url}|${tw}x${th}`;
+  const key = "sheet:" + `${url}|${tw}x${th}`;
 
   // Classic keeps this image across item updates. Avoid reselecting the
   // original and resubmitting the same data URL on every sheet render.
@@ -232,7 +254,7 @@ function _applyEditableSrcsetHQ(imgEl, url, cssW, cssH) {
   };
 
   if (_hqValue.has(key)) { show(_hqValue.get(key)); return; }
-  feHQImageDownscale(url, tw, th).then(show);
+  feHQImageDownscale(url, tw, th, true).then(show);
 }
 
 // Show the original immediately, then swap in the downscaled bitmap once ready.

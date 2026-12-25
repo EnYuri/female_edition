@@ -1,6 +1,6 @@
 import { feLocalize, feFormat } from "./fe-i18n.js";
 import { feRegisterSetting } from "./fe-settings-data.js";
-// Female-cupwhi: Animated tile textures (gif / animated webp / apng / animated avif).
+// Female-cupwhi: Animated tile and token textures (gif / animated webp / apng / animated avif).
 //
 // WHY THIS EXISTS
 // ---------------
@@ -15,10 +15,9 @@ import { feRegisterSetting } from "./fe-settings-data.js";
 // frames with WebCodecs `ImageDecoder`, paints them into a canvas-backed BaseTexture, and
 // advances that texture on the PIXI ticker.
 //
-// SCOPE: Tiles only. Tokens and scene backgrounds deliberately untouched — a token's mesh goes
-// through ring/overlay/detection-filter paths that a texture swap would have to keep in step
-// with, and scene backgrounds are large enough that full pre-decoding is a different tradeoff.
-//
+// A token ring can supply different artwork. Animate its displayed mesh in place,
+// leaving the token's source texture, detection filters and ring shader with core.
+
 // v14 NOTE: we never touch geometry. A Tile's x,y is a texture ANCHOR on v14 (center) but the
 // top-left on v13 — swapping only `mesh.texture`, at identical pixel dimensions, sidesteps that
 // difference entirely. Do not "improve" this by repositioning anything.
@@ -74,17 +73,12 @@ const FE_AT_DEFAULT_DELAY_MS = 100;
 /*  Decoded-animation cache                     */
 /* -------------------------------------------- */
 
-/**
- * src -> Promise<Animation|null>. A resolved `null` is a permanent "this file is not animated
- * (or cannot be decoded)" verdict, so a still webp costs exactly one fetch+probe for the whole
- * session and never re-enters the pipeline.
- *
- * Animation: {frames: ImageBitmap[], delays: number[], width, height, totalMs}
- */
+// Decode once per URL. Tokens share a looping player. Each tile needs
+// its own player because loop and autoplay can differ between tiles.
 const _feAtCache = new Map();
-
-/** Tile object -> live animation entry. */
+const _feAtPlayers = new Set();
 const _feAtActive = new Map();
+let _feAtRequests = new WeakMap();
 
 function feAtExtOf(src) {
   if (typeof src !== "string" || !src) return "";
@@ -115,7 +109,7 @@ function feAtMimeOf(src) {
  * @param {string} src
  * @returns {Promise<object|null>} null when the file is static, undecodable, or unreachable.
  */
-async function feAtDecodeAnimation(src) {
+async function feAtDecodeAnimation(src, signal) {
   const type = feAtMimeOf(src);
   if (!type) return null;
   if (typeof globalThis.ImageDecoder !== "function") return null;
@@ -128,9 +122,10 @@ async function feAtDecodeAnimation(src) {
     // Resolve exactly the way the loader/<img> would. A bare relative fetch resolves against the
     // current URL, which is /game (or /join) — NOT the app root — so "worlds/x/a.gif" would 404.
     const url = new URL(src, document.baseURI).href;
-    const response = await fetch(url);
+    const response = await fetch(url, { signal });
     if (!response.ok) return null;
     const data = await response.arrayBuffer();
+    signal.throwIfAborted();
 
     decoder = new globalThis.ImageDecoder({ data, type });
     // BOTH awaits are required and they are not interchangeable: `completed` says the encoded
@@ -148,15 +143,15 @@ async function feAtDecodeAnimation(src) {
 
     const delays = [];
     for (let i = 0; i < frameCount; i++) {
+      signal.throwIfAborted();
       const { image } = await decoder.decode({ frameIndex: i });
       // `duration` is in microseconds and MUST be read before close().
       const micro = image.duration;
       let ms = Number.isFinite(micro) ? micro / 1000 : FE_AT_DEFAULT_DELAY_MS;
       if (ms <= 10) ms = FE_AT_ZERO_DELAY_MS;
       delays.push(Math.max(FE_AT_MIN_DELAY_MS, ms));
-      const bitmap = await createImageBitmap(image);
-      image.close();
-      frames.push(bitmap);
+      try { frames.push(await createImageBitmap(image)); }
+      finally { image.close(); }
     }
 
     const width = frames[0].width;
@@ -171,7 +166,7 @@ async function feAtDecodeAnimation(src) {
       totalMs: delays.reduce((a, b) => a + b, 0),
     };
   } catch (err) {
-    console.warn(feFormat("FE.Diagnostics.AnimatedTile.feAtDecodeAnimation", { MODULE_ID: MODULE_ID, src: src }), err);
+    if (!signal.aborted) console.warn(feFormat("FE.Diagnostics.AnimatedTile.feAtDecodeAnimation", { MODULE_ID: MODULE_ID, src: src }), err);
     for (const bitmap of frames) { try { bitmap.close(); } catch (_) {} }
     return null;
   } finally {
@@ -179,24 +174,36 @@ async function feAtDecodeAnimation(src) {
   }
 }
 
-/** Cached, in-flight-deduped accessor for {@link feAtDecodeAnimation}. */
-function feAtGetAnimation(src) {
-  if (_feAtCache.has(src)) return _feAtCache.get(src);
-  const promise = feAtDecodeAnimation(src);
-  _feAtCache.set(src, promise);
-  return promise;
+function feAtAcquire(src) {
+  let resource = _feAtCache.get(src);
+  if (!resource) {
+    const controller = new AbortController();
+    resource = { controller, promise: feAtDecodeAnimation(src, controller.signal), refs: 0, tokenPlayer: null };
+    _feAtCache.set(src, resource);
+  }
+  resource.refs++;
+  return resource;
+}
+
+function feAtDispose(src, resource) {
+  if (_feAtCache.get(src) !== resource) return;
+  _feAtCache.delete(src);
+  resource.controller.abort();
+  resource.promise.then(anim => {
+    for (const frame of anim?.frames ?? []) frame.close();
+  });
 }
 
 /* -------------------------------------------- */
 /*  Attach / detach                             */
 /* -------------------------------------------- */
 
-function feAtAttach(tile, src, anim) {
-  if (_feAtActive.has(tile)) return;
-  const mesh = tile.mesh;
-  const original = tile.texture;
-  if (!mesh || !original) return;
+function feAtSource(placeable) {
+  const doc = placeable.document;
+  return (doc?.ring?.enabled && doc.ring.subject?.texture) || doc?.texture?.src;
+}
 
+function feAtCreatePlayer(anim, playback) {
   const surface = document.createElement("canvas");
   surface.width = anim.width;
   surface.height = anim.height;
@@ -214,39 +221,55 @@ function feAtAttach(tile, src, anim) {
   });
   const texture = new PIXI.Texture(baseTexture);
 
-  const entry = {
-    tile, src, anim, ctx, surface, texture, baseTexture, original,
-    index: 0, paintedIndex: -1, elapsed: 0,
-    ...feAtPlaybackOf(tile.document),
+  const player = {
+    anim, ctx, surface, texture, baseTexture, users: new Set(),
+    index: 0, paintedIndex: -1, elapsed: 0, ...playback,
   };
-  _feAtActive.set(tile, entry);
-
-  feAtPaintFrame(entry, 0);
-  tile.texture = texture;
-  mesh.texture = texture;
-
-  if (entry.playing) feAtEnsureTicker();
+  feAtPaintFrame(player, 0);
+  _feAtPlayers.add(player);
+  return player;
 }
 
-function feAtDetach(tile) {
-  const entry = _feAtActive.get(tile);
-  if (!entry) return;
-  _feAtActive.delete(tile);
+function feAtAttach(placeable, request, anim) {
+  const { mesh, original, resource } = request;
+  const token = placeable.document.documentName === "Token";
+  const player = token
+    ? (resource.tokenPlayer ??= feAtCreatePlayer(anim, { playing: true, loop: true }))
+    : feAtCreatePlayer(anim, feAtPlaybackOf(placeable.document));
+  if (!player) return;
 
-  // Restore core's own cached texture BEFORE destroying ours, so the tile is never left holding
-  // a destroyed texture if it survives (setting change, src change) rather than being torn down.
-  if (!tile.destroyed) {
-    try {
-      if (tile.texture === entry.texture) tile.texture = entry.original;
-      if (tile.mesh && !tile.mesh.destroyed && tile.mesh.texture === entry.texture) {
-        tile.mesh.texture = entry.original;
-      }
-    } catch (_) {}
+  player.users.add(placeable);
+  _feAtActive.set(placeable, { mesh, original, player, sourceTexture: placeable.texture });
+  // Core clones Token.texture for drag previews. Replace only the live mesh.
+  if (!token) placeable.texture = player.texture;
+  mesh.texture = player.texture;
+  if (player.playing) feAtEnsureTicker();
+}
+
+function feAtDetach(placeable) {
+  const request = _feAtRequests.get(placeable);
+  _feAtRequests.delete(placeable);
+  const resource = request?.resource;
+  if (resource && --resource.refs === 0) {
+    // A redraw may acquire the same file again within this hook.
+    queueMicrotask(() => {
+      if (!resource.refs) feAtDispose(request.src, resource);
+    });
   }
+  const entry = _feAtActive.get(placeable);
+  if (!entry) return;
+  _feAtActive.delete(placeable);
+  const { mesh, player, original, sourceTexture } = entry;
+  if (!placeable.destroyed && placeable.texture === player.texture) placeable.texture = sourceTexture;
+  if (!mesh.destroyed && mesh.texture === player.texture) mesh.texture = original;
+  player.users.delete(placeable);
+  if (player.users.size) return;
 
-  // Ours to free — core only destroys a tile base texture for unlinked video (tile.mjs:243).
-  try { entry.texture.destroy(true); } catch (_) {}
-  entry.surface.width = entry.surface.height = 0;
+  if (resource?.tokenPlayer === player) resource.tokenPlayer = null;
+  _feAtPlayers.delete(player);
+  player.texture.destroy(true);
+  player.surface.width = player.surface.height = 0;
+  if (!_feAtPlayers.size) feAtReleaseTicker();
 }
 
 /**
@@ -298,6 +321,16 @@ function feAtReleaseTicker() {
   _feAtTickerBound = false;
 }
 
+// Foundry visibility includes vision and elevation but not screen bounds.
+// Use the last render transform so this check never forces a scene traversal.
+function feAtOnScreen(placeable, mesh) {
+  if (!placeable.visible || !placeable.renderable || mesh.visible === false || mesh.renderable === false) return false;
+  const screen = canvas?.app?.screen;
+  if (!screen || !mesh.getBounds) return true;
+  const b = mesh.getBounds(true);
+  return b.x < screen.width && b.y < screen.height && b.x + b.width > 0 && b.y + b.height > 0;
+}
+
 function feAtTick() {
   const now = performance.now();
   // A backgrounded tab resumes with an enormous gap; clamp so we advance one step, not hundreds.
@@ -306,14 +339,8 @@ function feAtTick() {
   if (!_feAtActive.size) { feAtReleaseTicker(); return; }
 
   let stillPlaying = false;
-  for (const [tile, entry] of _feAtActive) {
-    if (tile.destroyed) { _feAtActive.delete(tile); continue; }
-    // An off-screen or hidden tile still accumulates time (so it stays in sync with visible
-    // copies of the same art) but skips the GPU upload until it is drawn again.
-    const visible = tile.visible && tile.renderable && (tile.mesh?.visible !== false);
-
+  for (const entry of _feAtPlayers) {
     if (!entry.playing) continue;
-
     entry.elapsed += dt;
     const { delays } = entry.anim;
     const last = delays.length - 1;
@@ -332,56 +359,59 @@ function feAtTick() {
     if (guard <= 0) entry.elapsed = 0;  // pathologically long frame: resync instead of spinning
     entry.index = index;
     // Upload a finished clip's final frame even if hidden: no further ticker will paint it.
-    if (visible || !entry.playing) feAtPaintFrame(entry, index);
+    if (index !== entry.paintedIndex) {
+      for (const placeable of entry.users) {
+        const { mesh } = _feAtActive.get(placeable);
+        if (placeable.destroyed || mesh.destroyed) { feAtDetach(placeable); continue; }
+        if (!entry.playing || feAtOnScreen(placeable, mesh)) {
+          feAtPaintFrame(entry, index);
+          break;
+        }
+      }
+    }
     if (entry.playing) stillPlaying = true;
   }
   if (!stillPlaying) feAtReleaseTicker();
 }
 
 /* -------------------------------------------- */
-/*  Tile lifecycle                              */
+/*  Tile and token lifecycle                    */
 /* -------------------------------------------- */
 
-async function feAtConsiderTile(tile) {
-  if (!feAtEnabled()) return;
-  if (!tile || tile.destroyed || _feAtActive.has(tile)) return;
-  const src = tile.document?.texture?.src;
+async function feAtConsider(placeable) {
+  if (!feAtEnabled() || !placeable || placeable.destroyed || (placeable.isPreview && placeable.document.documentName === "Token")) return;
+  const src = feAtSource(placeable);
+  const mesh = placeable.mesh;
+  if (!mesh?.texture || mesh.destroyed) return;
+  if (_feAtActive.has(placeable) || _feAtRequests.has(placeable)) return;
+
+  // Decode is shared by URL, but each draw owns a separate attachment. Never
+  // attach an old completion to the next draw, even if the same URL was reused.
+  const request = { mesh, src, original: mesh.texture };
+  _feAtRequests.set(placeable, request);
   if (!feAtMimeOf(src)) return;
-  if (!tile.mesh || !tile.texture) return;
-
-  const anim = await feAtGetAnimation(src);
-  if (!anim) return;
-  // The tile may have been destroyed, redrawn, or repointed while we decoded.
-  if (tile.destroyed || tile.document?.texture?.src !== src) return;
-  if (!feAtEnabled()) return;
-  feAtAttach(tile, src, anim);
+  request.resource = feAtAcquire(src);
+  const anim = await request.resource.promise;
+  if (_feAtRequests.get(placeable) !== request) return;
+  // Keep the source and mesh identity on static images too. A refresh can
+  // then detect a new source without probing on every token movement.
+  if (!anim || placeable.destroyed || placeable.mesh !== mesh || mesh.destroyed) return;
+  if (feAtSource(placeable) !== src || !feAtEnabled()) return;
+  if (mesh.texture !== request.original) return;
+  feAtAttach(placeable, request, anim);
 }
 
-/** Re-evaluate every placed tile — used by the setting onChange, in both directions. */
+function feAtClear() {
+  for (const placeable of [..._feAtActive.keys()]) feAtDetach(placeable);
+  _feAtRequests = new WeakMap();
+  feAtReleaseTicker();
+  for (const [src, resource] of _feAtCache) feAtDispose(src, resource);
+}
+
 function feAtRefreshAll() {
-  const tiles = canvas?.tiles?.placeables ?? [];
-  if (!feAtEnabled()) {
-    for (const tile of [..._feAtActive.keys()]) feAtDetach(tile);
-    feAtReleaseTicker();
-    return;
-  }
-  for (const tile of tiles) feAtConsiderTile(tile);
-}
-
-/**
- * Drop decoded frames for animations no longer used by anything on the canvas. Bitmaps are held
- * with no size cap by design, so scene changes are the one place they must be reclaimed —
- * otherwise every scene visited in a session stays resident for the whole session.
- */
-function feAtPruneCache() {
-  const live = new Set([..._feAtActive.values()].map(e => e.src));
-  for (const [src, promise] of [..._feAtCache]) {
-    if (live.has(src)) continue;
-    _feAtCache.delete(src);
-    Promise.resolve(promise).then(anim => {
-      if (!anim) return;
-      for (const bitmap of anim.frames) { try { bitmap.close(); } catch (_) {} }
-    }).catch(() => {});
+  if (!feAtEnabled()) return feAtClear();
+  for (const layer of [canvas?.tiles, canvas?.tokens]) {
+    for (const placeable of layer?.placeables ?? []) feAtConsider(placeable);
   }
 }
 
@@ -393,33 +423,37 @@ Hooks.once("init", () => {
   feRegisterSetting(S.ANIMATED_TILE_ENABLED, () => feAtRefreshAll());
 });
 
-// `drawTile` fires from PlaceableObject#draw (placeable-object.mjs:546) after Tile#_draw has
-// resolved `tile.texture` and `tile.mesh`, which is exactly what we swap.
-Hooks.on("drawTile", tile => { feAtConsiderTile(tile); });
+for (const type of ["Tile", "Token"]) {
+  Hooks.on("draw" + type, placeable => {
+    feAtDetach(placeable);
+    feAtConsider(placeable);
+  });
+  Hooks.on("destroy" + type, feAtDetach);
+  Hooks.on("refresh" + type, placeable => {
+    const request = _feAtRequests.get(placeable);
+    if (!request) return;
+    if (request.mesh !== placeable.mesh || request.src !== feAtSource(placeable)) {
+      feAtDetach(placeable);
+      feAtConsider(placeable);
+      return;
+    }
+    const entry = _feAtActive.get(placeable);
+    if (!entry) return;
+    // Ring reconfiguration can put its cached subject back on the same mesh.
+    if (placeable.document.ring?.enabled && entry.mesh.texture === entry.original) {
+      entry.mesh.texture = entry.player.texture;
+    }
+  });
+}
 
-Hooks.on("destroyTile", tile => feAtDetach(tile));
-
-// A texture.src change normally forces a redraw, but a preview/refresh path can repoint the
-// document without one. Detaching here lets the next draw re-attach against the new source.
-Hooks.on("refreshTile", tile => {
-  const entry = _feAtActive.get(tile);
-  if (!entry) return;
-  if (tile.document?.texture?.src !== entry.src) feAtDetach(tile);
-});
-
-Hooks.on("canvasTearDown", () => {
-  for (const tile of [..._feAtActive.keys()]) feAtDetach(tile);
-  feAtReleaseTicker();
-  feAtPruneCache();
-});
-
+Hooks.on("canvasTearDown", feAtClear);
 Hooks.on("canvasReady", () => { feAtRefreshAll(); });
 
 // Loop/autoplay are live-editable: apply them without forcing a redraw (a redraw would drop and
 // re-attach the texture, restarting the animation for a change that should not restart it).
 Hooks.on("updateTile", (doc, changed) => {
   if (!changed?.video) return;
-  const entry = _feAtActive.get(doc.object);
+  const entry = _feAtActive.get(doc.object)?.player;
   if (!entry) return;
   const next = feAtPlaybackOf(doc);
   entry.loop = next.loop;
@@ -496,12 +530,12 @@ Hooks.on("renderTileConfig", (app, element) => {
 
 // One-line live check: feAnimatedTileDebug() in the console.
 globalThis.feAnimatedTileDebug = function feAnimatedTileDebug() {
-  const tiles = (canvas?.tiles?.placeables ?? []).map(t => {
-    const e = _feAtActive.get(t);
+  const inspect = layer => (layer?.placeables ?? []).map(t => {
+    const e = _feAtActive.get(t)?.player;
     const row = {
       id: t.id,
-      src: t.document?.texture?.src,
-      candidate: !!feAtMimeOf(t.document?.texture?.src),
+      src: feAtSource(t),
+      candidate: !!feAtMimeOf(feAtSource(t)),
       animating: !!e,
     };
     if (!e) return row;
@@ -514,7 +548,7 @@ globalThis.feAnimatedTileDebug = function feAnimatedTileDebug() {
       playing: e.playing,
       loop: e.loop,
       // Painting is skipped while the tile is not drawn — a false here explains a frozen tile.
-      visible: t.visible && t.renderable && (t.mesh?.visible !== false),
+      visible: feAtOnScreen(t, t.mesh),
       textureSwapped: t.mesh?.texture === e.texture,
       dirtyId: e.baseTexture.dirtyId,
     });
@@ -525,7 +559,9 @@ globalThis.feAnimatedTileDebug = function feAnimatedTileDebug() {
     tickerBound: _feAtTickerBound,
     tickerStarted: !!canvas?.app?.ticker?.started,
     active: _feAtActive.size,
+    players: _feAtPlayers.size,
     cached: [..._feAtCache.keys()],
-    tiles,
+    tiles: inspect(canvas?.tiles),
+    tokens: inspect(canvas?.tokens),
   };
 };

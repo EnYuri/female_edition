@@ -123,9 +123,9 @@ body.crlngn-ui:not(.fe-retro-theme):is(.fe-userbg-base-white, .fe-userbg-base-bl
  * system default) in worlds with no chat-repainting module, so it is safe to leave
  * on generally; primary purpose is the crlngn-ui conflict.
  *
- * Scope EXCLUDES female's own painted surfaces (per-user color tint, 내레이터
- * narrator, 라운드 마커 round marker) via the :not() chain — those stay
- * female-styled (handled above).
+ * Leave the system message's background and contrast ink together when its
+ * own base is enabled. With that base off, the normal theme still applies.
+ * Player colors, narrator messages and round markers keep their own styles.
  * The tokens are THEME-AWARE: --dnd5e-background-card flips light/dark with the
  * dnd5e theme, --color-text-primary is Foundry v13's theme-aware text color.
  * Descendants with their OWN explicit color (inline rolls, content links, colored
@@ -142,15 +142,15 @@ body.crlngn-ui:not(.fe-retro-theme):is(.fe-userbg-base-white, .fe-userbg-base-bl
  * 라운드 마커 (narrator / round marker) are NOT excluded: retro leaves them
  * untouched, so female's dark
  * narrator/round surface (identical values) stays consistent either way. */
-body.fe-force-normal-msg-color:not(.fe-retro-theme) :is(#chat-log, .chat-log, ol.chat-log, #chat-notifications, #fe-chat-export-log) .chat-message:not(.fe-has-user-color):not(.narrator-chat):not(.fe-narrator-chat):not(.round-marker):not(.fe-round-marker-chat):not([data-fe-is-round-marker="1"]):not(:has(.round-marker)),
-body.fe-force-normal-msg-color:not(.fe-retro-theme) #chat-notifications .message:not(.fe-has-user-color):not(.narrator-chat):not(.fe-narrator-chat):not(.round-marker):not(.fe-round-marker-chat):not([data-fe-is-round-marker="1"]):not(:has(.round-marker)) {
+body.fe-force-normal-msg-color:not(.fe-retro-theme) :is(#chat-log, .chat-log, ol.chat-log, #chat-notifications, #fe-chat-export-log) .chat-message:not(.fe-has-user-color, :where(.fe-system-msg-bg) .fe-system-msg):not(.narrator-chat):not(.fe-narrator-chat):not(.round-marker):not(.fe-round-marker-chat):not([data-fe-is-round-marker="1"]):not(:has(.round-marker)),
+body.fe-force-normal-msg-color:not(.fe-retro-theme) #chat-notifications .message:not(.fe-has-user-color, :where(.fe-system-msg-bg) .fe-system-msg):not(.narrator-chat):not(.fe-narrator-chat):not(.round-marker):not(.fe-round-marker-chat):not([data-fe-is-round-marker="1"]):not(:has(.round-marker)) {
   background: var(--dnd5e-background-card, var(--color-cool-5, transparent)) !important;
   background-image: none !important;
   color: var(--color-text-primary, var(--color-text-dark-primary, inherit)) !important;
 }
 
-body.fe-force-normal-msg-color:not(.fe-retro-theme) :is(#chat-log, .chat-log, ol.chat-log, #chat-notifications, #fe-chat-export-log) .chat-message:not(.fe-has-user-color):not(.narrator-chat):not(.fe-narrator-chat):not(.round-marker):not(.fe-round-marker-chat):not([data-fe-is-round-marker="1"]):not(:has(.round-marker)) > .message-content,
-body.fe-force-normal-msg-color:not(.fe-retro-theme) #chat-notifications .message:not(.fe-has-user-color):not(.narrator-chat):not(.fe-narrator-chat):not(.round-marker):not(.fe-round-marker-chat):not([data-fe-is-round-marker="1"]):not(:has(.round-marker)) > .message-content {
+body.fe-force-normal-msg-color:not(.fe-retro-theme) :is(#chat-log, .chat-log, ol.chat-log, #chat-notifications, #fe-chat-export-log) .chat-message:not(.fe-has-user-color, :where(.fe-system-msg-bg) .fe-system-msg):not(.narrator-chat):not(.fe-narrator-chat):not(.round-marker):not(.fe-round-marker-chat):not([data-fe-is-round-marker="1"]):not(:has(.round-marker)) > .message-content,
+body.fe-force-normal-msg-color:not(.fe-retro-theme) #chat-notifications .message:not(.fe-has-user-color, :where(.fe-system-msg-bg) .fe-system-msg):not(.narrator-chat):not(.fe-narrator-chat):not(.round-marker):not(.fe-round-marker-chat):not([data-fe-is-round-marker="1"]):not(:has(.round-marker)) > .message-content {
   color: var(--color-text-primary, var(--color-text-dark-primary, inherit)) !important;
 }
 

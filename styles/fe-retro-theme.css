@@ -242,6 +242,14 @@ body.fe-retro-theme.fe-msg-bg-usercolor
   background-color: rgb(var(--fe-user-color-rgb, 255 255 255) / var(--fe-user-color-alpha, 0.22)) !important;
 }
 
+/* System messages use their own tint strength and keep the system skin's
+ * background. Restore only the inset overlay removed by the shadow reset. */
+body.fe-retro-theme.fe-system-msg-color
+  :is(#chat-log, .chat-log, #chat-notifications, #fe-chat-export-log)
+  :is(.chat-message, .message).fe-system-msg.fe-system-gm-tint {
+  box-shadow: inset 0 0 0 9999px rgb(var(--fe-user-color-rgb) / var(--fe-user-color-alpha, 0.22)) !important;
+}
+
 /* Expanded roll details are a real panel, not a continuation of the message
  * background.  Give it the same hard-edged pixel treatment and color family
  * as its owning chat message; otherwise retro chat abruptly falls back to the

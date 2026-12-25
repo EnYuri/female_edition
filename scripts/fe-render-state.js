@@ -6,7 +6,7 @@ import {
 } from "./fe-constants.js";
 import {
   feExtractHTMLElement, feNormalizeChatMessageId,
-  feGetMessageIdFromElement,
+  feGetMessageFromElementOrCollection,
   feGetRoundMarkerFlagValue, feLooksLikeRoundMarkerFlavor,
   feIsSystemCombatNoticeContent, FE_SYSTEM_COMBAT_NOTICE_SELECTOR,
 } from "./fe-util.js";
@@ -654,12 +654,15 @@ function feApplyUserColorBgToMessageElement(message, messageEl) {
   }
 }
 
+// All three features share a log pass. Keep the player-only gate separate so
+// GM tint alone never gives player cards the solid base or color marker.
+function feHasChatColorWork() {
+  return feUserColorBgFeatureActive() || !!feSetting(S.SYSTEM_MSG_COLOR) || feLancerHeaderUserColorActive();
+}
+
 function feApplyUserColorBgToAllLogs(doc = document) {
   try {
-    const enabled = feUserColorBgFeatureActive();
-    // The LANCER header color is stamped by the same per-message pass, so it
-    // keeps that pass alive even while both tint features are off.
-    const lancerHeader = feLancerHeaderUserColorActive();
+    const enabled = feHasChatColorWork();
     const queryRoot = doc?.querySelectorAll ? doc : document;
     const roots = Array.from(queryRoot.querySelectorAll?.("#chat-log, ol.chat-log, #fe-chat-export-log, #chat-notifications") ?? []);
     if (queryRoot?.matches?.("#chat-log, ol.chat-log, #fe-chat-export-log, #chat-notifications")) roots.unshift(queryRoot);
@@ -667,16 +670,15 @@ function feApplyUserColorBgToAllLogs(doc = document) {
     for (const root of roots) {
       const nodes = root.querySelectorAll(":scope > li.chat-message, :scope > .message");
       for (const li of nodes) {
-        if (!enabled && !lancerHeader) {
-          li.classList.remove("fe-has-user-color", "fe-has-author-color");
+        if (!enabled) {
+          li.classList.remove("fe-has-user-color", "fe-has-author-color", "fe-system-gm-tint");
           li.style?.removeProperty?.("--fe-user-color-rgb");
+          li.style?.removeProperty?.("--fe-user-color-alpha");
           li.style?.removeProperty?.("--fe-author-rgb");
           li.style?.removeProperty?.("--fe-author-ink");
           continue;
         }
-        const msgId = feGetMessageIdFromElement(li);
-        if (!msgId) continue;
-        const msg = game?.messages?.get?.(msgId);
+        const msg = feGetMessageFromElementOrCollection(li);
         if (!msg) continue;
         feApplyUserColorBgToMessageElement(msg, li);
       }
@@ -688,15 +690,12 @@ function feApplyUserColorBgToAllLogs(doc = document) {
 
 function feApplyUserColorBgToLog(logEl, doc = document) {
   try {
-    const enabled = feUserColorBgFeatureActive();
-    if (!enabled && !feLancerHeaderUserColorActive()) return;
+    if (!feHasChatColorWork()) return;
     if (!logEl?.querySelectorAll) return;
 
     const nodes = logEl.querySelectorAll(":scope > li.chat-message, :scope > .message");
     for (const li of nodes) {
-      const msgId = feGetMessageIdFromElement(li);
-      if (!msgId) continue;
-      const msg = game?.messages?.get?.(msgId);
+      const msg = feGetMessageFromElementOrCollection(li);
       if (!msg) continue;
       feApplyUserColorBgToMessageElement(msg, li);
     }
@@ -1016,6 +1015,7 @@ export {
   feApplyUserColorBgToMessageElement,
   feApplyUserColorBgToAllLogs,
   feApplyUserColorBgToLog,
+  feHasChatColorWork,
   feUserColorBgFeatureActive,
   feUserColorBgBaseActive,
   feReadStampedMergeInfoFromElement,

@@ -78,7 +78,7 @@ import {
   feGetPendingMessageSource,
   feIsNarratorToolsMessage, feIsRoundMarkerMessage, feIsUntouchedSpecialMessage,
   feApplyUserColorBgToMessageElement, feApplyUserColorBgToAllLogs,
-  feUserColorBgFeatureActive,
+  feHasChatColorWork,
   feMessageMergeInfo, feMergeKey,
   feGetMessageUserColor, feGetSpeakerActorFromMessage,
 } from "./fe-render-state.js";
@@ -137,7 +137,7 @@ function feInstallFutureTimestampClamp() {
 
 function feHasRenderedStateWork() {
   try {
-    return !!feSetting(S.MERGE_ENABLED) || feUserColorBgFeatureActive();
+    return !!feSetting(S.MERGE_ENABLED) || feHasChatColorWork();
   } catch {
     return true;
   }

@@ -10,7 +10,6 @@ import { feSetting } from "./fe-gm-priority.js";
 import {
   feMessageMergeInfo, feMergeKey, feCanMergePair,
   feApplyUserColorBgToLog,
-  feUserColorBgFeatureActive,
 } from "./fe-render-state.js";
 
 // -------------------------------------
@@ -588,7 +587,7 @@ function feScheduleMergeRetry(logEl, delay = 80, { edgeLookahead = false } = {})
       try {
         feDedupeChatMessagesInLog(logEl);
         feApplyChatMerge(logEl, { edgeLookahead });
-        if (feUserColorBgFeatureActive()) feApplyUserColorBgToLog(logEl, logEl?.ownerDocument ?? document);
+        feApplyUserColorBgToLog(logEl, logEl?.ownerDocument ?? document);
       } finally {
         restoreStickyScroll();
       }
