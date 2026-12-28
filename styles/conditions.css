@@ -3,3 +3,24 @@
 :is(.fe-tidy-sheet, .tidy5e-sheet) .effects-tab [data-condition-id="condfemalemating"] {
   display: none !important;
 }
+
+#token-hud .status-effects .fe-remove-condition {
+  position: relative;
+}
+
+#token-hud .status-effects .fe-remove-condition img {
+  width: 100%;
+  filter: var(--control-icon-filter);
+}
+
+#token-hud .status-effects .fe-remove-condition::after {
+  content: "−";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  border-radius: 50%;
+  background: #981f28;
+  color: white;
+  font: bold 12px/12px sans-serif;
+}

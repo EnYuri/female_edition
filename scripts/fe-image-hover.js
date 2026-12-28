@@ -7,6 +7,7 @@ import { feRegisterSetting, FE_DEFAULTS } from "./fe-settings-data.js";
  */
 
 import { feApplyHQPortrait } from "./fe-portrait-hq.js";
+import { feExtractHTMLElement } from "./fe-util.js";
 import { FE_CONFLICT_FEATURE, feIsConflictFeatureSuppressed } from "./fe-conflict-state.js";
 
 const _IH_MODULE = "female_edition";
@@ -74,11 +75,18 @@ function _ihHud() {
 // ── Settings ───────────────────────────────────────────────────────────────
 
 function _ihRegisterSettings() {
-  feRegisterSetting("ihPermission", () => _ihLoadSettings());
+  feRegisterSetting("ihPermission", () => { _ihLoadSettings(); _ihClearArt(); });
 
   feRegisterSetting("ihArtType", () => _ihLoadSettings());
 
-  feRegisterSetting("ihEnabled", () => { _ihLoadSettings(); _ihHud()?.close(); });
+  feRegisterSetting("ihEnabled", () => {
+    _ihLoadSettings();
+    _ihClearArt();
+    const container = globalThis.canvas?.hud;
+    if (_ihActive() && container?.element && !container.feImageHover) {
+      _ihInstallHud(container, container.element);
+    }
+  });
 
   game.keybindings.register(_IH_MODULE, "ihKeybind", {
     name: feLocalize("FE.ImageHover.name"),
@@ -90,8 +98,7 @@ function _ihRegisterSettings() {
       if (token) {
         if (_ihKeyToggled) {
           // already shown → cancel
-          _ihKeyToggled = false;
-          _ihHud()?.close();
+          _ihClearArt();
         } else {
           _ihKeyToggled = true;
           _ihHud()?.showArtworkRequirements(token, true, _ihDelay);
@@ -170,10 +177,13 @@ function _ihLoadDimensions(url) {
   });
 }
 
-function _ihCacheToken(url, applyToScreen) {
+function _ihCacheToken(url, hud = null) {
+  const token = hud?.object;
   _ihLoadDimensions(url).then(({ width, height }) => {
     _ihCache[url] = { width, height };
-    if (applyToScreen) _ihHud()?._applyToCanvas(url);
+    if (hud && _ihActive() && hud === _ihHud() && hud.object === token && hud.previewUrl === url) {
+      hud._applyToCanvas(url);
+    }
   }).catch(() => {});
 }
 
@@ -284,6 +294,7 @@ function _ihComputePosition(imageWidth, imageHeight) {
 }
 
 function _ihClearArt() {
+  clearTimeout(_ihDelayTimer);
   _ihKeyToggled = false;
   _ihHud()?.close();
   _ihHideDomArt();
@@ -390,7 +401,7 @@ function _ihShowDomArt(url) {
   } else {
     _ihLoadDimensions(url).then(({ width, height }) => {
       _ihCache[url] = { width, height };
-      if (_ihDomToggled) _ihRenderDomOverlay(url);
+      if (_ihActive() && _ihDomToggled && _ihHoverArtUrl === url) _ihRenderDomOverlay(url);
     }).catch(() => {});
   }
 }
@@ -475,11 +486,12 @@ class FeImageHoverHUD extends HandlebarsApplicationMixin(
       url = this.object.document.texture.src;
     }
 
+    this.previewUrl = url;
     if (url in _ihCache) {
       this._applyToCanvas(url);
     } else {
       // Art changed on canvas mid-hover — re-cache then apply.
-      _ihCacheToken(url, true);
+      _ihCacheToken(url, this);
     }
   }
 
@@ -532,8 +544,8 @@ class FeImageHoverHUD extends HandlebarsApplicationMixin(
       _ihDelayTimer = setTimeout(() => {
         // Re-validate after delay: token must still be the hovered one.
         if (
-          token === canvas.tokens.hover &&
-          token.actor?.img === canvas.tokens.hover?.actor?.img
+          _ihActive() && _ihKeyToggled && token === canvas.tokens?.hover &&
+          token.actor && !token.destroyed && canvas.activeLayer === canvas.tokens
         ) {
           _ihHud()?.bind(token);
         } else {
@@ -553,14 +565,14 @@ class FeImageHoverHUD extends HandlebarsApplicationMixin(
  * Create the HUD instance and pre-cache all token images on the current scene.
  * The html argument is a raw HTMLElement (HeadsUpDisplayContainer is already AppV2).
  */
-Hooks.on("renderHeadsUpDisplayContainer", (_app, html) => {
+function _ihInstallHud(container, html) {
   if (!_ihActive()) return;
   // The standalone Image Hover constructs canvas.hud.imageHover even when its
   // own userEnableModule toggle is false. Install after the complete hook pass so
   // that inert instance cannot overwrite ours. When the original feature is on,
   // conflict policy makes _ihActive() false and this callback never reaches here.
   queueMicrotask(() => {
-    if (!_ihActive()) return;
+    if (!_ihActive() || container !== canvas.hud || !html.isConnected) return;
     html.style.zIndex = 70;
     let anchor = html.querySelector?.("#fe-image-hover-hud");
     if (!anchor) {
@@ -568,15 +580,15 @@ Hooks.on("renderHeadsUpDisplayContainer", (_app, html) => {
       anchor.id = "fe-image-hover-hud";
       html.appendChild(anchor);
     }
-    const hud = new FeImageHoverHUD();
-    canvas.hud.feImageHover = hud;
+    const hud = container.feImageHover ??= new FeImageHoverHUD();
     if (!_ihStandaloneActive()) canvas.hud.imageHover = hud;
 
     // Cache only the tiny default-token SVG dimensions up front (it's the fallback).
     // Per-token portrait dimensions are cached lazily on first hover.
-    _ihCacheToken(_IH_DEFAULT_TOKEN, false);
+    if (!(_IH_DEFAULT_TOKEN in _ihCache)) _ihCacheToken(_IH_DEFAULT_TOKEN);
   });
-});
+}
+Hooks.on("renderHeadsUpDisplayContainer", _ihInstallHud);
 
 /** (Token portrait dimensions are cached lazily on first hover — see above.) */
 
@@ -586,6 +598,7 @@ Hooks.on("hoverToken", (token, hovered) => {
   if (!hud) return;
   if (!hovered) {
     // Mouse left the token → release the latch and close the image
+    clearTimeout(_ihDelayTimer);
     _ihKeyToggled = false;
     hud.close();
     return;
@@ -601,8 +614,8 @@ async function _ihInjectTokenConfigFields(app, html, _data) {
   if (!token) return;
 
   // v13 passes jQuery, v14 passes raw HTMLElement.
-  const rootEl = html instanceof jQuery ? html[0] : html;
-  const tab = rootEl.querySelector('div[data-tab="appearance"]');
+  const rootEl = feExtractHTMLElement(html);
+  const tab = rootEl?.querySelector('div[data-tab="appearance"]');
   if (!tab) return;
 
   // Dedup: both hooks may fire on the same render in some FVTT versions.
@@ -617,7 +630,10 @@ async function _ihInjectTokenConfigFields(app, html, _data) {
     { hideHoverStatus: hideArt ? "checked" : "", specificArtStatus: specificArt }
   );
 
-  const wrapper = document.createElement("div");
+  // TokenConfig and its TokenApplication parent both dispatch render hooks
+  // before either async template resolves. Only the first result may insert.
+  if (!rootEl.contains(tab) || tab.querySelector(".fe-ih-specific-art")) return;
+  const wrapper = rootEl.ownerDocument.createElement("div");
   wrapper.innerHTML = contents;
   const insertionTarget = tab.querySelector(".fe-tp-controls") ?? tab;
   while (wrapper.firstChild) insertionTarget.appendChild(wrapper.firstChild);
@@ -671,13 +687,7 @@ Hooks.on("closeApplicationV2",  _ihClearArt);
 Hooks.on("canvasReady", () => { _ihCache = {}; });
 
 /** Reset toggle state when window loses focus — prevents stuck "always show" state. */
-window.addEventListener("blur", () => {
-  if (_ihKeyToggled) {
-    _ihKeyToggled = false;
-    _ihHud()?.close();
-  }
-  _ihHideDomArt();
-});
+window.addEventListener("blur", _ihClearArt);
 
 // Track which DOM portrait (status UI card / sheet) the cursor is over so the
 // X keybind can show it even when no canvas token is hovered.

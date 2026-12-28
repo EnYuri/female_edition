@@ -1338,6 +1338,11 @@ async function feScreenPanelPlaceOnScene(actor, center = {}) {
   // opening with
   // the feature off, so the check has to live in the function, not only at its callers.
   if (!isPanelFeatureEnabled()) { ui.notifications?.warn(game.i18n.localize("FESP.Menu.FeatureOff")); return; }
+  // Placement flags only store a world actor ID, never a compendium UUID.
+  if (actor?.inCompendium || actor?.isToken) {
+    ui.notifications?.warn(game.i18n.localize("FESP.Menu.WorldActorRequired"));
+    return;
+  }
   if (!canvas?.scene) { ui.notifications?.warn(game.i18n.localize("FESP.Menu.NoScene")); return; }
   if (!actor?.testUserPermission(game.user, "OWNER")) { ui.notifications?.warn(game.i18n.localize("FESP.Menu.NoPerm")); return; }
   const faceCount = actor.system.faces?.length ?? 0;
@@ -2008,7 +2013,7 @@ Hooks.on("canvasReady", fePanelGated(() => {
 // NOT gated on the feature setting either — deleting the actor is an explicit act and
 // its boards belong to it whether or not the feature is currently on.
 Hooks.on("deleteActor", (actor) => {
-  if (actor?.type !== FE_PANEL_TYPE) return;
+  if (actor?.type !== FE_PANEL_TYPE || actor.inCompendium || actor.isToken) return;
   if (game.user !== game.users.activeGM) return;
   feRemoveAllPanelPlacements(actor.id).then((count) => {
     if (count) ui.notifications?.info(game.i18n.format("FESP.Cleanup.ActorDeleted", { name: actor.name, count }));
@@ -2176,6 +2181,8 @@ async function feSyncLinkedFaceImages(panelActor) {
 }
 
 Hooks.on("updateActor", (actor, changes) => {
+  // A pack copy must never convert, repaint or resize the original's boards.
+  if (actor.type === FE_PANEL_TYPE && (actor.inCompendium || actor.isToken)) return;
   const isGM = game.user === game.users.activeGM;
   const facesChanged = changes.system?.faces !== undefined;
 
@@ -2391,6 +2398,11 @@ Hooks.on("dropCanvasData", fePanelGated((_canvas, data) => {
   let actor = null;
   try { actor = data.uuid ? fromUuidSync(data.uuid) : game.actors.get(data.id); } catch { /* no-op */ }
   if (actor?.type !== FE_PANEL_TYPE) return; // not a panel → core handles it normally
+  // fromUuidSync can return only an index entry for a packed actor.
+  if (data.uuid?.startsWith("Compendium.")) {
+    ui.notifications?.warn(game.i18n.localize("FESP.Menu.WorldActorRequired"));
+    return false;
+  }
   feScreenPanelPlaceOnScene(actor, { x: data.x, y: data.y });
   return false;
 }));

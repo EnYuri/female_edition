@@ -1707,7 +1707,9 @@ Hooks.once("ready", () => {
     if (feCtGetCombat()?.combatants?.some((c) => c.tokenId === token?.id)) feCtScheduleRender();
   });
   // Old HP baselines mean nothing once the encounter is gone.
-  Hooks.on("deleteCombat", () => feDbpReset());
+  Hooks.on("deleteCombat", combat => {
+    if (combat.id === _ctLastCombatId) feDbpReset();
+  });
 });
 
 export { feCtResolveHp, feCtEnabled, feCtOriginalActive };

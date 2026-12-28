@@ -1,6 +1,7 @@
 import { feLocalize, feFormat } from "./fe-i18n.js";
 import "./fe-playlist-repeat.js";
 import { feRegisterSetting } from "./fe-settings-data.js";
+import { feFormatMediaTime as formatTimestamp } from "./fe-util.js";
 // female_edition: Music feature — entry point (in module.json).
 //
 // Ported from the standalone "emanim-music" module, then restructured:
@@ -458,14 +459,6 @@ function registerPlaylistSeekControls() {
   const extractElement = (html) => {
     const el = html?.nodeType ? html : html?.[0];
     return el?.querySelectorAll ? el : null;
-  };
-
-  const formatTimestamp = (seconds) => {
-    if (!Number.isFinite(seconds)) return "∞";
-    const value = Math.max(0, seconds ?? 0);
-    const minutes = Math.floor(value / 60);
-    const remainder = Math.round(value % 60);
-    return `${minutes}:${String(remainder).padStart(2, "0")}`;
   };
 
   const soundForElement = (el) => {

@@ -18,9 +18,9 @@ import { feRegisterSetting } from "./fe-settings-data.js";
 //    from the packet — see feHandleSocket.
 //  - The indicator element lives in the chat input area (next to #chat-message),
 //    NEVER inside .chat-log, so it does not interfere with fe-chat-prune.js DOM
-//    pruning. Visibility changes reassert scrollBottom() (the prune subclass's
-//    override) when at-bottom, preserving auto-scroll.
+//    pruning. The shared sticky-scroll helper preserves the reader's position.
 
+import { feSnapshotAndRestoreStickyScroll } from "./fe-util.js";
 import { MODULE_ID, S } from "./fe-constants.js";
 import { feIsActiveModuleFeatureEnabled } from "./fe-conflict-state.js";
 import { feResolveSocketSender } from "./fe-socket-auth.js";
@@ -38,7 +38,7 @@ const LOCAL_IDLE_TIMEOUT = 3000;
 
 // ── State ────────────────────────────────────────────────────────────────────
 
-// userId -> debounced "remove this user" function (calling it resets the 5s timer)
+// userId -> expiry timer for the current burst of typing
 const typingUsers = new Map();
 let lastEmit = 0;
 let localTypingActive = false;
@@ -129,18 +129,16 @@ function feHandleSocket(payload, senderId) {
   if (!id || id === game.user.id) return;
 
   if (payload.event === "typing") {
-    let resetTimer = typingUsers.get(id);
-    if (!resetTimer) {
-      resetTimer = foundry.utils.debounce(() => {
-        typingUsers.delete(id);
-        feUpdateIndicator();
-      }, REMOTE_TYPING_TIMEOUT);
-      typingUsers.set(id, resetTimer);
+    const known = typingUsers.has(id);
+    clearTimeout(typingUsers.get(id));
+    typingUsers.set(id, setTimeout(() => {
+      typingUsers.delete(id);
       feUpdateIndicator();
-    }
-    resetTimer(); // (re)start the 5s removal countdown
+    }, REMOTE_TYPING_TIMEOUT));
+    if (!known) feUpdateIndicator();
   } else if (payload.event === "typing-end") {
     if (typingUsers.has(id)) {
+      clearTimeout(typingUsers.get(id));
       typingUsers.delete(id);
       feUpdateIndicator();
     }
@@ -204,7 +202,9 @@ function feInjectIndicator(root = document) {
   // the shared chat-input block can move between #chat-notifications and the
   // sidebar as the sidebar is collapsed and restored.
   if (el.parentElement !== form || form.firstElementChild !== el) {
-    form.insertBefore(el, form.firstChild);
+    const restoreStickyScroll = feSnapshotAndRestoreStickyScroll();
+    try { form.insertBefore(el, form.firstChild); }
+    finally { restoreStickyScroll(); }
   }
   indicatorEl = el;
   textSpan = el.querySelector(".fe-typing-text");
@@ -258,24 +258,21 @@ function feUpdateIndicator() {
   else if (names.length === 2) text = game.i18n.format("FE.Typing.Two", { user1: names[0], user2: names[1] });
   else text = game.i18n.format("FE.Typing.Many", { user1: names[0], user2: names[1], count: names.length - 2 });
 
-  textSpan.textContent = text;
-  feSetIndicatorVisible(true);
+  feSetIndicatorVisible(true, text);
 }
 
-function feSetIndicatorVisible(visible) {
+function feSetIndicatorVisible(visible, text = "") {
   if (!indicatorEl) return;
-  // Preserve auto-scroll: capture at-bottom BEFORE the layout shift, then
-  // reassert it via scrollBottom() (which is fe-chat-prune's override when
-  // pruning is active, or core ChatLog.scrollBottom otherwise).
-  const app = ui.chat;
-  const atBottom = !!app?.isAtBottom;
-  indicatorEl.classList.toggle("hidden", !visible);
-  if (atBottom) {
-    try { app?.scrollBottom?.(); } catch { /* no-op */ }
-  }
+  if (indicatorEl.classList.contains("hidden") === !visible && textSpan?.textContent === text) return;
+  const restoreStickyScroll = feSnapshotAndRestoreStickyScroll();
+  try {
+    if (textSpan) textSpan.textContent = text;
+    indicatorEl.classList.toggle("hidden", !visible);
+  } finally { restoreStickyScroll(); }
 }
 
 function feClearAllTyping() {
+  for (const timer of typingUsers.values()) clearTimeout(timer);
   typingUsers.clear();
   feSetIndicatorVisible(false);
 }
@@ -284,8 +281,9 @@ function feClearAllTyping() {
 
 Hooks.once("init", () => {
   feRegisterSetting(S.TYPING_ENABLED, (value) => {
-      if (!value || feCgmpActive()) { feEmitTypingEnd(); feClearAllTyping(); }
-    });
+    if (!value || feCgmpActive()) { feEmitTypingEnd(); feClearAllTyping(); }
+    else feRefreshTypingUi();
+  });
 
   feRegisterSetting(S.TYPING_SHOW_TO_PLAYERS, () => feClearAllTyping());
 

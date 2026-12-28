@@ -33,6 +33,32 @@ const panel = faces => ({
 });
 const action = (sheet, name, dataset) => ScreenPanelSheet.DEFAULT_OPTIONS.actions[name].call(sheet, {}, { dataset });
 
+test("updating or deleting a compendium copy leaves world placements intact", async () => {
+  const world = panel([{ img: "world", width: 100, height: 100 }]);
+  const packed = { ...panel([{ img: "copy" }]), inCompendium: true };
+  const place = { id: "board", texture: { src: "world" }, getFlag: () => ({ actorId: world.id }) };
+  const writes = [];
+  const previous = { scenes: game.scenes, ui: globalThis.ui };
+  try {
+    globalThis.ui = { notifications: {} };
+    game.scenes = [{
+      tiles: [place], tokens: [],
+      updateEmbeddedDocuments: (...args) => writes.push(args),
+      deleteEmbeddedDocuments: (...args) => writes.push(args),
+    }];
+    hooks.get("updateActor")[0](packed, { system: packed.system });
+    hooks.get("deleteActor")[0](packed);
+    await nextTurn();
+    assert.deepEqual(writes, []);
+    hooks.get("deleteActor")[0](world);
+    await nextTurn();
+    assert.deepEqual(writes, [["Tile", ["board"]]]);
+  } finally {
+    game.scenes = previous.scenes;
+    globalThis.ui = previous.ui;
+  }
+});
+
 test("legacy migration preserves edits, deleted faces, and manual sizes during image load", async () => {
   const actor = panel([{ img: "legacy", width: 0, height: 0 }, { img: "deleted", width: 300, height: 200 }]);
   hooks.get("createActor")[0](actor);

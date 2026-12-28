@@ -671,7 +671,7 @@ function _fetPromoteDisplayInsert(theatreId, actorId, name, src, emotes) {
 /** Public: add actor to stage (called from context menu, macro, or sheet header). */
 export function fetAddToStage(actorOrId) {
   const actor = typeof actorOrId === "string" ? game.actors.get(actorOrId) : actorOrId;
-  if (!actor) return;
+  if (!actor || actor.inCompendium) return;
   if (!_fetCanSpeakAs(actor.id)) {
     ui.notifications?.warn?.(feLocalize("FE.Theatre.fetAddToStage"));
     return;
@@ -1514,7 +1514,7 @@ Hooks.on("createChatMessage", (chatMessage) => {
 });
 
 Hooks.on("updateActor", (actor, change) => {
-  if (!_fetEnabled) return;
+  if (!_fetEnabled || actor.inCompendium) return;
   if (!change?.flags?.[_FET_MODULE]?.[_FET_FLAG_KEY]) return;
   const { name, src, emotes } = _fetGetActorStageData(actor);
   for (const insert of [
@@ -1803,7 +1803,8 @@ function _fetResolveEl(app, html) {
  */
 function _fetGetActorSheetActor(app) {
   const document = app?.document ?? app?.object ?? null;
-  return document?.documentName === "Actor" ? document : null;
+  // Stage inserts and their settings resolve actor IDs in game.actors.
+  return document?.documentName === "Actor" && !document.inCompendium ? document : null;
 }
 
 // ApplicationV2 sheets already ship their own header-controls dropdown (the

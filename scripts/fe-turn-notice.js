@@ -218,8 +218,13 @@ function feTnPresent(combat) {
 }
 
 function feTnOnUpdateCombat(combat, changes) {
-  if (!feTnEnabled()) return;
-  if (!combat?.started || !combat.active) return feTnLeave();
+  if (!feTnEnabled() || !combat) return;
+  // active is stored per scene. isActive also checks the scene being viewed.
+  if (!combat.started || !combat.active || combat.isActive === false) {
+    if (combat.id !== _tnCombatId) return;
+    _tnLastKey = _tnCombatId = _tnHiddenRound = null;
+    return feTnLeave();
+  }
   if (!changes || (!("turn" in changes) && !("round" in changes))) return;
 
   if (_tnCombatId !== combat.id) {

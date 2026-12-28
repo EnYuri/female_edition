@@ -1,19 +1,10 @@
 import { feRegisterSetting } from "./fe-settings-data.js";
+import { FE_DAMAGE_TYPES, feCreateDamageType, feDamageLabel } from "./fe-damage-types.js";
+import { fePreserveUnlistedTraits } from "./fe-trait-preservation.js";
 // inject-damage-type.js — Custom dnd5e damage types with user-configurable names.
-// Guarded by CONFIG?.DND5E presence. Standalone — no imports.
+// Guarded by CONFIG?.DND5E presence.
 
 const _MOD = "female_edition";
-
-const _DMG_ENTRIES = [
-  { key: "female_poison",      idx: 1, icon: "systems/dnd5e/icons/svg/statuses/bloodied.svg"  },
-  { key: "female_psychic",     idx: 2, icon: "systems/dnd5e/icons/svg/statuses/cursed.svg"    },
-  { key: "female_bludgeoning", idx: 3, icon: "systems/dnd5e/icons/svg/statuses/grappled.svg"  },
-  { key: "female_thunder",     idx: 4, icon: "systems/dnd5e/icons/svg/statuses/stunned.svg"   },
-  { key: "female_lightning",   idx: 5, icon: "systems/dnd5e/icons/svg/statuses/paralyzed.svg" },
-  { key: "female_force",       idx: 6, icon: "systems/dnd5e/icons/svg/statuses/charmed.svg"   },
-  { key: "female_radiant",     idx: 7, icon: "systems/dnd5e/icons/svg/cleric.svg"             },
-  { key: "female_fire",        idx: 8, icon: "systems/dnd5e/icons/svg/sorcerer.svg"           },
-];
 
 const _DMG_TABLES = [
   "damageTypes",
@@ -22,12 +13,17 @@ const _DMG_TABLES = [
   "damageVulnerabilityTypes",
 ];
 
-function _settingKey(idx) { return `dmgCustom${idx}`; }
-
-function _applyLabel(tables, dmgKey, label) {
-  for (const table of tables) {
-    const entry = table[dmgKey];
-    if (entry) entry.label = label;
+// Midi builds these labels once at ready. Refresh only its exact cached
+// text for our own type. The duration ID and any third-party wording stay put.
+function _syncDurationLabel(key, previous, label) {
+  try {
+    const durations = game.modules?.get("dae")?.api?.daeSpecialDurations?.();
+    const id = `isDamaged.${key}`;
+    if (typeof durations?.[id] !== "string") return;
+    const prefix = `${game.i18n.localize("dae.isDamaged")}: `;
+    if (durations[id] === prefix + previous) durations[id] = prefix + label;
+  } catch {
+    // An older DAE installation may not expose a writable duration table.
   }
 }
 
@@ -43,17 +39,25 @@ Hooks.once("init", () => {
 
   feRegisterSetting("injectCustomDamageTypes");
 
-  // 1. Register label settings first so get() works immediately after.
-  for (const { key, idx } of _DMG_ENTRIES) {
-    feRegisterSetting(_settingKey(idx), (value) => _applyLabel(tables, key, value.trim() || String(idx)));
+  const enabled = game.settings.get(_MOD, "injectCustomDamageTypes");
+  if (!enabled) {
+    fePreserveUnlistedTraits(["dr", "di", "dv"], FE_DAMAGE_TYPES.map(t => t.key), "damageTypes");
   }
-
-  // 2. Register damage types into all CONFIG.DND5E tables using stored names (guarded).
-  if (!game.settings.get(_MOD, "injectCustomDamageTypes")) return;
-  for (const { key, idx, icon } of _DMG_ENTRIES) {
-    const stored = game.settings.get(_MOD, _settingKey(idx));
-    const label  = (stored ?? "").trim() || String(idx);
-    const entry  = { label, icon };
+  for (const { key, idx, icon, setting } of FE_DAMAGE_TYPES) {
+    // dnd5e re-sorts the table at i18nInit but keeps the entries. Only rename
+    // the object we registered, even if another module uses the same key.
+    const entry = feCreateDamageType(key, String(idx), icon);
+    const setLabel = value => {
+      const previous = entry.label;
+      entry.label = feDamageLabel(value, idx);
+      if (entry.label !== previous && config.damageTypes?.[key] === entry) {
+        _syncDurationLabel(key, previous, entry.label);
+      }
+    };
+    feRegisterSetting(setting, setLabel);
+    // If the primary ID is taken, don't create a conflicting legacy trait.
+    if (!enabled || config.damageTypes?.[key]) continue;
+    setLabel(game.settings.get(_MOD, setting));
 
     for (const table of tables) {
       if (table[key]) continue; // never overwrite an existing registration

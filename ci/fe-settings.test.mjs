@@ -6,6 +6,7 @@ import {
   FE_SETTING_DEFINITIONS, FE_RELOAD_REQUIRED_KEYS, feRegisterSetting,
 } from "../scripts/fe-settings-data.js";
 import * as constants from "../scripts/fe-constants.js";
+import { feCreateDamageType, feDamageLabelConflict } from "../scripts/fe-damage-types.js";
 import {
   CI_DEFAULT_MAX_UPLOAD_MB, CI_MIN_MAX_UPLOAD_MB, CI_MAX_MAX_UPLOAD_MB,
 } from "../scripts/fe-chat-image-upload.js";
@@ -29,6 +30,8 @@ test("settings entry and its transitive imports exist and have no circular depen
 });
 
 test("every setting key and menu reset value has a central registration definition", () => {
+  assert.equal(FE_MENU_DEFAULTS.condMatingName, "");
+  assert.equal(FE_DEFAULTS.injectCustomConditions, false);
   assert.equal(Object.keys(FE_SETTING_DEFINITIONS).length, 192);
   assert.equal(FE_MENU_DEFAULTS[S.ANTIMAGIC_FIELD], false);
   assert.equal(FE_SETTING_DEFINITIONS[S.ANTIMAGIC_FIELD].scope, "world");
@@ -70,6 +73,37 @@ test("numeric menu defaults fit the bounds and step shown in the form", () => {
     const steps = (value - min) / step;
     assert.ok(Math.abs(steps - Math.round(steps)) < 1e-8, key);
   }
+});
+
+test("damage labels use slot fallbacks, current world values, and the combined damage/healing lookup", () => {
+  const world = { ...FE_DEFAULTS, dmgCustom1: "Ash", dmgCustom2: "Ice" };
+  const config = {
+    damageTypes: {
+      female_poison: feCreateDamageType("female_poison", "Ash"),
+      female_psychic: feCreateDamageType("female_psychic", "Ice"),
+      fire: { label: "Flame" },
+    },
+    healingTypes: { healing: { label: "Heal" } },
+  };
+  const check = edits => feDamageLabelConflict(edits, k => world[k], config);
+  assert.equal(check({ dmgCustom2: " ASH " }).other.idx, 1);
+  assert.equal(check({ dmgCustom1: "Ice", dmgCustom2: "Ash" }), undefined);
+  assert.equal(check({ dmgCustom1: "   ", dmgCustom2: "1" }).other.idx, 2);
+  assert.equal(check({ dmgCustom1: "female_psychic" }).other.idx, 2);
+  for (const value of ["fire", "flame", "healing", "HEAL"]) {
+    assert.equal(check({ dmgCustom1: value }).slot.idx, 1);
+  }
+  world.dmgCustom2 = "ash";
+  assert.equal(check({ condMatingName: "Other" }), undefined);
+  assert.equal(check({ dmgCustom3: "Cloud" }), undefined);
+  assert.equal(check({ injectCustomDamageTypes: false }), undefined);
+  world.injectCustomDamageTypes = false;
+  assert.equal(check({ injectCustomDamageTypes: true }).other.idx, 2);
+  assert.equal(check({ injectCustomDamageTypes: true, dmgCustom2: "Snow" }), undefined);
+  config.damageTypes.female_poison = { label: "External" };
+  assert.equal(check({ injectCustomDamageTypes: true }), undefined);
+  assert.equal(check({ injectCustomDamageTypes: true, dmgCustom2: "external" }).slot.idx, 2);
+  assert.equal(check({ injectCustomDamageTypes: true, dmgCustom2: "female_poison" }).slot.idx, 2);
 });
 
 test("centralized settings window registers synchronously and supplies shared defaults and ranges", async t => {
@@ -152,6 +186,7 @@ test("centralized settings window registers synchronously and supplies shared de
     });
     const menu = new SaveMenu();
     const prepared = await menu._prepareContext();
+    assert.equal(prepared.values.condMatingName, "");
     assert.equal(prepared.values[CP.SIZE], 96);
     assert.equal(prepared.values[S.MUSIC_MAX_MB], 25);
     const template = readFileSync(new URL("../templates/fe-settings-menu.hbs", import.meta.url), "utf8");
@@ -170,6 +205,7 @@ test("centralized settings window registers synchronously and supplies shared de
     assert.equal(captures, 1);
     assert.equal(stored.get(CP.SIZE), 96);
     assert.equal(stored.get(S.MUSIC_MAX_MB), 25);
+    assert.equal(stored.get("condMatingName"), "");
     game.system.id = "dx3rd-emanim";
     await SaveMenu.DEFAULT_OPTIONS.actions.feSave.call(menu, { preventDefault() {} });
     assert.equal(captures, 2);
@@ -289,8 +325,64 @@ test("centralized settings window registers synchronously and supplies shared de
         return write(ns, key, value);
       };
       await SaveMenu.DEFAULT_OPTIONS.actions.feResetDefaults.call(dialog, { preventDefault() {} });
+      game.settings.set = write;
       assert.deepEqual([warnings, infos, renders], [1, 0, 1]);
       assert.equal(stored.get(CP.SIZE), 96);
+    });
+
+    await t.test("damage name conflicts focus the edited slot before any writes and allow a corrected retry", async () => {
+      game.user.isGM = true;
+      game.system.id = "dnd5e";
+      for (const key of ["dmgCustom1", "dmgCustom2", "injectCustomDamageTypes"]) {
+        game.settings.settings.set("female_edition." + key, FE_SETTING_DEFINITIONS[key]);
+      }
+      stored.set("injectCustomDamageTypes", true);
+      stored.set("dmgCustom1", "Ash");
+      stored.set("dmgCustom2", "Ice");
+      const inputs = { dmgCustom1: "Ash", dmgCustom2: "Ice", [CP.SIZE]: 96 };
+      globalThis.FormDataExtended = class { constructor() { this.object = { ...inputs }; } };
+      const actions = [];
+      const form = {
+        setAttribute() {}, addEventListener() {}, querySelectorAll: () => [],
+        querySelector: selector => selector.includes('button="system"') ? { click: () => actions.push("system") } : null,
+        elements: { dmgCustom2: { focus: () => actions.push("focus") } },
+      };
+      const dialog = new SaveMenu();
+      dialog.element = { querySelector: sel => sel === "form" ? form : null, querySelectorAll: () => [] };
+      dialog.close = async () => actions.push("closed");
+      ui.notifications.warn = key => actions.push(key);
+      const save = () => SaveMenu.DEFAULT_OPTIONS.actions.feSave.call(dialog, { preventDefault() {} });
+      dialog._onRender({}, {});
+      writes.length = 0;
+      inputs.dmgCustom2 = " ash ";
+      inputs[CP.SIZE] = 80;
+      await save();
+      assert.deepEqual(writes, []);
+      assert.deepEqual(actions, ["system", "focus", "FE.Settings.DuplicateDamageLabel"]);
+      inputs.dmgCustom2 = "Rain";
+      await save();
+      assert.equal(actions.at(-1), "closed");
+      assert.deepEqual(new Set(writes), new Set(["dmgCustom2", CP.SIZE]));
+      assert.equal(stored.get("dmgCustom2"), "Rain");
+    });
+
+    await t.test("DND5e GM can clear and reset the world condition name without storing the fallback", async () => {
+      game.user.isGM = true;
+      game.system.id = "dnd5e";
+      foundry.applications.api.DialogV2 = { confirm: async () => true };
+      game.settings.settings.set("female_edition.condMatingName", FE_SETTING_DEFINITIONS.condMatingName);
+      stored.set("condMatingName", "World label");
+      const dialog = new SaveMenu();
+      const values = (await dialog._prepareContext()).values;
+      assert.equal(values.condMatingName, "World label");
+      globalThis.FormDataExtended = class { constructor() { this.object = { condMatingName: "" }; } };
+      dialog.element = { querySelector: () => ({}) };
+      dialog.close = dialog.render = async () => {};
+      await SaveMenu.DEFAULT_OPTIONS.actions.feSave.call(dialog, { preventDefault() {} });
+      assert.equal((await dialog._prepareContext()).values.condMatingName, "");
+      stored.set("condMatingName", "World label");
+      await SaveMenu.DEFAULT_OPTIONS.actions.feResetDefaults.call(dialog, { preventDefault() {} });
+      assert.equal(stored.get("condMatingName"), "");
     });
   } finally {
     globalThis.game = previousGame;

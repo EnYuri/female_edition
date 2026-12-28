@@ -14,6 +14,7 @@ import { feRegisterSetting } from "./fe-settings-data.js";
 // re-rendered.
 
 import { MODULE_ID, S, FE_DEFAULTS } from "./fe-constants.js";
+import { feFormatMediaTime } from "./fe-util.js";
 import {
   ciCanUploadDirect,
   ciNormalizeUploadDirectory,
@@ -33,6 +34,7 @@ const PREVIEW_WIDTH = 288; // sidebar width in px — must match CSS grid-templa
 const EXTERNAL_UPLOAD_SETTING = S.CORE_UI_FILEPICKER_UPLOAD_LOCATION;
 const EXTERNAL_UPLOAD_DEFAULT = "uploaded-filepicker-images";
 let _activePasteContext = null;
+const _openPreviews = new Map();
 let _globalPasteBound = false;
 function _enabled() { try { return !!game.settings.get(MODULE_ID, S.CORE_UI_FILEPICKER_ENHANCEMENTS); } catch { return !!FE_DEFAULTS[S.CORE_UI_FILEPICKER_ENHANCEMENTS]; } }
 Hooks.once("init", () => {
@@ -314,12 +316,12 @@ async function _uploadExternalImages(files, aside, app, { clipboardFallback = fa
       throw new Error(feLocalize("FE.FilepickerPreview._uploadExternalImages2"));
     }
 
-    _previewLocal(aside, uploadFiles[0]);
+    if (aside.isConnected !== false) _previewLocal(aside, uploadFiles[0]);
     let selectedPath = "";
     for (const file of uploadFiles)
       selectedPath = await ciUploadImageDirect(file, destination.directory, destination);
     if (!selectedPath) throw new Error(feLocalize("FE.ChatImageUpload.ciUploadImageDirect2"));
-    await _selectUploadedImage(app, selectedPath, destination);
+    if (aside.isConnected !== false) await _selectUploadedImage(app, selectedPath, destination);
     ui.notifications?.info?.(feLocalize("FE.FilepickerPreview._uploadExternalImages3"));
   } catch (err) {
     ui.notifications?.error(err, { console: true });
@@ -334,7 +336,11 @@ function _stopExternalTransfer(event) {
   event.stopImmediatePropagation();
 }
 
-function _activatePasteContext(app) {
+function _activatePasteContext(app, aside) {
+  const old = _openPreviews.get(app);
+  if (old && old !== aside) _revoke(old);
+  _openPreviews.delete(app);
+  _openPreviews.set(app, aside);
   _activePasteContext = app;
   if (_globalPasteBound) return;
   _globalPasteBound = true;
@@ -354,9 +360,12 @@ function _activatePasteContext(app) {
 }
 
 function _bindExternalImages(aside, el, app) {
-  if (el._feFpExternalImagesBound) return;
-  el._feFpExternalImagesBound = true;
-  el.addEventListener("pointerdown", () => { _activePasteContext = app; }, true);
+  // The window may outlive its sidebar. Keep a single set of listeners on
+  // the window, pointing at the current preview after each replacement.
+  const bound = el._feFpExternalAside;
+  el._feFpExternalAside = aside;
+  if (bound) return;
+  el.addEventListener("pointerdown", () => _activatePasteContext(app, el._feFpExternalAside), true);
 
   el.addEventListener("dragover", event => {
     const types = Array.from(event.dataTransfer?.types || []);
@@ -365,17 +374,18 @@ function _bindExternalImages(aside, el, app) {
     if (!_hasImageTransfer(event.dataTransfer, app) && !types.includes("Files")
       && !types.includes("text/html") && !types.includes("text/uri-list")) return;
     event.preventDefault();
-    aside.classList.add("fe-fp-dragover");
+    el._feFpExternalAside.classList.add("fe-fp-dragover");
   }, true);
   el.addEventListener("dragleave", event => {
     if (event.relatedTarget && el.contains(event.relatedTarget)) return;
-    aside.classList.remove("fe-fp-dragover");
+    el._feFpExternalAside.classList.remove("fe-fp-dragover");
   }, true);
   el.addEventListener("drop", event => {
     const files = _transferImageFiles(event.dataTransfer, app);
     const urls = files.length ? [] : _transferImageUrls(event.dataTransfer);
     if (!files.length && !urls.length) return;
     _stopExternalTransfer(event);
+    const aside = el._feFpExternalAside;
     aside.classList.remove("fe-fp-dragover");
     void _uploadExternalImages(files, aside, app, { urls });
   }, true);
@@ -383,6 +393,11 @@ function _bindExternalImages(aside, el, app) {
 
 // ─── Preview rendering ─────────────────────────────────────────────────────
 function _revoke(aside) {
+  if (!aside) return;
+  if (aside._feFontFace) {
+    aside.ownerDocument.fonts.delete(aside._feFontFace);
+    aside._feFontFace = null;
+  }
   if (aside._feObjUrl) { try { URL.revokeObjectURL(aside._feObjUrl); } catch (_) {} aside._feObjUrl = null; }
 }
 
@@ -431,22 +446,24 @@ function _writePreview(aside, { url, name, cat, sizeText = "", dateText = "", is
     media.addEventListener("loadedmetadata", () => {
       const d = media.duration;
       if (Number.isFinite(d) && d > 0) {
-        const m = Math.floor(d / 60), s = Math.round(d % 60);
-        dim.textContent = `${m}:${String(s).padStart(2, "0")}` + (cat === "video" && media.videoWidth ? ` · ${media.videoWidth}×${media.videoHeight}` : "");
+        dim.textContent = feFormatMediaTime(d) + (cat === "video" && media.videoWidth ? ` · ${media.videoWidth}×${media.videoHeight}` : "");
       }
     }, { once: true });
   } else if (cat === "font") {
-    _applyFontSample(body.querySelector("[data-fe-font]"), url, name).catch(() => {});
+    _applyFontSample(aside, body.querySelector("[data-fe-font]"), url).catch(() => {});
   }
 }
 
-async function _applyFontSample(elFont, url, name) {
+let _previewFontId = 0;
+async function _applyFontSample(aside, elFont, url) {
   if (!elFont || !url) return;
-  const fam = `FEPV-${name.replace(/[^a-z0-9]/gi, "")}`;
+  const fam = `FEPV-${++_previewFontId}`;
   try {
     const face = new FontFace(fam, `url("${url}")`);
     await face.load();
-    document.fonts.add(face);
+    if (!elFont.isConnected || !aside.contains(elFont)) return;
+    aside.ownerDocument.fonts.add(face);
+    aside._feFontFace = face;
     // The generated family name is data; `font-family` itself is declared in CSS.
     elFont.style.setProperty("--fe-fp-font-family", `"${fam}"`);
   } catch (_) {}
@@ -503,7 +520,7 @@ Hooks.on("renderFilePicker", (app, element) => {
 
   const aside = _ensureSidebar(el, app);
   if (!aside) return;
-  _activatePasteContext(app);
+  _activatePasteContext(app, aside);
 
   // Click → preview. Bubble phase, not capture, so core has already updated .picked.
   if (!el._feFpPreviewBound) {
@@ -518,4 +535,11 @@ Hooks.on("renderFilePicker", (app, element) => {
 
   // On first render and re-render: preview whatever is already picked.
   _previewCurrentPick(el, aside);
+});
+
+// AppV2 tears down app.element before firing the close hook.
+Hooks.on("closeFilePicker", app => {
+  _revoke(_openPreviews.get(app));
+  _openPreviews.delete(app);
+  if (_activePasteContext === app) _activePasteContext = Array.from(_openPreviews.keys()).at(-1) ?? null;
 });

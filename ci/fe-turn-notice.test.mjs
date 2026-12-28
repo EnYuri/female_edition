@@ -5,6 +5,27 @@ import { runInNewContext } from "node:vm";
 
 const source = readFileSync(new URL("../scripts/fe-turn-notice.js", import.meta.url), "utf8");
 
+test("turn notices ignore other scenes and restart at the same turn after a reset", () => {
+  const events = [];
+  const update = runInNewContext(`
+    let _tnCombatId, _tnLastKey, _tnHiddenRound;
+    ${source.match(/^function feTnOnUpdateCombat\([\s\S]*?^\}/m)[0]}
+    feTnOnUpdateCombat
+  `, {
+    feTnEnabled: () => true,
+    feTnPresent: combat => events.push(combat.id),
+    feTnLeave: () => events.push("leave"),
+  });
+  const local = { id: "local", started: true, active: true, isActive: true, round: 1, turn: 0 };
+  update(local, { turn: 0 });
+  update({ ...local, id: "remote", isActive: false }, { turn: 0 });
+  update({ ...local, id: "idle", active: false }, { name: "changed" });
+  update(local, { turn: 0 });
+  update({ ...local, started: false }, { round: 0 });
+  update(local, { turn: 0 });
+  assert.deepEqual(events, ["local", "leave", "local"]);
+});
+
 test("the original Your Turn portrait is hidden only when its encounter ends", () => {
   const start = source.indexOf("function feTnEndYourTurnCombat(");
   const end = source.indexOf("\nfunction feTnSyncYourTurn(", start);

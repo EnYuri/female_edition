@@ -43,7 +43,8 @@ Hooks.on("preUpdateActor", (actor, changes) => {
 Hooks.on("updateActor", async (actor, changes) => {
   if (!("name" in (changes ?? {})) || !feTokenNameSyncEnabled() || !fePlacedTokenNameSyncEnabled()) return;
   if (!game.user?.isGM || game.users?.activeGM?.id !== game.user.id) return;
-  if (actor.isToken) return;
+  // Compendium copies can share a world actor's ID.
+  if (actor.isToken || actor.inCompendium) return;
 
   const name = actor.name;
   const updatesByScene = new Map();

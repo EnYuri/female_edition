@@ -1,5 +1,6 @@
 import { feLocalize } from "./fe-i18n.js";
 import { feRegisterSetting } from "./fe-settings-data.js";
+import { feExtractHTMLElement } from "./fe-util.js";
 // female_edition: Token Visual Preview — enhances the Prototype Token Config's
 // appearance tab with a live grid preview (token on a grid with anchor crosshair)
 // and pixel readout for anchor coordinates.
@@ -613,9 +614,14 @@ function feNormalizeAppearanceLayout(tab) {
   }
 }
 
-function feInjectTokenPreview(app, html) {
-  const root = html instanceof HTMLElement ? html : html?.[0] ?? html;
-  if (!root) return;
+async function feUpdateGridPreview(panel, vals) {
+  // Image loads may finish out of order when a file or ring subject changes.
+  panel._feTPRequested = vals;
+  const size = await feLoadImage(_feTPResolveArt(vals).src);
+  if (panel._feTPRequested === vals && panel.isConnected) feRenderGridPreview(panel, vals, size);
+}
+
+function feInjectTokenPreview(app, root) {
   const tab = root.querySelector('.tab[data-tab="appearance"]');
   if (!tab) return;
 
@@ -646,7 +652,7 @@ function feInjectTokenPreview(app, html) {
   const vals = feReadAppearanceValues(form);
   // The natural-size / anchor-pixel readout must describe the texture that is actually
   // painted, which is the ring subject when one overrides the base image.
-  feLoadImage(_feTPResolveArt(vals).src).then((natSize) => feRenderGridPreview(panel, vals, natSize));
+  void feUpdateGridPreview(panel, vals);
 }
 
 /**
@@ -736,11 +742,13 @@ function feInjectAnchorSliders(tab, form) {
 }
 
 // Live update: listen for input changes on the appearance tab fields
-function feWirePreviewUpdates(app, html) {
-  const root = html instanceof HTMLElement ? html : html?.[0] ?? html;
-  if (!root) return;
-  if (root._feTPWired) return;
-  root._feTPWired = true;
+function feWirePreviewUpdates(app, root) {
+  const panel = root.querySelector(".fe-tp-panel");
+  if (root._feTPWired) {
+    // A partial render replaces the panel but keeps the form listeners.
+    if (panel) panel._feTPUpdatePreview = root._feTPWired;
+    return;
+  }
 
   const renderNow = () => {
     const tab = root.querySelector('.tab[data-tab="appearance"]');
@@ -750,7 +758,7 @@ function feWirePreviewUpdates(app, html) {
     const form = app.form ?? root.querySelector("form");
     const vals = feReadAppearanceValues(form);
     if (!vals) return;
-    feLoadImage(_feTPResolveArt(vals).src).then((natSize) => feRenderGridPreview(panel, vals, natSize));
+    void feUpdateGridPreview(panel, vals);
   };
 
   // Coalesce to one render per frame. Slider drags now stream input events (they used to be
@@ -762,11 +770,11 @@ function feWirePreviewUpdates(app, html) {
   };
 
   // Attach updatePreview to the panel so the resize handle can trigger it
-  const panel = root.querySelector(".fe-tp-panel");
   if (panel) panel._feTPUpdatePreview = updatePreview;
 
   const form = app.form ?? root.querySelector("form");
   if (form) {
+    root._feTPWired = updatePreview;
     // One list for both events. The previous pair of divergent inline lists was already
     // hard to keep in sync, and the ring fields fire on either depending on whether the
     // control is a plain input, a color-picker or a range-picker.
@@ -786,11 +794,9 @@ function feWirePreviewUpdates(app, html) {
   }
 }
 
-function feHideVisionTabForPanel(app, html) {
+function feHideVisionTabForPanel(app, root) {
   const actor = app.actor ?? app.document?.parent;
   if (actor?.type !== "female_edition.screenPanel") return;
-  const root = html instanceof HTMLElement ? html : html?.[0] ?? html;
-  if (!root) return;
   const navBtn = root.querySelector('[data-tab="vision"]');
   if (navBtn) {
     const li = navBtn.closest("li, a, button");
@@ -800,11 +806,9 @@ function feHideVisionTabForPanel(app, html) {
   if (tabContent) tabContent.remove();
 }
 
-function feInjectPanelBarAttributes(app, html) {
+function feInjectPanelBarAttributes(app, root) {
   const actor = app.actor ?? app.document?.parent;
   if (actor?.type !== "female_edition.screenPanel") return;
-  const root = html instanceof HTMLElement ? html : html?.[0] ?? html;
-  if (!root) return;
   const customAttrs = actor.system?.customAttributes ?? [];
   if (!customAttrs.length) return;
   const selects = root.querySelectorAll(
@@ -916,17 +920,19 @@ function fePreviewTokenDetection(app, root) {
 
 Hooks.once("init", feRegisterTokenPreviewSettings);
 
-Hooks.on("renderPrototypeTokenConfig", (app, html) => {
-  fePreviewTokenDetection(app, html?.[0] ?? html);
-  if (feTokenPreviewEnabled()) { feInjectTokenPreview(app, html); feWirePreviewUpdates(app, html); }
-  feHideVisionTabForPanel(app, html);
-  feInjectPanelBarAttributes(app, html);
-  fePreviewTokenResources(app, html?.[0] ?? html);
-});
+function feRenderTokenConfig(app, html, prototype) {
+  // AppV2 passes the form itself. Its numeric index 0 is the first control.
+  const root = feExtractHTMLElement(html);
+  if (!root) return;
+  if (prototype) feHideVisionTabForPanel(app, root);
+  fePreviewTokenDetection(app, root);
+  feInjectPanelBarAttributes(app, root);
+  fePreviewTokenResources(app, root);
+  if (feTokenPreviewEnabled()) {
+    feInjectTokenPreview(app, root);
+    feWirePreviewUpdates(app, root);
+  }
+}
 
-Hooks.on("renderTokenConfig", (app, html) => {
-  fePreviewTokenDetection(app, html?.[0] ?? html);
-  feInjectPanelBarAttributes(app, html);
-  fePreviewTokenResources(app, html?.[0] ?? html);
-  if (feTokenPreviewEnabled()) { feInjectTokenPreview(app, html); feWirePreviewUpdates(app, html); }
-});
+Hooks.on("renderPrototypeTokenConfig", (app, html) => feRenderTokenConfig(app, html, true));
+Hooks.on("renderTokenConfig", (app, html) => feRenderTokenConfig(app, html, false));

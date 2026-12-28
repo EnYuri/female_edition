@@ -4,6 +4,7 @@ import { S, CP, FE_FONT_SETTING_KEYS, FE_MENU_DEFAULTS, FE_MENU_RANGES, CHOICES,
 import { MODULE_ID, feIsDx3rdSystemId, feIsDx3rdFvttSystemId, feIsLancerSystemId } from "./fe-constants.js";
 import { feSetting, feCaptureWorldSettings } from "./fe-gm-priority.js";
 import { feValuesEqual } from "./fe-util.js";
+import { feDamageLabelConflict } from "./fe-damage-types.js";
 import { feRegisterModuleFolderFonts, feQueryLocalFonts, feLocalFontsSupported } from "./fe-user-font.js";
 import { feListCorePriorityKeys } from "./fe-core-priority.js";
 
@@ -603,6 +604,18 @@ function feRegisterSettingsMenu({
         if (row?.hidden) row.hidden = false;
         field.reportValidity();
         return;
+      }
+      if (feIsDnd5eSystem() && game.user?.isGM) {
+        const conflict = feDamageLabelConflict(edits, feRead, globalThis.CONFIG?.DND5E);
+        if (conflict) {
+          const { slot, other } = conflict;
+          form.querySelector?.('[data-fe-settings-tab-button="system"]')?.click();
+          form.elements?.[slot.setting]?.focus();
+          ui.notifications?.warn(other
+            ? feFormat("FE.Settings.DuplicateDamageLabel", { slot: slot.idx, other: other.idx })
+            : feFormat("FE.Settings.ReservedDamageLabel", { slot: slot.idx }));
+          return;
+        }
       }
       this.#saving = true;
       try {

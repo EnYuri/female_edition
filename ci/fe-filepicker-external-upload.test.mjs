@@ -2,8 +2,50 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
+import { feFormatMediaTime } from "../scripts/fe-util.js";
 
 const PREVIEW_JS = readFileSync(new URL("../scripts/fe-filepicker-preview.js", import.meta.url), "utf8");
+
+test("media previews and playlist sliders round before splitting minutes and seconds", () => {
+  assert.deepEqual([-1, 0, 59.4, 59.6, 119.9, Infinity].map(feFormatMediaTime),
+    ["0:00", "0:00", "0:59", "1:00", "2:00", "∞"]);
+});
+
+test("closing a picker releases its font and object URL and restores the previous paste target", () => {
+  const released = [];
+  const hooks = {};
+  const context = {
+    Hooks: { on(name, fn) { hooks[name] = fn; } },
+    document: { addEventListener() {} },
+    URL: { revokeObjectURL: url => released.push(url) },
+  };
+  const api = runInNewContext(`
+    let _activePasteContext, _globalPasteBound;
+    const _openPreviews = new Map();
+    ${PREVIEW_JS.slice(PREVIEW_JS.indexOf("function _activatePasteContext("))}
+    ({ activate: _activatePasteContext, bind: _bindExternalImages, active: () => _activePasteContext })
+  `, context);
+  const first = {}, second = {};
+  api.activate(first, {});
+  const handlers = {};
+  const el = { addEventListener(name, fn) { handlers[name] = fn; } };
+  const old = { _feObjUrl: "blob:old" };
+  const fresh = {
+    _feObjUrl: "blob:sample", _feFontFace: "sample font",
+    ownerDocument: { fonts: { delete: face => released.push(face) } },
+  };
+  for (const aside of [old, fresh]) {
+    api.bind(aside, el, second);
+    api.activate(second, aside);
+  }
+  handlers.pointerdown();
+  assert.deepEqual(released, ["blob:old"]);
+  hooks.closeFilePicker(second);
+  assert.equal(api.active(), first);
+  assert.deepEqual(released, ["blob:old", "sample font", "blob:sample"]);
+  hooks.closeFilePicker(first);
+  assert.equal(api.active(), null);
+});
 
 test("FilePicker external image input uses a directory separate from chat uploads", () => {
   assert.match(PREVIEW_JS, /const EXTERNAL_UPLOAD_SETTING = S\.CORE_UI_FILEPICKER_UPLOAD_LOCATION/);

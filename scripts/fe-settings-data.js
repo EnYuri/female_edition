@@ -391,7 +391,7 @@ const FE_DEFAULTS = {
   "ceTypingEnabled": true,
   "ceTypingShowToPlayers": true,
   "injectCustomConditions": false,
-  "condMatingName": "00",
+  "condMatingName": "",
   "injectCustomDamageTypes": true,
   "dmgCustom1": "1",
   "dmgCustom2": "2",

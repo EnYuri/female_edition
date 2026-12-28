@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import {
+  feHasRestorableMidiDamageTypes,
   feRestoreMidiDamageTypeIcons,
   feRestoreMidiItemDescription,
 } from "../scripts/fe-midi-damage-types.js";
@@ -558,9 +559,131 @@ test("custom condition selects the save disadvantage flags understood by the ins
         settings: { register() {}, get: (_module, key) => key === "injectCustomConditions" ? true : "" },
       };
       init();
+      assert.equal(types.condfemalemating.name, "00");
       const keys = types.condfemalemating.changes.map(change => change.key).filter(key => key.startsWith("flags."));
       assert.deepEqual(keys, ["attack.all", ...["int", "wis", "cha"].map(id => `${group}.${id}`)]
         .map(suffix => `flags.midi-qol.disadvantage.${suffix}`));
+    }
+  } finally {
+    Object.assign(globalThis, previous);
+  }
+});
+
+test("Tidy keeps the custom condition hidden independently of its world label", () => {
+  const css = read("styles/conditions.css");
+  assert.match(css, /:is\(\.fe-tidy-sheet, \.tidy5e-sheet\) \.effects \[data-condition-id="condfemalemating"\][^{]*\{\s*display: none !important;/);
+});
+
+test("only our enabled condition joins dnd5e's noMovement rules, without replacing built-ins", async () => {
+  const previous = { Hooks: globalThis.Hooks, CONFIG: globalThis.CONFIG, game: globalThis.game };
+  let init, enabled;
+  try {
+    globalThis.Hooks = { once(name, fn) { if (name === "init") init = fn; }, on() {} };
+    globalThis.game = {
+      modules: new Map(),
+      settings: { register() {}, get: (_, key) => key === "injectCustomConditions" ? enabled : "" },
+    };
+    await import("../scripts/inject-conditions.js?movement-rules");
+    for (const noMovement of [new Set(["grappled"]), ["grappled"]]) {
+      const config = { conditionEffects: { noMovement }, conditionTypes: {} };
+      globalThis.CONFIG = { DND5E: config };
+      enabled = false;
+      init();
+      assert.deepEqual([...noMovement], ["grappled"]);
+      enabled = true;
+      config.conditionTypes.condfemalemating = { name: "Foreign" };
+      init();
+      assert.deepEqual([...noMovement], ["grappled"]);
+      config.conditionTypes = {};
+      init();
+      config.conditionTypes = {};
+      init();
+      assert.deepEqual([...noMovement], ["grappled", "condfemalemating"]);
+      assert.equal(config.conditionTypes.condfemalemating.changes.filter(c => c.key.includes(".movement.")).length, 5);
+    }
+  } finally {
+    Object.assign(globalThis, previous);
+  }
+});
+
+test("condition labels follow the dnd5e HUD copy and never rename a foreign status", async () => {
+  const previous = { Hooks: globalThis.Hooks, CONFIG: globalThis.CONFIG, game: globalThis.game, canvas: globalThis.canvas };
+  const hooks = {};
+  let rename, renders = 0;
+  try {
+    globalThis.Hooks = { once(name, fn) { hooks[name] = fn; }, on() {} };
+    globalThis.game = { modules: new Map(), settings: {
+      register(_module, key, options) { if (key === "condMatingName") rename = options.onChange; },
+      get: (_module, key) => key === "injectCustomConditions" ? true : "Original",
+    } };
+    globalThis.canvas = { hud: { token: { rendered: true, render() { renders++; } } } };
+    await import("../scripts/inject-conditions.js?labels");
+    for (const array of [true, false]) {
+      const types = {};
+      globalThis.CONFIG = { DND5E: { conditionTypes: types } };
+      hooks.init();
+      const copy = { ...structuredClone(types.condfemalemating), id: "condfemalemating" };
+      CONFIG.statusEffects = array ? [copy] : { [copy.id]: copy };
+      hooks.ready();
+      rename(" Changed ");
+      assert.equal(copy.name, "Changed");
+      assert.equal(types.condfemalemating.name, "Changed");
+      assert.ok(types.mark);
+      rename("   ");
+      assert.equal(copy.name, "00");
+      const foreign = { ...copy, name: "Foreign" };
+      CONFIG.statusEffects = [foreign];
+      rename("");
+      assert.equal(types.condfemalemating.name, "00");
+      assert.equal(foreign.name, "Foreign");
+      types.condfemalemating = foreign;
+      hooks.init();
+      rename("Ignore");
+      assert.equal(foreign.name, "Foreign");
+    }
+    assert.equal(renders, 4);
+  } finally {
+    Object.assign(globalThis, previous);
+  }
+});
+
+test("legacy condition changes use the current keys only while applying our effect", async () => {
+  const previous = { Hooks: globalThis.Hooks, CONFIG: globalThis.CONFIG, game: globalThis.game,
+    foundry: globalThis.foundry, libWrapper: globalThis.libWrapper };
+  let init, apply, target;
+  try {
+    globalThis.Hooks = { once(name, fn) { if (name === "init") init = fn; }, on() {} };
+    globalThis.libWrapper = { register(_id, path, fn) { target = path; apply = fn; } };
+    globalThis.foundry = { utils: { isNewerVersion: () => false } };
+    globalThis.game = {
+      modules: new Map([["midi-qol", { active: true, version: "14.7.5" }]]),
+      settings: { register() {}, get: (_module, key) => key === "injectCustomConditions" ? true : "" },
+    };
+    await import("../scripts/inject-conditions.js?legacy");
+    for (const modern of [true, false]) {
+      globalThis.CONFIG = {
+        DND5E: { conditionTypes: {} },
+        Actor: { dataModels: { npc: { schema: { getField: () => modern } } } },
+        ActiveEffect: { documentClass: modern ? { applyChange() {} } : { prototype: { apply() {} } } },
+      };
+      init();
+      assert.equal(target, "CONFIG.ActiveEffect.documentClass." + (modern ? "applyChange" : "prototype.apply"));
+      const effect = { statuses: new Set(["condfemalemating"]), system: { changes: [] } };
+      const run = key => {
+        const change = Object.freeze({ key, value: 1, ...(modern ? { effect } : {}) });
+        return apply.call(modern ? {} : effect, (_actor, c) => c.key, {}, change);
+      };
+      const old = "flags.midi-qol.disadvantage.ability.save.wis";
+      const current = "flags.midi-qol.disadvantage.save.wis";
+      assert.equal(run(old), current);
+      assert.equal(run("system.attributes.movement.walk"),
+        modern ? "system.attributes.movement.speeds.walk" : "system.attributes.movement.walk");
+      assert.equal(run(current), current);
+      effect.system.changes.push({ key: current });
+      assert.equal(run(old), old);
+      effect.system.changes.length = 0;
+      effect.statuses.clear();
+      assert.equal(run(old), old);
     }
   } finally {
     Object.assign(globalThis, previous);
@@ -580,11 +703,17 @@ test("custom damage types support legacy trait tables and keep 6.1 filter rules 
     await import("../scripts/inject-damage-type.js");
     const falling = { label: "Falling", filter: { check: d => d.properties.has("falling") } };
     for (const special of [false, true]) {
-      const config = { damageTypes: { piercing: { label: "Piercing" } },
+      const config = { damageTypes: { piercing: { label: "Piercing" }, female_fire: { label: "Foreign" } },
         damageResistanceTypes: special ? { falling } : {} };
       if (special) config.traits = { dr: { special: { configKey: "damageResistanceTypes" } } };
       globalThis.CONFIG = { DND5E: config };
       init();
+      config.damageTypes = { ...config.damageTypes, female_force: { label: "Replacement" } };
+      settings.get("dmgCustom8").onChange("Fire");
+      settings.get("dmgCustom6").onChange("Force");
+      assert.equal(config.damageTypes.female_fire.label, "Foreign");
+      assert.equal(config.damageResistanceTypes.female_fire, undefined);
+      assert.equal(config.damageTypes.female_force.label, "Replacement");
       settings.get("dmgCustom1").onChange("Venom");
       assert.equal(config.damageTypes.female_poison.label, "Venom");
       if (special) {
@@ -597,6 +726,41 @@ test("custom damage types support legacy trait tables and keep 6.1 filter rules 
         }
       } else assert.equal(config.damageResistanceTypes.female_poison.label, "Venom");
     }
+  } finally {
+    Object.assign(globalThis, previous);
+  }
+});
+
+test("renaming a damage type refreshes only its own cached Midi duration in DAE", async () => {
+  const previous = { Hooks: globalThis.Hooks, CONFIG: globalThis.CONFIG, game: globalThis.game };
+  let init, rename, enabled = true;
+  const key = "isDamaged.female_poison";
+  const durations = { [key]: "Damaged: Original", "isDamaged.none": "Damaged: No Type" };
+  try {
+    globalThis.Hooks = { once(name, fn) { if (name === "init") init = fn; }, on() {} };
+    globalThis.CONFIG = { DND5E: { damageTypes: {} } };
+    globalThis.game = {
+      modules: new Map([["dae", { api: { daeSpecialDurations: () => durations } }]]),
+      i18n: { localize: k => k === "dae.isDamaged" ? "Damaged" : k },
+      settings: {
+        register(_module, k, definition) { if (k === "dmgCustom1") rename = definition.onChange; },
+        get: (_module, k) => k === "injectCustomDamageTypes" ? enabled : "Original",
+      },
+    };
+    await import("../scripts/inject-damage-type.js?durations");
+    init();
+    rename(" Updated ");
+    assert.equal(durations[key], "Damaged: Updated");
+    rename("");
+    assert.equal(durations[key], "Damaged: 1");
+    assert.equal(durations["isDamaged.none"], "Damaged: No Type");
+    durations[key] = "External";
+    rename("Again");
+    assert.equal(durations[key], "External");
+    enabled = false;
+    init();
+    rename("Ignored");
+    assert.equal(CONFIG.DND5E.damageTypes.female_poison.label, "Again");
   } finally {
     Object.assign(globalThis, previous);
   }
@@ -828,12 +992,55 @@ test("midi-qol damage receipts keep their outer archive header hidden", () => {
   );
 });
 
+test("Midi masking survives deferred chat and archive icon restoration", () => {
+  const previous = { CONFIG: globalThis.CONFIG, game: globalThis.game };
+  try {
+    globalThis.CONFIG = { DND5E: { damageTypes: { none: { label: "No Type", icon: "none.svg" } } } };
+    const settings = { gmDamageDisplay: "hidden" };
+    globalThis.game = {
+      user: { isGM: false },
+      modules: new Map([["midi-qol", { api: { configSettings: () => settings } }]]),
+    };
+    const message = { author: { isGM: true }, rolls: [{ options: { type: "none" } }] };
+    const icons = [];
+    const total = {
+      textContent: "0",
+      ownerDocument: { createElement: () => ({ dataset: {}, setAttribute() {} }) },
+      appendChild: icon => icons.push(icon),
+    };
+    const root = { querySelectorAll: () => [{ querySelector: s => s === ".dice-total" ? total : null }] };
+    assert.equal(feHasRestorableMidiDamageTypes(message), false);
+    assert.equal(feRestoreMidiDamageTypeIcons(message, root), 0);
+    settings.gmDamageDisplay = "totalOnly";
+    for (const mask of [{ isContentVisible: false }, { visible: false }, { blind: true },
+      { flags: { "midi-qol": { obscureRoll: true } } }]) {
+      assert.equal(feRestoreMidiDamageTypeIcons({ ...message, ...mask }, root), 0);
+    }
+    for (const marker of ["--", " ?? "]) {
+      total.textContent = marker;
+      assert.equal(feRestoreMidiDamageTypeIcons(message, root), 0);
+    }
+    assert.equal(icons.length, 0);
+    total.textContent = "0";
+    assert.equal(feHasRestorableMidiDamageTypes(message), true);
+    assert.equal(feRestoreMidiDamageTypeIcons(message, root), 1);
+    settings.gmDamageDisplay = "hidden";
+    game.user.isGM = true;
+    assert.equal(feRestoreMidiDamageTypeIcons(message, root), 1);
+    assert.ok(icons.every(i => i.dataset.feRestoredDamageType === "none"));
+  } finally {
+    Object.assign(globalThis, previous);
+  }
+});
+
 test("legacy midi damage cards recover type icons from their stored DamageRolls", () => {
   const oldConfig = globalThis.CONFIG;
   const oldGame = globalThis.game;
   globalThis.CONFIG = {
     DND5E: {
       damageTypes: {
+        none: { icon: "none.svg", label: "No Type" },
+        "midi-none": { icon: "none.svg", label: "No Damage" },
         piercing: { icon: "piercing.svg", label: "Piercing" },
         female_thunder: { icon: "thunder.svg", label: "Thunder" },
       },
@@ -849,6 +1056,8 @@ test("legacy midi damage cards recover type icons from their stored DamageRolls"
       const icon = {
         tagName,
         className: "",
+        children: [],
+        appendChild(child) { this.children.push(child); },
         dataset: {},
         attributes,
         setAttribute(key, value) { attributes[key] = value; },
@@ -864,7 +1073,8 @@ test("legacy midi damage cards recover type icons from their stored DamageRolls"
       classList: { contains: (name) => className.split(" ").includes(name) },
       querySelector(selector) {
         if (selector === ".midi-damage-type-icon") {
-          return children.find((child) => child.className === "midi-damage-type-icon") ?? null;
+          return children.find(child => child.className === "midi-damage-type-icon"
+            || child.children?.some(c => c.className === "midi-damage-type-icon")) ?? null;
         }
         if (selector === ".dice-total") return total;
         return null;
@@ -897,6 +1107,38 @@ test("legacy midi damage cards recover type icons from their stored DamageRolls"
     // both encounter an already-modernized card.
     assert.equal(feRestoreMidiDamageTypeIcons(message, root), 0);
     assert.equal(created.length, 2);
+
+    const roll = (type, role) => ({
+      class: "DamageRoll", options: { type, "midi-qol": { rollType: role } },
+    });
+    const restore = (rolls, ...elements) =>
+      feRestoreMidiDamageTypeIcons({ rolls }, { querySelectorAll: () => elements });
+    for (const selector of [".card-summary[data-message-id]", ".midi-qol-linked-message[data-message-id]"]) {
+      const linked = makeRollElement("midi-damage-roll");
+      linked.closest = selectors => selectors.split(", ").includes(selector) ? {} : null;
+      const own = makeRollElement("midi-damage-roll");
+      const source = [roll("piercing", "defaultDamage")];
+      assert.equal(restore(source, linked), 0);
+      assert.equal(restore(source, linked, own), 1);
+      assert.equal(own.children[0].dataset.feRestoredDamageType, "piercing");
+      assert.equal(linked.children.length, 0);
+    }
+    const empty = makeRollElement("midi-damage-roll");
+    const bonus = makeRollElement("midi-bonus-damage-roll");
+    assert.equal(restore([roll(undefined, "defaultDamage"), roll("none", "bonusDamage")], empty, bonus), 1);
+    assert.equal(empty.children.length, 0);
+    assert.equal(bonus.children[0].attributes["data-tooltip"], "loc:No Type");
+    assert.equal(restore([roll("none", "bonusDamage")], empty, bonus), 0);
+    assert.equal(restore([roll("none", "defaultDamage")], base, makeRollElement("midi-other-damage-roll")), 0);
+    assert.equal(restore([roll("piercing"), roll("midi-none")], base, empty), 1);
+    assert.equal(empty.children[0].dataset.feRestoredDamageType, "midi-none");
+    const combined = makeRollElement("midi-damage-roll");
+    const rolls = ["piercing", "female_thunder", "none", "piercing"].map(t => roll(t, "defaultDamage"));
+    assert.equal(restore(rolls, combined), 3);
+    assert.deepEqual(combined.children[0].children.map(i => i.dataset.feRestoredDamageType),
+      ["piercing", "female_thunder", "none"]);
+    assert.equal(restore(rolls, combined), 0);
+    assert.equal(restore([{ options: { types: ["none", "piercing"] } }], makeRollElement("midi-damage-roll")), 0);
   } finally {
     globalThis.CONFIG = oldConfig;
     globalThis.game = oldGame;

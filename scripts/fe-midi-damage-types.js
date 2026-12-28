@@ -3,7 +3,10 @@ function feMidiRollType(roll) {
 }
 
 function feMidiDamageType(roll) {
-  const type = roll?.options?.type ?? roll?.options?.types?.[0];
+  const options = roll?.options;
+  // Multiple choices on one roll are alternatives, unlike separate damage
+  // rolls combined in one total. Only the selected type is authoritative.
+  const type = options?.type ?? (options?.types?.length === 1 ? options.types[0] : "");
   return typeof type === "string" ? type.trim() : "";
 }
 
@@ -14,13 +17,23 @@ function feMidiDamageConfig(type) {
     ?? null;
 }
 
+// A roll may still be present on the document after Midi masks its HTML
+// for this viewer. Respect the same boundary on the deferred and export passes.
+function feMidiDamageVisible(message) {
+  if (message?.isContentVisible === false || message?.visible === false) return false;
+  if (game.user?.isGM) return true;
+  if (message?.blind || message?.flags?.["midi-qol"]?.obscureRoll) return false;
+  if (!message?.author?.isGM) return true;
+  return game.modules?.get("midi-qol")?.api?.configSettings?.()?.gmDamageDisplay !== "hidden";
+}
+
 export function feHasRestorableMidiDamageTypes(message) {
   try {
     const rolls = Array.isArray(message?.rolls) ? message.rolls : [];
     return rolls.some((roll) => {
       const type = feMidiDamageType(roll);
       return !!feMidiDamageConfig(type)?.icon;
-    });
+    }) && feMidiDamageVisible(message);
   } catch {
     return false;
   }
@@ -30,6 +43,56 @@ function feMidiExpectedRollType(element) {
   if (element?.classList?.contains?.("midi-bonus-damage-roll")) return "bonusDamage";
   if (element?.classList?.contains?.("midi-other-damage-roll")) return "otherDamage";
   return "defaultDamage";
+}
+
+function feMidiDamageGroups(rolls, elements) {
+  // Keep even untyped rolls and already-rendered totals in their original
+  // slots. Dropping either shifts a later icon onto the wrong total.
+  const groups = new Map();
+  const untagged = [];
+  for (const roll of rolls) {
+    const role = feMidiRollType(roll);
+    if (!role) {
+      if (roll?.class === "DamageRoll" || roll?.constructor?.name === "DamageRoll"
+        || feMidiDamageConfig(feMidiDamageType(roll)) || roll?.options?.types?.length) untagged.push(roll);
+      continue;
+    }
+    if (!groups.has(role)) groups.set(role, []);
+    groups.get(role).push(roll);
+  }
+  const targets = new Map();
+  for (const element of elements) {
+    // Linked summaries carry a different message's rolls and visibility.
+    if (element.closest?.(".card-summary[data-message-id], .midi-qol-linked-message[data-message-id]")) continue;
+    const role = feMidiExpectedRollType(element);
+    // Very old cards have no rollType. Never borrow a tagged roll from a
+    // different section, even when the expected section has no usable icon.
+    const source = groups.get(role) ?? untagged;
+    if (!targets.has(source)) targets.set(source, []);
+    targets.get(source).push(element);
+  }
+  return targets;
+}
+
+function feAppendDamageIcons(total, rolls) {
+  const types = [...new Set(rolls.map(feMidiDamageType))].filter(t => feMidiDamageConfig(t)?.icon);
+  if (!types.length) return 0;
+  const doc = total.ownerDocument;
+  const group = types.length > 1 ? doc.createElement("div") : null;
+  if (group) group.className = "midi-damage-icons";
+  for (const type of types) {
+    const config = feMidiDamageConfig(type);
+    const icon = doc.createElement("dnd5e-icon");
+    icon.className = "midi-damage-type-icon";
+    icon.setAttribute("src", config.icon);
+    const label = game?.i18n?.localize?.(config.label) ?? config.label ?? type;
+    icon.setAttribute("aria-label", String(label));
+    icon.setAttribute("data-tooltip", String(label));
+    icon.dataset.feRestoredDamageType = type;
+    (group ?? total).appendChild(icon);
+  }
+  if (group) total.appendChild(group);
+  return types.length;
 }
 
 /**
@@ -44,48 +107,25 @@ export function feRestoreMidiDamageTypeIcons(message, root) {
     if (!root?.querySelectorAll || !CONFIG?.DND5E) return 0;
 
     const rolls = Array.isArray(message?.rolls) ? message.rolls : [];
-    const candidates = rolls
-      .map((roll, index) => ({
-        roll,
-        index,
-        rollType: feMidiRollType(roll),
-        type: feMidiDamageType(roll),
-      }))
-      .filter(({ type }) => !!feMidiDamageConfig(type)?.icon);
-    if (!candidates.length) return 0;
-
-    const used = new Set();
-    let restored = 0;
+    if (!rolls.length) return 0;
     const elements = root.querySelectorAll(
       ".midi-damage-roll, .midi-bonus-damage-roll, .midi-other-damage-roll",
     );
-
-    for (const element of elements) {
-      if (element.querySelector?.(".midi-damage-type-icon")) continue;
-      const total = element.querySelector?.(".dice-total");
-      if (!total?.appendChild) continue;
-
-      const expected = feMidiExpectedRollType(element);
-      let candidate = candidates.find(({ index, rollType }) => !used.has(index) && rollType === expected);
-      // Very old messages may predate midi's rollType option too. DamageRoll
-      // document order matches these rendered roll containers, so use the next
-      // typed roll as the compatibility fallback.
-      candidate ??= candidates.find(({ index }) => !used.has(index));
-      if (!candidate) continue;
-
-      const config = feMidiDamageConfig(candidate.type);
-      if (!config?.icon) continue;
-      const doc = total.ownerDocument ?? root.ownerDocument ?? document;
-      const icon = doc.createElement("dnd5e-icon");
-      icon.className = "midi-damage-type-icon";
-      icon.setAttribute("src", config.icon);
-      const label = game?.i18n?.localize?.(config.label) ?? config.label ?? candidate.type;
-      icon.setAttribute("aria-label", String(label));
-      icon.setAttribute("data-tooltip", String(label));
-      icon.dataset.feRestoredDamageType = candidate.type;
-      total.appendChild(icon);
-      used.add(candidate.index);
-      restored += 1;
+    if (!elements.length || !feMidiDamageVisible(message)) return 0;
+    let restored = 0;
+    for (const [source, targets] of feMidiDamageGroups(rolls, elements)) {
+      // One total aggregates the section. Multiple totals require a 1:1
+      // match, otherwise there is no reliable way to reconstruct the split.
+      if (targets.length > 1 && source.length !== targets.length) continue;
+      for (const [i, element] of targets.entries()) {
+        if (element.querySelector?.(".midi-damage-type-icon")) continue;
+        const total = element.querySelector?.(".dice-total");
+        if (!total?.appendChild) continue;
+        // Midi uses "--" for hidden and "??" for obscured rolls.
+        const text = total.textContent?.trim();
+        if (text === "--" || text === "??") continue;
+        restored += feAppendDamageIcons(total, targets.length === 1 ? source : [source[i]]);
+      }
     }
     return restored;
   } catch {
