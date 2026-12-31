@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { actorActivityLabels } from 'src/integration/cat.js';
   import { CONSTANTS } from 'src/constants';
   import { FoundryAdapter } from 'src/foundry/foundry-adapter';
   import { localizedActivationLabel } from 'src/foundry/dnd5e-compat';
@@ -38,7 +39,6 @@
   import { getSheetContext } from 'src/sheets/sheet-context.svelte';
   import { ItemVisibility } from 'src/features/sections/ItemVisibility';
   import { TidyFlags } from 'src/foundry/TidyFlags';
-  import { isItemInActionList } from 'src/features/actions/actions.svelte';
 
   let context =
     $derived(getSheetContext<CharacterSheetContext | NpcSheetContext>());
@@ -139,7 +139,7 @@
             ({
               item,
               flagValue: TidyFlags.actionFilterOverride.get(item),
-              active: isItemInActionList(item),
+              row: context.itemContext[item.id],
             }) satisfies ComponentProps<typeof ActionFilterOverrideControl>,
         });
       }
@@ -223,6 +223,7 @@
     {/snippet}
     {#snippet body()}
       {#each spellEntries as { spell, spellImgUrl, ctx } (spell.id)}
+        {@const labels = actorActivityLabels(spell, ctx)}
         <ItemTableRow
           item={spell}
           onMouseDown={(event) =>
@@ -325,10 +326,10 @@
             {/if}
             <ItemTableCell
               baseWidth={targetBaseWidth}
-              title="{localize('DND5E.Target')}: {spell.labels.target}"
+              title="{localize('DND5E.Target')}: {labels.target ?? ''}"
             >
-              {#if spell.labels.target}
-                {spell.labels.target}
+              {#if labels.target}
+                {labels.target}
               {:else}
                 {localize('DND5E.None')}
               {/if}
@@ -347,16 +348,16 @@
             {#if includeRange}
               <ItemTableCell
                 baseWidth="4.375rem"
-                title="{localize('DND5E.Range')}: {spell.labels.range}"
+                title="{localize('DND5E.Range')}: {labels.range ?? ''}"
               >
-                {spell.labels.range}
+                {labels.range}
               </ItemTableCell>
             {/if}
             <ItemTableCell
               baseWidth={usageBaseWidth}
               title={localize('DND5E.SpellUsage')}
             >
-              {localizedActivationLabel(spell)}
+              {localizedActivationLabel(spell, { row: context.itemContext[spell.id] })}
             </ItemTableCell>
             {#if context.editable && context.useClassicControls}
               <ItemTableCell baseWidth={classicControlsColumnWidth}>

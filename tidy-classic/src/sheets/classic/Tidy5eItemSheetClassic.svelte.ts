@@ -481,7 +481,7 @@ export class Tidy5eItemSheetClassic extends TidyExtensibleDocumentSheetMixin(
         // @ts-expect-error
         ...Object.entries(this.item.labels.activations?.[0] ?? {}).map(
           ([key, value]) =>
-            key === 'activation' ? localizedActivationLabel(this.item) : value
+            key === 'activation' ? localizedActivationLabel(this.item, { actorSheet: false }) : value
         ),
         ...(this.item.system.equippableItemCardProperties ?? [])
       );

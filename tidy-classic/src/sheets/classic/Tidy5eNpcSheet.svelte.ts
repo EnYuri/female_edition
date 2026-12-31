@@ -979,10 +979,10 @@ export class Tidy5eNpcSheet
         ctx.canToggle = 'equipped' in item.system;
 
         // Save
-        ctx.save = ItemContext.getItemSaveContext(item);
+        ctx.save = ItemContext.getItemSaveContext(item, ctx);
 
         // To Hit
-        ctx.toHit = ItemContext.getToHit(item);
+        ctx.toHit = ItemContext.getToHit(item, ctx);
 
         ctx.totalWeight = item.system.totalWeight?.toNearest(0.1);
         if (item.type === CONSTANTS.ITEM_TYPE_SPELL) {

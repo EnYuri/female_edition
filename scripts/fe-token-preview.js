@@ -387,7 +387,7 @@ function feRenderGridPreview(container, vals, natSize) {
     <div class="fe-tp-info">
       <span class="fe-tp-info-label">Grid</span>
       <span class="fe-tp-info-value">${vals.width}×${vals.height}</span>
-      <span class="fe-tp-info-dim">scale ${vals.scale.toFixed(2)}${
+      <span class="fe-tp-info-dim">scale ${vals.scale}${
         Math.abs(art.scale - vals.scale) > 0.001 ? ` → ${art.scale.toFixed(2)}` : ""
       }</span>
       ${vals.alpha < 1 ? `<span class="fe-tp-info-dim">alpha ${vals.alpha.toFixed(2)}</span>` : ""}
@@ -397,7 +397,7 @@ function feRenderGridPreview(container, vals, natSize) {
     </div>
     ${vals.ringEnabled ? `<div class="fe-tp-info">
       <span class="fe-tp-info-label">Ring</span>
-      <span class="fe-tp-info-value">×${(vals.ringSubjectScale || 1).toFixed(2)}</span>
+      <span class="fe-tp-info-value">×${vals.ringSubjectScale || 1}</span>
       ${art.usingSubject
         ? `<span class="fe-tp-info-dim" title="${esc(art.src)}">${
           esc(feLocalize("FETP.Subject"))}: ${esc(art.src.split("/").pop())}</span>`
@@ -655,6 +655,35 @@ function feInjectTokenPreview(app, root) {
   void feUpdateGridPreview(panel, vals);
 }
 
+// Accept any typed decimal. Native number controls otherwise fall back to whole-unit
+// wheel/arrow increments with step="any", so apply the discrete step only for nudges.
+function feWireTokenNumber(input, step, { anchor = false } = {}) {
+  input.step = "any";
+  function nudge(event, direction) {
+    if (!direction || input.disabled || input.readOnly || event.defaultPrevented) return;
+    event.preventDefault();
+    if (anchor) {
+      const delta = event.type === "wheel" && event.shiftKey ? 0.1 : step;
+      const current = _feTPParseOr(input.value, 0.5);
+      input.value = Math.round((current + direction * delta) * 1000) / 1000;
+    } else {
+      // Let the browser handle min/max and the next tick from an off-grid value.
+      input.step = String(step);
+      try { input.stepUp(direction); } finally { input.step = "any"; }
+    }
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    if (!anchor) input.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  input.addEventListener("wheel", event => {
+    if (!anchor && (event.ctrlKey || input.ownerDocument.activeElement !== input)) return;
+    nudge(event, -Math.sign(event.deltaY));
+  }, { passive: false });
+  input.addEventListener("keydown", event => {
+    if (event.key === "ArrowUp") nudge(event, 1);
+    if (event.key === "ArrowDown") nudge(event, -1);
+  });
+}
+
 /**
  * Widen the appearance tab's scale sliders past core's hard-coded bounds.
  *
@@ -675,13 +704,20 @@ function feWidenAppearanceRanges(tab) {
 
     // Core already clamped .value to its own bounds. The template attribute retains the saved scale.
     const current = Number(old.getAttribute("value") ?? old.value);
-    const picker = cls.create({
-      name, value: Number.isFinite(current) ? current : 1, min, max, step,
-    });
+    // A step on the picker itself rounds even typed and previously saved values.
+    const picker = cls.create({ name, value: Number.isFinite(current) ? current : 1, min, max });
     picker.dataset.feTpWidened = "1";
     if (old.id) picker.id = old.id;
     if (old.disabled) picker.disabled = true;
     old.replaceWith(picker);
+    // ConnectedCallback has now built the inputs. Snap only the thumb to the slider grid.
+    const range = picker.querySelector('input[type="range"]');
+    if (range) {
+      range.step = String(step);
+      range.value = String(picker.value);
+    }
+    const number = picker.querySelector('input[type="number"]');
+    if (number) feWireTokenNumber(number, step);
   }
 }
 
@@ -710,8 +746,8 @@ function feInjectAnchorSliders(tab, form) {
     range.className = "fe-tp-anchor-range";
     range.min = String(_FE_TP_ANCHOR_MIN);
     range.max = String(_FE_TP_ANCHOR_MAX);
-    numInput.step = String(_FE_TP_ANCHOR_STEP);
-    range.step = numInput.step;
+    feWireTokenNumber(numInput, _FE_TP_ANCHOR_STEP, { anchor: true });
+    range.step = String(_FE_TP_ANCHOR_STEP);
     range.value = numInput.value || "0.5";
 
     row.appendChild(lbl);
@@ -726,18 +762,7 @@ function feInjectAnchorSliders(tab, form) {
     });
     numInput.addEventListener("input", () => {
       range.value = numInput.value;
-      // HTML uses the original value as the step base. A saved 0.12345 would reject 0.124.
-      numInput.step = range.step;
-      if (numInput.validity.stepMismatch) numInput.step = "any";
     });
-    numInput.addEventListener("wheel", (e) => {
-      if (!e.deltaY) return;
-      e.preventDefault();
-      const step = e.shiftKey ? 0.1 : _FE_TP_ANCHOR_STEP;
-      const cur = _feTPParseOr(numInput.value, 0.5);
-      numInput.value = Math.round((cur - Math.sign(e.deltaY) * step) * 1000) / 1000;
-      numInput.dispatchEvent(new Event("input", { bubbles: true }));
-    }, { passive: false });
   }
 }
 

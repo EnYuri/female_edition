@@ -1,13 +1,12 @@
 import { CONSTANTS } from 'src/constants';
+import { actorActivityLabels, actorActivityOfType } from 'src/integration/cat.js';
 import type { Item5e } from 'src/types/item.types';
-import type { ItemSaveContext } from 'src/types/types';
+import type { ActivityRow, ItemSaveContext } from 'src/types/types';
 
 export class ItemContext {
-  static getItemSaveContext(item: Item5e): ItemSaveContext | undefined {
-    let activitySave = {
-      ...item.system.activities?.getByType(CONSTANTS.ACTIVITY_TYPE_SAVE)[0]
-        ?.save,
-    };
+  static getItemSaveContext(item: Item5e, row?: ActivityRow): ItemSaveContext | undefined {
+    const activity = actorActivityOfType(item, CONSTANTS.ACTIVITY_TYPE_SAVE, row);
+    const activitySave = activity?.save;
 
     if (activitySave) {
       const ability = activitySave.ability?.size
@@ -19,6 +18,7 @@ export class ItemContext {
       const abilityTitle = CONFIG.DND5E.abilities[ability]?.label;
 
       return {
+        label: activity.labels?.save,
         ability,
         abilityTitle,
         multipleAbilities: activitySave.ability?.size > 1,
@@ -27,8 +27,9 @@ export class ItemContext {
     }
   }
 
-  static getToHit(item: Item5e): number | null {
-    const toHit = parseInt(item.labels.modifier);
-    return item.hasAttack && !isNaN(toHit) ? toHit : null;
+  static getToHit(item: Item5e, row?: ActivityRow): number | null {
+    if (!item.hasAttack) return null;
+    const toHit = parseInt(actorActivityLabels(item, row).modifier);
+    return !isNaN(toHit) ? toHit : null;
   }
 }

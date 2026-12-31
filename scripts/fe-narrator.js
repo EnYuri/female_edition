@@ -33,6 +33,7 @@ import { feRegisterTemplates, feRenderTemplate } from "./fe-template.js";
 import { feMarkdownToHTML } from "./fe-markdown.js";
 import { FE_CONFLICT_FEATURE, feIsConflictFeatureSuppressed } from "./fe-conflict-state.js";
 import { feCgMode } from "./fe-conflict-guard.js";
+import { feIsCatNpcAutomation } from "./fe-util.js";
 
 const _FN_MODULE   = "female_edition";
 const _FN_MD_ENABLED_KEY = "ceMarkdownEnabled";  // shared markdown toggle (fe-chat-enhance)
@@ -518,6 +519,17 @@ function _fnProtectCgmpSpeakers() {
   const wrappedPreCreate = (message, ...args) => {
     const flags = message?.flags?.[_FN_MODULE];
     if (flags?.isNarrator || flags?.plainAlias || flags?.stageId || flags?.stageSpeakAsSelf) return;
+    // CGMP's assigned-character modes also rewrite roll-less NPC cards. Let
+    // it set hidden-token whispers, then restore only the card's identity.
+    // Leave chat commands to CGMP, including hidden-token IC protection.
+    if (message.speaker?.actor && !message.rolls?.length && game.modules.get("cat")?.active
+      && feIsCatNpcAutomation(ChatMessage.getSpeakerActor(message.speaker), message.style)) {
+      const speaker = { ...message.speaker };
+      const style = message.style;
+      const result = original(message, ...args);
+      message.updateSource({ speaker, style });
+      return result;
+    }
     return original(message, ...args);
   };
   if (typeof cgmpPreCreate === "function") preCreate[preCreate.indexOf(cgmpPreCreate)] = wrappedPreCreate;

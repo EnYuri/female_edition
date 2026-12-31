@@ -5,6 +5,7 @@ import { settings } from 'src/settings/settings.svelte';
 import type { ContainerContents, Item5e } from 'src/types/item.types';
 import type {
   ActionItem,
+  ActivityRow,
   ActionItemInclusionMode,
   ActionSectionClassic,
   Actor5e,
@@ -19,6 +20,7 @@ import { debug, error } from 'src/utils/logging';
 import { SpellUtils } from 'src/utils/SpellUtils';
 import { TidyFlags } from 'src/foundry/TidyFlags';
 import { Container } from '../containers/Container';
+import { actorActionDisplaySource, actorActivityLabels, actorActivityOfType, firstActorActivity } from 'src/integration/cat.js';
 
 export type ActionSets = Record<string, Set<ActionItem>>;
 
@@ -46,20 +48,22 @@ const activationTypeSortValues: Record<string, number> = {
 
 export async function getActorActionSections(
   actor: Actor5e,
+  itemContext: Record<string, ActivityRow>,
 ): Promise<ActionSectionClassic[]> {
   try {
     let eligibleItems: ActionItem[] = [];
     const formulas = new Map<string, string>();
 
     for (let item of actor.items) {
-      if (!isItemInActionList(item)) {
+      const row = itemContext[item.id];
+      if (!isItemInActionList(item, undefined, row)) {
         continue;
       }
 
-      eligibleItems.push(await mapActionItem(item, formulas));
+      eligibleItems.push(await mapActionItem(item, formulas, row));
     }
 
-    return buildActionSections(actor, eligibleItems);
+    return buildActionSections(actor, eligibleItems, itemContext);
   } catch (e) {
     error('An error occurred while getting actions', false, e);
     return [];
@@ -89,6 +93,7 @@ export function getSortedActions(
 function buildActionSections(
   actor: Actor5e,
   actionItems: ActionItem[],
+  itemContext: Record<string, ActivityRow>,
 ): ActionSectionClassic[] {
   const customMappings = ActionListRuntime.getActivationTypeMappings();
 
@@ -127,7 +132,7 @@ function buildActionSections(
       customSection.actions.push(actionItem);
     } else {
       const activationType = getActivationType(
-        actionItem.item.system.activities?.contents[0]?.activation.type,
+        actorActionDisplaySource(actionItem.item, itemContext[actionItem.item.id])?.activation?.type,
         customMappings,
       );
       const section = (actionSections[activationType] ??= {
@@ -155,14 +160,15 @@ export async function getCharacterSheetTabActionSections(
     const formulas = new Map<string, string>();
 
     for (const item of actor.items) {
-      if (!context.itemContext[item.id]?.includeInCharacterSheetTab) {
+      const row = context.itemContext[item.id];
+      if (!row?.includeInCharacterSheetTab) {
         continue;
       }
 
-      eligibleItems.push(await mapActionItem(item, formulas));
+      eligibleItems.push(await mapActionItem(item, formulas, row));
     }
 
-    const sections = buildActionSections(actor, eligibleItems);
+    const sections = buildActionSections(actor, eligibleItems, context.itemContext);
 
     for (const section of sections) {
       section.type = CONSTANTS.SECTION_TYPE_CUSTOM;
@@ -263,6 +269,7 @@ function buildActionSectionsQuadrone(
 export function isItemInActionList(
   item: Item5e,
   mode: ActionItemInclusionMode = 'usable-and-flag',
+  row?: ActivityRow,
 ): boolean {
   // check our override
   const override = TidyFlags.actionFilterOverride.get(item);
@@ -283,13 +290,13 @@ export function isItemInActionList(
     case CONSTANTS.ITEM_TYPE_EQUIPMENT: {
       return (
         item.system.equipped &&
-        isActiveItem(item.system.activities?.contents[0]?.activation.type)
+        isActiveItem(firstActorActivity(item, row)?.activation?.type)
       );
     }
     case CONSTANTS.ITEM_TYPE_CONSUMABLE: {
       return (
         settings.value.actionListIncludeConsumables &&
-        isActiveItem(item.system.activities?.contents[0]?.activation.type)
+        isActiveItem(firstActorActivity(item, row)?.activation?.type)
       );
     }
     case CONSTANTS.ITEM_TYPE_SPELL: {
@@ -321,15 +328,12 @@ export function isItemInActionList(
         return false;
       }
 
-      const isReaction =
-        item.system.activities?.contents[0]?.activation.type ===
-        CONSTANTS.ACTIVATION_COST_REACTION;
-      const isBonusAction =
-        item.system.activities?.contents[0]?.activation.type ===
-        CONSTANTS.ACTIVATION_COST_BONUS;
+      const activation = firstActorActivity(item, row)?.activation?.type;
+      const isReaction = activation === CONSTANTS.ACTIVATION_COST_REACTION;
+      const isBonusAction = activation === CONSTANTS.ACTIVATION_COST_BONUS;
 
       //ASSUMPTION: If the spell causes damage, it will have damageParts
-      const isDamageDealer = getFirstDamageParts(item).length > 0;
+      const isDamageDealer = getFirstDamageParts(item, row).length > 0;
       let shouldInclude = isReaction || isBonusAction || isDamageDealer;
       if (settings.value.actionListIncludeMinuteLongSpellsAsActions) {
         const isOneMinuter =
@@ -347,7 +351,7 @@ export function isItemInActionList(
       return shouldInclude;
     }
     case CONSTANTS.ITEM_TYPE_FEAT: {
-      return !!item.system.activities?.contents[0]?.activation.type;
+      return !!firstActorActivity(item, row)?.activation?.type;
     }
     default: {
       return false;
@@ -355,19 +359,20 @@ export function isItemInActionList(
   }
 }
 
-function getFirstDamageParts(item: Item5e) {
-  const activity =
-    item.system.activities?.getByType('attack')[0] ||
-    item.system.activities?.getByType('damage')[0] ||
-    item.system.activities?.getByType('save')[0];
-  return activity?.damage?.parts ?? [];
+function getFirstDamageParts(item: Item5e, row?: ActivityRow) {
+  for (const type of ['attack', 'damage', 'save']) {
+    const activity = actorActivityOfType(item, type, row);
+    if (activity) return activity.damage?.parts ?? [];
+  }
+  return [];
 }
 
-async function mapActionItem(item: Item5e, formulas: Map<string, string>): Promise<ActionItem> {
+async function mapActionItem(item: Item5e, formulas: Map<string, string>, row?: ActivityRow): Promise<ActionItem> {
   try {
-    const damages = item.labels.damages;
+    const labels = actorActivityLabels(item, row);
+    const damages = labels.damages;
     const blankFormula = Array.isArray(damages) && damages.length > 0 &&
-      getFirstDamageParts(item)[0]?.formula?.trim() === '';
+      getFirstDamageParts(item, row)[0]?.formula?.trim() === '';
     const calculatedDerivedDamage = Array.isArray(damages)
       ? damages.map(
           ({ formula, label, damageType }: any) => {
@@ -418,7 +423,7 @@ async function mapActionItem(item: Item5e, formulas: Map<string, string>): Promi
       typeLabel: FoundryAdapter.localize(`TYPES.Item.${item.type}`),
       calculatedDerivedDamage,
       containerContents,
-      ...getRangeTitles(item),
+      ...getRangeTitles(item, labels, row),
     };
   } catch (e) {
     error(
@@ -438,24 +443,24 @@ async function mapActionItem(item: Item5e, formulas: Map<string, string>): Promi
   }
 }
 
-function getRangeTitles(item: Item5e): {
+function getRangeTitles(item: Item5e, labels: Item5e['labels'], row?: ActivityRow): {
   rangeTitle: string | null;
   rangeSubtitle: string | null;
 } {
-  const firstActivity = item.system.activities?.contents[0] ?? {};
+  const firstActivity = actorActionDisplaySource(item, row) ?? {};
 
   const rangeSubtitle =
     (firstActivity.target?.affects?.type ??
       firstActivity.target?.template?.type) &&
-    item.labels?.target
-      ? item.labels.target
+    labels?.target
+      ? labels.target
       : null;
 
   const rangeTitle =
     firstActivity.target?.type === 'self'
-      ? item.labels.target
-      : hasRange(item)
-        ? item.labels.range
+      ? labels.target
+      : !isNil(firstActivity.range?.units)
+        ? labels.range
         : rangeSubtitle !== null
           ? '—'
           : null;
@@ -464,10 +469,6 @@ function getRangeTitles(item: Item5e): {
     rangeTitle,
     rangeSubtitle,
   };
-}
-
-function hasRange(item: Item5e): boolean {
-  return !isNil(item.system.activities?.contents[0]?.range?.units);
 }
 
 function getActivationType(

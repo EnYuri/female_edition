@@ -260,7 +260,7 @@ function feComputeMessageRenderState(message, data = {}, userId = null) {
     const narrator = !!(
       flags?.["narrator-tools"] ||
       flags?.[MODULE_ID]?.isNarrator ||
-      message?.getFlag?.("narrator-tools", "type")
+      message?.flags?.["narrator-tools"]?.type
     );
     const roundFlag = feGetRoundMarkerFlagValue(flags) ?? feGetRoundMarkerFlagValue(message);
     const content = String(data?.content ?? message?.content ?? "");
@@ -388,7 +388,6 @@ function feIsNarratorToolsMessage(message, messageEl) {
     // misclassified as ordinary system messages and picked up the GM-color tint.
     if (message?.getFlag?.(MODULE_ID, "isNarrator") || message?.flags?.[MODULE_ID]?.isNarrator) return true;
     if (message?.getFlag?.(MODULE_ID, "narratorType") || message?.flags?.[MODULE_ID]?.narratorType) return true;
-    if (message?.getFlag?.("narrator-tools", "type")) return true;
     if (message?.flags?.["narrator-tools"]) return true;
     return false;
   } catch {

@@ -1126,7 +1126,8 @@ export class Tidy5eCharacterSheet
     inclusionMode: ActionItemInclusionMode,
     sheetTabOrganization:
       | typeof CONSTANTS.SECTION_ORGANIZATION_ACTION
-      | typeof CONSTANTS.SECTION_ORGANIZATION_ORIGIN
+      | typeof CONSTANTS.SECTION_ORGANIZATION_ORIGIN,
+    row: CharacterItemContext,
   ) {
     if (item.actor?.type !== CONSTANTS.SHEET_TYPE_CHARACTER) {
       return false;
@@ -1145,8 +1146,8 @@ export class Tidy5eCharacterSheet
     const contained = item.actor.items.has(item.system.container);
 
     return sheetTabOrganization === 'origin'
-      ? !contained && isItemInActionList(item, inclusionMode)
-      : isItemInActionList(item, inclusionMode);
+      ? !contained && isItemInActionList(item, inclusionMode, row)
+      : isItemInActionList(item, inclusionMode, row);
   }
 
   private setUpSheetTabOriginSections(context: CharacterSheetContext) {
@@ -1264,10 +1265,12 @@ export class Tidy5eCharacterSheet
         ctx.hasUses = item.hasLimitedUses;
         ctx.hasRecharge = item.hasRecharge;
 
+        this._prepareItem(item, ctx, renderContext);
         ctx.includeInCharacterSheetTab = this.shouldIncludeItemInSheetTab(
           item,
           inclusionMode,
-          sheetTabOrganization
+          sheetTabOrganization,
+          ctx
         );
 
         // Unidentified items
@@ -1296,9 +1299,6 @@ export class Tidy5eCharacterSheet
           default:
             ctx.group = 'other';
         }
-
-        // Individual item preparation
-        this._prepareItem(item, ctx, renderContext);
 
         const isWithinContainer = this.actor.items.has(item.system.container);
 
@@ -1548,14 +1548,13 @@ export class Tidy5eCharacterSheet
       }
     }
 
+    Activities.prepareItemContext(context, item, renderContext);
+
     // Save
-    context.save = ItemContext.getItemSaveContext(item);
+    context.save = ItemContext.getItemSaveContext(item, context);
 
     // To Hit
-    context.toHit = ItemContext.getToHit(item);
-
-    // Activities
-    Activities.prepareItemContext(context, item, renderContext);
+    context.toHit = ItemContext.getToHit(item, context);
 
     context.linkedUses = Activities.getLinkedUses(item);
   }

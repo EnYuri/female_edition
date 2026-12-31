@@ -35,7 +35,6 @@
   } from 'src/types/types';
   import ClassicControls from 'src/sheets/classic/shared/ClassicControls.svelte';
   import { TidyFlags } from 'src/foundry/TidyFlags';
-  import { isItemInActionList } from 'src/features/actions/actions.svelte';
   import { ItemUtils } from 'src/utils/ItemUtils';
   import { UserSheetPreferencesService } from 'src/features/user-preferences/SheetPreferencesService';
   import {
@@ -101,7 +100,7 @@
             ({
               item,
               flagValue: TidyFlags.actionFilterOverride.get(item),
-              active: isItemInActionList(item),
+              row: context.itemContext[item.id],
             }) satisfies ComponentProps<typeof ActionFilterOverrideControl>,
         });
       }
@@ -283,7 +282,7 @@
                   </ItemTableCell>
                   <ItemTableCell baseWidth="7.5rem">
                     {#if ItemUtils.hasActivationType(item)}
-                      {localizedActivationLabel(item)}
+                      {localizedActivationLabel(item, { row: context.itemContext[item.id] })}
                     {/if}
                   </ItemTableCell>
                   {#if context.editable && context.useClassicControls}

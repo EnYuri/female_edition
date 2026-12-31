@@ -156,7 +156,7 @@
               baseWidth="7.5rem"
               title={localize('DND5E.SpellUsage')}
             >
-              {localizedActivationLabel(spell)}
+              {localizedActivationLabel(spell, { row: context.itemContext[spell.id] })}
             </ItemTableCell>
           {/snippet}
         </ItemTableRow>

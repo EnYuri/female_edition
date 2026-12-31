@@ -51,6 +51,56 @@ test("token forms with an indexed first input retain saved paths and update both
   }
 });
 
+function tokenControls(range = new EventTarget()) {
+  const source = readFileSync(new URL("../scripts/fe-token-preview.js", import.meta.url), "utf8");
+  return runInNewContext(`${source.replace(/^import .*$/gm, "")}
+    ({ feWidenAppearanceRanges, feInjectAnchorSliders })`, {
+    Hooks: { on() {}, once() {} }, Event,
+    document: { createElement: tag => tag === "input" ? range : { appendChild() {} } },
+  });
+}
+
+test("scale pickers preserve saved decimals and only apply steps to the sliders", () => {
+  const { feWidenAppearanceRanges } = tokenControls();
+  for (const [name, value, step] of [["scale", 3.15555555, "0.05"], ["ring.subject.scale", 1.23456789, "0.02"]]) {
+    const number = new EventTarget(), range = {};
+    const old = {
+      dataset: {}, value: 3, getAttribute: () => String(value),
+      constructor: { create(config) {
+        // Foundry rounds saved and typed values whenever the picker itself has a step.
+        assert.equal(config.step, undefined);
+        return { dataset: {}, value: config.value, querySelector: s => s.includes("number") ? number : range };
+      } },
+      replaceWith(picker) { this.replacement = picker; },
+    };
+    feWidenAppearanceRanges({ querySelector: s => s === `range-picker[name="${name}"]` ? old : null });
+    assert.equal(old.replacement.value, value);
+    assert.equal(number.step, "any");
+    assert.equal(range.step, step);
+    assert.equal(range.value, String(value));
+  }
+});
+
+test("anchor typing keeps arbitrary decimals while wheel and slider retain discrete steps", () => {
+  const range = new EventTarget();
+  const { feInjectAnchorSliders } = tokenControls(range);
+  const input = Object.assign(new EventTarget(), { value: "0", closest: () => ({ appendChild() {} }) });
+  feInjectAnchorSliders(null, { elements: { "texture.anchorX": input } });
+  input.value = "3.15555555";
+  input.dispatchEvent(new Event("input"));
+  assert.equal(input.value, "3.15555555");
+  assert.equal(input.step, "any");
+  const wheel = shiftKey => input.dispatchEvent(Object.assign(new Event("wheel"), { deltaY: -1, shiftKey }));
+  assert.equal(range.step, "0.001");
+  range.value = "0";
+  range.dispatchEvent(new Event("input"));
+  assert.equal(input.value, "0");
+  wheel(false);
+  assert.equal(Number(input.value), 0.001);
+  wheel(true);
+  assert.equal(Number(input.value), 0.101);
+});
+
 test("a late texture load never repaints a newer token preview", async () => {
   const source = readFileSync(new URL("../scripts/fe-token-preview.js", import.meta.url), "utf8");
   const pending = {};

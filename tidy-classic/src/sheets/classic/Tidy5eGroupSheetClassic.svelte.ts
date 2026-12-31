@@ -1125,8 +1125,8 @@ export class Tidy5eGroupSheetClassic extends Tidy5eActorSheetBaseMixin(
     itemContext.containerContents = undefined;
     itemContext.hasUses = item.hasLimitedUses;
     itemContext.isStack = item.system.quantity > 1;
-    itemContext.save = ItemContext.getItemSaveContext(item);
-    itemContext.toHit = ItemContext.getToHit(item);
+    itemContext.save = ItemContext.getItemSaveContext(item, itemContext);
+    itemContext.toHit = ItemContext.getToHit(item, itemContext);
     itemContext.totalWeight = (await item.system.totalWeight)?.toNearest(0.1) ?? 0;
     return itemContext;
   }

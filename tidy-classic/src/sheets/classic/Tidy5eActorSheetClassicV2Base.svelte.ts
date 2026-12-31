@@ -202,7 +202,7 @@ export function Tidy5eActorSheetClassicV2Base<
 
       let context: ActorSheetContextV1 = {
         abilities: foundry.utils.deepClone(this.actor.system.abilities),
-        actions: await getActorActionSections(this.actor),
+        actions: [],
         actor: this.actor,
         actorPortraitCommands:
           ActorPortraitRuntime.getEnabledPortraitMenuCommands(this.actor),
@@ -327,6 +327,8 @@ export function Tidy5eActorSheetClassicV2Base<
 
       // Prepare owned items
       this._prepareItems(context, options.renderContext);
+      // Summaries must use the same post-hook activities as each item row.
+      context.actions = await getActorActionSections(this.actor, context.itemContext);
 
       // Prepare Special Traits
       this._prepareSpecialTraitsContext(context);

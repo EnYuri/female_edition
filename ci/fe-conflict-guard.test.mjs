@@ -33,9 +33,10 @@ function isNewerVersion(a, b) {
 }
 
 const hooksEvents = {};
+const lifecycle = {};
 globalThis.Hooks = {
   events: hooksEvents,
-  once() {}, // swallow the module's ready registration
+  once(name, fn) { lifecycle[name] = fn; },
   on() {},
   off(hookName, fnOrId) {
     // Mirror Foundry: accept either a numeric id or the function itself, and
@@ -211,6 +212,66 @@ test("feCgStripHooks: falls back to Hooks._hooks when .events is absent", () => 
 });
 
 // ── curated conflict list sanity ─────────────────────────────────────────────
+
+test("CGMP speaker and typing conflicts are independent and speaker mode changes are live", (t) => {
+  const previous = game.modules;
+  t.after(() => { game.modules = previous; resetSettings(); G.feCgPrepareRuntimePolicy(); });
+  resetSettings();
+  const id = "CautiousGamemastersPack";
+  const mod = { active: true };
+  game.modules = new Map([[id, mod]]);
+  setSetting("female_edition", "ceGmSpeakAsSelf", true);
+  setSetting("female_edition", "ceTypingEnabled", true);
+  setSetting(id, "notifyTyping", true);
+  assert.equal(G.feCgShouldYieldGmSpeaker(), false, "CGMP may register during setup");
+  for (const [mode, expected] of [["auto", "yield"], ["yield", "yield"], ["warn", "warn"], ["off", "none"]]) {
+    setSetting("female_edition", "ceConflictGuardMode", mode);
+    setSetting(id, "gmSpeakerMode", 0);
+    const policy = G.feCgPrepareRuntimePolicy();
+    assert.equal(policy.get(id).assessment.action, expected);
+    assert.equal(policy.get(id + ".gmSpeakerMode").assessment.action, "none");
+    assert.equal(G.feCgShouldYieldGmSpeaker(), false);
+    for (const value of [1, 2, 3, 4]) {
+      setSetting(id, "gmSpeakerMode", value);
+      assert.equal(G.feCgShouldYieldGmSpeaker(), expected === "yield");
+      assert.equal(G.feCgPrepareRuntimePolicy().get(id + ".gmSpeakerMode").assessment.action, expected);
+    }
+  }
+  setSetting("female_edition", "ceConflictGuardMode", "auto");
+  setSetting(id, "notifyTyping", false);
+  assert.equal(G.feCgPrepareRuntimePolicy().get(id).assessment.action, "none");
+  assert.equal(G.feCgShouldYieldGmSpeaker(), true);
+  setSetting("female_edition", "ceGmSpeakAsSelf", false);
+  assert.equal(G.feCgPrepareRuntimePolicy().get(id + ".gmSpeakerMode").assessment.action, "none");
+  mod.active = false;
+  assert.equal(G.feCgShouldYieldGmSpeaker(), false);
+});
+
+test("CGMP settings registered after guard setup produce one accurate notice per module", t => {
+  const previous = game.modules;
+  const notices = [];
+  t.mock.method(console, "warn", () => {});
+  t.mock.method(ui.notifications, "warn", text => notices.push(text));
+  t.after(() => { game.modules = previous; resetSettings(); G.feCgPrepareRuntimePolicy(); });
+  const id = "CautiousGamemastersPack";
+  game.modules = new Map([[id, { active: true, title: "Cautious" }]]);
+  for (const mode of ["auto", "yield", "warn", "off"]) {
+    resetSettings();
+    notices.length = 0;
+    setSetting("female_edition", "ceConflictGuardMode", mode);
+    setSetting("female_edition", "ceGmSpeakAsSelf", true);
+    setSetting("female_edition", "ceTypingEnabled", true);
+    lifecycle.setup();
+    setSetting(id, "gmSpeakerMode", 2);
+    setSetting(id, "notifyTyping", true);
+    lifecycle.ready();
+    assert.equal(notices.length, mode === "off" ? 0 : 1);
+    if (!notices.length) continue;
+    assert.ok(notices[0].includes(translations["FE.SettingsData.ceGmSpeakAsSelf.name"]));
+    assert.ok(notices[0].includes(translations["FE.ConflictGuard.feature7"]));
+    assert.ok(!notices[0].includes(translations["FE.ConflictGuard.Text2"]));
+  }
+});
 
 test("FE_CG_CONFLICTS: every neutralize spec is version-pinned", () => {
   for (const c of G.FE_CG_CONFLICTS) {

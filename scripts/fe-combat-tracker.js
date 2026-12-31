@@ -290,8 +290,23 @@ function feCtNeedsInitiative(c) {
 // owns it (GM owns everything). Core's rollInitiative skips non-owners anyway, so
 // this only decides whether the affordance is drawn.
 function feCtCanRollInitiative(c, user = game.user) {
-  if (!feCtNeedsInitiative(c) || _ctRollingIds.has(c.id)) return false;
-  return feCtUserOwnsCombatant(c, user);
+  if (!feCtNeedsInitiative(c) || _ctRollingIds.has(c.id) || !feCtUserOwnsCombatant(c, user)) return false;
+  return feCtCatAllowsInitiative(c);
+}
+
+// Rerolls share CAT's owner check, but may start with an existing initiative.
+function feCtCatAllowsInitiative(c) {
+  // CAT excludes followers from individual rolls. Once the owner's initiative
+  // exists, the same button can ask CAT to sync a still-unrolled follower.
+  const cat = globalThis.cat;
+  if (c.actor && game.modules?.get("cat")?.active && cat?.lib?.constants?.summons) {
+    const summon = cat.utils?.summonUtils?.getSummonData?.(c.actor);
+    if (summon?.initiative === "follows") {
+      const owner = summon.owner;
+      return !!owner && (c.parent ?? c.combat)?.getCombatantsByActor?.(owner)?.[0]?.initiative != null;
+    }
+  }
+  return true;
 }
 
 // Does the current user have anything left to roll in this encounter?
@@ -1244,6 +1259,8 @@ function feCtOpenContextMenu(id, x, y) {
   // would only disturb the disposition sort's tie-break.
   if (isGM && !lancer) items.push(
     { action: "set-initiative", icon: "fa-dice-d20", label: feLocalize("FECT.Ctx.SetInit") },
+  );
+  if (isGM && !lancer && feCtCatAllowsInitiative(c)) items.push(
     { action: "reroll-initiative", icon: "fa-dice", label: feLocalize("FECT.Ctx.Reroll") },
   );
   if (isGM) items.push(
@@ -1358,7 +1375,9 @@ async function feCtHandleContextAction(action, id) {
       // for any actor in the combat — nothing to do here but write it.
       case "toggle-hp-mask":  await feToggleHpMask(c.actor); break;
       case "set-initiative":  await feCtOpenInitiativeDialog(combat, c); break;
-      case "reroll-initiative": await combat.rollInitiative([c.id]); break;
+      case "reroll-initiative":
+        if (!feCtIsLancer() && feCtCatAllowsInitiative(c)) await combat.rollInitiative([c.id]);
+        break;
       case "clear-initiative":  await c.update({ initiative: null }); break;
       case "clear-movement": {
         if (typeof c.clearMovementHistory !== "function") break;

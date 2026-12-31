@@ -508,7 +508,7 @@ body.fe-retro-theme
   :is(
     .tidy5e-sheet.application.quadrone:not(*),
     .dnd5e2.application.sheet.actor.standard-form,
-    .dnd5e2.application.sheet.standard-form:is(.config-sheet, .item)
+    .dnd5e2.application.sheet.standard-form:is(.config-sheet, .item, .active-effect-config)
   ) {
   --fe-dnd5e-mono-bg: #000000;
   --fe-dnd5e-mono-surface: hsl(
@@ -545,7 +545,7 @@ body.fe-retro-theme
  * --dnd5e-* compat variables of other systems. */
 
 body.fe-retro-theme.fe-retro-system-dnd5e .dnd5e2.application.sheet.actor.standard-form,
-body.fe-retro-theme.fe-retro-system-dnd5e .dnd5e2.application.sheet.standard-form:is(.config-sheet, .item) {
+body.fe-retro-theme.fe-retro-system-dnd5e .dnd5e2.application.sheet.standard-form:is(.config-sheet, .item, .active-effect-config) {
   --dnd5e-color-gold: var(--fe-dnd5e-mono-line-strong) !important;
   --dnd5e-color-blue: var(--fe-dx3rd-accent, #ffffff) !important;
   --dnd5e-color-green: var(--fe-dnd5e-state-fill) !important;
@@ -715,7 +715,7 @@ body.fe-retro-theme
   box-shadow: inset 0 0 0 1px var(--fe-dx3rd-accent, #ffffff) !important;
 }
 
-body.fe-retro-theme .dnd5e2.application.sheet.actor.standard-form
+body.fe-retro-theme .dnd5e2.application.sheet:is(.actor, .active-effect-config).standard-form
   :is(
     .card,
     .ability-scores.card,
@@ -733,8 +733,9 @@ body.fe-retro-theme .dnd5e2.application.sheet.actor.standard-form
   box-shadow: inset 0 0 0 1px var(--fe-dnd5e-mono-line-faint) !important;
 }
 
-body.fe-retro-theme .dnd5e2.application.sheet.actor.standard-form
-  :is(.items-header, .items-header.header, .items-list > .header) {
+body.fe-retro-theme .dnd5e2.application.sheet:is(.actor, .active-effect-config).standard-form
+  :is(.items-header, .items-header.header, .items-list > .header),
+body.fe-retro-theme .dnd5e2.application.sheet.actor.group.standard-form .sheet-header .card > .header {
   background: linear-gradient(
     to right,
     var(--fe-dnd5e-mono-surface-3),
@@ -744,6 +745,73 @@ body.fe-retro-theme .dnd5e2.application.sheet.actor.standard-form
   box-shadow:
     inset 0 1px 0 var(--fe-dnd5e-mono-line),
     inset 0 -1px 0 var(--fe-dnd5e-mono-line-faint) !important;
+}
+
+/* Native party, character and bastion meters paint their fill on ::before.
+   Keep the system's percentage, temporary HP segment and interactive labels. */
+body.fe-retro-theme .dnd5e2.application.sheet.actor.standard-form {
+  .meter:is(.hit-points, .hit-dice, .uses, .facility-progress) {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+
+    &.progress::before, .progress::before {
+      background: rgb(from var(--fe-ac-80, #ccc) r g b / 1) !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+
+    /* Match Classic bastion progress without dimming the label above it. */
+    &.facility-progress::before {
+      background: repeating-linear-gradient(
+        45deg, rgb(from var(--fe-dx3rd-accent, #fff) r g b / 0.32) 0 2px,
+        rgb(0 0 0 / 0.30) 2px 4px) !important;
+      opacity: 0.65;
+    }
+
+    .label :is(.value, .max, .separator, .bonus), input {
+      text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000, 0 -1px #000,
+        1px 1px #000, -1px -1px #000, 1px -1px #000, -1px 1px #000 !important;
+    }
+  }
+
+  &.group .member .vitals {
+    --group-underlay-opacity: 0;
+    min-width: 0;
+
+    .bars, .bar .meter { min-width: 0; }
+    .bar .values {
+      flex: 0 0 max(6em, 12ch) !important;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
+/* ActiveEffectSheet5e has its own change list. The system reserves room for
+   a floating menu button even when all three controls appear in this row. */
+body.fe-retro-theme .dnd5e2.application.sheet.active-effect-config .changes-list {
+  .change, .change-row {
+    background: var(--fe-dnd5e-mono-surface) !important;
+    color: var(--fe-dnd5e-mono-text) !important;
+  }
+  .change-row:hover {
+    background: var(--fe-dnd5e-mono-surface-3) !important;
+  }
+  .item-controls {
+    flex: 0 0 5rem !important;
+    padding-inline: 0 !important;
+    gap: 0 !important;
+  }
+  .item-controls > button.control-button {
+    position: static !important;
+    flex: 0 0 1.5rem !important;
+    background-color: transparent !important;
+    color: var(--fe-dnd5e-mono-text) !important;
+  }
+  .item-controls > button.control-button:is(:hover, :focus-visible) {
+    background-color: var(--fe-dnd5e-state-fill-hover) !important;
+  }
 }
 
 body.fe-retro-theme

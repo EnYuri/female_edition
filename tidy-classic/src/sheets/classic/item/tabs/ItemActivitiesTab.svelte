@@ -44,11 +44,12 @@
   </header>
   <div class="scroll-container activities">
     {#each context.activities as activity (activity.id)}
+      {@const activityDoc = context.item.system.activities.get(activity.id)}
       <div
         class="activity card"
         data-tidy-always-draggable
         data-activity-id={activity.id}
-        data-configurable={Activities.isConfigurable(activity)}
+        data-configurable={activityDoc && Activities.isConfigurable(activityDoc)}
         data-context-menu={CONSTANTS.CONTEXT_MENU_TYPE_ACTIVITIES}
         ondragstart={(ev) => handleDragStart(ev, activity.id)}
         data-info-card="activity"
@@ -68,12 +69,11 @@
         <button
           type="button"
           class="transparent-button highlight-on-hover name"
-          onclick={() =>
-            context.system.activities?.get(activity.id).sheet.render(true)}
+          onclick={() => activityDoc?.sheet.render(true)}
           disabled={!context.editable}
           tabindex={settings.value.useAccessibleKeyboardSupport ? 0 : -1}
         >
-          <CatHiddenActivityBadge activity={context.item.system.activities?.get(activity.id)} />
+          <CatHiddenActivityBadge activity={activityDoc} />
           {activity.name}
         </button>
         {#if context.editable}
@@ -81,8 +81,7 @@
             type="button"
             class="inline-icon-button"
             title={localize('DND5E.ACTIVITY.Action.Delete')}
-            onclick={() =>
-              context.system.activities?.get(activity.id)?.deleteDialog()}
+            onclick={() => activityDoc?.deleteDialog()}
             tabindex={settings.value.useAccessibleKeyboardSupport ? 0 : -1}
           >
             <i class="fas fa-trash"></i>

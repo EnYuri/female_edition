@@ -25,7 +25,6 @@
   import FilterMenu from 'src/components/filter/FilterButton.svelte';
   import {
     Actions,
-    isItemInActionList,
   } from 'src/features/actions/actions.svelte';
   import Dnd5eIcon from 'src/components/icon/Dnd5eIcon.svelte';
   import { ItemFilterRuntime } from 'src/runtime/item/ItemFilterRuntime.svelte';
@@ -283,10 +282,10 @@
                 <ItemTableCell baseWidth="5rem" cssClass="flex-column no-gap">
                   <!-- HIT / DC -->
                   {@const save = ctx?.save}
-                  {#if save?.dc || ctx?.toHit}
+                  {#if save?.dc || ctx?.toHit != null}
                     {#if save?.dc}
                       <span
-                        title={actionItem.item.labels?.save ?? ''}
+                        title={save.label ?? ''}
                         class="flex-column-truncate"
                       >
                         {localize('DND5E.AbbreviationDC')}
@@ -333,7 +332,7 @@
                       flagValue={TidyFlags.actionFilterOverride.get(
                         actionItem.item,
                       )}
-                      active={isItemInActionList(actionItem.item)}
+                      row={ctx}
                     />
                   </ItemTableCell>
                 {/if}

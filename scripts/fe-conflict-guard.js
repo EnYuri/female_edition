@@ -88,6 +88,27 @@ function feCgMode() {
   return Object.prototype.hasOwnProperty.call(FE_CG_MODES, mode) ? mode : FE_CG_MODE_DEFAULT;
 }
 
+// CGMP registers its world speaker policy in setup. Both settings can change
+// without reloading, so the chat hook also evaluates this rule at send time.
+const FE_CG_GM_SPEAKER = {
+  id: "CautiousGamemastersPack",
+  key: "CautiousGamemastersPack.gmSpeakerMode",
+  get feature() { return feLocalize("FE.SettingsData.ceGmSpeakAsSelf.name"); },
+  mode: "yield",
+  own: { settings: ["ceGmSpeakAsSelf"] },
+  externalSetting: "gmSpeakerMode",
+  get detail() { return `${this.feature} → CGMP`; },
+};
+
+function feCgShouldYieldGmSpeaker() {
+  const { id, externalSetting } = FE_CG_GM_SPEAKER;
+  const mod = game.modules?.get(id);
+  if (!mod?.active) return false;
+  const mode = feCgMode();
+  if (mode !== "auto" && mode !== "yield") return false;
+  return feCgExternalFeatureState({ id, externalSetting, mod }).enabled;
+}
+
 const FE_CG_CONFLICTS = [
   {
     id: "narrator-tools",
@@ -231,6 +252,7 @@ const FE_CG_CONFLICTS = [
     externalSetting: "notifyTyping",
     get detail() { return feLocalize("FE.ConflictGuard.detail7"); },
   },
+  FE_CG_GM_SPEAKER,
   {
     // fe-combat-tracker.js ALREADY fully yields: feCtOriginalActive() returns true
     // when this module is active, so the internal combat tracker skips its own
@@ -611,7 +633,7 @@ function feCgPrepareRuntimePolicy() {
     if (!mod?.active) continue;
     const hit = { ...conflict, mod, title: mod.title || conflict.id };
     const assessment = feCgAssessConflict(hit);
-    FE_CG_RUNTIME_ACTIONS.set(hit.id, { hit, assessment });
+    FE_CG_RUNTIME_ACTIONS.set(hit.key ?? hit.id, { hit, assessment });
     if (assessment.action !== "yield") continue;
     for (const feature of hit.own?.features ?? []) {
       feSuppressConflictFeature(feature, `${hit.id}: ${assessment.reason ?? hit.detail ?? "yield"}`);
@@ -761,7 +783,11 @@ Hooks.once("ready", () => {
     const warnConflicts = [];
     const yields = [];
 
-    for (const { hit, assessment } of active) {
+    for (const entry of active) {
+      const { hit } = entry;
+      // CGMP may have registered its settings after our setup hook.
+      const assessment = hit.id === "CautiousGamemastersPack" && entry.assessment.action === "unknown"
+        ? feCgAssessConflict(hit) : entry.assessment;
       if (assessment.action === "none") continue;
       if (assessment.action === "yield") {
         if (assessment.maintained && hit.yieldDetail) hit.detail = hit.yieldDetail;
@@ -836,10 +862,20 @@ Hooks.once("ready", () => {
     // ── notifications (GM only — module management is GM-only) ──
     if (!game.user?.isGM) return;
 
-    if (warnConflicts.length) {
-      const list = warnConflicts.map((h) => `「${h.title}」`).join(", ");
+    // Report CGMP's independent features together. Its settings can coexist
+    // with ours, so the generic recommendation to disable a duplicate is wrong.
+    const cgmpWarnings = warnConflicts.filter(h => h.id === FE_CG_GM_SPEAKER.id);
+    if (cgmpWarnings.length) {
+      const features = cgmpWarnings.map(h => h.feature).join(", ");
+      ui.notifications?.warn(feFormat("FE.ConflictGuard.Text", {
+        length: 1, list: `「${cgmpWarnings[0].title}」 (${features})`,
+      }), { permanent: true });
+    }
+    const duplicates = warnConflicts.filter(h => h.id !== FE_CG_GM_SPEAKER.id);
+    if (duplicates.length) {
+      const list = duplicates.map((h) => `「${h.title}」`).join(", ");
       ui.notifications?.warn(
-        feFormat("FE.ConflictGuard.Text", { length: warnConflicts.length, list: list }) +
+        feFormat("FE.ConflictGuard.Text", { length: duplicates.length, list: list }) +
           feLocalize("FE.ConflictGuard.Text2"),
         { permanent: true }
       );
@@ -850,8 +886,13 @@ Hooks.once("ready", () => {
           feFormat("FE.ConflictGuard.Text4", { hookCount: result.hookCount })
       );
     }
-    for (const hit of yields) {
-      ui.notifications?.warn(feFormat("FE.ConflictGuard.Text5", { title: hit.title, detail: hit.detail }));
+    const yieldedModules = new Map();
+    for (const { id, title, detail } of yields) {
+      if (!yieldedModules.has(id)) yieldedModules.set(id, { title, details: [] });
+      yieldedModules.get(id).details.push(detail);
+    }
+    for (const { title, details } of yieldedModules.values()) {
+      ui.notifications?.warn(feFormat("FE.ConflictGuard.Text5", { title, detail: details.join(" ") }));
     }
     if (FE_CG_FCS_RESULT?.active && FE_CG_FCS_RESULT.removed?.length) {
       const count = new Set(FE_CG_FCS_RESULT.removed.map((entry) => entry.key)).size;
@@ -880,6 +921,7 @@ export {
   FE_CG_MODE_KEY,
   FE_CG_MODE_DEFAULT,
   feCgMode,
+  feCgShouldYieldGmSpeaker,
   feCgDemoteAction,
   feCgGenOf,
   feCgDeclaresForwardCompat,

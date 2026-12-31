@@ -311,9 +311,10 @@
   min-width: 12px;
   text-align: center;
 }
-.fe-tp-anchor-row input[type="number"] {
-  flex: 0 0 60px;
-  width: 60px;
+.fe-tp-anchor-row input[type="number"],
+.fe-tp-controls range-picker[data-fe-tp-widened] > input[type="number"] {
+  flex: 0 0 112px;
+  width: 112px;
 }
 .fe-tp-anchor-range {
   flex: 1 1 auto;

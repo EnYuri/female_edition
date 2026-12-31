@@ -768,6 +768,14 @@ function feIsActorCombatNoticeMessage(message) {
   }
 }
 
+// CAT tracks the actor throughout an async callback. During that time the GM
+// can still speak as this token. Only OTHER cards need CAT's speaker exception.
+function feIsCatNpcAutomation(actor, style) {
+  return actor?.type === "npc" && !!game.modules?.get("cat")?.active
+    && (style == null || style === CONST.CHAT_MESSAGE_STYLES.OTHER)
+    && !!globalThis.cat?.lib?.Events?.CatEvent?.isRunning?.(actor);
+}
+
 function feLooksLikeRoundMarkerFlavor(flavor = "", content = "") {
   try {
     const f = String(flavor ?? "").replace(/\s+/g, " ").trim();
@@ -815,6 +823,7 @@ export {
   feRepinFollowingChatLogs,
   feGetRoundMarkerFlagValue,
   feLooksLikeRoundMarkerFlavor,
+  feIsCatNpcAutomation,
   feIsSystemCombatNoticeContent,
   FE_ACTOR_COMBAT_NOTICE_CLASS,
   feIsActorCombatNoticeMessage,

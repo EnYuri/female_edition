@@ -459,14 +459,13 @@ export class Tidy5eVehicleSheet
     const ctx: VehicleItemContext = {};
     ctx.hasUses = uses && uses.max > 0;
 
+    Activities.prepareItemContext(ctx, item, renderContext);
+
     // Save
-    ctx.save = ItemContext.getItemSaveContext(item);
+    ctx.save = ItemContext.getItemSaveContext(item, ctx);
 
     // To Hit
-    ctx.toHit = ItemContext.getToHit(item);
-
-    // Activities
-    Activities.prepareItemContext(ctx, item, renderContext);
+    ctx.toHit = ItemContext.getToHit(item, ctx);
 
     if (item.isMountable) {
       this._prepareCrewedItem(item, ctx);

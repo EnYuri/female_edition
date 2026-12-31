@@ -1173,7 +1173,7 @@ Hooks.once("ready", () => {
 // Store a stable portrait src on the message at creation time.
 // This mirrors chat-portrait's behavior and improves long-term consistency
 // (archives, renamed/deleted actors, etc.).
-Hooks.on("preCreateChatMessage", (message, data) => {
+function cpCaptureMessagePortrait(message, data) {
   try {
     // Respect module enable, but it's harmless to store even if later hidden.
     if (!cpEnabled()) return;
@@ -1188,6 +1188,12 @@ Hooks.on("preCreateChatMessage", (message, data) => {
   } catch {
     /* no-op */
   }
+}
+
+// fe-chat-enhance registers its final speaker pass first. Wait until after
+// setup so CGMP and the stage can choose the speaker before we store a portrait.
+Hooks.once("setup", () => {
+  queueMicrotask(() => Hooks.on("preCreateChatMessage", cpCaptureMessagePortrait));
 });
 
 Hooks.on("renderChatMessageHTML", (message, html) => {

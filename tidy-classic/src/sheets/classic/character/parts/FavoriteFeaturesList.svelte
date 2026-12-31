@@ -112,7 +112,7 @@
           </ItemTableCell>
           <ItemTableCell baseWidth="7.5rem">
             {#if ItemUtils.hasActivationType(item)}
-              {localizedActivationLabel(item)}
+              {localizedActivationLabel(item, { row: context.itemContext[item.id] })}
             {/if}
           </ItemTableCell>
         {/snippet}

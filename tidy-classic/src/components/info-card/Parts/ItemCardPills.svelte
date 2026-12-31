@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { actorActivityLabels } from 'src/integration/cat.js';
   import type { Item5e } from 'src/types/item.types';
   import HorizontalLineSeparator from '../../layout/HorizontalLineSeparator.svelte';
   import { CONSTANTS } from 'src/constants';
@@ -26,16 +27,18 @@
   function getSpecialProperties(item: Item5e | undefined): string[] {
     const props: string[] = [];
 
-    if (item?.labels?.toHit) {
-      props.push(item.labels.toHit.replace('+ ', '+').replace('- ', '-'));
+    if (!item) return props;
+    const labels = actorActivityLabels(item);
+    if (labels?.toHit) {
+      props.push(labels.toHit.replace('+ ', '+').replace('- ', '-'));
     }
-    if (item?.labels?.damage && item.labels?.damages?.length > 0) {
+    if (labels?.damage && labels.damages?.length > 0) {
       props.push(
-        item.labels.damages?.[0].label.replace(' + ', '+').replace(' - ', '-'),
+        labels.damages[0].label.replace(' + ', '+').replace(' - ', '-'),
       );
     }
-    if (item?.labels?.save) {
-      props.push(item.labels.save);
+    if (labels?.save) {
+      props.push(labels.save);
     }
 
     return props;

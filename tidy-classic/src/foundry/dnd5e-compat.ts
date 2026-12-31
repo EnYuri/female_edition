@@ -1,4 +1,6 @@
 /** Compatibility helpers for D&D5e data models used by the Classic sheets. */
+import type { ActivityRow } from 'src/types/types';
+import { catFilteredActivities } from 'src/integration/cat.js';
 export { getActorAttackBonus, getActorDamageBonus } from './actor-roll-bonuses.js';
 
 /**
@@ -270,7 +272,18 @@ export function resolveLocalizationKey(key: string): string {
  * `item.labels.activation` is pre-baked by the system in English on systems
  * without a current-language pack, so we rebuild it from the raw type key.
  */
-export function localizedActivationLabel(item: any): string {
+export function localizedActivationLabel(
+  item: any,
+  { actorSheet = true, row }: { actorSheet?: boolean; row?: ActivityRow } = {},
+): string {
+  const visible = actorSheet ? catFilteredActivities(item, row) : undefined;
+  if (visible) {
+    const first = visible[0];
+    const spell = !first && item.type === 'spell' ? item : undefined;
+    const { type, value } = first?.activation ?? spell?.system.activation ?? {};
+    return localizedActivationTypeLabel(type, typeof value === 'number' && value > 0 ? value : undefined)
+      ?? first?.labels?.activation ?? spell?.labels?.activation ?? '';
+  }
   const fallback: string = item?.labels?.activation ?? '';
   const acts = item?.system?.activities;
   const first =

@@ -59,7 +59,6 @@
     setSearchResultsContext,
   } from 'src/features/search/search.svelte';
   import { getNpcSheetContext } from 'src/sheets/sheet-context.svelte';
-  import { isItemInActionList } from 'src/features/actions/actions.svelte';
   import NpcSheetClassicRuntime from 'src/runtime/actor/NpcSheetClassicRuntime.svelte';
 
   let context = $derived(getNpcSheetContext());
@@ -161,7 +160,7 @@
             ({
               item,
               flagValue: TidyFlags.actionFilterOverride.get(item),
-              active: isItemInActionList(item),
+              row: context.itemContext[item.id],
             }) satisfies ComponentProps<typeof ActionFilterOverrideControl>,
         });
       }
@@ -345,7 +344,7 @@
                     {#if section.hasActions}
                       <ItemTableCell baseWidth="7.5rem">
                         {#if ItemUtils.hasActivationType(item)}
-                          {localizedActivationLabel(item)}
+                          {localizedActivationLabel(item, { row: context.itemContext[item.id] })}
                         {/if}
                       </ItemTableCell>
                     {/if}

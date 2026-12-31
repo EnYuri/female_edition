@@ -17284,6 +17284,64 @@ function isCatHiddenActivity(activity) {
 function hideCatActivityOnActor(activity) {
   return isCatHiddenActivity(activity) && game.settings.get("cat", "hideActivitiesOnActorSheet");
 }
+const playDocuments = /* @__PURE__ */ new WeakMap();
+function catFilteredActivities(item, row) {
+  const activities = item?.system?.activities?.contents;
+  if (!activities?.length || !game.modules.get("cat")?.active) return void 0;
+  const midi = game.modules.get("midi-qol")?.active;
+  const hideCat = activities.some((a) => a.flags?.cat?.hidden) && game.settings.get("cat", "hideActivitiesOnActorSheet");
+  if (!hideCat && !(midi && activities.some((a) => a.midiProperties?.automationOnly))) return void 0;
+  if (row && "activities" in row) {
+    const entries = row.activities;
+    if (!entries) return [];
+    if (!playDocuments.has(entries)) playDocuments.set(entries, entries.map((entry) => entry.activity));
+    return playDocuments.get(entries);
+  }
+  const riders = item.flags?.dnd5e?.riders?.activity;
+  return activities.filter(
+    (a) => !(hideCat && a.flags?.cat?.hidden) && !riders?.includes(a.id) && !(midi && a.midiProperties?.automationOnly) && ("isHidden" in a ? !a.isHidden : a.canUse !== false) && !(midi && a.canUse === false)
+  );
+}
+function firstActorActivity(item, row) {
+  return (catFilteredActivities(item, row) ?? item.system.activities?.contents)?.[0];
+}
+function actorActionDisplaySource(item, row) {
+  const visible = catFilteredActivities(item, row);
+  if (visible?.length === 0 && item.type === "spell") return item.system;
+  return (visible ?? item.system.activities?.contents)?.[0];
+}
+function actorActivityOfType(item, type2, row) {
+  const visible = catFilteredActivities(item, row);
+  return visible ? visible.find((a) => a.isLike?.(type2) ?? a.type === type2) : item.system.activities?.getByType(type2)[0];
+}
+function actorActivityLabels(item, row) {
+  const activities = catFilteredActivities(item, row);
+  if (!activities) return item.labels;
+  if (!activities.length && item.type === "spell") {
+    const { activation, range, target, duration, concentrationDuration } = item.labels ?? {};
+    return { activation, range, target, duration, concentrationDuration, damages: [] };
+  }
+  const first = activities[0];
+  const attack = activities.find((a) => a.isLike?.("attack") ?? a.type === "attack");
+  const save = activities.find((a) => a.isLike?.("save") ?? a.type === "save");
+  const damages = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const activity of activities) {
+    for (const damage of activity.labels?.damage ?? []) {
+      if (seen.has(damage.label)) continue;
+      seen.add(damage.label);
+      damages.push(damage);
+    }
+  }
+  return {
+    ...first?.labels,
+    ...first?.activationLabels,
+    modifier: attack?.labels?.modifier,
+    toHit: attack?.labels?.toHit,
+    save: save?.labels?.save,
+    damages
+  };
+}
 function updateCatKitStatus(document2, element2) {
   if (!game.modules.get("cat")?.active || !element2?.classList.contains("classic")) return;
   const item = document2.documentName === "Item";
@@ -17669,7 +17727,14 @@ function resolveLocalizationKey(key2) {
   if (i18n.has(compat)) return compat;
   return key2;
 }
-function localizedActivationLabel(item) {
+function localizedActivationLabel(item, { actorSheet = true, row } = {}) {
+  const visible = actorSheet ? catFilteredActivities(item, row) : void 0;
+  if (visible) {
+    const first2 = visible[0];
+    const spell = !first2 && item.type === "spell" ? item : void 0;
+    const { type: type22, value: value2 } = first2?.activation ?? spell?.system.activation ?? {};
+    return localizedActivationTypeLabel(type22, typeof value2 === "number" && value2 > 0 ? value2 : void 0) ?? first2?.labels?.activation ?? spell?.labels?.activation ?? "";
+  }
   const fallback2 = item?.labels?.activation ?? "";
   const acts = item?.system?.activities;
   const first = acts?.contents?.[0] ?? (typeof acts?.values === "function" ? [...acts.values()][0] : void 0);
@@ -18082,7 +18147,7 @@ let ItemProperties$2 = class ItemProperties {
 };
 function getSpellItemProperties(item) {
   let entries = [];
-  let labels = item.labels;
+  const labels = actorActivityLabels(item);
   entries.push({
     label: FoundryAdapter.localize("DND5E.SpellCastTime"),
     value: localizedActivationLabel(item)
@@ -34662,6 +34727,7 @@ function ItemActivitiesTab$1($$anchor, $$props) {
   reset(header);
   var div = sibling(header, 2);
   each$1(div, 21, () => get(context).activities, (activity) => activity.id, ($$anchor2, activity) => {
+    const activityDoc = /* @__PURE__ */ user_derived(() => get(context).item.system.activities.get(get(activity).id));
     var div_1 = root_2$2Z();
     var div_2 = child(div_1);
     let classes;
@@ -34690,14 +34756,11 @@ function ItemActivitiesTab$1($$anchor, $$props) {
     reset(div_2);
     var button_1 = sibling(div_2, 2);
     var node_2 = child(button_1);
-    {
-      let $0 = /* @__PURE__ */ user_derived(() => get(context).item.system.activities?.get(get(activity).id));
-      CatHiddenActivityBadge(node_2, {
-        get activity() {
-          return get($0);
-        }
-      });
-    }
+    CatHiddenActivityBadge(node_2, {
+      get activity() {
+        return get(activityDoc);
+      }
+    });
     var text_1 = sibling(node_2);
     reset(button_1);
     var node_3 = sibling(button_1, 2);
@@ -34711,7 +34774,7 @@ function ItemActivitiesTab$1($$anchor, $$props) {
           },
           [() => localize("DND5E.ACTIVITY.Action.Delete")]
         );
-        delegated("click", button_2, () => get(context).system.activities?.get(get(activity).id)?.deleteDialog());
+        delegated("click", button_2, () => get(activityDoc)?.deleteDialog());
         append($$anchor3, button_2);
       };
       if_block(node_3, ($$render) => {
@@ -34730,10 +34793,12 @@ function ItemActivitiesTab$1($$anchor, $$props) {
         set_attribute(button_1, "tabindex", settings.value.useAccessibleKeyboardSupport ? 0 : -1);
         set_text(text_1, ` ${get(activity).name ?? ""}`);
       },
-      [() => Activities.isConfigurable(get(activity))]
+      [
+        () => get(activityDoc) && Activities.isConfigurable(get(activityDoc))
+      ]
     );
     event("dragstart", div_1, (ev) => handleDragStart(ev, get(activity).id));
-    delegated("click", button_1, () => get(context).system.activities?.get(get(activity).id).sheet.render(true));
+    delegated("click", button_1, () => get(activityDoc)?.sheet.render(true));
     append($$anchor2, div_1);
   });
   reset(div);
@@ -37577,14 +37642,14 @@ function SelectQuadrone($$anchor, $$props) {
   pop();
 }
 class ItemContext {
-  static getItemSaveContext(item) {
-    let activitySave = {
-      ...item.system.activities?.getByType(CONSTANTS.ACTIVITY_TYPE_SAVE)[0]?.save
-    };
+  static getItemSaveContext(item, row) {
+    const activity = actorActivityOfType(item, CONSTANTS.ACTIVITY_TYPE_SAVE, row);
+    const activitySave = activity?.save;
     if (activitySave) {
       const ability = activitySave.ability?.size ? activitySave.ability.size === 1 ? CONFIG.DND5E.abilities[activitySave.ability.first()]?.abbreviation : game.i18n.localize("DND5E.AbbreviationDC") : null;
       const abilityTitle = CONFIG.DND5E.abilities[ability]?.label;
       return {
+        label: activity.labels?.save,
         ability,
         abilityTitle,
         multipleAbilities: activitySave.ability?.size > 1,
@@ -37592,9 +37657,10 @@ class ItemContext {
       };
     }
   }
-  static getToHit(item) {
-    const toHit = parseInt(item.labels.modifier);
-    return item.hasAttack && !isNaN(toHit) ? toHit : null;
+  static getToHit(item, row) {
+    if (!item.hasAttack) return null;
+    const toHit = parseInt(actorActivityLabels(item, row).modifier);
+    return !isNaN(toHit) ? toHit : null;
   }
 }
 var root$5j = /* @__PURE__ */ from_html(`<input/>`);
@@ -85590,6 +85656,8 @@ function SheetPinItem($$anchor, $$props) {
     append($$anchor2, fragment);
   };
   const tabId = getContext(CONSTANTS.SVELTE_CONTEXT.TAB_ID);
+  let context = /* @__PURE__ */ user_derived(getSheetContext);
+  const activities = /* @__PURE__ */ user_derived(() => catFilteredActivities($$props.ctx.document, get(context).itemContext?.[$$props.ctx.document.id]) ?? $$props.ctx.document.system.activities?.contents ?? []);
   let $$d = /* @__PURE__ */ user_derived(() => {
     if ($$props.ctx.linkedUses) {
       return {
@@ -85602,7 +85670,7 @@ function SheetPinItem($$anchor, $$props) {
         valueProp: $$props.ctx.linkedUses.valueProp
       };
     }
-    const primaryActivity = $$props.ctx.document.system.activities?.contents[0];
+    const primaryActivity = get(activities)[0];
     const usePrimaryActivity = $$props.ctx.document.system.uses.max === "" && !isNil(primaryActivity?.uses?.max, "");
     const uses2 = usePrimaryActivity ? primaryActivity.uses : $$props.ctx.document.system.uses;
     return {
@@ -85625,7 +85693,6 @@ function SheetPinItem($$anchor, $$props) {
       event2.dataTransfer?.setData("text/plain", JSON.stringify(dragData));
     }
   }
-  let context = /* @__PURE__ */ user_derived(getSheetContext);
   let spellSlotTrackerMode = /* @__PURE__ */ user_derived(() => get(context).spellSlotTrackerMode === CONSTANTS.SPELL_SLOT_TRACKER_MODE_PIPS ? "spell-slots-pips" : "spell-slots");
   let spellcastingSection = /* @__PURE__ */ user_derived(() => $$props.ctx.document.parent?.system.spells["spell" + $$props.ctx.document.system.level]);
   let resolvedCapacity = /* @__PURE__ */ state(void 0);
@@ -85843,10 +85910,10 @@ function SheetPinItem($$anchor, $$props) {
       reset(span_6);
       reset(div_7);
       template_effect(
-        ($0) => set_text(text_5, `${$$props.ctx.document.system.activities.size ?? ""}
+        ($0) => set_text(text_5, `${get(activities).length ?? ""}
           ${$0 ?? ""}`),
         [
-          () => localize($$props.ctx.document.system.activities.size === 1 ? "DND5E.ACTIVITY.Title.one" : "DND5E.ACTIVITY.Title.other")
+          () => localize(get(activities).length === 1 ? "DND5E.ACTIVITY.Title.one" : "DND5E.ACTIVITY.Title.other")
         ]
       );
       append($$anchor2, div_7);
@@ -85854,7 +85921,7 @@ function SheetPinItem($$anchor, $$props) {
     if_block(node_5, ($$render) => {
       if ($$props.ctx.presentation === "container" && get(contentsVisibility) === "visible" && get(containerCapacity)) $$render(consequent_4);
       else if ($$props.ctx.presentation !== "none" && $$props.ctx.presentation !== "container") $$render(consequent_11, 1);
-      else if ($$props.ctx.document.system.activities?.size > 0) $$render(consequent_12, 2);
+      else if (get(activities).length > 0) $$render(consequent_12, 2);
     });
   }
   reset(div_3);
@@ -90770,7 +90837,7 @@ function SpellbookList($$anchor, $$props) {
         props: ({ item }) => ({
           item,
           flagValue: TidyFlags.actionFilterOverride.get(item),
-          active: isItemInActionList(item)
+          row: get(context).itemContext[item.id]
         })
       });
     }
@@ -90979,6 +91046,7 @@ function SpellbookList($$anchor, $$props) {
         let spell = () => get($$item).spell;
         let spellImgUrl = () => get($$item).spellImgUrl;
         let ctx = () => get($$item).ctx;
+        const labels = /* @__PURE__ */ user_derived(() => actorActivityLabels(spell(), ctx()));
         {
           const children = ($$anchor4, $$arg0) => {
             let toggleSummary = () => ($$arg0?.()).toggleSummary;
@@ -91191,7 +91259,7 @@ function SpellbookList($$anchor, $$props) {
             var node_23 = sibling(node_20, 2);
             {
               let $03 = /* @__PURE__ */ user_derived(() => localize("DND5E.Target"));
-              let $12 = /* @__PURE__ */ user_derived(() => spell().labels.target);
+              let $12 = /* @__PURE__ */ user_derived(() => get(labels).target ?? "");
               ItemTableCell(node_23, {
                 get baseWidth() {
                   return targetBaseWidth();
@@ -91205,7 +91273,7 @@ function SpellbookList($$anchor, $$props) {
                   {
                     var consequent_14 = ($$anchor6) => {
                       var text_8 = text();
-                      template_effect(() => set_text(text_8, spell().labels.target));
+                      template_effect(() => set_text(text_8, get(labels).target));
                       append($$anchor6, text_8);
                     };
                     var alternate_1 = ($$anchor6) => {
@@ -91214,7 +91282,7 @@ function SpellbookList($$anchor, $$props) {
                       append($$anchor6, text_9);
                     };
                     if_block(node_24, ($$render) => {
-                      if (spell().labels.target) $$render(consequent_14);
+                      if (get(labels).target) $$render(consequent_14);
                       else $$render(alternate_1, -1);
                     });
                   }
@@ -91253,7 +91321,7 @@ function SpellbookList($$anchor, $$props) {
               var consequent_16 = ($$anchor5) => {
                 {
                   let $03 = /* @__PURE__ */ user_derived(() => localize("DND5E.Range"));
-                  let $12 = /* @__PURE__ */ user_derived(() => spell().labels.range);
+                  let $12 = /* @__PURE__ */ user_derived(() => get(labels).range ?? "");
                   ItemTableCell($$anchor5, {
                     baseWidth: "4.375rem",
                     get title() {
@@ -91262,7 +91330,7 @@ function SpellbookList($$anchor, $$props) {
                     children: ($$anchor6, $$slotProps) => {
                       next();
                       var text_10 = text();
-                      template_effect(() => set_text(text_10, spell().labels.range));
+                      template_effect(() => set_text(text_10, get(labels).range));
                       append($$anchor6, text_10);
                     },
                     $$slots: { default: true }
@@ -91286,7 +91354,9 @@ function SpellbookList($$anchor, $$props) {
                 children: ($$anchor5, $$slotProps) => {
                   next();
                   var text_11 = text();
-                  template_effect(($04) => set_text(text_11, $04), [() => localizedActivationLabel(spell())]);
+                  template_effect(($04) => set_text(text_11, $04), [
+                    () => localizedActivationLabel(spell(), { row: get(context).itemContext[spell().id] })
+                  ]);
                   append($$anchor5, text_11);
                 },
                 $$slots: { default: true }
@@ -92212,7 +92282,7 @@ function NpcAbilitiesTab($$anchor, $$props) {
         props: ({ item }) => ({
           item,
           flagValue: TidyFlags.actionFilterOverride.get(item),
-          active: isItemInActionList(item)
+          row: get(context).itemContext[item.id]
         })
       });
     }
@@ -92644,7 +92714,9 @@ function NpcAbilitiesTab($$anchor, $$props) {
                               {
                                 var consequent_17 = ($$anchor10) => {
                                   var text_8 = text();
-                                  template_effect(($03) => set_text(text_8, $03), [() => localizedActivationLabel(item())]);
+                                  template_effect(($03) => set_text(text_8, $03), [
+                                    () => localizedActivationLabel(item(), { row: get(context).itemContext[item().id] })
+                                  ]);
                                   append($$anchor10, text_8);
                                 };
                                 var d = /* @__PURE__ */ user_derived(() => ItemUtils.hasActivationType(item()));
@@ -94974,7 +95046,7 @@ function ActorActionsTab($$anchor, $$props) {
                               reset(small_4);
                               template_effect(
                                 ($03) => {
-                                  set_attribute(span_1, "title", get(actionItem).item.labels?.save ?? "");
+                                  set_attribute(span_1, "title", get(save).label ?? "");
                                   set_text(text_18, `${$03 ?? ""}
                         ${get(save).dc.value ?? ""}`);
                                   set_attribute(small_4, "title", get(save).ability);
@@ -95000,7 +95072,7 @@ function ActorActionsTab($$anchor, $$props) {
                           append($$anchor8, fragment_31);
                         };
                         if_block(node_30, ($$render) => {
-                          if (get(save)?.dc || get(ctx)?.toHit) $$render(consequent_17);
+                          if (get(save)?.dc || get(ctx)?.toHit != null) $$render(consequent_17);
                         });
                       }
                       append($$anchor7, fragment_30);
@@ -95052,7 +95124,6 @@ function ActorActionsTab($$anchor, $$props) {
                         children: ($$anchor8, $$slotProps) => {
                           {
                             let $03 = /* @__PURE__ */ user_derived(() => TidyFlags.actionFilterOverride.get(get(actionItem).item));
-                            let $13 = /* @__PURE__ */ user_derived(() => isItemInActionList(get(actionItem).item));
                             ActionFilterOverrideControl($$anchor8, {
                               get item() {
                                 return get(actionItem).item;
@@ -95060,8 +95131,8 @@ function ActorActionsTab($$anchor, $$props) {
                               get flagValue() {
                                 return get($03);
                               },
-                              get active() {
-                                return get($13);
+                              get row() {
+                                return get(ctx);
                               }
                             });
                           }
@@ -96250,7 +96321,9 @@ function VehicleAttributesTab($$anchor, $$props) {
                           var span_4 = root_21$5();
                           var text_6 = child(span_4, true);
                           reset(span_4);
-                          template_effect(($02) => set_text(text_6, $02), [() => localizedActivationLabel(item())]);
+                          template_effect(($02) => set_text(text_6, $02), [
+                            () => localizedActivationLabel(item(), { row: get(context).itemContext[item().id] })
+                          ]);
                           append($$anchor8, span_4);
                         };
                         var d = /* @__PURE__ */ user_derived(() => ItemUtils.hasActivationType(item()));
@@ -96693,7 +96766,7 @@ function VehicleAttributesTab($$anchor, $$props) {
         props: ({ item }) => ({
           item,
           flagValue: TidyFlags.actionFilterOverride.get(item),
-          active: isItemInActionList(item)
+          row: get(context).itemContext[item.id]
         })
       });
     }
@@ -100025,17 +100098,18 @@ const activationTypeSortValues = {
   crew: 7,
   special: 8
 };
-async function getActorActionSections(actor) {
+async function getActorActionSections(actor, itemContext) {
   try {
     let eligibleItems = [];
     const formulas = /* @__PURE__ */ new Map();
     for (let item of actor.items) {
-      if (!isItemInActionList(item)) {
+      const row = itemContext[item.id];
+      if (!isItemInActionList(item, void 0, row)) {
         continue;
       }
-      eligibleItems.push(await mapActionItem(item, formulas));
+      eligibleItems.push(await mapActionItem(item, formulas, row));
     }
-    return buildActionSections(actor, eligibleItems);
+    return buildActionSections(actor, eligibleItems, itemContext);
   } catch (e) {
     error("An error occurred while getting actions", false, e);
     return [];
@@ -100055,7 +100129,7 @@ function getSortedActions(section, sortMode) {
     return (a.sort || 0) - (b.sort || 0);
   });
 }
-function buildActionSections(actor, actionItems) {
+function buildActionSections(actor, actionItems, itemContext) {
   const customMappings = ActionListRuntime.getActivationTypeMappings();
   let actionSections = {};
   Object.keys(activationTypeSortValues).forEach((activationType) => {
@@ -100084,7 +100158,7 @@ function buildActionSections(actor, actionItems) {
       };
       customSection.actions.push(actionItem);
     } else {
-      const activationType = getActivationType(actionItem.item.system.activities?.contents[0]?.activation.type, customMappings);
+      const activationType = getActivationType(actorActionDisplaySource(actionItem.item, itemContext[actionItem.item.id])?.activation?.type, customMappings);
       const section = actionSections[activationType] ??= {
         actions: [],
         dataset: {},
@@ -100104,12 +100178,13 @@ async function getCharacterSheetTabActionSections(actor, context) {
     let eligibleItems = [];
     const formulas = /* @__PURE__ */ new Map();
     for (const item of actor.items) {
-      if (!context.itemContext[item.id]?.includeInCharacterSheetTab) {
+      const row = context.itemContext[item.id];
+      if (!row?.includeInCharacterSheetTab) {
         continue;
       }
-      eligibleItems.push(await mapActionItem(item, formulas));
+      eligibleItems.push(await mapActionItem(item, formulas, row));
     }
-    const sections = buildActionSections(actor, eligibleItems);
+    const sections = buildActionSections(actor, eligibleItems, context.itemContext);
     for (const section of sections) {
       section.type = CONSTANTS.SECTION_TYPE_CUSTOM;
     }
@@ -100178,7 +100253,7 @@ function buildActionSectionsQuadrone(items, options2) {
   }
   return Object.values(actionSections);
 }
-function isItemInActionList(item, mode = "usable-and-flag") {
+function isItemInActionList(item, mode = "usable-and-flag", row) {
   const override = TidyFlags.actionFilterOverride.get(item);
   if (override !== void 0 && override !== null) {
     return override;
@@ -100191,10 +100266,10 @@ function isItemInActionList(item, mode = "usable-and-flag") {
       return item.system.equipped;
     }
     case CONSTANTS.ITEM_TYPE_EQUIPMENT: {
-      return item.system.equipped && isActiveItem(item.system.activities?.contents[0]?.activation.type);
+      return item.system.equipped && isActiveItem(firstActorActivity(item, row)?.activation?.type);
     }
     case CONSTANTS.ITEM_TYPE_CONSUMABLE: {
-      return settings.value.actionListIncludeConsumables && isActiveItem(item.system.activities?.contents[0]?.activation.type);
+      return settings.value.actionListIncludeConsumables && isActiveItem(firstActorActivity(item, row)?.activation?.type);
     }
     case CONSTANTS.ITEM_TYPE_SPELL: {
       const limitToCantrips = settings.value.actionListLimitActionsToCantrips;
@@ -100208,9 +100283,10 @@ function isItemInActionList(item, mode = "usable-and-flag") {
       if (!!activitySpellItem && isCantrip && !isEligibleActivitySpell) {
         return false;
       }
-      const isReaction = item.system.activities?.contents[0]?.activation.type === CONSTANTS.ACTIVATION_COST_REACTION;
-      const isBonusAction = item.system.activities?.contents[0]?.activation.type === CONSTANTS.ACTIVATION_COST_BONUS;
-      const isDamageDealer = getFirstDamageParts(item).length > 0;
+      const activation = firstActorActivity(item, row)?.activation?.type;
+      const isReaction = activation === CONSTANTS.ACTIVATION_COST_REACTION;
+      const isBonusAction = activation === CONSTANTS.ACTIVATION_COST_BONUS;
+      const isDamageDealer = getFirstDamageParts(item, row).length > 0;
       let shouldInclude = isReaction || isBonusAction || isDamageDealer;
       if (settings.value.actionListIncludeMinuteLongSpellsAsActions) {
         const isOneMinuter = item.system?.duration?.units === "minute" && item.system?.duration?.value === 1;
@@ -100224,21 +100300,25 @@ function isItemInActionList(item, mode = "usable-and-flag") {
       return shouldInclude;
     }
     case CONSTANTS.ITEM_TYPE_FEAT: {
-      return !!item.system.activities?.contents[0]?.activation.type;
+      return !!firstActorActivity(item, row)?.activation?.type;
     }
     default: {
       return false;
     }
   }
 }
-function getFirstDamageParts(item) {
-  const activity = item.system.activities?.getByType("attack")[0] || item.system.activities?.getByType("damage")[0] || item.system.activities?.getByType("save")[0];
-  return activity?.damage?.parts ?? [];
+function getFirstDamageParts(item, row) {
+  for (const type2 of ["attack", "damage", "save"]) {
+    const activity = actorActivityOfType(item, type2, row);
+    if (activity) return activity.damage?.parts ?? [];
+  }
+  return [];
 }
-async function mapActionItem(item, formulas) {
+async function mapActionItem(item, formulas, row) {
   try {
-    const damages = item.labels.damages;
-    const blankFormula = Array.isArray(damages) && damages.length > 0 && getFirstDamageParts(item)[0]?.formula?.trim() === "";
+    const labels = actorActivityLabels(item, row);
+    const damages = labels.damages;
+    const blankFormula = Array.isArray(damages) && damages.length > 0 && getFirstDamageParts(item, row)[0]?.formula?.trim() === "";
     const calculatedDerivedDamage = Array.isArray(damages) ? damages.map(({ formula, label, damageType }) => {
       if (blankFormula) {
         formula = "";
@@ -100263,7 +100343,7 @@ async function mapActionItem(item, formulas) {
       typeLabel: FoundryAdapter.localize(`TYPES.Item.${item.type}`),
       calculatedDerivedDamage,
       containerContents,
-      ...getRangeTitles(item)
+      ...getRangeTitles(item, labels, row)
     };
   } catch (e) {
     error("An error occurred while processing an item for the action list", false, e);
@@ -100277,14 +100357,11 @@ async function mapActionItem(item, formulas) {
     };
   }
 }
-function getRangeTitles(item) {
-  const firstActivity = item.system.activities?.contents[0] ?? {};
-  const rangeSubtitle = (firstActivity.target?.affects?.type ?? firstActivity.target?.template?.type) && item.labels?.target ? item.labels.target : null;
-  const rangeTitle = firstActivity.target?.type === "self" ? item.labels.target : hasRange(item) ? item.labels.range : rangeSubtitle !== null ? "—" : null;
+function getRangeTitles(item, labels, row) {
+  const firstActivity = actorActionDisplaySource(item, row) ?? {};
+  const rangeSubtitle = (firstActivity.target?.affects?.type ?? firstActivity.target?.template?.type) && labels?.target ? labels.target : null;
+  const rangeTitle = firstActivity.target?.type === "self" ? labels.target : !isNil(firstActivity.range?.units) ? labels.range : rangeSubtitle !== null ? "—" : null;
   return { rangeTitle, rangeSubtitle };
-}
-function hasRange(item) {
-  return !isNil(item.system.activities?.contents[0]?.range?.units);
 }
 function getActivationType(activationType, customMappings) {
   const customMapping = customMappings[activationType];
@@ -100334,20 +100411,21 @@ function actorUsesActionFeature(actor) {
 }
 function ActionFilterOverrideControl($$anchor, $$props) {
   push($$props, true);
+  const active = /* @__PURE__ */ user_derived(() => isItemInActionList($$props.item, void 0, $$props.row));
   const localize = FoundryAdapter.localize;
   let title = /* @__PURE__ */ user_derived(() => {
-    const titleKey = $$props.flagValue === true ? "TIDY5E.Actions.OverriddenSetOverrideFalse" : $$props.flagValue === false ? "TIDY5E.Actions.OverriddenSetOverrideTrue" : isItemInActionList($$props.item) ? "TIDY5E.Actions.SetOverrideFalse" : "TIDY5E.Actions.SetOverrideTrue";
+    const titleKey = $$props.flagValue === true ? "TIDY5E.Actions.OverriddenSetOverrideFalse" : $$props.flagValue === false ? "TIDY5E.Actions.OverriddenSetOverrideTrue" : get(active) ? "TIDY5E.Actions.SetOverrideFalse" : "TIDY5E.Actions.SetOverrideTrue";
     return localize(titleKey);
   });
   ItemControl($$anchor, {
     iconCssClass: "fas fa-fist-raised",
     get active() {
-      return $$props.active;
+      return get(active);
     },
     get title() {
       return get(title);
     },
-    onclick: (ev) => ev.shiftKey ? TidyFlags.actionFilterOverride.unset($$props.item) : TidyFlags.actionFilterOverride.set($$props.item, !isItemInActionList($$props.item))
+    onclick: (ev) => ev.shiftKey ? TidyFlags.actionFilterOverride.unset($$props.item) : TidyFlags.actionFilterOverride.set($$props.item, !get(active))
   });
   pop();
 }
@@ -100424,7 +100502,7 @@ function InventoryList($$anchor, $$props) {
         props: ({ item }) => ({
           item,
           flagValue: TidyFlags.actionFilterOverride.get(item),
-          active: isItemInActionList(item)
+          row: get(context).itemContext[item.id]
         })
       });
     }
@@ -100754,7 +100832,9 @@ function InventoryList($$anchor, $$props) {
                   {
                     var consequent_10 = ($$anchor6) => {
                       var text_5 = text();
-                      template_effect(($04) => set_text(text_5, $04), [() => localizedActivationLabel(item())]);
+                      template_effect(($04) => set_text(text_5, $04), [
+                        () => localizedActivationLabel(item(), { row: get(context).itemContext[item().id] })
+                      ]);
                       append($$anchor6, text_5);
                     };
                     var d_2 = /* @__PURE__ */ user_derived(() => ItemUtils.hasActivationType(item()));
@@ -101109,7 +101189,9 @@ function FavoriteFeaturesList($$anchor, $$props) {
                 {
                   var consequent_4 = ($$anchor6) => {
                     var text_6 = text();
-                    template_effect(($03) => set_text(text_6, $03), [() => localizedActivationLabel(item())]);
+                    template_effect(($03) => set_text(text_6, $03), [
+                      () => localizedActivationLabel(item(), { row: get(context).itemContext[item().id] })
+                    ]);
                     append($$anchor6, text_6);
                   };
                   var d = /* @__PURE__ */ user_derived(() => ItemUtils.hasActivationType(item()));
@@ -101416,7 +101498,9 @@ function FavoriteSpellsList($$anchor, $$props) {
                 children: ($$anchor5, $$slotProps) => {
                   next();
                   var text_7 = text();
-                  template_effect(($04) => set_text(text_7, $04), [() => localizedActivationLabel(spell())]);
+                  template_effect(($04) => set_text(text_7, $04), [
+                    () => localizedActivationLabel(spell(), { row: get(context).itemContext[spell().id] })
+                  ]);
                   append($$anchor5, text_7);
                 },
                 $$slots: { default: true }
@@ -103894,7 +103978,7 @@ function CharacterFeaturesTab($$anchor, $$props) {
         props: ({ item }) => ({
           item,
           flagValue: TidyFlags.actionFilterOverride.get(item),
-          active: isItemInActionList(item)
+          row: get(context).itemContext[item.id]
         })
       });
     }
@@ -104318,7 +104402,9 @@ function CharacterFeaturesTab($$anchor, $$props) {
                                   {
                                     var consequent_17 = ($$anchor11) => {
                                       var text_11 = text();
-                                      template_effect(($03) => set_text(text_11, $03), [() => localizedActivationLabel(item())]);
+                                      template_effect(($03) => set_text(text_11, $03), [
+                                        () => localizedActivationLabel(item(), { row: get(context).itemContext[item().id] })
+                                      ]);
                                       append($$anchor11, text_11);
                                     };
                                     var d = /* @__PURE__ */ user_derived(() => ItemUtils.hasActivationType(item()));
@@ -104591,7 +104677,7 @@ function CharacterSheetTab($$anchor, $$props) {
         props: ({ item }) => ({
           item,
           flagValue: TidyFlags.actionFilterOverride.get(item),
-          active: isItemInActionList(item)
+          row: get(context).itemContext[item.id]
         })
       });
     }
@@ -104924,7 +105010,9 @@ function CharacterSheetTab($$anchor, $$props) {
                           {
                             var consequent_10 = ($$anchor9) => {
                               var text_7 = text();
-                              template_effect(($03) => set_text(text_7, $03), [() => localizedActivationLabel(get(item))]);
+                              template_effect(($03) => set_text(text_7, $03), [
+                                () => localizedActivationLabel(get(item), { row: get(context).itemContext[get(item).id] })
+                              ]);
                               append($$anchor9, text_7);
                             };
                             var d = /* @__PURE__ */ user_derived(() => ItemUtils.hasActivationType(get(item)));
@@ -114627,14 +114715,16 @@ function ItemCardPills($$anchor, $$props) {
   let itemSummaryCommands = /* @__PURE__ */ user_derived(() => ItemSummaryRuntime.getItemSummaryCommands($$props.item));
   function getSpecialProperties(item2) {
     const props = [];
-    if (item2?.labels?.toHit) {
-      props.push(item2.labels.toHit.replace("+ ", "+").replace("- ", "-"));
+    if (!item2) return props;
+    const labels = actorActivityLabels(item2);
+    if (labels?.toHit) {
+      props.push(labels.toHit.replace("+ ", "+").replace("- ", "-"));
     }
-    if (item2?.labels?.damage && item2.labels?.damages?.length > 0) {
-      props.push(item2.labels.damages?.[0].label.replace(" + ", "+").replace(" - ", "-"));
+    if (labels?.damage && labels.damages?.length > 0) {
+      props.push(labels.damages[0].label.replace(" + ", "+").replace(" - ", "-"));
     }
-    if (item2?.labels?.save) {
-      props.push(item2.labels.save);
+    if (labels?.save) {
+      props.push(labels.save);
     }
     return props;
   }
@@ -115610,7 +115700,7 @@ function Tidy5eActorSheetClassicV2Base(sheetType) {
       const rollData = this.actor.getRollData();
       let context = {
         abilities: foundry.utils.deepClone(this.actor.system.abilities),
-        actions: await getActorActionSections(this.actor),
+        actions: [],
         actor: this.actor,
         actorPortraitCommands: ActorPortraitRuntime.getEnabledPortraitMenuCommands(this.actor),
         allowEffectsManagement: true,
@@ -115698,6 +115788,7 @@ function Tidy5eActorSheetClassicV2Base(sheetType) {
         }
       });
       this._prepareItems(context, options2.renderContext);
+      context.actions = await getActorActionSections(this.actor, context.itemContext);
       this._prepareSpecialTraitsContext(context);
       this._applyConcentration(context);
       this._applyDamageModifications(context);
@@ -117042,7 +117133,7 @@ class Tidy5eCharacterSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET
     const enableAutoInclusion = TidyFlags.characterSheetTabAutomaticallyIncludeUsableItems.get(this.document) ?? settings.value.characterSheetTabAutomaticallyIncludeUsableItems;
     return enableAutoInclusion ? "usable-and-flag" : "flag-only";
   }
-  shouldIncludeItemInSheetTab(item, inclusionMode, sheetTabOrganization) {
+  shouldIncludeItemInSheetTab(item, inclusionMode, sheetTabOrganization, row) {
     if (item.actor?.type !== CONSTANTS.SHEET_TYPE_CHARACTER) {
       return false;
     }
@@ -117054,7 +117145,7 @@ class Tidy5eCharacterSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET
       return true;
     }
     const contained = item.actor.items.has(item.system.container);
-    return sheetTabOrganization === "origin" ? !contained && isItemInActionList(item, inclusionMode) : isItemInActionList(item, inclusionMode);
+    return sheetTabOrganization === "origin" ? !contained && isItemInActionList(item, inclusionMode, row) : isItemInActionList(item, inclusionMode, row);
   }
   setUpSheetTabOriginSections(context) {
     const inventoryTypes = Inventory.getInventoryTypes();
@@ -117109,7 +117200,8 @@ class Tidy5eCharacterSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET
         ctx.attunement = FoundryAdapter.getAttunementContext(item);
         ctx.hasUses = item.hasLimitedUses;
         ctx.hasRecharge = item.hasRecharge;
-        ctx.includeInCharacterSheetTab = this.shouldIncludeItemInSheetTab(item, inclusionMode, sheetTabOrganization);
+        this._prepareItem(item, ctx, renderContext);
+        ctx.includeInCharacterSheetTab = this.shouldIncludeItemInSheetTab(item, inclusionMode, sheetTabOrganization, ctx);
         ctx.concealDetails = !game.user.isGM && item.system.identified === false;
         const [originId] = item.getFlag("dnd5e", CONSTANTS.SYSTEM_FLAG_ADVANCEMENT_ORIGIN)?.split(".") ?? [];
         const group = this.actor.items.get(originId);
@@ -117129,7 +117221,6 @@ class Tidy5eCharacterSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET
           default:
             ctx.group = "other";
         }
-        this._prepareItem(item, ctx, renderContext);
         const isWithinContainer = this.actor.items.has(item.system.container);
         if (!isWithinContainer) {
           CharacterSheetSections.partitionItem(item, obj, inventory);
@@ -117248,9 +117339,9 @@ class Tidy5eCharacterSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET
         context.concentration = true;
       }
     }
-    context.save = ItemContext.getItemSaveContext(item);
-    context.toHit = ItemContext.getToHit(item);
     Activities.prepareItemContext(context, item, renderContext);
+    context.save = ItemContext.getItemSaveContext(item, context);
+    context.toHit = ItemContext.getToHit(item, context);
     context.linkedUses = Activities.getLinkedUses(item);
   }
   async setExpandedItemData() {
@@ -117788,7 +117879,11 @@ class Tidy5eItemSheetClassic extends TidyExtensibleDocumentSheetMixin(CONSTANTS.
       context.spellProgression.sort((a, b) => (a.group ?? "")?.localeCompare(b.group ?? "", game.i18n.lang) || a.label.localeCompare(b.label, game.i18n.lang));
     }
     if (game.user.isGM || this.item.system.identified !== false) {
-      context.properties.active.push(...this.item.system.cardProperties ?? [], ...Object.entries(this.item.labels.activations?.[0] ?? {}).map(([key2, value]) => key2 === "activation" ? localizedActivationLabel(this.item) : value), ...this.item.system.equippableItemCardProperties ?? []);
+      context.properties.active.push(
+        ...this.item.system.cardProperties ?? [],
+        ...Object.entries(this.item.labels.activations?.[0] ?? {}).map(([key2, value]) => key2 === "activation" ? localizedActivationLabel(this.item, { actorSheet: false }) : value),
+        ...this.item.system.equippableItemCardProperties ?? []
+      );
     }
     const { building, craft, order, type: type2 } = this.item.system;
     if (this.item.type === "facility") {
@@ -119844,8 +119939,8 @@ class Tidy5eNpcSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET_TYPE_
         ctx.isStack = Number.isNumeric(quantity) && quantity !== 1;
         ctx.hasUses = uses && uses.max > 0;
         ctx.canToggle = "equipped" in item.system;
-        ctx.save = ItemContext.getItemSaveContext(item);
-        ctx.toHit = ItemContext.getToHit(item);
+        ctx.save = ItemContext.getItemSaveContext(item, ctx);
+        ctx.toHit = ItemContext.getToHit(item, ctx);
         ctx.totalWeight = item.system.totalWeight?.toNearest(0.1);
         if (item.type === CONSTANTS.ITEM_TYPE_SPELL) {
           if (this._concentration.items.has(item)) {
@@ -120943,9 +121038,9 @@ class Tidy5eVehicleSheet extends Tidy5eActorSheetClassicV2Base(CONSTANTS.SHEET_T
     const { uses } = item.system;
     const ctx = {};
     ctx.hasUses = uses && uses.max > 0;
-    ctx.save = ItemContext.getItemSaveContext(item);
-    ctx.toHit = ItemContext.getToHit(item);
     Activities.prepareItemContext(ctx, item, renderContext);
+    ctx.save = ItemContext.getItemSaveContext(item, ctx);
+    ctx.toHit = ItemContext.getToHit(item, ctx);
     if (item.isMountable) {
       this._prepareCrewedItem(item, ctx);
     }
@@ -124030,8 +124125,8 @@ class Tidy5eGroupSheetClassic extends Tidy5eActorSheetBaseMixin(TidyExtensibleDo
     itemContext.containerContents = void 0;
     itemContext.hasUses = item.hasLimitedUses;
     itemContext.isStack = item.system.quantity > 1;
-    itemContext.save = ItemContext.getItemSaveContext(item);
-    itemContext.toHit = ItemContext.getToHit(item);
+    itemContext.save = ItemContext.getItemSaveContext(item, itemContext);
+    itemContext.toHit = ItemContext.getToHit(item, itemContext);
     itemContext.totalWeight = (await item.system.totalWeight)?.toNearest(0.1) ?? 0;
     return itemContext;
   }
@@ -125448,8 +125543,8 @@ class Tidy5eEncounterSheetClassic extends Tidy5eActorSheetBaseMixin(TidyExtensib
     itemContext.containerContents = void 0;
     itemContext.hasUses = item.hasLimitedUses;
     itemContext.isStack = item.system.quantity > 1;
-    itemContext.save = ItemContext.getItemSaveContext(item);
-    itemContext.toHit = ItemContext.getToHit(item);
+    itemContext.save = ItemContext.getItemSaveContext(item, itemContext);
+    itemContext.toHit = ItemContext.getToHit(item, itemContext);
     itemContext.totalWeight = (await item.system.totalWeight)?.toNearest(0.1) ?? 0;
     return itemContext;
   }

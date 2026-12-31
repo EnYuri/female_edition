@@ -1168,14 +1168,15 @@ body.fe-retro-theme form:is(.fe-tidy-sheet, .tidy5e-sheet).application.classic.a
  * is wider — a three-digit "104/104" spans edge to edge and longer values
  * clip inside the value/max inputs. One notch wider plus one notch smaller
  * keeps three digits comfortable under retro. */
-body.fe-retro-theme :is(.fe-tidy-sheet, .tidy5e-sheet).application.classic.actor .portrait-hp {
+body.fe-retro-theme :is(.fe-tidy-sheet, .tidy5e-sheet).application.classic.actor
+  :is(.portrait-hp, .group-hp-container) {
   width: 6.125rem !important;
   font-size: 1rem !important;
 }
 
 body.fe-retro-theme
   :is(.fe-tidy-sheet, .tidy5e-sheet).application.classic.actor
-  .portrait-hp.widen-for-rounded-portrait {
+  :is(.portrait-hp, .group-hp-container).widen-for-rounded-portrait {
   width: 6.375rem !important;
 }
 
@@ -1194,6 +1195,29 @@ body.fe-retro-theme :is(.fe-tidy-sheet, .tidy5e-sheet).application.classic.actor
   font-size: inherit !important;
   font-weight: inherit !important;
   line-height: 1.25rem !important;
+}
+
+/* Party totals and member rows use the same Bar as the portrait, inside
+   read-only wrappers. Let long values share the available width naturally. */
+body.fe-retro-theme .fe-tidy-sheet.application.classic.actor
+  :is(.group-hp-container, .member-list-item-hp-bar) .resource-container {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  font-variant-numeric: tabular-nums;
+
+  > span {
+    flex: none !important;
+    white-space: nowrap;
+    font: inherit !important;
+    line-height: 1 !important;
+  }
+}
+
+body.fe-retro-theme .fe-tidy-sheet.application.classic.actor .member-list-item-hp-bar {
+  font-size: 0.8125rem !important;
+  width: max(var(--t5e-member-list-portrait-size, 4rem), 11ch) !important;
 }
 
 /* ----------------------------------------------------------------

@@ -20,6 +20,69 @@ const HPMASK = read("scripts/fe-hp-mask.js");
 const RUI = read("scripts/fe-dx3rd-resource-ui.js");
 const HBS = read("templates/fe-combat-tracker.hbs");
 
+test("CAT followers wait for their owner before showing individual or roll-all controls", () => {
+  const source = ENTRY.slice(ENTRY.indexOf("function feCtNeedsInitiative("), ENTRY.indexOf("function feCtEnsureRoot("));
+  const mod = { active: true };
+  const summon = { initiative: "follows", owner: {} };
+  const cat = { lib: { constants: { summons: {} } }, utils: { summonUtils: { getSummonData: () => summon } } };
+  const available = runInNewContext(source + "; feCtHasUnrolledCombatants", {
+    game: { modules: new Map([["cat", mod]]) }, cat, _ctRollingIds: new Set(), feCtUserOwnsCombatant: () => true,
+  });
+  const owners = [];
+  const combat = { getCombatantsByActor: () => owners };
+  combat.turns = [{ actor: {}, initiative: null, parent: combat }];
+  assert.equal(available(combat), false);
+  owners.push({ initiative: null });
+  assert.equal(available(combat), false);
+  owners[0].initiative = 0;
+  assert.equal(available(combat), true);
+  owners.length = 0;
+  summon.initiative = "standard";
+  assert.equal(available(combat), true);
+  summon.initiative = "follows";
+  mod.active = false;
+  assert.equal(available(combat), true);
+});
+
+test("CAT rerolls check the owner both when opening the GM menu and when clicking", async () => {
+  const summon = { initiative: "follows", owner: {} };
+  const owner = { initiative: null };
+  const rolls = [];
+  const combat = {
+    getCombatantsByActor: () => [owner],
+    rollInitiative: ids => rolls.push(...ids),
+  };
+  combat.combatants = new Map([["pet", { id: "pet", actor: {}, parent: combat, initiative: 12 }]]);
+  const menu = fnSrc(ENTRY, "feCtOpenContextMenu").split("const menu = document.createElement")[0];
+  const api = runInNewContext([
+    fnSrc(ENTRY, "feCtCatAllowsInitiative"),
+    menu + "return items.map(item => item.action); }",
+    "async " + fnSrc(ENTRY, "feCtHandleContextAction"),
+    "({ open: feCtOpenContextMenu, click: feCtHandleContextAction })",
+  ].join("\n"), {
+    game: { user: { isGM: true }, modules: new Map([["cat", { active: true }]]) },
+    cat: { lib: { constants: { summons: {} } }, utils: { summonUtils: { getSummonData: () => summon } } },
+    feCtCloseContextMenu() {}, feCtGetCombat: () => combat, feCtUserOwnsCombatant: () => true,
+    feCtIsLancer: () => false, feCtCanEndTurnForCombatant: () => false, feHpMasked: () => false,
+    feLocalize: key => key,
+  });
+  const reroll = "reroll-initiative";
+  assert.ok(api.open("pet").includes("set-initiative"));
+  assert.ok(!api.open("pet").includes(reroll));
+  owner.initiative = 0;
+  assert.ok(api.open("pet").includes(reroll));
+  owner.initiative = null;
+  await api.click(reroll, "pet");
+  assert.deepEqual(rolls, []);
+  owner.initiative = 15;
+  await api.click(reroll, "pet");
+  summon.initiative = "standard";
+  owner.initiative = null;
+  assert.ok(api.open("pet").includes(reroll));
+  await api.click(reroll, "pet");
+  assert.deepEqual(rolls, ["pet", "pet"]);
+});
+
 test("dynamic portraits follow the toggle for every portrait shape", () => {
   const fn = CORE.match(/export (function feCtDbpEnabled\(\) \{[\s\S]*?\n\})/)[1];
   for (const aspect of [1, 1.5, 2]) {

@@ -8,7 +8,7 @@ import { feRegisterSetting } from "./fe-settings-data.js";
 //  - Convert !ci|...! shortcode into image embeds
 //  - Click to open image popout
 
-import { MODULE_ID, feSetting, feCaptureMessageRenderFlagsOnPreCreate } from "./fe-chat-enhance.js";
+import { MODULE_ID, feSetting } from "./fe-chat-enhance.js";
 import { FE_CONFLICT_FEATURE, feIsConflictFeatureSuppressed } from "./fe-conflict-state.js";
 import {
   CI_MAX_UPLOAD_MB_KEY,
@@ -875,7 +875,7 @@ Hooks.on("renderChatMessageHTML", (_message, html) => {
   ciBindRenderedImages(root);
 });
 
-Hooks.on("preCreateChatMessage", (message, data, _options, userId) => {
+Hooks.on("preCreateChatMessage", (message, data) => {
   if (!ciEnabled()) return;
   try {
     // Prefer message.content over data.content: feApplyMarkdownOnPreCreate (which runs
@@ -887,12 +887,6 @@ Hooks.on("preCreateChatMessage", (message, data, _options, userId) => {
     if (next !== current) {
       if (typeof message?.updateSource === "function") message.updateSource({ content: next });
       else if (data) data.content = next;
-      try {
-        const pending = message?.toObject?.() ?? { ...data, content: next };
-        feCaptureMessageRenderFlagsOnPreCreate(message, pending, userId ?? game?.user?.id ?? null);
-      } catch {
-        /* no-op */
-      }
     }
   } catch {}
 });

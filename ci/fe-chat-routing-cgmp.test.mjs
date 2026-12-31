@@ -3,21 +3,23 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
+import { feComputeMessageRenderState } from "../scripts/fe-render-state.js";
 import { feIsSystemCombatNoticeContent } from "../scripts/fe-util.js";
 
 const narratorSource = readFileSync(new URL("../scripts/fe-narrator.js", import.meta.url), "utf8");
 const chatSource = readFileSync(new URL("../scripts/fe-chat-enhance.js", import.meta.url), "utf8");
+const utilSource = readFileSync(new URL("../scripts/fe-util.js", import.meta.url), "utf8");
 const extract = (source, name) => {
   const fn = source.match(new RegExp(`^function ${name}\\([^\\n]*\\) \\{[\\s\\S]*?^\\}`, "m"))?.[0];
   assert.ok(fn, `${name} exists`);
   return fn;
 };
 
-function cgmpHarness({ enabled = true, narratorTools = false, bareHooks = false, guardMode = "auto" } = {}) {
+function cgmpHarness({ enabled = true, narratorTools = false, bareHooks = false, guardMode = "auto", resolve } = {}) {
   const handled = [];
   const ChatResolver = {
     _parseChatMessage: () => {},
-    _resolvePCToken: () => handled.push("cgmp-precreate"),
+    _resolvePCToken: resolve ?? (() => handled.push("cgmp-precreate")),
     CHAT_MESSAGE_SUB_TYPES: { DESC: 1 },
   };
   const entries = { chatMessage: [], preCreateChatMessage: [] };
@@ -59,6 +61,9 @@ function cgmpHarness({ enabled = true, narratorTools = false, bareHooks = false,
     _fnCgmpOrdered: false,
     _fnCgmpSpeakersProtected: false,
     feCgMode: () => guardMode,
+    CONST: { CHAT_MESSAGE_STYLES: { OTHER: 0, OOC: 1, IC: 2, EMOTE: 3 } },
+    ChatMessage: { getSpeakerActor: speaker => ({ id: speaker.actor, type: "npc" }) },
+    cat: { lib: { Events: { CatEvent: { isRunning: actor => actor.id === "automated" } } } },
     _fnPermAs: 4, _fnPermDescribe: 4, _fnPermNarrate: 4,
     _fn: { character: "" },
     _FN_MODULE: "female_edition",
@@ -67,6 +72,7 @@ function cgmpHarness({ enabled = true, narratorTools = false, bareHooks = false,
       user: { role: 4 },
       modules: new Map([
         ["CautiousGamemastersPack", { active: true }],
+        ["cat", { active: true }],
         ["narrator-tools", { active: narratorTools }],
       ]),
     },
@@ -74,6 +80,7 @@ function cgmpHarness({ enabled = true, narratorTools = false, bareHooks = false,
     document: { getElementById: () => null },
   });
   vm.runInContext([
+    extract(utilSource, "feIsCatNpcAutomation"),
     extract(narratorSource, "_fnOnChatMessage"),
     extract(narratorSource, "_fnProtectCgmpSpeakers"),
     extract(narratorSource, "_fnOrderChatCommandsWithCgmp"),
@@ -105,6 +112,26 @@ test("our /desc and /as win before CGMP, while CGMP /ooc remains available", () 
   h.Hooks.call("preCreateChatMessage", { flags: { female_edition: { stageSpeakAsSelf: true } } });
   h.Hooks.call("preCreateChatMessage", { flags: {} });
   assert.equal(h.handled.filter(value => value === "cgmp-precreate").length, 1);
+});
+
+test("auto keeps the CAT card speaker without discarding CGMP hidden-token privacy", () => {
+  for (const guardMode of ["auto", "yield", "warn", "off"]) {
+    const h = cgmpHarness({ guardMode, resolve(message) {
+      message.speaker.actor = "assigned";
+      message.style = 2;
+      message.whisper = ["gm"];
+      message.blind = true;
+    } });
+    for (const [actor, style] of [["automated", 0], ["ordinary", 0], ["automated", 1], ["automated", 2], ["automated", 3]]) {
+      const message = { speaker: { actor }, style, updateSource(change) { Object.assign(this, change); } };
+      h.Hooks.call("preCreateChatMessage", message);
+      const protect = guardMode === "auto" && actor === "automated" && style === 0;
+      assert.equal(message.speaker.actor, protect ? actor : "assigned");
+      assert.equal(message.style, protect ? style : 2);
+      assert.deepEqual(message.whisper, ["gm"]);
+      assert.equal(message.blind, true);
+    }
+  }
 });
 
 test("when our narrator yields to narrator-tools, CGMP does not eat its /desc", () => {
@@ -150,6 +177,52 @@ test("v13 bare-function hook entries keep the same command ownership", () => {
   assert.deepEqual(h.handled, [["description", "test"]]);
 });
 
+test("CGMP finalizes the speaker before portrait and merge capture, without rewriting macro input", () => {
+  const portraitSource = readFileSync(new URL("../scripts/fe-chat-portrait.js", import.meta.url), "utf8");
+  const setups = [], tasks = [], handlers = [];
+  const actor = { id: "other", img: "other.webp" };
+  const gm = { id: "gm", isGM: true, avatar: "gm.webp" };
+  const game = { user: gm, modules: new Map([["CautiousGamemastersPack", { active: true }]]) };
+  const context = vm.createContext({
+    game, MODULE_ID: "female_edition", FE_FLAG_PORTRAIT_SRC: "portraitSrc",
+    Hooks: {
+      once: (name, fn) => setups.push(fn),
+      on: (name, fn) => { assert.equal(name, "preCreateChatMessage"); handlers.push(fn); },
+    },
+    queueMicrotask: fn => tasks.push(fn),
+    feApplyGmSpeakAsSelf: () => {},
+    feGetPendingMessageSource: msg => msg,
+    feCaptureMessageRenderFlagsOnPreCreate(msg, pending, uid) {
+      msg.merge = feComputeMessageRenderState(msg, pending, uid).merge;
+    },
+    cpEnabled: () => true, cpGet: () => false, CP: { USE_TOKEN: "useToken" },
+    feGetSpeakerActorFromMessage: msg => msg.speaker.actor === actor.id ? actor : null,
+  });
+  const lastSetup = source => source.slice(source.lastIndexOf('Hooks.once("setup"')).split("\n});")[0] + "\n});";
+  vm.runInContext([
+    ...["cpGetStoredPortraitSrc", "cpSetStoredPortraitSrcOnPreCreate", "cpGetPortraitSrc", "cpCaptureMessagePortrait"]
+      .map(name => extract(portraitSource, name)),
+    lastSetup(chatSource), lastSetup(portraitSource),
+  ].join("\n"), context);
+  assert.doesNotMatch(chatSource, /feRouteGmCharacterChat/);
+  setups.forEach(fn => fn());
+  let finalSpeaker;
+  handlers.push(msg => { if (finalSpeaker) msg.speaker = finalSpeaker; });
+  tasks.forEach(fn => fn());
+  for (finalSpeaker of [null, { actor: null, alias: "GM" }, { actor: actor.id, alias: "Assigned" }]) {
+    const data = { speaker: { actor: actor.id, alias: "Explicit" } };
+    const message = {
+      ...data, author: gm, flags: {}, updateSource(change) { Object.assign(this, change); },
+      getFlag() { throw new Error("Optional narrator-tools scope not registered"); },
+    };
+    handlers.forEach(fn => fn(message, data, {}, gm.id));
+    const expected = finalSpeaker ?? data.speaker;
+    assert.equal(message.merge.speakerKey, "||" + (expected.actor ?? "") + "|" + expected.alias);
+    assert.equal(message.flags.female_edition.portraitSrc, expected.actor ? actor.img : gm.avatar);
+    assert.equal(data.speaker.alias, "Explicit");
+  }
+});
+
 test("GM speak-as-self detects the selected token actor and excludes staged and system cards", () => {
   const context = vm.createContext({
     S: { GM_SPEAK_AS_SELF: "ceGmSpeakAsSelf" },
@@ -158,6 +231,8 @@ test("GM speak-as-self detects the selected token actor and excludes staged and 
     feIsDx3rdFvttSystemId: (id) => id === "dx3rd-fvtt",
     feIsSystemCombatNoticeContent,
     feSetting: () => true,
+    feCgShouldYieldGmSpeaker: () => false,
+    CONST: { CHAT_MESSAGE_STYLES: { OTHER: 0, OOC: 1, IC: 2, EMOTE: 3 } },
     document: { querySelector: () => ({ value: "__none__" }) },
     game: {
       system: { id: "dnd5e" },
@@ -166,7 +241,11 @@ test("GM speak-as-self detects the selected token actor and excludes staged and 
       scenes: new Map([["scene", { tokens: new Map([["token", { actor: { hasPlayerOwner: true } }]]) }]]),
     },
   });
-  const apply = vm.runInContext(`${extract(chatSource, "feApplyGmSpeakAsSelf")}\nfeApplyGmSpeakAsSelf`, context);
+  const apply = vm.runInContext([
+    extract(utilSource, "feIsCatNpcAutomation"),
+    extract(chatSource, "feApplyGmSpeakAsSelf"),
+    "feApplyGmSpeakAsSelf",
+  ].join("\n"), context);
   const create = () => ({
     speaker: { scene: "scene", actor: "pc", token: "token", alias: "PC" },
     rolls: [],
@@ -177,6 +256,36 @@ test("GM speak-as-self detects the selected token actor and excludes staged and 
   assert.equal(msg.speaker.alias, "GM");
   assert.equal(msg.speaker.actor, null);
   assert.equal(msg.flags.female_edition.portraitSrc, "gm.webp");
+
+  context.feCgShouldYieldGmSpeaker = () => true;
+  const assigned = create();
+  apply(assigned, {}, "gm");
+  assert.equal(assigned.speaker.actor, "pc");
+  context.feCgShouldYieldGmSpeaker = () => false;
+
+  const actor = context.game.scenes.get("scene").tokens.get("token").actor;
+  actor.type = "npc";
+  context.game.modules = new Map([["cat", { active: true }]]);
+  let running = true;
+  context.cat = { lib: { Events: { CatEvent: { isRunning: a => running && a === actor } } } };
+  const card = create();
+  card.style = 0;
+  apply(card, {}, "gm");
+  assert.equal(card.speaker.actor, "pc", "CAT needs the speaker to determine NPC whisper recipients");
+  // Core may set IC on the pending document in _preCreate after parsing the input.
+  for (const style of [1, 2, 3]) {
+    const chat = { ...create(), style };
+    apply(chat, { style: 0 }, "gm");
+    assert.equal(chat.speaker.alias, "GM", "a running CAT callback does not own typed chat");
+    assert.equal(chat.speaker.actor, null);
+  }
+  const ic = create();
+  apply(ic, { style: 2 }, "gm");
+  assert.equal(ic.speaker.actor, null);
+  running = false;
+  apply(card, {}, "gm");
+  assert.equal(card.speaker.actor, null, "ordinary GM speech still resets");
+  delete actor.type;
 
   for (const flags of [
     { "midi-qol": { enabled: true } },

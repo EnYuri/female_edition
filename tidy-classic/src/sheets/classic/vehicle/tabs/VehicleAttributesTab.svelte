@@ -35,7 +35,6 @@
   import { ItemUtils } from 'src/utils/ItemUtils';
   import { getVehicleSheetContext } from 'src/sheets/sheet-context.svelte';
   import { TidyFlags } from 'src/foundry/TidyFlags';
-  import { isItemInActionList } from 'src/features/actions/actions.svelte';
   
   let context = $derived(getVehicleSheetContext());
   let tabId = getContext<string>(CONSTANTS.SVELTE_CONTEXT.TAB_ID);
@@ -99,7 +98,7 @@
             ({
               item,
               flagValue: TidyFlags.actionFilterOverride.get(item),
-              active: isItemInActionList(item),
+              row: context.itemContext[item.id],
             }) satisfies ComponentProps<typeof ActionFilterOverrideControl>,
         });
       }
@@ -213,7 +212,7 @@
               </ItemTableCell>
               <ItemTableCell baseWidth="7.5rem">
                 {#if ItemUtils.hasActivationType(item)}
-                  <span>{localizedActivationLabel(item)}</span>
+                  <span>{localizedActivationLabel(item, { row: context.itemContext[item.id] })}</span>
                 {/if}
               </ItemTableCell>
 

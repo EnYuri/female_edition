@@ -1,4 +1,5 @@
 import { feRegisterSetting } from "./fe-settings-data.js";
+import { feCgShouldYieldGmSpeaker } from "./fe-conflict-guard.js";
 import { feApplyGmFolderFont } from "./fe-user-font.js";
 /* female_edition: Chat Enhancements for Foundry VTT v13
  *
@@ -29,7 +30,7 @@ import {
   feInstallChatImageWaitGuard,
   feFollowIncomingChatMessage, feRepinFollowingChatLogs,
   feGetMessageFromElementOrCollection,
-  feIsSystemCombatNoticeContent,
+  feIsSystemCombatNoticeContent, feIsCatNpcAutomation,
 } from "./fe-util.js";
 
 import {
@@ -1275,6 +1276,7 @@ Hooks.on("updateChatMessage", (message, change, _options, userId) => {
 
 function feApplyGmSpeakAsSelf(message, data, userId) {
   if (userId !== game.user.id || !game.user?.isGM || !feSetting(S.GM_SPEAK_AS_SELF)) return;
+  if (feCgShouldYieldGmSpeaker()) return;
   const featureFlags = [data?.flags?.[MODULE_ID], message?.flags?.[MODULE_ID]];
   if (featureFlags.some(flags => flags?.isNarrator || flags?.plainAlias || flags?.stageId)) return;
   const stageVal = document.querySelector("#fe-stage-nav select.fe-stage-select")?.value;
@@ -1307,7 +1309,7 @@ function feApplyGmSpeakAsSelf(message, data, userId) {
     actor = scene?.tokens?.get(speaker.token)?.actor ?? null;
   }
   if (!actor && speaker?.actor) actor = game.actors?.get(speaker.actor) ?? null;
-  if (!actor?.hasPlayerOwner) return;
+  if (!actor?.hasPlayerOwner || feIsCatNpcAutomation(actor, message?.style ?? data?.style)) return;
   message.updateSource({
     speaker: { scene: null, actor: null, token: null, alias: game.user.name },
     flags: { [MODULE_ID]: { portraitSrc: game.user.avatar || "icons/svg/mystery-man.svg" } },
@@ -1345,10 +1347,8 @@ Hooks.on("preCreateChatMessage", (message, data, _options, userId) => {
       }
     } catch { /* no-op */ }
 
-    feApplyGmSpeakAsSelf(message, data, userId);
-
+    if (!game.modules.get("CautiousGamemastersPack")?.active) feApplyGmSpeakAsSelf(message, data, userId);
     feApplyMarkdownOnPreCreate(message, data, userId);
-    feCaptureMessageRenderFlagsOnPreCreate(message, feGetPendingMessageSource(message, data), userId);
   } catch {
     /* no-op */
   }
@@ -1356,13 +1356,17 @@ Hooks.on("preCreateChatMessage", (message, data, _options, userId) => {
 
 Hooks.once("setup", () => {
   queueMicrotask(() => {
-    if (!game.modules.get("CautiousGamemastersPack")?.active) return;
+    // Install after setup listeners (including CGMP). Read the pending document
+    // once stage routing, image expansion and external speaker policies have run.
+    const cgmp = game.modules.get("CautiousGamemastersPack")?.active;
     Hooks.on("preCreateChatMessage", (message, data, _options, userId) => {
+      if (userId !== game.user.id) return;
       try {
-        feApplyGmSpeakAsSelf(message, data, userId);
+        if (cgmp) feApplyGmSpeakAsSelf(message, data, userId);
       } catch (err) {
         console.warn("female_edition: Could not apply GM speaker after CGMP", err);
       }
+      feCaptureMessageRenderFlagsOnPreCreate(message, feGetPendingMessageSource(message, data), userId);
     });
   });
 });

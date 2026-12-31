@@ -37,7 +37,6 @@
   import { getSheetContext } from 'src/sheets/sheet-context.svelte';
   import { settings } from 'src/settings/settings.svelte';
   import { TidyFlags } from 'src/foundry/TidyFlags';
-  import { isItemInActionList } from 'src/features/actions/actions.svelte';
 
   interface Props {
     primaryColumnName?: string;
@@ -161,7 +160,7 @@
             ({
               item,
               flagValue: TidyFlags.actionFilterOverride.get(item),
-              active: isItemInActionList(item),
+              row: context.itemContext[item.id],
             }) satisfies ComponentProps<typeof ActionFilterOverrideControl>,
         });
       }
@@ -323,7 +322,7 @@
             </ItemTableCell>
             <ItemTableCell baseWidth="7.5rem" title={localize('DND5E.Usage')}>
               {#if ItemUtils.hasActivationType(item)}
-                {localizedActivationLabel(item)}
+                {localizedActivationLabel(item, { row: context.itemContext[item.id] })}
               {/if}
             </ItemTableCell>
             <ItemTableCell baseWidth="3rem">

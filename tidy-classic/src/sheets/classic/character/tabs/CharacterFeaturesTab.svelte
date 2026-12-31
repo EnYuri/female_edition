@@ -44,7 +44,6 @@
     setSearchResultsContext,
   } from 'src/features/search/search.svelte';
   import { getCharacterSheetContext } from 'src/sheets/sheet-context.svelte';
-  import { isItemInActionList } from 'src/features/actions/actions.svelte';
 
   let context = $derived(getCharacterSheetContext());
 
@@ -100,7 +99,7 @@
             ({
               item,
               flagValue: TidyFlags.actionFilterOverride.get(item),
-              active: isItemInActionList(item),
+              row: context.itemContext[item.id],
             }) satisfies ComponentProps<typeof ActionFilterOverrideControl>,
         });
       }
@@ -307,7 +306,7 @@
                     {#if section.showUsagesColumn}
                       <ItemTableCell baseWidth="7.5rem">
                         {#if ItemUtils.hasActivationType(item)}
-                          {localizedActivationLabel(item)}
+                          {localizedActivationLabel(item, { row: context.itemContext[item.id] })}
                         {/if}
                       </ItemTableCell>
                     {/if}

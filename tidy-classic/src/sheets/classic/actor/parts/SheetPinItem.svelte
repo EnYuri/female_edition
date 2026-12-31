@@ -14,6 +14,7 @@
   import CapacityBar from 'src/sheets/classic/container/CapacityBar.svelte';
   import { Container } from 'src/features/containers/Container';
   import { getContext } from 'svelte';
+  import { catFilteredActivities } from 'src/integration/cat.js';
 
   interface Props {
     ctx: SheetPinItemContext;
@@ -22,6 +23,10 @@
   let { ctx }: Props = $props();
 
   const tabId = getContext<string>(CONSTANTS.SVELTE_CONTEXT.TAB_ID);
+  let context = $derived(getSheetContext<ActorSheetContextV1>());
+  const activities = $derived(
+    catFilteredActivities(ctx.document, context.itemContext?.[ctx.document.id]) ?? ctx.document.system.activities?.contents ?? [],
+  );
 
   let { usesDocument, valueProp, spentProp, maxProp, value, maxText, uses } =
     $derived.by(() => {
@@ -39,7 +44,7 @@
         };
       }
 
-      const primaryActivity = ctx.document.system.activities?.contents[0];
+      const primaryActivity = activities[0];
       const usePrimaryActivity =
         ctx.document.system.uses.max === '' &&
         !isNil(primaryActivity?.uses?.max, '');
@@ -78,8 +83,6 @@
       event.dataTransfer?.setData('text/plain', JSON.stringify(dragData));
     }
   }
-
-  let context = $derived(getSheetContext<ActorSheetContextV1>());
 
   let spellSlotTrackerMode = $derived(
     (context as any).spellSlotTrackerMode ===
@@ -260,12 +263,12 @@
           />
         {/if}
       </div>
-    {:else if ctx.document.system.activities?.size > 0}
+    {:else if activities.length > 0}
       <div class="attribute-counter">
         <span class="pin-activities-count">
-          {ctx.document.system.activities.size}
+          {activities.length}
           {localize(
-            ctx.document.system.activities.size === 1
+            activities.length === 1
               ? 'DND5E.ACTIVITY.Title.one'
               : 'DND5E.ACTIVITY.Title.other',
           )}

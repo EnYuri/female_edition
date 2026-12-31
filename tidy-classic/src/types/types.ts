@@ -286,6 +286,7 @@ export type AvailableLevel = {
 export type AttunementContext = { icon: string; cls: string; title: string };
 
 export type ItemSaveContext = {
+  label?: string;
   ability: string;
   abilityTitle: string;
   multipleAbilities: boolean;
@@ -341,6 +342,8 @@ export type CharacterItemQuadroneContext = {
   subtitle?: string;
   includeInCharacterSheetTab?: boolean;
 } & ActorItemQuadroneContext;
+
+export type ActivityRow = { activities?: ActivityItemContext[] };
 
 export type ActivityItemContext = {
   activation: string;
