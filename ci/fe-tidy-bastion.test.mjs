@@ -6,6 +6,26 @@ const root = new URL('../tidy-classic/', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
 const bundle = read('dist/tidy-classic.js');
 
+test('party, station and rest bars show native values inside the meter in every theme', () => {
+  const css = read('../styles/fe-dnd5e-compat.css');
+  const layout = css.match(/^\.dnd5e2\.application\.sheet\.actor\.group [^{]*\.vitals,[^{]*\.sheet-stations[^{]*\.rest \{([\s\S]*?)^\}/m);
+  assert.ok(layout, 'the shared layout must also apply with retro disabled');
+  assert.match(layout[1], /> \.meter, > \.values\s*\{\s*grid-area: 1 \/ 2/);
+  assert.doesNotMatch(layout[1], /content:\s*attr\(/, 'hidden values must stay empty');
+  assert.doesNotMatch(layout[1], /pointer-events:\s*none/, 'station inputs must remain editable');
+  assert.match(css, /&\.progress::before, > \.progress::before \{[^}]*var\(--bar-percentage\)/);
+  assert.match(css, /^body:not\(\.fe-retro-theme\) [^{]*\{[^}]*\.hit-dice, \.uses\) \{ --fe-dnd5e-meter-fill: light-dark/m);
+  assert.match(css, /^body\.fe-retro-theme [^{]*\.actor\.standard-form, \.rest\) \{[^}]*--fe-dnd5e-meter-fill: rgb\(from var\(--fe-ac-/m);
+  assert.match(css, /\.progress-potential-min, \.progress-potential-max \{[^}]*background: var\(--fe-dnd5e-meter-fill\) !important/);
+});
+
+test('both native and Classic bastion progress retain diagonal fills without retro', () => {
+  assert.match(read('../styles/fe-dnd5e-compat.css'),
+    /^\.dnd5e2[^{}]*\.facility-progress\.progress::before \{[^}]*repeating-linear-gradient/m);
+  assert.match(read('../styles/fe-tidy-override.css'),
+    /^body:not\(\.fe-retro-theme\) [^{]*\.facility-progress-meter::before \{[^}]*repeating-linear-gradient/m);
+});
+
 test('Classic bastion rows match their table grids and retain facility drop and menu targets', () => {
   const group = 'src/sheets/classic/group/';
   for (const [parent, row, columns] of [

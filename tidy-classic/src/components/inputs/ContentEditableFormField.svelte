@@ -12,6 +12,7 @@
   } from 'src/types/types';
   import { ActiveEffectsHelper } from 'src/utils/active-effect';
   import { toNumber } from 'src/utils/numbers';
+  import { createFieldDraft } from 'src/utils/field-draft.js';
 
   interface Props {
     element: keyof HTMLElementTagNameMap;
@@ -44,41 +45,39 @@
   }: Props = $props();
 
   let draftValue = $state('');
+  const draft = createFieldDraft();
+  // A successful write can precede the render updating the value prop.
+  let lastCommitted = '';
 
   $effect(() => {
-    draftValue = value;
+    const incoming = String(value ?? '');
+    lastCommitted = incoming;
+    if (!draft.isEditing(field)) draftValue = incoming;
   });
 
   async function update() {
-    draftValue =
-      new DOMParser().parseFromString(draftValue, 'text/html').body
-        .textContent ?? '';
-
-    if (draftValue.length > dataMaxLength) {
-      draftValue = draftValue.substring(0, dataMaxLength)?.replaceAll('\n', '');
+    const original = lastCommitted;
+    if (draftValue !== original) {
+      const text = draftValue.replace(/[\r\n]+/g, ' ').trim();
+      draftValue = Array.from(text).slice(0, dataMaxLength).join('').trimEnd();
     }
-
-    const valueToSave = saveAs === 'number' ? toNumber(draftValue) : draftValue;
-
-    await document.update({ [field]: valueToSave });
+    const owner = document;
+    const path = field;
+    const numeric = saveAs === 'number';
+    const saved = await draft.saveText(path, original, draftValue, async text => {
+      const updated = await owner.update({ [path]: numeric ? toNumber(text) : text });
+      if (updated && owner === document && path === field) lastCommitted = text;
+      return !!updated;
+    });
+    if (!saved) ui.notifications.error(localize('FE.Sheet.InputSaveFailed'));
   }
 
-  function submitWhenEnterKey(e: KeyboardEvent) {
-    if (e.key == 'Enter') {
-      e.preventDefault();
-      update();
-    }
-  }
-
-  // svelte-ignore non_reactive_update
-  let _el: HTMLElement;
-
-  // [contenteditable] pasting can include HTML
-  // Only the text content is appropriate for this component
-  function handlePaste(ev: ClipboardEvent) {
-    setTimeout(() => {
-      value = _el.textContent?.replaceAll('\n', '') ?? '';
-    }, 0);
+  function submitWhenEnterKey(e: KeyboardEvent & { currentTarget: HTMLElement }) {
+    if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+    e.preventDefault();
+    e.stopPropagation();
+    // Commit once through blur, also when Enter is held down.
+    e.currentTarget.blur();
   }
 
   function onFocus(ev: Event & { currentTarget: HTMLElement }) {
@@ -122,13 +121,12 @@
 {#if editable && !activeEffectApplied}
   <svelte:element
     this={element}
-    bind:this={_el}
-    contenteditable="true"
+    contenteditable="plaintext-only"
     class={cssClass}
-    bind:innerHTML={draftValue}
+    bind:textContent={draftValue}
+    oninput={() => draft.edit(field)}
     onblur={update}
-    onkeypress={submitWhenEnterKey}
-    onpaste={handlePaste}
+    onkeydown={submitWhenEnterKey}
     onfocus={onFocus}
     role="textbox"
     tabindex="0"

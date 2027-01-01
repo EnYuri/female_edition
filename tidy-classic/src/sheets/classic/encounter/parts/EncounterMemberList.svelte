@@ -91,7 +91,7 @@
     ev: Event & { currentTarget: HTMLInputElement },
     memberUuid: string,
   ) {
-    context.actor.sheet.updateMemberQuantity(memberUuid, ev);
+    context.sheet.updateMemberQuantity(memberUuid, ev);
     return false;
   }
 
@@ -103,14 +103,6 @@
     );
   }
 
-  function saveFormulaChange(
-    context: EncounterSheetClassicContext,
-    ev: Event & { currentTarget: HTMLInputElement },
-    memberUuid: string,
-  ) {
-    context.actor.sheet.updateMemberFormula(memberUuid, ev);
-    return false;
-  }
 </script>
 
 <section class="encounter-member-list-section">
@@ -210,13 +202,9 @@
                 class="centered"
                 document={context.actor}
                 field="system.members.{ctx.index}.quantity.formula"
+                draftKey={member.uuid}
                 value={context.system.members[ctx.index].quantity.formula}
-                onSave={(v) =>
-                  context.actor.sheet.updateMemberFormula(member.uuid, {
-                    currentTarget: { value: v },
-                  } as Event & {
-                    currentTarget: EventTarget & HTMLInputElement;
-                  })}
+                onSave={async (v) => !!(await context.sheet.updateMemberFormula(member.uuid, v))}
                 placeholder={localize('DND5E.Formula')}
               />
             </TidyTableCell>

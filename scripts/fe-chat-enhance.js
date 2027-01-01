@@ -1375,10 +1375,7 @@ Hooks.on("preUpdateChatMessage", (message, changed, _options, userId) => {
   try {
     if (userId !== game.user.id) return;
     const modFlags = changed?.flags?.[MODULE_ID] ?? null;
-    const rawEditPending = !!(modFlags && typeof modFlags === "object" && (
-      Object.prototype.hasOwnProperty.call(modFlags, "raw") ||
-      Object.prototype.hasOwnProperty.call(modFlags, "plain")
-    ));
+    const rawEditPending = typeof modFlags?.raw === "string" || typeof modFlags?.plain === "string";
     if (!rawEditPending) {
       feCaptureMessageRenderFlagsOnPreUpdate(message, changed, userId);
     }

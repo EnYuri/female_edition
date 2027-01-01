@@ -747,56 +747,194 @@ body.fe-retro-theme .dnd5e2.application.sheet.actor.group.standard-form .sheet-h
     inset 0 -1px 0 var(--fe-dnd5e-mono-line-faint) !important;
 }
 
-/* Native party, character and bastion meters paint their fill on ::before.
-   Keep the system's percentage, temporary HP segment and interactive labels. */
-body.fe-retro-theme .dnd5e2.application.sheet.actor.standard-form {
-  .meter:is(.hit-points, .hit-dice, .uses, .facility-progress) {
-    border-radius: 0 !important;
-    box-shadow: none !important;
+/* The native group sheet keeps the number beside a thin meter. Stack the
+   existing number and meter in one cell, like Classic's ResourceWithBar.
+   Leave hidden stats empty and keep the percentage on the native element. */
+.dnd5e2.application.sheet.actor.group .member .vitals:has(> .bars > .bar) {
+  --group-underlay-opacity: 0;
+  display: grid !important;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  gap: 0.1875rem 0.5rem !important;
+  padding-block: 0.375rem !important;
+  align-items: center;
+  min-width: 0;
 
-    &.progress::before, .progress::before {
-      background: rgb(from var(--fe-ac-80, #ccc) r g b / 1) !important;
-      border: 0 !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-    }
-
-    /* Match Classic bastion progress without dimming the label above it. */
-    &.facility-progress::before {
-      background: repeating-linear-gradient(
-        45deg, rgb(from var(--fe-dx3rd-accent, #fff) r g b / 0.32) 0 2px,
-        rgb(0 0 0 / 0.30) 2px 4px) !important;
-      opacity: 0.65;
-    }
-
-    .label :is(.value, .max, .separator, .bonus), input {
-      text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000, 0 -1px #000,
-        1px 1px #000, -1px -1px #000, 1px -1px #000, -1px 1px #000 !important;
-    }
+  > .portrait {
+    grid-area: 1 / 1 / span 3;
   }
-
-  &.group .member .vitals {
-    --group-underlay-opacity: 0;
+  > .bars {
+    display: contents !important;
+  }
+  .bars > .name {
+    grid-area: 1 / 2;
     min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+  }
+  > .classes.controls {
+    grid-area: 1 / 3;
+    position: static !important;
+    padding: 0 !important;
+    gap: 0.25rem !important;
+    flex-wrap: wrap;
+    max-width: 5rem;
+    justify-content: end;
+  }
+  > .classes.controls img {
+    width: 1.25rem !important;
+    height: 1.25rem !important;
+  }
+  .bars > :is(.bar, .pills) {
+    grid-column: 2 / -1;
+    min-width: 0;
+  }
+}
 
-    .bars, .bar .meter { min-width: 0; }
-    .bar .values {
-      flex: 0 0 max(6em, 12ch) !important;
+/* Group members, vehicle stations and resting all use sibling meters and
+   values. Keep the station input clickable when dnd5e switches to editing. */
+.dnd5e2.application.sheet.actor.group .member .vitals,
+.dnd5e2.application.sheet.actor.vehicle .sheet-stations .stations,
+.dnd5e2.application.rest {
+  .bar:is(.hp-bar, .hd-bar, .uses-bar, .hit-points):has(> .meter + .values) {
+    display: grid !important;
+    grid-template-columns: minmax(2rem, max-content) minmax(0, 1fr);
+    gap: 0.25rem !important;
+
+    > label { color: inherit !important; }
+    > .meter, > .values {
+      grid-area: 1 / 2;
+      min-width: 0;
+      height: 1.125rem !important;
+    }
+    > .values {
+      position: relative;
+      text-align: center;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
+      font-size: 0.8125rem !important;
+      line-height: 1.125rem;
+    }
+    > .values input {
+      height: 100% !important;
+      width: 100%;
     }
   }
 }
 
+/* Character and NPC HP nest the fill inside the editable meter. Leave
+   the temporary HP field, roll actions and native percentage intact. */
+.dnd5e2.application:is(.sheet.actor.standard-form, .rest) {
+  --fe-dnd5e-meter-track: light-dark(#ece9df, #1e1e1e);
+  --fe-dnd5e-meter-fill: light-dark(rgb(0 200 0 / 60%), rgb(50 149 50 / 60%));
+  --fe-dnd5e-meter-text: light-dark(#171717, #fff);
+
+  .meter:is(.hit-points, .hit-dice, .uses) {
+    background: var(--fe-dnd5e-meter-track) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+
+    &.progress::before, > .progress::before {
+      inset: 0 auto 0 0 !important;
+      inline-size: clamp(0%, var(--bar-percentage), 100%) !important;
+      background: var(--fe-dnd5e-meter-fill) !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    .label {
+      justify-content: center;
+      padding-inline: 0.25rem;
+    }
+  }
+  .meter:is(.hit-points, .hit-dice, .uses) :is(.label, .value, .max, .separator, input),
+  .meter.hit-points input::placeholder,
+  .bar > .meter:is(.hit-points, .hit-dice, .uses) + .values {
+    color: var(--fe-dnd5e-meter-text) !important;
+    text-shadow: none !important;
+  }
+}
+
+/* Preview the guaranteed and possible healing separately from current HP. */
+.dnd5e2.application.rest .hit-points.bar .meter {
+  .progress-potential-min, .progress-potential-max {
+    inset-block: 0 !important;
+    background: var(--fe-dnd5e-meter-fill) !important;
+    opacity: 0.65;
+  }
+  .progress-potential-max { opacity: 0.3; }
+}
+
+body:not(.fe-retro-theme) .dnd5e2.application.sheet.actor.standard-form {
+  .meter:is(.hit-dice, .uses) { --fe-dnd5e-meter-fill: light-dark(#78a7f2, #385882); }
+}
+
+/* Both themes distinguish bastion progress from HP by its diagonal fill. */
+.dnd5e2.application.sheet.actor .meter.facility-progress.progress::before {
+  background: repeating-linear-gradient(
+    45deg, var(--fe-bastion-stripe, #78a7f2) 0 2px, rgb(0 0 0 / 30%) 2px 4px) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  opacity: 0.65;
+}
+
+body.fe-retro-theme .dnd5e2.application:is(.sheet.actor.standard-form, .rest) {
+  --fe-bastion-stripe: rgb(from var(--fe-dx3rd-accent, #fff) r g b / 0.32);
+  --fe-dnd5e-meter-track: var(--fe-ac-06, #101010);
+  --fe-dnd5e-meter-fill: rgb(from var(--fe-ac-80, #ccc) r g b / 1);
+  --fe-dnd5e-meter-text: var(--fe-ac-96, #eee);
+
+  .meter:is(.hit-points, .hit-dice, .uses, .facility-progress)
+    :is(.label .value, .label .max, .label .separator, .label .bonus, input),
+  .bar > .meter:is(.hit-points, .hit-dice, .uses) + .values > :is(span, input) {
+    text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000, 0 -1px #000,
+      1px 1px #000, -1px -1px #000, 1px -1px #000, -1px 1px #000 !important;
+  }
+}
+
+/* The system draws these badges with baked-in gold and blue SVG fills. */
+body.fe-retro-theme .dnd5e2.application.sheet.actor.character {
+  .sidebar .lozenges .lozenge {
+    background: none !important;
+    .value {
+      width: 100%;
+      text-align: center;
+      background: var(--fe-dnd5e-mono-surface-2) !important;
+      box-shadow: inset 0 0 0 1px var(--fe-dnd5e-mono-line);
+    }
+  }
+  .ability-scores .ability-score::before {
+    background: var(--fe-dnd5e-mono-surface-2) !important;
+    box-shadow: inset 0 0 0 1px var(--fe-dnd5e-mono-line);
+  }
+}
+
+/* The native 25% opacity makes these prompts nearly invisible on black. */
+body.fe-retro-theme .dnd5e2.application.sheet.actor.standard-form {
+  .pill-lg.empty:not(.disabled), .sidebar .favorites > ul .drop, .facility.empty:not(.disabled) {
+    opacity: 0.75 !important;
+    &:is(:hover, :focus-visible) { opacity: 1 !important; }
+  }
+}
+
+body.fe-retro-theme .dnd5e2.application.rest {
+  fieldset, .note.info {
+    background: var(--fe-ac-06, #101010) !important;
+    border-color: var(--fe-ac-32, #555) !important;
+  }
+  .note.info::before { filter: grayscale(1); }
+}
+
 /* ActiveEffectSheet5e has its own change list. The system reserves room for
    a floating menu button even when all three controls appear in this row. */
-body.fe-retro-theme .dnd5e2.application.sheet.active-effect-config .changes-list {
+.dnd5e2.application.sheet.active-effect-config .changes-list {
+  --fe-change-text: var(--fe-dnd5e-mono-text, light-dark(#171717, #eee));
   .change, .change-row {
-    background: var(--fe-dnd5e-mono-surface) !important;
-    color: var(--fe-dnd5e-mono-text) !important;
+    background: var(--fe-dnd5e-mono-surface, light-dark(#f7f6f1, #252830)) !important;
+    color: var(--fe-change-text) !important;
   }
   .change-row:hover {
-    background: var(--fe-dnd5e-mono-surface-3) !important;
+    background: var(--fe-dnd5e-mono-surface-3, light-dark(#e6e5e0, #333742)) !important;
   }
   .item-controls {
     flex: 0 0 5rem !important;
@@ -807,10 +945,10 @@ body.fe-retro-theme .dnd5e2.application.sheet.active-effect-config .changes-list
     position: static !important;
     flex: 0 0 1.5rem !important;
     background-color: transparent !important;
-    color: var(--fe-dnd5e-mono-text) !important;
+    color: var(--fe-change-text) !important;
   }
   .item-controls > button.control-button:is(:hover, :focus-visible) {
-    background-color: var(--fe-dnd5e-state-fill-hover) !important;
+    background-color: var(--fe-dnd5e-state-fill-hover, light-dark(#0002, #fff2)) !important;
   }
 }
 

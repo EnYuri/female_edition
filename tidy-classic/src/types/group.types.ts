@@ -81,6 +81,7 @@ export type Encounter5e = {
 };
 
 export type EncounterSheetClassicContext = {
+  sheet: Tidy5eEncounterSheetClassic;
   config: any; // TODO: If possible, convert the full CONFIG (no modules on) to a typescript type.
   canObserveAll: boolean;
   containerPanelItems: ContainerPanelItemContext[];

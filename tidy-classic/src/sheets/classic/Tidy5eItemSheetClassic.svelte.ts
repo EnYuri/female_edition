@@ -1,4 +1,5 @@
 import { CONSTANTS } from 'src/constants';
+import { queueRecoveryEdit, recoveryRowKeys } from 'src/utils/field-draft.js';
 import { SvelteApplicationMixin } from 'src/mixins/SvelteApplicationMixin.svelte';
 import { ItemSheetRuntime } from 'src/runtime/item/ItemSheetRuntime';
 import type {
@@ -403,6 +404,13 @@ export class Tidy5eItemSheetClassic extends TidyExtensibleDocumentSheetMixin(
     };
 
     await this.item.system.getSheetData?.(context);
+    // The system may rebuild usesRecovery in getSheetData.
+    if (context.usesRecovery?.length) {
+      const keys = recoveryRowKeys(this.item);
+      context.usesRecovery = context.usesRecovery.map((row, index) => ({
+        ...row, rowKey: keys[index],
+      }));
+    }
 
     if (!context.editable) {
       context.source = context.system;
@@ -1073,26 +1081,22 @@ export class Tidy5eItemSheetClassic extends TidyExtensibleDocumentSheetMixin(
    * Create a new recovery profile.
    */
   addRecovery(): Promise<any> {
-    return this.submit({
-      updateData: {
-        'system.uses.recovery': [
-          ...this.item.system.toObject().uses.recovery,
-          {},
-        ],
-      },
+    return queueRecoveryEdit(this.item, { type: 'add' });
+  }
+
+  deleteRecovery(row: string | number) {
+    return queueRecoveryEdit(this.item, { type: 'remove', row });
+  }
+
+  updateRecovery(row: string | number, prop: string, value: string) {
+    return queueRecoveryEdit(this.item, {
+      type: 'update', row, prop, value,
+      confirmRecharge: () => foundry.applications.api.DialogV2.confirm({
+        window: { title: 'DND5E.Recharge' },
+        content: FoundryAdapter.localize('FE.Sheet.ConfirmRecharge'),
+        rejectClose: false,
+      }),
     });
-  }
-
-  deleteRecovery(index: number) {
-    const recovery = this.item.system.toObject().uses.recovery;
-    recovery.splice(index, 1);
-    return this.submit({ updateData: { 'system.uses.recovery': recovery } });
-  }
-
-  updateRecovery(index: number, prop: string, value: string) {
-    const recovery = this.item.system.toObject().uses.recovery;
-    recovery[index][prop] = value;
-    return this.submit({ updateData: { 'system.uses.recovery': recovery } });
   }
 
   /**

@@ -332,6 +332,31 @@
   opacity: 0.7;
 }
 
+/* Party totals and member rows share the portrait's read-only resource bar. */
+.fe-tidy-sheet.application.classic.actor {
+  .group-hp-container { min-width: 11ch; }
+  .member-list-item-hp-bar {
+    font-size: 0.8125rem !important;
+    width: max(var(--t5e-member-list-portrait-size, 4rem), 11ch) !important;
+  }
+  :is(.group-hp-container, .member-list-item-hp-bar) .resource-container {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+    > span {
+      flex: none !important;
+      white-space: nowrap;
+      font: inherit !important;
+      line-height: 1 !important;
+    }
+  }
+}
+
+body:not(.fe-retro-theme) .fe-tidy-sheet.application.classic.actor .facility-progress-meter::before {
+  background: repeating-linear-gradient(45deg,
+    var(--t5e-resource-bar-color, #78a7f2) 0 2px, rgb(0 0 0 / 30%) 2px 4px);
+  opacity: 0.65;
+}
+
 /* Classic uses separate group (bastions) and character (bastion) tabs.
  * Keep these adjustments local to our fork, including when official Tidy is enabled. */
 .fe-tidy-sheet.application.classic.actor .tidy-tab.bastions {

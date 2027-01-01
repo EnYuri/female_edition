@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { getActorAttackBonus, getActorDamageBonus } from "../tidy-classic/src/foundry/actor-roll-bonuses.js";
+import { createFieldDraft, queueArrayEdit, queueRecoveryEdit, recoveryRowKeys } from "../tidy-classic/src/utils/field-draft.js";
 
 /** Every file under `dir`, recursively, as absolute paths. */
 function walk(dir) {
@@ -56,6 +57,458 @@ test("committed build output exists — Foundry loads it with no build step", ()
   for (const p of [BUNDLE, CSS_BUILT]) {
     assert.ok(existsSync(new URL(p, root)), `${p} is not committed`);
   }
+});
+
+test("Classic formula fields stay out of partial array submissions on sheet close", () => {
+  const input = read("tidy-classic/src/components/inputs/FormulaInput.svelte");
+  for (const tag of ["formula-input", "input"]) {
+    const markup = input.match(new RegExp("<" + tag + "\\s[\\s\\S]*?(?:\\/>|><\\/)"))?.[0];
+    assert.ok(markup?.includes("data-tidy-field={field}"));
+    assert.doesNotMatch(markup, /\bname\s*=/);
+  }
+});
+
+function recoveryItem() {
+  const system = {
+    uses: { recovery: [{ period: "sr", formula: "1d4" }, { period: "lr", formula: "1d8" }] },
+    toObject() { return { uses: structuredClone(this.uses) }; },
+  };
+  return { system, async update(data) {
+    await Promise.resolve();
+    system.uses.recovery = data["system.uses.recovery"];
+    return this;
+  } };
+}
+
+function recoveryControls(item, sheet, errors) {
+  const source = read(BUNDLE).match(/async function saveRecovery\([\s\S]*?function guardRecoveryChange\([\s\S]*?\n {2}\}/);
+  assert.ok(source);
+  return new Function("get", "context", "recoveryRowKeys", "localize", "ui",
+    source[0] + "\nreturn { selectRecovery, guardRecoveryChange };")(
+    v => v, { item, sheet }, recoveryRowKeys, v => v,
+    { notifications: { error: key => errors.push(key), warn: key => errors.push(key) } });
+}
+
+test("cancelled selection restores the saved period without reverting later input", async () => {
+  const item = recoveryItem();
+  const [row] = recoveryRowKeys(item);
+  const errors = [];
+  let finish;
+  const sheet = { updateRecovery: () => new Promise(resolve => { finish = resolve; }) };
+  const { selectRecovery } = recoveryControls(item, sheet, errors);
+  const select = { value: "lr", isConnected: true };
+  const change = () => selectRecovery({ currentTarget: select, stopPropagation() {} }, row, "period");
+  const first = change();
+  finish(false);
+  await first;
+  assert.equal(select.value, "sr");
+  assert.deepEqual(errors, ["FE.Sheet.InputSaveFailed"]);
+  select.value = "recharge";
+  const second = change();
+  select.value = "day";
+  finish(null);
+  await second;
+  assert.equal(select.value, "day");
+  assert.equal(errors.length, 1);
+});
+
+test("changes from a stale recovery row are stopped without moving focus or replaying events", () => {
+  const item = recoveryItem();
+  const [row] = recoveryRowKeys(item);
+  const warnings = [];
+  const { guardRecoveryChange } = recoveryControls(item, {}, warnings);
+  let index = 0, stopped = 0;
+  const target = { tagName: "INPUT", closest: () => ({ getAttribute: () => String(index) }) };
+  const change = () => guardRecoveryChange({ target, stopPropagation() { stopped++; } }, row);
+  change();
+  assert.equal(stopped, 0);
+  for (let i = 0; i < 3; i++) {
+    item.system.uses.recovery.reverse();
+    change();
+    assert.equal(stopped, i + 1);
+    index = 1 - index;
+    change();
+    assert.equal(stopped, i + 1);
+  }
+  assert.deepEqual(warnings, Array(3).fill("FE.Sheet.RecoveryChanged"));
+});
+
+test("deleting two recovery rows before the first response removes both originals", async () => {
+  const item = recoveryItem();
+  const ops = recoveryRowKeys(item).map(row => queueRecoveryEdit(item, { type: "remove", row }));
+  assert.deepEqual(await Promise.all(ops), [true, true]);
+  assert.deepEqual(item.system.uses.recovery, []);
+});
+
+test("a replacement recovery row never inherits an edit for the deleted row", async () => {
+  const item = recoveryItem();
+  const [first, second] = recoveryRowKeys(item);
+  const status = await Promise.all([
+    queueRecoveryEdit(item, { type: "remove", row: first }),
+    queueRecoveryEdit(item, { type: "add" }),
+    queueRecoveryEdit(item, { type: "update", row: first, prop: "formula", value: "2d12" }),
+    queueRecoveryEdit(item, { type: "update", row: second, prop: "formula", value: "2d6" }),
+  ]);
+  assert.deepEqual(status, [true, true, false, true]);
+  assert.deepEqual(item.system.uses.recovery, [{ period: "lr", formula: "2d6" }, {}]);
+  assert.equal(recoveryRowKeys(item)[0], second);
+  assert.ok(!recoveryRowKeys(item).includes(first));
+});
+
+test("an external reorder keeps a pending dice formula with its rest period", async () => {
+  const item = recoveryItem();
+  const [short, long] = recoveryRowKeys(item);
+  const update = queueRecoveryEdit(item, { type: "update", row: short, prop: "formula", value: "2d12 + @prof" });
+  item.system.uses.recovery.reverse();
+  assert.deepEqual(recoveryRowKeys(item), [long, short]);
+  assert.equal(await update, true);
+  assert.deepEqual(item.system.uses.recovery, [
+    { period: "lr", formula: "1d8" }, { period: "sr", formula: "2d12 + @prof" },
+  ]);
+});
+
+test("a stale formula cannot overwrite a replacement or ambiguously duplicated profile", async () => {
+  for (const replacement of [
+    { period: "sr", formula: "1d20" }, { period: "day", formula: "1d4" },
+    { period: "sr", formula: "1d4", type: "recoverAll" }, { period: "lr", formula: "1d8" },
+  ]) {
+    const item = recoveryItem();
+    item.system.uses.recovery[0].type = "formula";
+    const keys = recoveryRowKeys(item);
+    item.system.uses.recovery[0] = replacement;
+    const row = replacement.period === "lr" ? keys[1] : keys[0];
+    item.update = () => assert.fail("stale update reached the document");
+    assert.equal(await queueRecoveryEdit(item, { type: "update", row, prop: "formula", value: "2d12" }), false);
+  }
+});
+
+test("local updates keep their keys through an early Foundry render and schema defaults", async () => {
+  const item = recoveryItem();
+  const [first] = recoveryRowKeys(item);
+  const update = item.update;
+  item.update = async data => {
+    await update.call(item, data);
+    item.system.uses.recovery = item.system.uses.recovery.map(r => ({ period: "lr", type: "recoverAll", ...r }));
+    assert.equal(recoveryRowKeys(item)[0], first);
+    return item;
+  };
+  assert.equal(await queueRecoveryEdit(item, { type: "add" }), true);
+  assert.equal(await queueRecoveryEdit(item, { type: "update", row: first, prop: "formula", value: "1d10" }), true);
+  assert.equal(recoveryRowKeys(item)[0], first);
+});
+
+test("recharge conversion requires consent and saves a real d6 target atomically", async () => {
+  const item = recoveryItem();
+  const [row] = recoveryRowKeys(item);
+  const change = { type: "update", row, prop: "period", value: "recharge" };
+  const original = item.system.toObject();
+  assert.equal(await queueRecoveryEdit(item, { ...change, confirmRecharge: async () => false }), null);
+  assert.deepEqual(item.system.toObject(), original);
+  assert.equal(await queueRecoveryEdit(item, { ...change, confirmRecharge: async () => true }), true);
+  const expected = [{ period: "recharge", type: "recoverAll", formula: "6" }, original.uses.recovery[1]];
+  assert.deepEqual(item.system.uses.recovery, expected);
+  assert.equal(await queueRecoveryEdit(item, { type: "update", row, prop: "formula", value: "2d12" }), false);
+  assert.deepEqual(item.system.uses.recovery, expected);
+  assert.equal(await queueRecoveryEdit(item, { type: "update", row, prop: "formula", value: "5" }), true);
+  assert.equal(item.system.uses.recovery[0].formula, "5");
+});
+
+test("a recharge confirmation cannot replace edits made while the dialog was open", async () => {
+  const item = recoveryItem();
+  const [row] = recoveryRowKeys(item);
+  const saved = await queueRecoveryEdit(item, {
+    type: "update", row, prop: "period", value: "recharge",
+    confirmRecharge: async () => {
+      item.system.uses.recovery[1].formula = "1d6 + @prof";
+      return true;
+    },
+  });
+  assert.equal(saved, false);
+  assert.deepEqual(item.system.uses.recovery.map(r => r.formula), ["1d4", "1d6 + @prof"]);
+});
+
+test("a rejected deletion keeps the original row keys and later edits usable", async () => {
+  const item = recoveryItem();
+  const keys = recoveryRowKeys(item).slice();
+  const update = item.update;
+  item.update = async () => undefined;
+  assert.equal(await queueRecoveryEdit(item, { type: "remove", row: keys[0] }), false);
+  assert.deepEqual(recoveryRowKeys(item), keys);
+  item.update = update;
+  assert.ok(await queueRecoveryEdit(item, { type: "update", row: keys[1], prop: "formula", value: "2d8" }));
+  assert.deepEqual(item.system.uses.recovery.map(row => row.formula), ["1d4", "2d8"]);
+});
+
+test("a biography blur normalizes the displayed text once and leaves internal spaces intact", async () => {
+  const component = read(BUNDLE).split("function ContentEditableFormField(")[1];
+  const update = component.match(/async function update\d*\(\) \{[\s\S]*?\n {2}\}/)[0];
+  const sent = [];
+  const field = "system.details.age";
+  const props = { value: "", field, document: { async update(data) {
+    sent.push(data[field]);
+    // The document resolves before Svelte receives a new value prop.
+    return this;
+  } } };
+  const input = { text: "  20  세  " };
+  const blur = new Function("$$props", "draft", "draftValue", "get", "set", "saveAs", "dataMaxLength",
+    "let lastCommitted = ''; return " + update)(props, createFieldDraft(), input, v => v.text, (v, text) => { v.text = text; },
+    () => "string", () => 40);
+  await blur();
+  assert.equal(input.text, "20  세");
+  await blur();
+  assert.deepEqual(sent, ["20  세"]);
+  input.text = "";
+  await blur();
+  assert.deepEqual(sent, ["20  세", ""]);
+});
+
+test("returning a biography entry to its original value while saving is also a write", async () => {
+  const draft = createFieldDraft();
+  const sent = [];
+  const write = async text => { sent.push(text); await Promise.resolve(); return true; };
+  const first = draft.saveText("bio", "", "abc", write);
+  draft.edit("bio");
+  const duplicate = draft.saveText("bio", "", "abc", write);
+  draft.edit("bio");
+  const revert = draft.saveText("bio", "", "", write);
+  await Promise.all([first, duplicate, revert]);
+  assert.deepEqual(sent, ["abc", ""]);
+  assert.equal(draft.isEditing("bio"), false);
+  await draft.saveText("bio", "", "", write);
+  assert.equal(sent.length, 2);
+});
+
+test("overlapping array edits read the latest rows without blocking another document", async () => {
+  const item = { rows: ["1d4", "1d8"] };
+  let finish;
+  const delayed = new Promise(resolve => { finish = resolve; });
+  const change = (index, text, delay) => queueArrayEdit(item, async () => {
+    const rows = item.rows.slice();
+    rows[index] = text;
+    await delay;
+    item.rows = rows;
+  });
+  const first = change(0, "1d6", delayed);
+  const second = change(1, "1d10");
+  assert.equal(await queueArrayEdit({}, () => "independent"), "independent");
+  assert.deepEqual(item.rows, ["1d4", "1d8"]);
+  finish();
+  await Promise.all([first, second]);
+  assert.deepEqual(item.rows, ["1d6", "1d10"]);
+  const rejected = queueArrayEdit(item, () => { throw new Error("cancelled"); });
+  const retry = change(1, "1d12");
+  await assert.rejects(rejected, /cancelled/);
+  await retry;
+  assert.deepEqual(item.rows, ["1d6", "1d12"]);
+});
+
+test("a late sheet write cannot reset new input, and rejected writes stay editable", async () => {
+  const draft = createFieldDraft();
+  let finish;
+  const pending = draft.save("name", () => new Promise(resolve => { finish = resolve; }));
+  draft.edit("name");
+  finish(true);
+  assert.equal(await pending, true);
+  assert.equal(draft.isEditing("name"), true);
+  assert.equal(await draft.save("name", () => false), false);
+  assert.equal(draft.isEditing("name"), true);
+  assert.equal(await draft.save("name", () => true), true);
+  assert.equal(draft.isEditing("name"), false);
+  draft.edit("first");
+  assert.equal(draft.isEditing("other"), false);
+});
+
+function formulaAttachment(props, errors = []) {
+  const component = read(BUNDLE).split("function FormulaInput(")[1];
+  const handlers = component.match(/async function saveChange\([\s\S]*?return \(\) => controller\.abort\(\);\s*\};/)[0];
+  return new Function("$$props", "draft", "value", "disabled", "get", "activeEffectApplied", "ui", "localize",
+    handlers + "\nreturn bindFormulaInput;")(props, createFieldDraft(), () => props.value, () => false, v => v,
+    false, { notifications: { error: key => errors.push(key) } }, v => v);
+}
+
+function pendingFormula() {
+  const writes = [];
+  const errors = [];
+  const props = {
+    field: "system.uses.recovery.0.formula", draftKey: "first", value: "1d4",
+    onSave: text => new Promise(resolve => writes.push({ text, resolve })),
+  };
+  const bind = formulaAttachment(props, errors);
+  const input = Object.assign(new EventTarget(), {
+    tagName: "INPUT", isConnected: true, value: props.value, toggleAttribute() {},
+  });
+  const enter = text => {
+    input.value = text;
+    input.dispatchEvent(new Event("input"));
+    input.dispatchEvent(new Event("change"));
+  };
+  return { bind, props, writes, errors, input, enter };
+}
+
+test("formula editor close saves once whether or not the host emits change", async () => {
+  for (const emitsChange of [true, false]) {
+    const { bind, input, writes } = pendingFormula();
+    const editor = new EventTarget();
+    const listeners = {};
+    input.editor = editor;
+    input.addEventListener = (name, fn) => { listeners[name] = fn; };
+    const detach = bind(input);
+    await Promise.resolve();
+    listeners.click({ target: { tagName: "BUTTON" } });
+    input.value = "2d6";
+    if (emitsChange) listeners.change({ target: input, stopPropagation() {} });
+    editor.dispatchEvent(new Event("close"));
+    assert.deepEqual(writes.map(w => w.text), ["2d6"]);
+    writes[0].resolve(true);
+    detach();
+  }
+});
+
+test("a rejected formula is retryable after the previous save has re-rendered the field", async () => {
+  const { bind, props, writes, errors, input, enter } = pendingFormula();
+  const detach = bind(input);
+  await Promise.resolve();
+  enter("2d12");
+  enter("3d6");
+  props.value = "2d12";
+  writes[0].resolve(true);
+  detach();
+  const cleanup = bind(input);
+  await Promise.resolve();
+  writes[1].resolve(false);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(errors, ["FE.Sheet.InputSaveFailed"]);
+  assert.equal(input.value, "3d6");
+  // Merely leaving the rejected draft alone must not retry it.
+  input.dispatchEvent(new Event("blur"));
+  await Promise.resolve();
+  assert.equal(writes.length, 2);
+  // Selecting and retyping the identical text emits no native change.
+  for (const text of ["3", "3d", "3d6"]) {
+    input.value = text;
+    input.dispatchEvent(new Event("input"));
+  }
+  input.dispatchEvent(new Event("blur"));
+  await Promise.resolve();
+  assert.deepEqual(writes.map(w => w.text), ["2d12", "3d6", "3d6"]);
+  writes[2].resolve(true);
+  await new Promise(resolve => setImmediate(resolve));
+  input.dispatchEvent(new Event("input"));
+  input.dispatchEvent(new Event("blur"));
+  await Promise.resolve();
+  assert.equal(writes.length, 3);
+  cleanup();
+});
+
+test("formula retries skip detached inputs and never duplicate a native change", async () => {
+  const { bind, input, enter, writes } = pendingFormula();
+  const detach = bind(input);
+  await Promise.resolve();
+  enter("1d4 + 2");
+  writes[0].resolve(false);
+  await new Promise(resolve => setImmediate(resolve));
+  input.dispatchEvent(new Event("input"));
+  input.dispatchEvent(new Event("blur"));
+  input.isConnected = false;
+  await Promise.resolve();
+  assert.equal(writes.length, 1);
+  input.isConnected = true;
+  enter("1d4 + 2 ");
+  input.dispatchEvent(new Event("blur"));
+  await Promise.resolve();
+  assert.deepEqual(writes.map(w => w.text), ["1d4 + 2", "1d4 + 2"]);
+  writes[1].resolve(true);
+  detach();
+});
+
+test("a response between rapid formula changes cannot suppress the final return to that value", async () => {
+  const { bind, props, writes, input, enter } = pendingFormula();
+  const detach = bind(input);
+  await Promise.resolve();
+  enter("  2d12  ");
+  assert.equal(input.value, "2d12");
+  enter("3d6");
+  assert.deepEqual(writes.map(w => w.text), ["2d12", "3d6"]);
+  props.value = writes[0].text;
+  writes[0].resolve(true);
+  detach();
+  const cleanup = bind(input);
+  await Promise.resolve();
+  assert.equal(input.value, "3d6");
+  enter("2d12");
+  assert.deepEqual(writes.map(w => w.text), ["2d12", "3d6", "2d12"]);
+  writes[1].resolve(true);
+  writes[2].resolve(true);
+  await new Promise(resolve => setImmediate(resolve));
+  enter("1d8");
+  writes[3].resolve(true);
+  await new Promise(resolve => setImmediate(resolve));
+  // props.value still holds 2d12, but 1d8 has already reached the document.
+  enter("2d12");
+  assert.deepEqual(writes.slice(3).map(w => w.text), ["1d8", "2d12"]);
+  writes[4].resolve(true);
+  cleanup();
+});
+
+test("Foundry trimming a recovery formula keeps the original row key for queued edits", async () => {
+  const item = recoveryItem();
+  const [row] = recoveryRowKeys(item);
+  const update = item.update;
+  item.update = async data => {
+    data["system.uses.recovery"][0].formula = data["system.uses.recovery"][0].formula.trim();
+    return update.call(item, data);
+  };
+  const change = value => queueRecoveryEdit(item, { type: "update", row, prop: "formula", value });
+  assert.deepEqual(await Promise.all([change(" 2d12 "), change("1d10 + @prof")]), [true, true]);
+  assert.equal(recoveryRowKeys(item)[0], row);
+  assert.equal(item.system.uses.recovery[0].formula, "1d10 + @prof");
+});
+
+test("Classic formula fields track document changes and commit a change only once", async () => {
+  const saves = [];
+  let formula = "@mod + 2";
+  let tracked = false;
+  const props = {
+    field: "system.uses.recovery.1.formula", draftKey: "second",
+    get value() { tracked = true; return formula; },
+    onSave(text) { saves.push(text); return true; },
+  };
+  const bind = formulaAttachment(props);
+  const listeners = {};
+  const field = {
+    isConnected: false,
+    toggleAttribute() {},
+    setAttribute(key, value) { if (key === "value") this.stored = value; },
+    get value() { return this.stored; },
+    set value(next) { assert.ok(this.isConnected); this.stored = next; },
+    addEventListener(type, handler) { listeners[type] = handler; }
+  };
+  const detach = bind(field);
+  assert.ok(tracked, "Svelte must read the value before the microtask");
+  await Promise.resolve();
+  assert.equal(field.value, "@mod + 2");
+  detach();
+  field.isConnected = true;
+  formula = "@mod + 7";
+  const cleanup = bind(field);
+  await Promise.resolve();
+  assert.equal(field.value, formula);
+  assert.deepEqual(saves, []);
+  listeners.change({ target: { value: "@mod + 5" } });
+  field.value = "@mod + 5";
+  let stopped = false;
+  listeners.change({ target: field, stopPropagation() { stopped = true; } });
+  assert.ok(stopped, "the host event must not auto-submit the entire sheet");
+  assert.deepEqual(saves, ["@mod + 5"]);
+  field.value = "1d8";
+  listeners.input({ target: { value: field.value } });
+  cleanup();
+  formula = "@mod + 5";
+  props.field = "system.uses.recovery.0.formula";
+  const release = bind(field);
+  await Promise.resolve();
+  assert.equal(field.value, "1d8", "a moved row must keep the next draft");
+  release();
 });
 
 test("upstream and vendored licences ship with the fork", () => {

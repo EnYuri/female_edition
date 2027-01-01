@@ -1260,7 +1260,7 @@ class ScreenPanelSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         void commit(input.value);
       }, { capture: true });
       input.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter") return;
+        if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
         event.preventDefault();
         event.stopPropagation();
         input.blur();

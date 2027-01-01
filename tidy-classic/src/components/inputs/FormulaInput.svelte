@@ -1,6 +1,7 @@
 <script lang="ts">
   import { FoundryAdapter } from 'src/foundry/foundry-adapter';
   import { ActiveEffectsHelper } from 'src/utils/active-effect';
+  import { createFieldDraft } from 'src/utils/field-draft.js';
   import { getSheetContext } from 'src/sheets/sheet-context.svelte';
   import type { Attachment } from 'svelte/attachments';
   import type {
@@ -17,12 +18,14 @@
     value?: string | null;
     placeholder?: string | null;
     field: string;
+    /** Stable identity when the array index in field can change. */
+    draftKey?: string;
     document: any;
     tooltip?: string | null;
     id?: string | null;
     disabled?: boolean;
     /** Override persistence — defaults to `document.update({[field]: value})`. */
-    onSave?: (value: string) => void | Promise<unknown>;
+    onSave?: (value: string) => boolean | Promise<boolean>;
     [key: string]: any;
   }
 
@@ -30,6 +33,7 @@
     value = null,
     placeholder = null,
     field,
+    draftKey,
     document,
     tooltip = null,
     id = null,
@@ -64,60 +68,107 @@
       : localize('DND5E.ActiveEffectOverrideWarning'),
   );
 
-  async function saveChange(newValue: string) {
-    if (onSave) {
-      await onSave(newValue);
-      return;
-    }
-    await document.update({ [field]: newValue });
+  const draft = createFieldDraft();
+
+  async function saveChange(newValue: string, previous: string) {
+    const owner = document;
+    const path = field;
+    const write = onSave ?? (async (text: string) => !!(await owner.update({ [path]: text })));
+    const saved = await draft.saveText(draftKey ?? path, previous, newValue, write, {
+      queued: !!onSave,
+    });
+    if (!saved) ui.notifications.error(localize('FE.Sheet.InputSaveFailed'));
+    return saved;
   }
 
   /**
-   * The formula-input element stops the inner input's `change` propagation and
-   * silently assigns `value` when its λ editor closes, so committed values are
-   * captured via a capture-phase `change` listener, and by polling `el.editor`
-   * after the λ button opens the formula editor.
+   * Capture the inner change before Foundry stops it. Some builds also
+   * dispatch change on the host when setting value, including on editor
+   * close. Keep the editor fallback for builds that assign silently.
    */
   const bindFormulaInput: Attachment<HTMLElement> = (element) => {
     const controller = new AbortController();
     const el = element as HTMLElement & {
       value: string;
-      editor?: any;
+      editor?: EventTarget;
       disabled: boolean;
     };
 
-    // The `value`/`disabled` property setters touch `this.input`, which only
-    // exists after the element is connected and `_buildElements` has run — and
-    // {@attach} can fire before connection — so all property assignment and
-    // listener wiring is deferred to a microtask.
-    queueMicrotask(() => {
-      el.disabled = disabled || activeEffectApplied;
-      el.value = value ?? '';
-      let lastCommitted = el.value;
+    // Read props synchronously so Svelte reruns the attachment when the
+    // document changes and reuses the same input.
+    let committed = value ?? '';
+    const isDisabled = disabled || activeEffectApplied;
+    const path = draftKey ?? field;
+    // A pending value may be rejected after this attachment is recreated.
+    // Read it at event time, never treat it as a successful write.
+    const current = () => draft.pendingValue(path) ?? committed;
 
-      const commit = (newValue = el.value) => {
-        if (newValue !== lastCommitted) {
-          lastCommitted = newValue;
-          saveChange(newValue ?? '');
-        }
+    // A Classic item sheet can still be detached after the first microtask.
+    // Foundry reads the value attribute on connection. Its property setter
+    // calls _refresh immediately, before a detached field has an inner input.
+    queueMicrotask(() => {
+      if (controller.signal.aborted) return;
+      el.toggleAttribute('disabled', isDisabled);
+
+      let retry: HTMLInputElement | undefined;
+      const commit = async (input = el) => {
+        retry = undefined;
+        if (isDisabled) return;
+        const newValue = (input.value ?? '').trim();
+        const previous = current();
+        // Start the write before the host setter can emit another change.
+        const write = newValue !== previous && saveChange(newValue, previous);
+        if (input.value !== newValue) input.value = newValue;
+        if (write && await write) committed = newValue;
       };
+
+      element.addEventListener('input', (ev) => {
+        if (ev.target === el && el.tagName !== 'INPUT') return;
+        const input = ev.target as HTMLInputElement;
+        const text = input.value.trim();
+        retry = text === draft.failedValue(path) ? input : undefined;
+        if (text === current()) draft.discard();
+        else draft.edit(path);
+      }, { capture: true, signal: controller.signal });
+
+      // Retyping the exact rejected text produces input but no change.
+      // A normal change already cleared retry. Ignore a DOM move or removal.
+      element.addEventListener('blur', (ev) => {
+        if (!retry || ev.target !== retry) return;
+        const input = retry;
+        retry = undefined;
+        const renderedField = field;
+        queueMicrotask(() => {
+          if (controller.signal.aborted || !input.isConnected || field !== renderedField) return;
+          if (input.value.trim() === draft.failedValue(path)) void commit(input);
+        });
+      }, { capture: true, signal: controller.signal });
 
       // Capture phase: fires before the inner input's own change handler stops
       // propagation; el.value is not yet updated, so read the inner input's value.
       element.addEventListener(
         'change',
-        (ev) => commit((ev.target as HTMLInputElement).value),
+        (ev) => {
+          // saveChange owns this field. A second sheet-wide auto-submit
+          // would also submit unrelated inputs and bypass a custom onSave.
+          if (ev.target === el) ev.stopPropagation();
+          commit(ev.target as HTMLInputElement);
+        },
         { capture: true, signal: controller.signal },
       );
+      const display = current();
+      if (!el.isConnected) el.setAttribute('value', display);
+      else if (!draft.isEditing(path) && el.value !== display) el.value = display;
 
       element.addEventListener(
         'click',
         (ev) => {
-          if ((ev.target as HTMLElement)?.tagName !== 'BUTTON') {
-            return;
-          }
-          const poll = () => (el.editor ? setTimeout(poll, 250) : commit());
-          setTimeout(poll, 250);
+          if ((ev.target as HTMLElement).tagName !== 'BUTTON') return;
+          // Foundry registers its value assignment on close before the
+          // button click bubbles here. A cancelled edit has no editor.
+          el.editor?.addEventListener('close', () => {
+            if (!controller.signal.aborted) void commit();
+          }, { once: true });
         },
         { signal: controller.signal },
       );
@@ -127,10 +178,12 @@
   };
 </script>
 
+<!-- saveChange writes this field. A name would also serialize a partial
+     recovery/member array on unrelated form submissions and sheet close. -->
 {#if customElements.get('formula-input')}
   <formula-input
     {id}
-    name={field}
+    data-tidy-field={field}
     {placeholder}
     data-tooltip={activeEffectApplied ? overrideTooltip : tooltip}
     class={rest.class ?? ''}
@@ -140,11 +193,11 @@
   <input
     type="text"
     {id}
-    {value}
+    data-tidy-field={field}
     {placeholder}
     data-tooltip={activeEffectApplied ? overrideTooltip : tooltip}
     class={rest.class ?? ''}
     disabled={disabled || activeEffectApplied}
-    onchange={(ev) => saveChange(ev.currentTarget.value)}
+    {@attach bindFormulaInput}
   />
 {/if}

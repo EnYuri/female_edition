@@ -221,7 +221,7 @@ function feAttachInputListeners(root = document) {
     if (!feTypingFeatureEnabled()) return;
     const key = String(ev.key ?? "").toUpperCase();
     // Enter (without Shift) sends the message → typing ends.
-    if ((key === "ENTER") && !ev.shiftKey) { feEmitTypingEnd(); return; }
+    if (key === "ENTER" && !ev.shiftKey && !ev.isComposing && ev.keyCode !== 229) { feEmitTypingEnd(); return; }
     feOnLocalInputActivity();
   });
 

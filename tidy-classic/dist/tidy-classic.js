@@ -5719,7 +5719,7 @@ function bind_value(input2, get2, set2 = get2) {
     }
   });
 }
-const pending = /* @__PURE__ */ new Set();
+const pending$1 = /* @__PURE__ */ new Set();
 function bind_group(inputs, group_index, input2, get2, set2 = get2) {
   var is_checkbox = input2.getAttribute("type") === "checkbox";
   var binding_group = inputs;
@@ -5762,11 +5762,11 @@ function bind_group(inputs, group_index, input2, get2, set2 = get2) {
       binding_group.splice(index3, 1);
     }
   });
-  if (!pending.has(binding_group)) {
-    pending.add(binding_group);
+  if (!pending$1.has(binding_group)) {
+    pending$1.add(binding_group);
     queue_micro_task(() => {
       binding_group.sort((a, b) => a.compareDocumentPosition(b) === 4 ? -1 : 1);
-      pending.delete(binding_group);
+      pending$1.delete(binding_group);
     });
   }
   queue_micro_task(() => {
@@ -23866,6 +23866,143 @@ function NumberInput($$anchor, $$props) {
   append($$anchor, input2);
   pop();
 }
+function createFieldDraft() {
+  let revision2;
+  let pendingText;
+  let failedText;
+  return {
+    edit(field) {
+      revision2 = { field };
+    },
+    isEditing(field) {
+      if (revision2?.field !== field) revision2 = void 0;
+      return !!revision2;
+    },
+    discard() {
+      revision2 = void 0;
+    },
+    pendingValue(field) {
+      return pendingText?.field === field ? pendingText.value : void 0;
+    },
+    failedValue(field) {
+      return failedText?.field === field ? failedText.value : void 0;
+    },
+    saveText(field, original, value, write, { queued = false } = {}) {
+      const previous = pendingText?.field === field ? pendingText : void 0;
+      failedText = void 0;
+      if (!previous && value === original) {
+        this.discard();
+        return Promise.resolve(true);
+      }
+      const result = this.save(field, async () => {
+        if (previous && value === previous.value) return previous.result;
+        if (previous && !queued) await previous.result;
+        return write(value);
+      });
+      pendingText = { field, value, result };
+      result.then((saved) => {
+        if (pendingText?.result !== result) return;
+        pendingText = void 0;
+        if (!saved) failedText = { field, value };
+      });
+      return result;
+    },
+    async save(field, write) {
+      const submitted = { field };
+      revision2 = submitted;
+      try {
+        if (await write() === false) return false;
+        if (revision2 === submitted) revision2 = void 0;
+        return true;
+      } catch (error2) {
+        console.error(error2);
+        return false;
+      }
+    }
+  };
+}
+const pending = /* @__PURE__ */ new WeakMap();
+function queueArrayEdit(document2, write) {
+  const previous = pending.get(document2) ?? Promise.resolve();
+  const result = previous.then(write, write);
+  pending.set(document2, result);
+  const release = () => {
+    if (pending.get(document2) === result) pending.delete(document2);
+  };
+  result.then(release, release);
+  return result;
+}
+const recoveryKeys = /* @__PURE__ */ new WeakMap();
+let nextKey = 0;
+const newRowKey = () => `recovery-${++nextKey}`;
+function recoverySignatures(rows) {
+  return rows.map(({ period = "lr", type: type2 = "recoverAll", formula }) => JSON.stringify([period, type2, String(formula ?? "").trim()]));
+}
+function sameRows(a, b) {
+  return a.length === b.length && a.every((value, i) => value === b[i]);
+}
+function recoveryRowKeys(item) {
+  const rows = recoverySignatures((item.system._source ?? item.system.toObject()).uses?.recovery ?? []);
+  let state2 = recoveryKeys.get(item);
+  if (!state2) {
+    state2 = { rows, keys: rows.map(newRowKey) };
+    recoveryKeys.set(item, state2);
+  } else if (state2.incoming && sameRows(rows, state2.incoming.rows)) {
+    state2.keys = state2.incoming.keys;
+    state2.rows = rows;
+  } else if (!sameRows(rows, state2.rows)) {
+    state2.keys = rows.map((row, index2) => {
+      const old = state2.rows.indexOf(row);
+      if (old < 0 || old !== state2.rows.lastIndexOf(row) || index2 !== rows.indexOf(row) || index2 !== rows.lastIndexOf(row)) return newRowKey();
+      return state2.keys[old];
+    });
+    state2.rows = rows;
+  }
+  return state2.keys;
+}
+function queueRecoveryEdit(item, edit) {
+  const row = edit.type === "add" ? void 0 : edit.row;
+  const key2 = typeof row === "number" ? recoveryRowKeys(item)[row] : row;
+  return queueArrayEdit(item, async () => {
+    const originalKeys = recoveryRowKeys(item);
+    const keys = originalKeys.slice();
+    const state2 = recoveryKeys.get(item);
+    const recovery = item.system.toObject().uses.recovery;
+    if (recovery.length !== keys.length) return false;
+    if (edit.type === "add") {
+      recovery.push({});
+      keys.push(newRowKey());
+    } else {
+      const index2 = keys.indexOf(key2);
+      if (index2 < 0) return false;
+      if (edit.type === "remove") {
+        recovery.splice(index2, 1);
+        keys.splice(index2, 1);
+      } else if (edit.type === "update") {
+        const { prop: prop2, value, confirmRecharge } = edit;
+        const profile = recovery[index2];
+        if (prop2 === "period" && value === "recharge" && !/^[2-6]$/.test(profile.formula)) {
+          if (profile.formula) {
+            if (!confirmRecharge) return false;
+            if (!await confirmRecharge()) return null;
+            if (recoveryRowKeys(item) !== originalKeys) return false;
+          }
+          profile.formula = "6";
+          profile.type = "recoverAll";
+        }
+        if (profile.period === "recharge" && prop2 === "formula" && !/^[2-6]$/.test(value)) return false;
+        profile[prop2] = value;
+      } else return false;
+    }
+    state2.incoming = { keys, rows: recoverySignatures(recovery) };
+    try {
+      if (!await item.update({ "system.uses.recovery": recovery })) return false;
+      return recoveryRowKeys(item) === keys;
+    } finally {
+      delete state2.incoming;
+    }
+  });
+}
 var root_1$3Z = /* @__PURE__ */ from_html(`<formula-input></formula-input>`, 2);
 var root_2$3j = /* @__PURE__ */ from_html(`<input type="text"/>`);
 function FormulaInput($$anchor, $$props) {
@@ -23876,35 +24013,83 @@ function FormulaInput($$anchor, $$props) {
   let activeEffectApplied = /* @__PURE__ */ user_derived(() => ActiveEffectsHelper.isActiveEffectAppliedToField($$props.document, $$props.field));
   let isEnchanted = /* @__PURE__ */ user_derived(() => "itemOverrides" in get(context) && get(context).itemOverrides instanceof Set && get(context).itemOverrides.has($$props.field));
   let overrideTooltip = /* @__PURE__ */ user_derived(() => get(isEnchanted) ? localize("DND5E.ENCHANTMENT.Warning.Override") : localize("DND5E.ActiveEffectOverrideWarning"));
-  async function saveChange(newValue) {
-    if ($$props.onSave) {
-      await $$props.onSave(newValue);
-      return;
-    }
-    await $$props.document.update({ [$$props.field]: newValue });
+  const draft = createFieldDraft();
+  async function saveChange(newValue, previous) {
+    const owner = $$props.document;
+    const path = $$props.field;
+    const write = $$props.onSave ?? (async (text2) => !!await owner.update({ [path]: text2 }));
+    const saved = await draft.saveText($$props.draftKey ?? path, previous, newValue, write, { queued: !!$$props.onSave });
+    if (!saved) ui.notifications.error(localize("FE.Sheet.InputSaveFailed"));
+    return saved;
   }
   const bindFormulaInput = (element2) => {
     const controller = new AbortController();
     const el = element2;
+    let committed = value() ?? "";
+    const isDisabled = disabled() || get(activeEffectApplied);
+    const path = $$props.draftKey ?? $$props.field;
+    const current = () => draft.pendingValue(path) ?? committed;
     queueMicrotask(() => {
-      el.disabled = disabled() || get(activeEffectApplied);
-      el.value = value() ?? "";
-      let lastCommitted = el.value;
-      const commit = (newValue = el.value) => {
-        if (newValue !== lastCommitted) {
-          lastCommitted = newValue;
-          saveChange(newValue ?? "");
-        }
+      if (controller.signal.aborted) return;
+      el.toggleAttribute("disabled", isDisabled);
+      let retry;
+      const commit = async (input2 = el) => {
+        retry = void 0;
+        if (isDisabled) return;
+        const newValue = (input2.value ?? "").trim();
+        const previous = current();
+        const write = newValue !== previous && saveChange(newValue, previous);
+        if (input2.value !== newValue) input2.value = newValue;
+        if (write && await write) committed = newValue;
       };
-      element2.addEventListener("change", (ev) => commit(ev.target.value), { capture: true, signal: controller.signal });
+      element2.addEventListener(
+        "input",
+        (ev) => {
+          if (ev.target === el && el.tagName !== "INPUT") return;
+          const input2 = ev.target;
+          const text2 = input2.value.trim();
+          retry = text2 === draft.failedValue(path) ? input2 : void 0;
+          if (text2 === current()) draft.discard();
+          else draft.edit(path);
+        },
+        { capture: true, signal: controller.signal }
+      );
+      element2.addEventListener(
+        "blur",
+        (ev) => {
+          if (!retry || ev.target !== retry) return;
+          const input2 = retry;
+          retry = void 0;
+          const renderedField = $$props.field;
+          queueMicrotask(() => {
+            if (controller.signal.aborted || !input2.isConnected || $$props.field !== renderedField) return;
+            if (input2.value.trim() === draft.failedValue(path)) void commit(input2);
+          });
+        },
+        { capture: true, signal: controller.signal }
+      );
+      element2.addEventListener(
+        "change",
+        (ev) => {
+          if (ev.target === el) ev.stopPropagation();
+          commit(ev.target);
+        },
+        { capture: true, signal: controller.signal }
+      );
+      const display = current();
+      if (!el.isConnected) el.setAttribute("value", display);
+      else if (!draft.isEditing(path) && el.value !== display) el.value = display;
       element2.addEventListener(
         "click",
         (ev) => {
-          if (ev.target?.tagName !== "BUTTON") {
-            return;
-          }
-          const poll = () => el.editor ? setTimeout(poll, 250) : commit();
-          setTimeout(poll, 250);
+          if (ev.target.tagName !== "BUTTON") return;
+          el.editor?.addEventListener(
+            "close",
+            () => {
+              if (!controller.signal.aborted) void commit();
+            },
+            { once: true }
+          );
         },
         { signal: controller.signal }
       );
@@ -23917,7 +24102,7 @@ function FormulaInput($$anchor, $$props) {
     var consequent = ($$anchor2) => {
       var formula_input = root_1$3Z();
       template_effect(() => set_custom_element_data(formula_input, "id", id()));
-      template_effect(() => set_custom_element_data(formula_input, "name", $$props.field));
+      template_effect(() => set_custom_element_data(formula_input, "data-tidy-field", $$props.field));
       template_effect(() => set_custom_element_data(formula_input, "placeholder", placeholder()));
       template_effect(() => set_custom_element_data(formula_input, "data-tooltip", get(activeEffectApplied) ? get(overrideTooltip) : tooltip()));
       attach(formula_input, () => bindFormulaInput);
@@ -23925,18 +24110,17 @@ function FormulaInput($$anchor, $$props) {
       append($$anchor2, formula_input);
     };
     var alternate = ($$anchor2) => {
-      var input2 = root_2$3j();
-      remove_input_defaults(input2);
+      var input_1 = root_2$3j();
+      attach(input_1, () => bindFormulaInput);
       template_effect(() => {
-        set_attribute(input2, "id", id());
-        set_value(input2, value());
-        set_attribute(input2, "placeholder", placeholder());
-        set_attribute(input2, "data-tooltip", get(activeEffectApplied) ? get(overrideTooltip) : tooltip());
-        set_class(input2, 1, clsx($$props.class ?? ""));
-        input2.disabled = disabled() || get(activeEffectApplied);
+        set_attribute(input_1, "id", id());
+        set_attribute(input_1, "data-tidy-field", $$props.field);
+        set_attribute(input_1, "placeholder", placeholder());
+        set_attribute(input_1, "data-tooltip", get(activeEffectApplied) ? get(overrideTooltip) : tooltip());
+        set_class(input_1, 1, clsx($$props.class ?? ""));
+        input_1.disabled = disabled() || get(activeEffectApplied);
       });
-      delegated("change", input2, (ev) => saveChange(ev.currentTarget.value));
-      append($$anchor2, input2);
+      append($$anchor2, input_1);
     };
     if_block(node, ($$render) => {
       if (customElements.get("formula-input")) $$render(consequent);
@@ -23946,7 +24130,6 @@ function FormulaInput($$anchor, $$props) {
   append($$anchor, fragment);
   pop();
 }
-delegate(["change"]);
 var root_1$3Y = /* @__PURE__ */ from_html(`<button type="button" class="highlight-on-hover svelte-tzunc3"> </button>`);
 var root$6a = /* @__PURE__ */ from_html(`<section class="flex-column"><div class="form-field"><label> </label> <input type="text" placeholder="0"/></div> <div role="presentation"><h3> </h3> <p class="flex-row flex-wrap sample-formulas svelte-tzunc3"></p> <p><a target="_blank" href="https://github.com/kgar/foundry-vtt-tidy-5e-sheets/wiki/Max-Prepared-Spells-Formulas"> </a></p></div> <button type="button"><i class="far fa-save"></i> </button></section>`);
 function MaxPreparedSpellsConfig($$anchor, $$props) {
@@ -25009,6 +25192,42 @@ function FieldUses$1($$anchor, $$props) {
   let context = /* @__PURE__ */ user_derived(getItemSheetContext);
   let appId = /* @__PURE__ */ user_derived(() => get(context).document.id);
   const localize = FoundryAdapter.localize;
+  async function saveRecovery(write) {
+    try {
+      const result = await write();
+      if (result === null) return false;
+      if (result) return true;
+    } catch (error2) {
+      console.error(error2);
+    }
+    ui.notifications.error(localize("FE.Sheet.InputSaveFailed"));
+    return false;
+  }
+  const pendingSelections = /* @__PURE__ */ new WeakMap();
+  async function selectRecovery(event2, row, prop2) {
+    event2.stopPropagation();
+    if (!row) return;
+    const select = event2.currentTarget;
+    const item = get(context).item;
+    const value = select.value;
+    const result = saveRecovery(() => get(context).sheet.updateRecovery(row, prop2, value));
+    pendingSelections.set(select, result);
+    const saved = await result;
+    if (pendingSelections.get(select) !== result) return;
+    pendingSelections.delete(select);
+    if (saved || !select.isConnected || select.value !== value) return;
+    const index2 = recoveryRowKeys(item).indexOf(row);
+    const current = item.system.uses.recovery[index2];
+    if (current) select.value = current[prop2] ?? "";
+  }
+  function guardRecoveryChange(event2, row) {
+    const input2 = event2.target;
+    if (input2.tagName !== "INPUT") return;
+    const index2 = input2.closest("[data-index]")?.getAttribute("data-index");
+    if (row && index2 != null && recoveryRowKeys(get(context).item)[Number(index2)] === row) return;
+    event2.stopPropagation();
+    ui.notifications.warn(localize("FE.Sheet.RecoveryChanged"));
+  }
   var fragment = root$66();
   var h3 = first_child(fragment);
   var text2 = child(h3, true);
@@ -25134,7 +25353,7 @@ function FieldUses$1($$anchor, $$props) {
             },
             [() => localize("DND5E.USES.Recovery.Action.Create")]
           );
-          delegated("click", button, () => get(context).sheet.addRecovery());
+          delegated("click", button, () => saveRecovery(() => get(context).sheet.addRecovery()));
           append($$anchor3, button);
         };
         if_block(node_5, ($$render) => {
@@ -25145,21 +25364,19 @@ function FieldUses$1($$anchor, $$props) {
       var node_6 = sibling(h3_1, 2);
       each$1(
         node_6,
-        17,
+        19,
         () => get(context).usesRecovery,
-        index$1,
+        (recovery) => recovery.rowKey,
         ($$anchor3, recovery, index2) => {
           var div_5 = root_4$1R();
-          set_attribute(div_5, "data-index", index2);
           var div_6 = child(div_5);
           var div_7 = child(div_6);
           var label_4 = child(div_7);
           var text_7 = child(label_4, true);
           reset(label_4);
-          var select = sibling(label_4, 2);
-          set_attribute(select, "data-tidy-field", `system.uses.recovery.${index2}.period`);
-          customizable_select(select, () => {
-            var anchor = child(select);
+          var select_1 = sibling(label_4, 2);
+          customizable_select(select_1, () => {
+            var anchor = child(select_1);
             var fragment_2 = select_content$1();
             var node_7 = first_child(fragment_2);
             SelectOptions(node_7, {
@@ -25171,8 +25388,8 @@ function FieldUses$1($$anchor, $$props) {
             });
             append(anchor, fragment_2);
           });
-          var select_value;
-          init_select(select);
+          var select_1_value;
+          init_select(select_1);
           reset(div_7);
           var node_8 = sibling(div_7, 2);
           {
@@ -25181,10 +25398,9 @@ function FieldUses$1($$anchor, $$props) {
               var label_5 = child(div_8);
               var text_8 = child(label_5, true);
               reset(label_5);
-              var select_1 = sibling(label_5, 2);
-              set_attribute(select_1, "data-tidy-field", `system.uses.recovery.${index2}.type`);
-              customizable_select(select_1, () => {
-                var anchor_1 = child(select_1);
+              var select_2 = sibling(label_5, 2);
+              customizable_select(select_2, () => {
+                var anchor_1 = child(select_2);
                 var fragment_3 = select_content_1();
                 var node_9 = first_child(fragment_3);
                 SelectOptions(node_9, {
@@ -25196,24 +25412,25 @@ function FieldUses$1($$anchor, $$props) {
                 });
                 append(anchor_1, fragment_3);
               });
-              var select_1_value;
-              init_select(select_1);
+              var select_2_value;
+              init_select(select_2);
               reset(div_8);
               template_effect(
                 ($0) => {
-                  set_attribute(label_5, "for", `${get(appId) ?? ""}-uses-recovery-${index2}-type`);
+                  set_attribute(label_5, "for", `${get(appId) ?? ""}-uses-recovery-${get(index2) ?? ""}-type`);
                   set_text(text_8, $0);
-                  set_attribute(select_1, "id", `${get(appId) ?? ""}-uses-recovery-${index2}-type`);
-                  select_1.disabled = !get(context).editable;
-                  if (select_1_value !== (select_1_value = get(recovery).data.type)) {
-                    select_1.value = (select_1.__value = get(recovery).data.type) ?? "", select_option(select_1, get(recovery).data.type);
+                  set_attribute(select_2, "id", `${get(appId) ?? ""}-uses-recovery-${get(index2) ?? ""}-type`);
+                  set_attribute(select_2, "data-tidy-field", `system.uses.recovery.${get(index2) ?? ""}.type`);
+                  select_2.disabled = !get(context).editable;
+                  if (select_2_value !== (select_2_value = get(recovery).data.type)) {
+                    select_2.value = (select_2.__value = get(recovery).data.type) ?? "", select_option(select_2, get(recovery).data.type);
                   }
                 },
                 [
                   () => localize("DND5E.USES.FIELDS.uses.recovery.FIELDS.type.label")
                 ]
               );
-              delegated("change", select_1, (ev) => get(context).sheet.updateRecovery(index2, "type", ev.currentTarget.value));
+              delegated("change", select_2, (ev) => selectRecovery(ev, get(recovery).rowKey, "type"));
               append($$anchor4, div_8);
             };
             if_block(node_8, ($$render) => {
@@ -25230,10 +25447,9 @@ function FieldUses$1($$anchor, $$props) {
               var node_11 = sibling(label_6, 2);
               {
                 var consequent_3 = ($$anchor5) => {
-                  var select_2 = root_7$Z();
-                  set_attribute(select_2, "data-tidy-field", `system.uses.recovery.${index2}.formula`);
-                  customizable_select(select_2, () => {
-                    var anchor_2 = child(select_2);
+                  var select_3 = root_7$Z();
+                  customizable_select(select_3, () => {
+                    var anchor_2 = child(select_3);
                     var fragment_4 = select_content_2();
                     var node_12 = first_child(fragment_4);
                     SelectOptions(node_12, {
@@ -25245,17 +25461,18 @@ function FieldUses$1($$anchor, $$props) {
                     });
                     append(anchor_2, fragment_4);
                   });
-                  var select_2_value;
-                  init_select(select_2);
+                  var select_3_value;
+                  init_select(select_3);
                   template_effect(() => {
-                    set_attribute(select_2, "id", `${get(appId) ?? ""}-uses-recovery-${index2}-formula`);
-                    select_2.disabled = !get(context).editable;
-                    if (select_2_value !== (select_2_value = get(recovery).data.formula)) {
-                      select_2.value = (select_2.__value = get(recovery).data.formula) ?? "", select_option(select_2, get(recovery).data.formula);
+                    set_attribute(select_3, "id", `${get(appId) ?? ""}-uses-recovery-${get(index2) ?? ""}-formula`);
+                    set_attribute(select_3, "data-tidy-field", `system.uses.recovery.${get(index2) ?? ""}.formula`);
+                    select_3.disabled = !get(context).editable;
+                    if (select_3_value !== (select_3_value = get(recovery).data.formula)) {
+                      select_3.value = (select_3.__value = get(recovery).data.formula) ?? "", select_option(select_3, get(recovery).data.formula);
                     }
                   });
-                  delegated("change", select_2, (ev) => get(context).sheet.updateRecovery(index2, "formula", ev.currentTarget.value));
-                  append($$anchor5, select_2);
+                  delegated("change", select_3, (ev) => selectRecovery(ev, get(recovery).rowKey, "formula"));
+                  append($$anchor5, select_3);
                 };
                 var consequent_4 = ($$anchor5) => {
                   {
@@ -25263,13 +25480,18 @@ function FieldUses$1($$anchor, $$props) {
                     let $1 = /* @__PURE__ */ user_derived(() => get(recovery).data.formula ?? "");
                     FormulaInput($$anchor5, {
                       get id() {
-                        return `${get(appId) ?? ""}-uses-recovery-${index2}-formula`;
+                        return `${get(appId) ?? ""}-uses-recovery-${get(index2) ?? ""}-formula`;
                       },
                       get document() {
                         return get(context).item;
                       },
-                      field: `system.uses.recovery.${index2}.formula`,
-                      onSave: (v) => get(context).sheet.updateRecovery(index2, "formula", v),
+                      get field() {
+                        return `system.uses.recovery.${get(index2) ?? ""}.formula`;
+                      },
+                      get draftKey() {
+                        return get(recovery).rowKey;
+                      },
+                      onSave: async (v) => !!get(recovery).rowKey && !!await get(context).sheet.updateRecovery(get(recovery).rowKey, "formula", v),
                       get disabled() {
                         return get($0);
                       },
@@ -25287,13 +25509,14 @@ function FieldUses$1($$anchor, $$props) {
               reset(div_9);
               template_effect(
                 ($0) => {
-                  set_attribute(label_6, "for", `${get(appId) ?? ""}-uses-recovery-${index2}-formula`);
+                  set_attribute(label_6, "for", `${get(appId) ?? ""}-uses-recovery-${get(index2) ?? ""}-formula`);
                   set_text(text_9, $0);
                 },
                 [
                   () => localize("DND5E.USES.FIELDS.uses.recovery.FIELDS.formula.label")
                 ]
               );
+              event("change", div_9, (ev) => guardRecoveryChange(ev, get(recovery).rowKey), true);
               append($$anchor4, div_9);
             };
             if_block(node_10, ($$render) => {
@@ -25315,7 +25538,7 @@ function FieldUses$1($$anchor, $$props) {
                   () => localize("DND5E.USES.Recovery.Action.Delete")
                 ]
               );
-              delegated("click", button_1, () => get(context).sheet.deleteRecovery(index2));
+              delegated("click", button_1, () => saveRecovery(async () => !!get(recovery).rowKey && get(context).sheet.deleteRecovery(get(recovery).rowKey)));
               append($$anchor4, button_1);
             };
             if_block(node_13, ($$render) => {
@@ -25326,19 +25549,21 @@ function FieldUses$1($$anchor, $$props) {
           reset(div_5);
           template_effect(
             ($0) => {
-              set_attribute(label_4, "for", `${get(appId) ?? ""}-uses-recovery-${index2}-period`);
+              set_attribute(div_5, "data-index", get(index2));
+              set_attribute(label_4, "for", `${get(appId) ?? ""}-uses-recovery-${get(index2) ?? ""}-period`);
               set_text(text_7, $0);
-              set_attribute(select, "id", `${get(appId) ?? ""}-uses-recovery-${index2}-period`);
-              select.disabled = !get(context).editable;
-              if (select_value !== (select_value = get(recovery).data.period)) {
-                select.value = (select.__value = get(recovery).data.period) ?? "", select_option(select, get(recovery).data.period);
+              set_attribute(select_1, "id", `${get(appId) ?? ""}-uses-recovery-${get(index2) ?? ""}-period`);
+              set_attribute(select_1, "data-tidy-field", `system.uses.recovery.${get(index2) ?? ""}.period`);
+              select_1.disabled = !get(context).editable;
+              if (select_1_value !== (select_1_value = get(recovery).data.period)) {
+                select_1.value = (select_1.__value = get(recovery).data.period) ?? "", select_option(select_1, get(recovery).data.period);
               }
             },
             [
               () => localize("DND5E.USES.FIELDS.uses.recovery.FIELDS.period.label")
             ]
           );
-          delegated("change", select, (ev) => get(context).sheet.updateRecovery(index2, "period", ev.currentTarget.value));
+          delegated("change", select_1, (ev) => selectRecovery(ev, get(recovery).rowKey, "period"));
           append($$anchor3, div_5);
         },
         ($$anchor3) => {
@@ -43913,7 +44138,7 @@ function StringTags($$anchor, $$props) {
     await $$props.document.update({ [$$props.field]: Array.from(get(fieldValue)) });
   }
   function handleKeydown(event2) {
-    if (event2.key !== "Enter") {
+    if (event2.key !== "Enter" || event2.isComposing || event2.keyCode === 229) {
       return;
     }
     event2.preventDefault();
@@ -44017,7 +44242,7 @@ function DocumentTag($$anchor, $$props) {
     await $$props.document.update({ [$$props.field]: null });
   }
   function handleKeydown(event2) {
-    if (event2.key !== "Enter") {
+    if (event2.key !== "Enter" || event2.isComposing || event2.keyCode === 229) {
       return;
     }
     return setTag();
@@ -93390,33 +93615,36 @@ function NpcSpellbookTab($$anchor, $$props) {
 delegate(["change"]);
 function ContentEditableFormField($$anchor, $$props) {
   push($$props, true);
-  let value = prop($$props, "value", 7), cssClass = prop($$props, "cssClass", 3, ""), spellcheck = prop($$props, "spellcheck", 3, false), dataMaxLength = prop($$props, "dataMaxLength", 3, 40), placeholder = prop($$props, "placeholder", 3, null), saveAs = prop($$props, "saveAs", 3, "string"), title = prop($$props, "title", 3, null), selectOnFocus2 = prop($$props, "selectOnFocus", 3, false);
+  let cssClass = prop($$props, "cssClass", 3, ""), spellcheck = prop($$props, "spellcheck", 3, false), dataMaxLength = prop($$props, "dataMaxLength", 3, 40), placeholder = prop($$props, "placeholder", 3, null), saveAs = prop($$props, "saveAs", 3, "string"), title = prop($$props, "title", 3, null), selectOnFocus2 = prop($$props, "selectOnFocus", 3, false);
   let draftValue = /* @__PURE__ */ state("");
+  const draft = createFieldDraft();
+  let lastCommitted = "";
   user_effect(() => {
-    set(draftValue, value(), true);
+    const incoming = String($$props.value ?? "");
+    lastCommitted = incoming;
+    if (!draft.isEditing($$props.field)) set(draftValue, incoming, true);
   });
   async function update2() {
-    set(draftValue, new DOMParser().parseFromString(get(draftValue), "text/html").body.textContent ?? "", true);
-    if (get(draftValue).length > dataMaxLength()) {
-      set(draftValue, get(draftValue).substring(0, dataMaxLength())?.replaceAll("\n", ""), true);
+    const original = lastCommitted;
+    if (get(draftValue) !== original) {
+      const text2 = get(draftValue).replace(/[\r\n]+/g, " ").trim();
+      set(draftValue, Array.from(text2).slice(0, dataMaxLength()).join("").trimEnd(), true);
     }
-    const valueToSave = saveAs() === "number" ? toNumber(get(draftValue)) : get(draftValue);
-    await $$props.document.update({ [$$props.field]: valueToSave });
+    const owner = $$props.document;
+    const path = $$props.field;
+    const numeric = saveAs() === "number";
+    const saved = await draft.saveText(path, original, get(draftValue), async (text2) => {
+      const updated = await owner.update({ [path]: numeric ? toNumber(text2) : text2 });
+      if (updated && owner === $$props.document && path === $$props.field) lastCommitted = text2;
+      return !!updated;
+    });
+    if (!saved) ui.notifications.error(localize("FE.Sheet.InputSaveFailed"));
   }
   function submitWhenEnterKey(e) {
-    if (e.key == "Enter") {
-      e.preventDefault();
-      update2();
-    }
-  }
-  let _el;
-  function handlePaste(ev) {
-    setTimeout(
-      () => {
-        value(_el.textContent?.replaceAll("\n", "") ?? "");
-      },
-      0
-    );
+    if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.blur();
   }
   function onFocus(ev) {
     if (selectOnFocus2() && window.getSelection) {
@@ -93439,15 +93667,15 @@ function ContentEditableFormField($$anchor, $$props) {
       var fragment_1 = comment();
       var node_1 = first_child(fragment_1);
       element(node_1, () => $$props.element, false, ($$element, $$anchor3) => {
-        bind_this($$element, ($$value) => _el = $$value, () => _el);
+        var event_handler = () => draft.edit($$props.field);
         attribute_effect(
           $$element,
           () => ({
-            contenteditable: "true",
+            contenteditable: "plaintext-only",
             class: cssClass(),
+            oninput: event_handler,
             onblur: update2,
-            onkeypress: submitWhenEnterKey,
-            onpaste: handlePaste,
+            onkeydown: submitWhenEnterKey,
             onfocus: onFocus,
             role: "textbox",
             tabindex: "0",
@@ -93462,7 +93690,7 @@ function ContentEditableFormField($$anchor, $$props) {
           void 0,
           "svelte-im8sin"
         );
-        bind_content_editable("innerHTML", $$element, () => get(draftValue), ($$value) => set(draftValue, $$value, true));
+        bind_content_editable("textContent", $$element, () => get(draftValue), ($$value) => set(draftValue, $$value, true));
       });
       append($$anchor2, fragment_1);
     };
@@ -93476,9 +93704,9 @@ function ContentEditableFormField($$anchor, $$props) {
           "data-tidy-field": $$props.field,
           "data-tooltip": get(activeEffectApplied) ? get(overrideTooltip) : null
         }));
-        var text$1 = text();
-        template_effect(() => set_text(text$1, value()));
-        append($$anchor3, text$1);
+        var text_1 = text();
+        template_effect(() => set_text(text_1, $$props.value));
+        append($$anchor3, text_1);
       });
       append($$anchor2, fragment_2);
     };
@@ -97538,7 +97766,7 @@ function EncounterMemberList($$anchor, $$props) {
     return result;
   });
   function saveQuantityChange(context2, ev, memberUuid) {
-    context2.actor.sheet.updateMemberQuantity(memberUuid, ev);
+    context2.sheet.updateMemberQuantity(memberUuid, ev);
     return false;
   }
   function memberMovementUnitAbbr(units) {
@@ -97706,10 +97934,13 @@ function EncounterMemberList($$anchor, $$props) {
                       get field() {
                         return `system.members.${get(ctx).index ?? ""}.quantity.formula`;
                       },
+                      get draftKey() {
+                        return member().uuid;
+                      },
                       get value() {
                         return get(context).system.members[get(ctx).index].quantity.formula;
                       },
-                      onSave: (v) => get(context).actor.sheet.updateMemberFormula(member().uuid, { currentTarget: { value: v } }),
+                      onSave: async (v) => !!await get(context).sheet.updateMemberFormula(member().uuid, v),
                       get placeholder() {
                         return get($03);
                       }
@@ -117890,6 +118121,10 @@ class Tidy5eItemSheetClassic extends TidyExtensibleDocumentSheetMixin(CONSTANTS.
       ...documentSheetContext
     };
     await this.item.system.getSheetData?.(context);
+    if (context.usesRecovery?.length) {
+      const keys = recoveryRowKeys(this.item);
+      context.usesRecovery = context.usesRecovery.map((row, index2) => ({ ...row, rowKey: keys[index2] }));
+    }
     if (!context.editable) {
       context.source = context.system;
     }
@@ -118307,21 +118542,23 @@ class Tidy5eItemSheetClassic extends TidyExtensibleDocumentSheetMixin(CONSTANTS.
    * Create a new recovery profile.
    */
   addRecovery() {
-    return this.submit({
-      updateData: {
-        "system.uses.recovery": [...this.item.system.toObject().uses.recovery, {}]
-      }
+    return queueRecoveryEdit(this.item, { type: "add" });
+  }
+  deleteRecovery(row) {
+    return queueRecoveryEdit(this.item, { type: "remove", row });
+  }
+  updateRecovery(row, prop2, value) {
+    return queueRecoveryEdit(this.item, {
+      type: "update",
+      row,
+      prop: prop2,
+      value,
+      confirmRecharge: () => foundry.applications.api.DialogV2.confirm({
+        window: { title: "DND5E.Recharge" },
+        content: FoundryAdapter.localize("FE.Sheet.ConfirmRecharge"),
+        rejectClose: false
+      })
     });
-  }
-  deleteRecovery(index2) {
-    const recovery = this.item.system.toObject().uses.recovery;
-    recovery.splice(index2, 1);
-    return this.submit({ updateData: { "system.uses.recovery": recovery } });
-  }
-  updateRecovery(index2, prop2, value) {
-    const recovery = this.item.system.toObject().uses.recovery;
-    recovery[index2][prop2] = value;
-    return this.submit({ updateData: { "system.uses.recovery": recovery } });
   }
   /**
    * Handle one of the advancement actions from the buttons or context menu.
@@ -125058,7 +125295,7 @@ function EncounterSheet($$anchor, $$props) {
         ]
       );
       delegated("click", button, () => get(context).actor.system.rollQuantities());
-      delegated("click", button_1, () => get(context).actor.sheet.award());
+      delegated("click", button_1, () => get(context).sheet.award());
       delegated("click", button_2, () => get(context).actor.system.placeMembers());
       append($$anchor2, div_6);
     };
@@ -125077,7 +125314,7 @@ function EncounterSheet($$anchor, $$props) {
       return get(context).tabs;
     },
     get sheet() {
-      return get(context).actor.sheet;
+      return get(context).sheet;
     },
     get selectedTabId() {
       return get(selectedTabId);
@@ -125405,7 +125642,8 @@ class Tidy5eEncounterSheetClassic extends Tidy5eActorSheetBaseMixin(TidyExtensib
       useRoundedPortraitStyle: [CONSTANTS.CIRCULAR_PORTRAIT_OPTION_ALL].includes(settings.value.useCircularPortraitStyle),
       utilities,
       xp,
-      ...documentSheetContext
+      ...documentSheetContext,
+      sheet: this
     };
     context.customContent = await singleton$2.getContent(context);
     await this._prepareItems(context, options2.renderContext);
@@ -125455,6 +125693,7 @@ class Tidy5eEncounterSheetClassic extends Tidy5eActorSheetBaseMixin(TidyExtensib
     const configuredSkills = Object.entries(CONFIG.DND5E.skills);
     for (const [index2, memberData] of this.actor.system.members.entries()) {
       const member = await fromUuid(memberData.uuid);
+      if (!member || !sections[member.type]) continue;
       const ctx = memberContext[memberData.uuid] = {
         index: index2,
         quantity: memberData.quantity,
@@ -125578,7 +125817,7 @@ class Tidy5eEncounterSheetClassic extends Tidy5eActorSheetBaseMixin(TidyExtensib
     game.user.apps[this.id] = this;
     for (const member of this.actor.system.members) {
       const actor = await fromUuid(member.uuid);
-      actor.apps[this.id] = this;
+      if (actor?.apps) actor.apps[this.id] = this;
     }
     return await super._renderHTML(context, options2);
   }
@@ -125586,7 +125825,7 @@ class Tidy5eEncounterSheetClassic extends Tidy5eActorSheetBaseMixin(TidyExtensib
     delete game.user.apps[this.id];
     for (const member of this.actor.system.members) {
       const actor = await fromUuid(member.uuid);
-      delete actor.apps[this.id];
+      if (actor?.apps) delete actor.apps[this.id];
     }
     return await super.close(options2);
   }
@@ -125687,28 +125926,28 @@ class Tidy5eEncounterSheetClassic extends Tidy5eActorSheetBaseMixin(TidyExtensib
     award.render(true);
   }
   async updateMemberQuantity(memberUuid, event2) {
-    const membersCollection = this.actor.system.toObject().members;
-    const index2 = membersCollection.findIndex((m) => m.uuid === memberUuid);
-    const originalValue = membersCollection[index2].quantity.value;
-    const amount = event2.currentTarget.value;
-    const newQuantity = amount?.trim() === "" ? null : processInputChangeDeltaFromValues(amount, originalValue);
-    membersCollection[index2].quantity.value = newQuantity;
-    const result = await this.actor.update({ ["system.members"]: membersCollection });
-    if (!result) {
-      event2.currentTarget.value = originalValue.toString();
-    }
-    return result;
+    const input2 = event2.currentTarget;
+    const amount = input2.value;
+    return this.#editQuantity(memberUuid, input2, "value", (original) => amount.trim() === "" ? null : processInputChangeDeltaFromValues(amount, original));
   }
-  async updateMemberFormula(memberUuid, event2) {
-    const membersCollection = this.actor.system.toObject().members;
-    const index2 = membersCollection.findIndex((m) => m.uuid === memberUuid);
-    const originalValue = membersCollection[index2].quantity.formula;
-    membersCollection[index2].quantity.formula = event2.currentTarget.value;
-    const result = await this.actor.update({ ["system.members"]: membersCollection });
-    if (!result) {
-      event2.currentTarget.value = originalValue;
-    }
-    return result;
+  async updateMemberFormula(memberUuid, value) {
+    const input2 = typeof value === "string" ? void 0 : value.currentTarget;
+    const formula = typeof value === "string" ? value : value.currentTarget.value;
+    return this.#editQuantity(memberUuid, input2, "formula", () => formula);
+  }
+  #editQuantity(uuid, input2, key2, change) {
+    const actor = this.actor;
+    const entered = input2?.value;
+    return queueArrayEdit(actor, async () => {
+      const members = actor.system.toObject().members;
+      const member = members.find((m) => m.uuid === uuid);
+      if (!member) return;
+      const original = member.quantity[key2];
+      member.quantity[key2] = change(original);
+      const result = await actor.update({ "system.members": members });
+      if (!result && input2 && input2.value === entered) input2.value = String(original ?? "");
+      return result;
+    });
   }
 }
 const CLASSIC_HEADER_REGISTRATIONS = Object.freeze([

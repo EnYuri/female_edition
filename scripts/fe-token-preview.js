@@ -679,6 +679,7 @@ function feWireTokenNumber(input, step, { anchor = false } = {}) {
     nudge(event, -Math.sign(event.deltaY));
   }, { passive: false });
   input.addEventListener("keydown", event => {
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.key === "ArrowUp") nudge(event, 1);
     if (event.key === "ArrowDown") nudge(event, -1);
   });

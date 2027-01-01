@@ -692,14 +692,16 @@ function ciHandleTransfer(event, root = document) {
 async function ciSendPending(root = document) {
   if (!ciEnabled()) return false;
   if (CI_STATE.busy) return false;
-  const pending = ciGetPendingItems();
+  // Snapshot before the first await, including private-command resolution.
+  const pending = [...ciGetPendingItems()];
   if (!pending.length) return false;
 
   CI_STATE.busy = true;
   const textarea = ciGetTextarea(root);
 
   try {
-    let note = textarea?.value ?? "";
+    const original = textarea?.value ?? "";
+    let note = original;
     if (note && textarea.localName === "prose-mirror") {
       const doc = foundry.prosemirror.dom.parseString(note);
       note = doc.textBetween(0, doc.content.size, "\n", node => node.type.name === "hard_break" ? "\n" : "");
@@ -728,16 +730,20 @@ async function ciSendPending(root = document) {
       note = String(chatData.content ?? "").replace(/<br>/g, "\n").trimEnd();
     }
     const resolved = [];
-    for (const item of [...pending]) {
+    for (const item of pending) {
+      if (!ciEnabled() || !ciGetPendingItems().includes(item)) return false;
       const src = await ciResolvePendingSource(item);
       if (!src) continue;
       resolved.push({ ...item, src });
     }
-    if (!resolved.length) {
+    if (resolved.length !== pending.length) {
       ui?.notifications?.warn?.(feLocalize("FE.ChatImages.ciSendPending"));
       return false;
     }
 
+    // Removing an attachment while uploading cancels the batch. New items
+    // belong to the next message, even if they use the same file.
+    if (!ciEnabled() || pending.some(item => !ciGetPendingItems().includes(item))) return false;
     const created = await ChatMessage.create({
       ...chatData,
       content: ciBuildMessageHtml(resolved, note),
@@ -748,8 +754,10 @@ async function ciSendPending(root = document) {
     }, createOptions);
     if (!created) return false;
 
-    if (textarea) textarea.value = "";
-    ciClearPending(root);
+    if (textarea && textarea.value === original) textarea.value = "";
+    for (const item of pending) {
+      if (ciGetPendingItems().includes(item)) ciRemovePendingById(item.id, root);
+    }
     return true;
   } catch (err) {
     console.error(feLocalize("FE.Diagnostics.ChatImages.ciSendPending"), err);
@@ -787,11 +795,11 @@ function ciBindChatForm(root = document) {
     el.addEventListener("keydown", async (ev) => {
       if (!ciEnabled() || !ciGetPendingItems().length) return;
       if (ev.key !== "Enter") return;
-      if (ev.shiftKey || ev.ctrlKey || ev.altKey || ev.metaKey || ev.isComposing) return;
+      if (ev.shiftKey || ev.ctrlKey || ev.altKey || ev.metaKey || ev.isComposing || ev.keyCode === 229) return;
       ev.preventDefault();
       ev.stopPropagation();
       try { ev.stopImmediatePropagation?.(); } catch {}
-      await ciSendPending(root);
+      if (!ev.repeat) await ciSendPending(root);
     }, true);
   };
 

@@ -70,9 +70,11 @@ function feEnsureMessageEditControl(message, messageEl) {
 // Inspired by mrkb-fvtt-modules/fvtt-chat-enhancements (chatEditor.mjs)
 // -------------------------------------
 
-let FE_EDITING_MESSAGE_ID = null;
-// "markdown" | "html"
-let FE_EDIT_MODE = "markdown";
+// The floating editor reuses its DOM across messages. A pending update
+// belongs to the session that started it, even if we reopen the same id.
+let feEditSession = null;
+const fePausedEdits = new WeakMap();
+let feDisabledChatInput = null;
 
 function feCanEditMessage(msg) {
   try {
@@ -82,22 +84,46 @@ function feCanEditMessage(msg) {
   }
 }
 
-// HTML -> plain text, preserving paragraphs and line breaks as \n. DOMParser first, so
-// even a ">" inside an attribute value (data-x="1>2") is parsed correctly.
+// Walk the whole body in document order. A lone paragraph must not hide
+// its sibling headings, list items, containers or bare text.
 function feHtmlToPlainText(html) {
   try {
     const doc = new DOMParser().parseFromString(String(html ?? ""), "text/html");
-    for (const br of doc.querySelectorAll("br")) br.replaceWith("\n");
-    const parts = [];
-    for (const p of doc.querySelectorAll("p")) parts.push(p.textContent ?? "");
-    if (parts.length) return parts.join("\n").trim();
-    return (doc.body?.textContent ?? "").trim();
+    const blocks = new Set(["ADDRESS", "ARTICLE", "ASIDE", "DIV", "FIGURE", "FIGCAPTION",
+      "FOOTER", "HEADER", "MAIN", "NAV", "SECTION", "TABLE", "TR", "UL", "OL", "DL", "DT", "DD"]);
+    const project = node => {
+      if (node.nodeType === 3) return (node.textContent ?? "").replace(/[\t\r\n ]+/g, " ");
+      if (node.nodeType !== 1) return "";
+      const tag = node.tagName;
+      if (["SCRIPT", "STYLE", "TEMPLATE", "NOSCRIPT"].includes(tag)) return "";
+      if (tag === "BR") return "\n";
+      if (tag === "HR") return "\n---\n";
+      if (tag === "PRE") return "\n" + node.textContent + "\n";
+      let text = "";
+      let ordinal = node.start ?? 1;
+      for (const child of node.childNodes) {
+        let next = project(child);
+        if (child.tagName === "LI") {
+          const marker = tag === "OL" ? (ordinal++) + ". " : "- ";
+          next = "\n" + marker + next.trim() + "\n";
+        }
+        if (text.endsWith("\n") && next === " ") continue;
+        if (text.endsWith("\n") && next.startsWith("\n") && child.tagName !== "BR") next = next.slice(1);
+        text += next;
+      }
+      if (/^H[1-6]$/.test(tag)) return "\n" + "#".repeat(Number(tag[1])) + " " + text.trim() + "\n";
+      if (tag === "BLOCKQUOTE") return "\n" + text.trim().replace(/^/gm, "> ") + "\n";
+      if (tag === "TD" || tag === "TH") return text.trim() + " ";
+      if (tag === "P" && !text.trim()) return "\n\n";
+      if (tag === "P" || blocks.has(tag)) return text.trim() ? "\n" + text.trim() + "\n" : "";
+      return text;
+    };
+    return project(doc.body).trim();
   } catch {
     // Last-resort plain regex strip (cross-origin sandbox or test environment).
     return String(html ?? "")
       .replace(/<br\s*\/?\s*>/gi, "\n")
-      .replace(/<\/p>\s*<p>/gi, "\n")
-      .replace(/<\/?p[^>]*>/gi, "")
+      .replace(/<\/(?:p|div|li|h[1-6]|tr|blockquote|section)>/gi, "\n")
       .replace(/<[^>]+>/g, "")
       .trim();
   }
@@ -152,11 +178,12 @@ function feEnsureInlineEditorUI() {
   textarea.addEventListener("input", () => feAutoGrowEditorTextarea(textarea));
 
   textarea.addEventListener("keydown", (ev) => {
+    if (ev.isComposing || ev.keyCode === 229) return;
     // Enter => save (mirrors the sidebar chat input); Shift+Enter inserts a newline.
     // Ctrl/Cmd+Enter also saves (kept for muscle memory).
-    if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) {
+    if (ev.key === "Enter" && !ev.shiftKey) {
       ev.preventDefault();
-      feCommitInlineEdit();
+      if (!ev.repeat) feCommitInlineEdit();
       return;
     }
     // Escape = cancel. stopPropagation keeps ESC out of Foundry's game menu.
@@ -267,31 +294,33 @@ function fePlaceEditorAt(wrap, left, top) {
 }
 
 function feSetChatInputDisabled(disabled) {
-  const input =
-    document.querySelector("#chat-message") ||
-    document.querySelector("#chat-form textarea[name='message']") ||
-    document.querySelector("textarea[name='message']");
-
-  if (!input) return;
-  input.disabled = disabled;
-  input.classList.toggle("fe-chat-input-disabled", disabled);
+  if (!disabled) {
+    if (feDisabledChatInput) {
+      feDisabledChatInput.disabled = false;
+      feDisabledChatInput.classList.remove("fe-chat-input-disabled");
+      feDisabledChatInput = null;
+    }
+    return;
+  }
+  if (feDisabledChatInput?.isConnected) return;
+  const inputs = [...document.querySelectorAll("#chat-message, #chat-form textarea[name='message']")];
+  const visible = inputs.filter(input => input.getClientRects().length);
+  const input = visible.find(el => el.closest("#sidebar")) ?? visible[0] ?? inputs[0];
+  if (!input || input.disabled) return;
+  feDisabledChatInput = input;
+  input.disabled = true;
+  input.classList.add("fe-chat-input-disabled");
 }
 
 function feSetEditMode(wrap, newMode) {
-  if (!wrap || newMode === FE_EDIT_MODE) return;
+  const session = feEditSession;
+  if (!wrap || !session || newMode === session.mode || !["html", "markdown"].includes(newMode)) return;
 
   const textarea = wrap.querySelector(".fe-chat-inline-editor-text");
-  const msg = FE_EDITING_MESSAGE_ID ? game?.messages?.get?.(FE_EDITING_MESSAGE_ID) : null;
-
-  if (newMode === "html") {
-    // Show the stored HTML content directly
-    if (textarea && msg) textarea.value = String(msg.content ?? "");
-  } else {
-    // Show raw markdown (or stripped text if no raw flag)
-    if (textarea && msg) textarea.value = feGetEditableRaw(msg);
-  }
-
-  FE_EDIT_MODE = newMode;
+  if (!textarea) return;
+  session.drafts[session.mode] = textarea.value;
+  textarea.value = session.drafts[newMode];
+  session.mode = newMode;
 
   wrap.querySelectorAll(".fe-edit-mode-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.mode === newMode);
@@ -309,15 +338,30 @@ function feStartInlineEdit(msg) {
   const wrap = feEnsureInlineEditorUI();
   if (!wrap) return;
 
-  FE_EDITING_MESSAGE_ID = msg.id;
-
-  // Always start in the same plain-text markdown workflow as the chat input.
-  // HTML remains an explicit mode for editing preserved markup.
-  const initialMode = "markdown";
-  FE_EDIT_MODE = initialMode;
-
   const textarea = wrap.querySelector(".fe-chat-inline-editor-text");
-  textarea.value = initialMode === "html" ? String(msg.content ?? "") : feGetEditableRaw(msg);
+  if (feEditSession?.id === msg.id) {
+    textarea.focus();
+    return;
+  }
+  if (feEditSession) {
+    const previous = feEditSession;
+    previous.drafts[previous.mode] = textarea.value;
+    if (previous.saving || previous.drafts.markdown !== previous.original.markdown
+        || previous.drafts.html !== previous.original.html) {
+      fePausedEdits.set(previous.message, previous);
+    }
+  }
+  feEditSession = fePausedEdits.get(msg);
+  if (feEditSession) fePausedEdits.delete(msg);
+  else {
+    const original = { markdown: feGetEditableRaw(msg), html: String(msg.content ?? "") };
+    feEditSession = {
+      id: msg.id, message: msg, mode: "markdown", saving: false,
+      original, drafts: { ...original }, baseline: { ...original },
+    };
+  }
+  const initialMode = feEditSession.mode;
+  textarea.value = feEditSession.drafts[initialMode];
 
   // Sync toggle button active state
   wrap.querySelectorAll(".fe-edit-mode-btn").forEach((btn) => {
@@ -340,30 +384,91 @@ async function feCommitInlineEdit() {
   const wrap = document.getElementById("fe-chat-inline-editor");
   if (!wrap) return;
   const textarea = wrap.querySelector(".fe-chat-inline-editor-text");
-  const raw = (textarea?.value ?? "").trim();
-
-  const msgId = FE_EDITING_MESSAGE_ID;
-  if (!msgId) return;
+  const session = feEditSession;
+  if (!textarea || !session || session.saving) return;
+  const { id: msgId, mode } = session;
+  const other = mode === "html" ? "markdown" : "html";
+  const draft = textarea.value;
+  const finish = () => {
+    if (session !== feEditSession || session.mode !== mode || textarea.value !== draft) return;
+    if (session.drafts[other] !== session.original[other]) {
+      feSetEditMode(wrap, other);
+      return;
+    }
+    feCancelInlineEdit();
+  };
+  // Opening rich content in text mode and pressing Save without editing
+  // must not replace the original markup with its plain-text projection.
+  if (draft === session.original[mode]) {
+    finish();
+    return;
+  }
+  const raw = draft.trim();
 
   const msg = game?.messages?.get?.(msgId);
   if (!msg) {
     feCancelInlineEdit();
     return;
   }
+  // Compare both representations. Another client may change the source
+  // while producing identical HTML, or edit only the rendered content.
+  const sourceChanged = () => session.baseline.html !== String(msg.content ?? "")
+    || session.baseline.markdown !== feGetEditableRaw(msg);
+  if (sourceChanged()) {
+    ui?.notifications?.error(feLocalize("FE.ChatEdit.SourceChanged"));
+    return;
+  }
 
+  session.saving = true;
   try {
-    if (FE_EDIT_MODE === "html") {
-      await feUpdateMessageFromHTML(msg, raw);
-    } else {
-      await feUpdateMessageFromRaw(msg, raw);
+    if (session.overwriteMode === mode) {
+      const confirmed = await foundry.applications.api.DialogV2.confirm({
+        window: { title: feLocalize("FE.ChatEdit.EditMessage") },
+        content: feLocalize("FE.ChatEdit.ConfirmDraftOverwrite"),
+        rejectClose: false,
+      });
+      if (!confirmed || session !== feEditSession || session.mode !== mode || textarea.value !== draft) return;
+      if (game.messages.get(msgId) !== msg || sourceChanged()) {
+        ui?.notifications?.error(feLocalize("FE.ChatEdit.SourceChanged"));
+        return;
+      }
     }
+    const updated = mode === "html"
+      ? await feUpdateMessageFromHTML(msg, raw)
+      : await feUpdateMessageFromRaw(msg, raw);
+    // A preUpdate hook can cancel an update without throwing.
+    if (!updated) {
+      ui?.notifications?.error(feLocalize("FE.ChatEdit.feCommitInlineEdit"));
+      return;
+    }
+    session.original[mode] = draft;
+    session.baseline = { markdown: feGetEditableRaw(msg), html: String(msg.content ?? "") };
+    // Switching modes during the request exposes the old projection. Refresh
+    // it only if untouched. The visible draft lives in the shared textarea.
+    const viewingOther = session === feEditSession && session.mode === other;
+    const otherDraft = viewingOther ? textarea.value : session.drafts[other];
+    const untouched = otherDraft === session.original[other];
+    // An independently edited draft may still be based on the previous
+    // message. Keep it available, but don't silently overwrite this save.
+    const outdated = session.overwriteMode === other || session.original[other] !== session.baseline[other];
+    session.overwriteMode = outdated && !untouched && otherDraft !== session.baseline[other] ? other : null;
+    session.original[other] = session.baseline[other];
+    session.drafts[other] = untouched ? session.baseline[other] : otherDraft;
+    if (untouched && viewingOther && textarea.value !== session.baseline[other]) {
+      textarea.value = session.baseline[other];
+      feAutoGrowEditorTextarea(textarea);
+    }
+    if (fePausedEdits.get(msg) === session && session.drafts.markdown === session.original.markdown
+        && session.drafts.html === session.original.html) fePausedEdits.delete(msg);
   } catch (err) {
     console.error(feLocalize("FE.Diagnostics.ChatEdit.feCommitInlineEdit"), err);
     ui?.notifications?.error(feLocalize("FE.ChatEdit.feCommitInlineEdit"));
     return;
+  } finally {
+    session.saving = false;
   }
 
-  feCancelInlineEdit();
+  finish();
 }
 
 function feCancelInlineEdit() {
@@ -373,7 +478,7 @@ function feCancelInlineEdit() {
     const textarea = wrap.querySelector(".fe-chat-inline-editor-text");
     if (textarea) textarea.value = "";
   }
-  FE_EDITING_MESSAGE_ID = null;
+  feEditSession = null;
   feSetChatInputDisabled(false);
 }
 
@@ -393,8 +498,9 @@ function feApplyRawEditPreUpdate(message, changed, userId = null) {
   try {
     if (!changed || typeof changed !== "object") return;
     const modFlags = changed.flags?.[MODULE_ID] ?? null;
-    const hasRaw = !!(modFlags && Object.prototype.hasOwnProperty.call(modFlags, "raw"));
-    const hasPlain = !!(modFlags && Object.prototype.hasOwnProperty.call(modFlags, "plain"));
+    // A v14 flag deletion may appear as an operation object, never as source text.
+    const hasRaw = typeof modFlags?.raw === "string";
+    const hasPlain = typeof modFlags?.plain === "string";
     if (!hasRaw && !hasPlain) return;
 
     const candidateRaw = String((hasRaw ? modFlags.raw : modFlags.plain) ?? "");
@@ -433,13 +539,17 @@ function feApplyRawEditPreUpdate(message, changed, userId = null) {
 
 async function feUpdateMessageFromRaw(msg, rawText) {
   const payload = feBuildEditUpdate(rawText);
-  await msg.update(payload);
+  return msg.update(payload);
 }
 
-// HTML mode: save content as-is, no markdown flags touched.
-// feApplyRawEditPreUpdate skips payloads without raw/plain flags, so no conflict.
+// HTML edits invalidate the previous markdown source. Otherwise reopening
+// the message shows the old text and can silently undo the HTML edit.
 async function feUpdateMessageFromHTML(msg, htmlText) {
-  await msg.update({ content: (htmlText ?? "").toString() });
+  const payload = { content: (htmlText ?? "").toString() };
+  for (const key of ["raw", "plain", "markdown"]) {
+    if (Object.hasOwn(msg.flags?.[MODULE_ID] ?? {}, key)) payload[`flags.${MODULE_ID}.-=${key}`] = null;
+  }
+  return msg.update(payload);
 }
 
 function fePatchChatContextOptions(inject) {
@@ -770,7 +880,7 @@ Hooks.on("preUpdateChatMessage", (message, changed, _options, userId) => {
 Hooks.on("deleteChatMessage", (message) => {
   try {
     const id = feNormalizeChatMessageId(message?.id ?? message?._id);
-    if (!id || id !== FE_EDITING_MESSAGE_ID) return;
+    if (!id || id !== feEditSession?.id) return;
     feCancelInlineEdit();
   } catch {
     /* no-op */

@@ -138,6 +138,7 @@ export type ItemSheetContext = {
   toggleAdvancementLock: () => Promise<void>;
   user: any;
   usesRecovery: {
+    rowKey?: string;
     data: UsesRecoveryData;
     formulaOptions: { label: string; value: string }[] | null;
   }[];

@@ -77,7 +77,7 @@
         <button
           type="button"
           class="group-action-button flex-row small-gap flex-grow-0 flex-basis-max-content"
-          onclick={() => context.actor.sheet.award()}
+          onclick={() => context.sheet.award()}
         >
           <i class="fa-solid fa-trophy"></i>
           {localize('DND5E.Award.Action')}
@@ -95,7 +95,7 @@
   </div>
 </header>
 
-<Tabs magicSuppressed={context.showAntimagicNotice} tabs={context.tabs} bind:selectedTabId sheet={context.actor.sheet} />
+<Tabs magicSuppressed={context.showAntimagicNotice} tabs={context.tabs} bind:selectedTabId sheet={context.sheet} />
 
 <section class="tidy-sheet-body">
   <TabContents tabs={context.tabs} {selectedTabId} />

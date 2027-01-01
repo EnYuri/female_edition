@@ -1,5 +1,6 @@
 import { CONSTANTS } from 'src/constants';
 import { SheetPinsProvider } from 'src/features/sheet-pins/SheetPinsProvider';
+import { queueArrayEdit } from 'src/utils/field-draft.js';
 import {
   type ApplicationClosingOptions,
   type ApplicationConfiguration,
@@ -521,6 +522,7 @@ export class Tidy5eEncounterSheetClassic extends Tidy5eActorSheetBaseMixin(
       utilities: utilities,
       xp: xp,
       ...documentSheetContext,
+      sheet: this,
     };
 
     context.customContent = await EncounterSheetClassicRuntime.getContent(
@@ -606,6 +608,9 @@ export class Tidy5eEncounterSheetClassic extends Tidy5eActorSheetBaseMixin(
 
     for (const [index, memberData] of this.actor.system.members.entries()) {
       const member = await fromUuid(memberData.uuid);
+      // Imported encounters may contain stale or non-NPC links. Keep the
+      // original array indices for the remaining quantity fields.
+      if (!member || !sections[member.type]) continue;
 
       const ctx: EncounterMemberContext = (memberContext[memberData.uuid] = {
         index: index,
@@ -822,7 +827,7 @@ export class Tidy5eEncounterSheetClassic extends Tidy5eActorSheetBaseMixin(
     game.user.apps[this.id] = this;
     for (const member of this.actor.system.members) {
       const actor = await fromUuid(member.uuid);
-      actor.apps[this.id] = this;
+      if (actor?.apps) actor.apps[this.id] = this;
     }
     return await super._renderHTML(context, options);
   }
@@ -831,7 +836,7 @@ export class Tidy5eEncounterSheetClassic extends Tidy5eActorSheetBaseMixin(
     delete game.user.apps[this.id];
     for (const member of this.actor.system.members) {
       const actor = await fromUuid(member.uuid);
-      delete actor.apps[this.id];
+      if (actor?.apps) delete actor.apps[this.id];
     }
     return await super.close(options);
   }
@@ -993,57 +998,34 @@ export class Tidy5eEncounterSheetClassic extends Tidy5eActorSheetBaseMixin(
       currentTarget: EventTarget & HTMLInputElement;
     }
   ): Promise<Encounter5e | undefined> {
-    const membersCollection = this.actor.system.toObject().members;
-
-    const index = membersCollection.findIndex(
-      (m: any) => m.uuid === memberUuid
+    const input = event.currentTarget;
+    const amount = input.value;
+    return this.#editQuantity(memberUuid, input, 'value', original =>
+      amount.trim() === '' ? null : processInputChangeDeltaFromValues(amount, original)
     );
-
-    const originalValue = membersCollection[index].quantity.value;
-
-    const amount = event.currentTarget.value;
-    const newQuantity =
-      amount?.trim() === ''
-        ? null
-        : processInputChangeDeltaFromValues(amount, originalValue);
-
-    membersCollection[index].quantity.value = newQuantity;
-
-    const result = await this.actor.update({
-      ['system.members']: membersCollection,
-    });
-
-    if (!result) {
-      event.currentTarget.value = originalValue.toString();
-    }
-
-    return result;
   }
 
   async updateMemberFormula(
     memberUuid: string,
-    event: Event & {
-      currentTarget: EventTarget & HTMLInputElement;
-    }
+    value: string | { currentTarget: HTMLInputElement }
   ): Promise<Encounter5e | undefined> {
-    const membersCollection = this.actor.system.toObject().members;
+    const input = typeof value === 'string' ? undefined : value.currentTarget;
+    const formula = typeof value === 'string' ? value : value.currentTarget.value;
+    return this.#editQuantity(memberUuid, input, 'formula', () => formula);
+  }
 
-    const index = membersCollection.findIndex(
-      (m: any) => m.uuid === memberUuid
-    );
-
-    const originalValue = membersCollection[index].quantity.formula;
-
-    membersCollection[index].quantity.formula = event.currentTarget.value;
-
-    const result = await this.actor.update({
-      ['system.members']: membersCollection,
+  #editQuantity(uuid: string, input: HTMLInputElement | undefined, key: 'formula' | 'value', change: (value: any) => any) {
+    const actor = this.actor;
+    const entered = input?.value;
+    return queueArrayEdit(actor, async () => {
+      const members = actor.system.toObject().members;
+      const member = members.find((m: any) => m.uuid === uuid);
+      if (!member) return;
+      const original = member.quantity[key];
+      member.quantity[key] = change(original);
+      const result = await actor.update({ 'system.members': members });
+      if (!result && input && input.value === entered) input.value = String(original ?? '');
+      return result;
     });
-
-    if (!result) {
-      event.currentTarget.value = originalValue;
-    }
-
-    return result;
   }
 }

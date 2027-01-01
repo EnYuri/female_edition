@@ -63,7 +63,7 @@
   function handleKeydown(
     event: KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement },
   ) {
-    if (event.key !== 'Enter') {
+    if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) {
       return;
     }
 

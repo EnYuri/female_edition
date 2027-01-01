@@ -7,12 +7,54 @@
   import TextInput from 'src/components/inputs/TextInput.svelte';
   import { settings } from 'src/settings/settings.svelte';
   import { getItemSheetContext } from 'src/sheets/sheet-context.svelte';
+  import { recoveryRowKeys } from 'src/utils/field-draft.js';
 
   let context = $derived(getItemSheetContext());
 
   let appId = $derived(context.document.id);
 
   const localize = FoundryAdapter.localize;
+
+  async function saveRecovery(write: () => Promise<boolean | null>) {
+    try {
+      const result = await write();
+      if (result === null) return false; // User cancelled the recharge conversion.
+      if (result) return true;
+    } catch (error) {
+      console.error(error);
+    }
+    ui.notifications.error(localize('FE.Sheet.InputSaveFailed'));
+    return false;
+  }
+
+  const pendingSelections = new WeakMap<HTMLSelectElement, Promise<boolean>>();
+  async function selectRecovery(event: Event, row: string | undefined, prop: 'period' | 'type' | 'formula') {
+    event.stopPropagation();
+    if (!row) return;
+    const select = event.currentTarget as HTMLSelectElement;
+    const item = context.item;
+    const value = select.value;
+    const result = saveRecovery(() => context.sheet.updateRecovery(row, prop, value));
+    pendingSelections.set(select, result);
+    const saved = await result;
+    if (pendingSelections.get(select) !== result) return;
+    pendingSelections.delete(select);
+    if (saved || !select.isConnected || select.value !== value) return;
+    const index = recoveryRowKeys(item).indexOf(row);
+    const current = item.system.uses.recovery[index];
+    if (current) select.value = current[prop] ?? '';
+  }
+
+  // Moving an input can fire change before the DOM reflects the new order.
+  // Don't commit a partial formula from a stale row or replay the event.
+  function guardRecoveryChange(event: Event, row: string | undefined) {
+    const input = event.target as HTMLElement;
+    if (input.tagName !== 'INPUT') return;
+    const index = input.closest('[data-index]')?.getAttribute('data-index');
+    if (row && index != null && recoveryRowKeys(context.item)[Number(index)] === row) return;
+    event.stopPropagation();
+    ui.notifications.warn(localize('FE.Sheet.RecoveryChanged'));
+  }
 </script>
 
 <h3 class="form-header">{localize('DND5E.Usage')}</h3>
@@ -77,7 +119,7 @@
         class="inline-icon-button create-recovery-button"
         data-tooltip="DND5E.USES.Recovery.Action.Create"
         aria-label={localize('DND5E.USES.Recovery.Action.Create')}
-        onclick={() => context.sheet.addRecovery()}
+        onclick={() => saveRecovery(() => context.sheet.addRecovery())}
         tabindex={settings.value.useAccessibleKeyboardSupport ? 0 : -1}
       >
         <i class="fas fa-plus"></i>
@@ -85,7 +127,7 @@
     {/if}
   </h3>
 
-  {#each context.usesRecovery as recovery, index}
+  {#each context.usesRecovery as recovery, index (recovery.rowKey)}
     <div class="form-group split-group full-width card" data-index={index}>
       <div class="form-fields">
         <!-- Period -->
@@ -97,12 +139,7 @@
             id="{appId}-uses-recovery-{index}-period"
             data-tidy-field="system.uses.recovery.{index}.period"
             value={recovery.data.period}
-            onchange={(ev) =>
-              context.sheet.updateRecovery(
-                index,
-                'period',
-                ev.currentTarget.value,
-              )}
+            onchange={(ev) => selectRecovery(ev, recovery.rowKey, 'period')}
             disabled={!context.editable}
           >
             <SelectOptions
@@ -123,12 +160,7 @@
               id="{appId}-uses-recovery-{index}-type"
               data-tidy-field="system.uses.recovery.{index}.type"
               value={recovery.data.type}
-              onchange={(ev) =>
-                context.sheet.updateRecovery(
-                  index,
-                  'type',
-                  ev.currentTarget.value,
-                )}
+              onchange={(ev) => selectRecovery(ev, recovery.rowKey, 'type')}
               disabled={!context.editable}
             >
               <SelectOptions
@@ -142,7 +174,7 @@
 
         <!-- Formula -->
         {#if recovery.data.type === 'formula' || recovery.formulaOptions}
-          <div class="form-group label-top">
+          <div class="form-group label-top" onchangecapture={(ev) => guardRecoveryChange(ev, recovery.rowKey)}>
             <label for="{appId}-uses-recovery-{index}-formula">
               {localize('DND5E.USES.FIELDS.uses.recovery.FIELDS.formula.label')}
             </label>
@@ -150,12 +182,7 @@
               <select
                 id="{appId}-uses-recovery-{index}-formula"
                 data-tidy-field="system.uses.recovery.{index}.formula"
-                onchange={(ev) =>
-                  context.sheet.updateRecovery(
-                    index,
-                    'formula',
-                    ev.currentTarget.value,
-                  )}
+                onchange={(ev) => selectRecovery(ev, recovery.rowKey, 'formula')}
                 value={recovery.data.formula}
                 disabled={!context.editable}
               >
@@ -170,7 +197,8 @@
                 id="{appId}-uses-recovery-{index}-formula"
                 document={context.item}
                 field="system.uses.recovery.{index}.formula"
-                onSave={(v) => context.sheet.updateRecovery(index, 'formula', v)}
+                draftKey={recovery.rowKey}
+                onSave={async (v) => !!recovery.rowKey && !!(await context.sheet.updateRecovery(recovery.rowKey, 'formula', v))}
                 disabled={!context.editable}
                 value={recovery.data.formula ?? ''}
               />
@@ -185,7 +213,7 @@
             data-action="deleteRecovery"
             title={localize('DND5E.USES.Recovery.Action.Delete')}
             aria-label={localize('DND5E.USES.Recovery.Action.Delete')}
-            onclick={() => context.sheet.deleteRecovery(index)}
+            onclick={() => saveRecovery(async () => !!recovery.rowKey && context.sheet.deleteRecovery(recovery.rowKey))}
             tabindex={settings.value.useAccessibleKeyboardSupport ? 0 : -1}
           >
             <i class="fas fa-minus"></i>
