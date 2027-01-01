@@ -771,9 +771,16 @@ function feIsActorCombatNoticeMessage(message) {
 // CAT tracks the actor throughout an async callback. During that time the GM
 // can still speak as this token. Only OTHER cards need CAT's speaker exception.
 function feIsCatNpcAutomation(actor, style) {
-  return actor?.type === "npc" && !!game.modules?.get("cat")?.active
-    && (style == null || style === CONST.CHAT_MESSAGE_STYLES.OTHER)
-    && !!globalThis.cat?.lib?.Events?.CatEvent?.isRunning?.(actor);
+  if (actor?.type !== "npc" || !game.modules?.get("cat")?.active) return false;
+  const styles = CONST.CHAT_MESSAGE_STYLES ?? CONST.CHAT_MESSAGE_TYPES;
+  if (style != null && style !== styles?.OTHER) return false;
+  try {
+    const event = globalThis.cat?.lib?.Events?.CatEvent;
+    return typeof event?.isRunning === "function" && event.isRunning(actor) === true;
+  } catch {
+    // A failed CAT lookup must still let CGMP apply its normal whisper policy.
+    return false;
+  }
 }
 
 function feLooksLikeRoundMarkerFlavor(flavor = "", content = "") {

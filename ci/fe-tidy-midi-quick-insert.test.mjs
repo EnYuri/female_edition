@@ -41,7 +41,13 @@ test('Quick Insert uses the clicked sheet, its item filter and the configured pe
   let filtersEnabled = true;
   globalThis.game = {
     modules: new Map([['quick-insert', { active: true }]]),
-    settings: { get: (id, key) => id === 'quick-insert' && key === 'filtersSheetsEnabled' && filtersEnabled },
+    settings: {
+      settings: new Map(),
+      get(id, key) {
+        assert.ok(this.settings.has(id + '.' + key));
+        return filtersEnabled;
+      },
+    },
   };
   const actor = { type: 'character', isOwner: true };
   const sheet = { document: actor, isEditable: true };
@@ -55,6 +61,8 @@ test('Quick Insert uses the clicked sheet, its item filter and the configured pe
   globalThis.QuickInsert.systemIntegration = { Dnd5eSheetContext: class {
     constructor(...args) { this.args = args; }
   } };
+  assert.equal(command.enabled({ actor }), false);
+  game.settings.settings.set('quick-insert.filtersSheetsEnabled', {});
   for (actor.type of ['character', 'npc', 'vehicle']) assert.equal(command.enabled({ actor }), true);
   assert.equal(command.enabled({ actor: { type: 'group', isOwner: true } }), false);
   assert.equal(command.enabled({ actor: { type: 'character', isOwner: false } }), false);
@@ -75,6 +83,11 @@ test('Quick Insert uses the clicked sheet, its item filter and the configured pe
     assert.deepEqual(opened.at(-1).args[2], types.length ? types : undefined);
   }
   sheet.isEditable = false;
+  command.execute(params);
+  assert.equal(opened.length, 5);
+  sheet.isEditable = true;
+  delete globalThis.QuickInsert.open;
+  assert.equal(command.enabled({ actor }), false);
   command.execute(params);
   assert.equal(opened.length, 5);
 });

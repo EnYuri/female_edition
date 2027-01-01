@@ -1,3 +1,5 @@
+import { readOptionalSetting } from './optional-settings.js';
+
 /** Quick Insert normally registers through the official module's manifest entry.
  * With only Classic installed, use its loaded dnd5e integration and normal submit handler.
  */
@@ -9,8 +11,9 @@ export function registerClassicQuickInsert(api) {
     tooltip: 'Quick Insert',
     iconClass: 'fas fa-search',
     enabled: ({ actor }) => actor.isOwner && ['character', 'npc', 'vehicle'].includes(actor.type) &&
-      Boolean(globalThis.QuickInsert?.systemIntegration?.Dnd5eSheetContext) &&
-      game.settings.get('quick-insert', 'filtersSheetsEnabled'),
+      typeof globalThis.QuickInsert?.systemIntegration?.Dnd5eSheetContext === 'function' &&
+      typeof globalThis.QuickInsert.open === 'function' &&
+      readOptionalSetting('quick-insert', 'filtersSheetsEnabled') === true,
     execute: openClassicQuickInsert,
   }]);
 }
@@ -22,7 +25,8 @@ export function openClassicQuickInsert({ actor, event, section }) {
   const Context = quickInsert?.systemIntegration?.Dnd5eSheetContext;
   const anchor = event.currentTarget;
   const sheet = foundry.applications.instances.get(anchor.closest('.application')?.id);
-  if (!Context || !sheet?.isEditable || sheet.document !== actor) return;
+  if (typeof Context !== 'function' || typeof quickInsert.open !== 'function' ||
+      !sheet?.isEditable || sheet.document !== actor) return;
 
   const { type, system } = quickInsertSection(section, actor).dataset ?? {};
   const customTypes = section.custom?.creationItemTypes;

@@ -42,6 +42,11 @@ test("CAT followers wait for their owner before showing individual or roll-all c
   summon.initiative = "follows";
   mod.active = false;
   assert.equal(available(combat), true);
+  mod.active = true;
+  cat.utils.summonUtils.getSummonData = () => { throw Error("CAT not initialized"); };
+  assert.equal(available(combat), true);
+  combat.turns[0].initiative = 0;
+  assert.equal(available(combat), false);
 });
 
 test("CAT rerolls check the owner both when opening the GM menu and when clicking", async () => {

@@ -89,7 +89,7 @@ function cgmpHarness({ enabled = true, narratorTools = false, bareHooks = false,
     "_fnOrderChatCommandsWithCgmp();",
   ].join("\n"), context);
   return {
-    Hooks, handled,
+    Hooks, handled, cat: context.cat,
     enable() {
       context._fnEnabled = true;
       vm.runInContext("_fnOrderChatCommandsWithCgmp()", context);
@@ -132,6 +132,14 @@ test("auto keeps the CAT card speaker without discarding CGMP hidden-token priva
       assert.equal(message.blind, true);
     }
   }
+});
+
+test("CGMP can still protect hidden-token whispers if the CAT API fails", () => {
+  const h = cgmpHarness({ resolve(message) { message.whisper = ["gm"]; } });
+  h.cat.lib.Events.CatEvent.isRunning = () => { throw Error("CAT unavailable"); };
+  const message = { speaker: { actor: "automated" }, style: 0 };
+  h.Hooks.call("preCreateChatMessage", message);
+  assert.deepEqual(message.whisper, ["gm"]);
 });
 
 test("when our narrator yields to narrator-tools, CGMP does not eat its /desc", () => {

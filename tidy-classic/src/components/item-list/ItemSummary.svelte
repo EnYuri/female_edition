@@ -43,7 +43,7 @@
       ? Activities.getVisibleActivities(
           item,
           item.system.activities,
-        ).map<ActivityItemContext>(Activities.getActivityItemContext)
+        )?.map<ActivityItemContext>(Activities.getActivityItemContext) ?? []
       : [];
   });
 

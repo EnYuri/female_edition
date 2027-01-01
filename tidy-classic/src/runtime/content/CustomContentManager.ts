@@ -19,15 +19,18 @@ export class CustomContentManager {
 
     let customContent: CustomContent[] = [];
 
-    for (let content of enabledContent) {
-      let c: CustomContent = {
-        content: await mapRenderableContent(context, content),
-        position: content.injectParams?.position,
-        selector: content.injectParams?.selector,
-        onContentReady: content.onContentReady,
-        onRender: content.onRender,
-      };
-      customContent.push(c);
+    for (const content of enabledContent) {
+      try {
+        customContent.push({
+          content: await mapRenderableContent(context, content),
+          position: content.injectParams?.position,
+          selector: content.injectParams?.selector,
+          onContentReady: content.onContentReady,
+          onRender: content.onRender,
+        });
+      } catch (e) {
+        error('Failed to prepare custom sheet content', false, { error: e, content });
+      }
     }
 
     return customContent;

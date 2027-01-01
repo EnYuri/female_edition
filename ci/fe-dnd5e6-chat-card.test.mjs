@@ -522,6 +522,7 @@ test("DAE autocomplete uses the actor's named movement speeds and preserves exis
     globalThis.game = { system: { id: "dnd5e" } };
     await import("../scripts/inject-conditions.js?dae-movement");
     const apply = hooks.get("dae.modifyBaseValues");
+    assert.doesNotThrow(() => apply("npc"));
     const path = "system.attributes.movement.speeds";
     const names = ["walk", "burrow", "climb", "fly", "swim", "glide"];
     const specs = { [path]: [{ initialKeys: names }, ""] };
@@ -647,7 +648,7 @@ test("condition labels follow the dnd5e HUD copy and never rename a foreign stat
   }
 });
 
-test("legacy condition changes use the current keys only while applying our effect", async () => {
+test("legacy condition changes use the current keys only while applying our effect", async t => {
   const previous = { Hooks: globalThis.Hooks, CONFIG: globalThis.CONFIG, game: globalThis.game,
     foundry: globalThis.foundry, libWrapper: globalThis.libWrapper };
   let init, apply, target;
@@ -685,6 +686,12 @@ test("legacy condition changes use the current keys only while applying our effe
       effect.statuses.clear();
       assert.equal(run(old), old);
     }
+    const warn = t.mock.method(console, "warn", () => {});
+    globalThis.libWrapper.register = () => { throw Error("wrapper unavailable"); };
+    CONFIG.DND5E.conditionTypes = {};
+    init();
+    assert.ok(CONFIG.DND5E.conditionTypes.condfemalemating);
+    assert.equal(warn.mock.callCount(), 1);
   } finally {
     Object.assign(globalThis, previous);
   }

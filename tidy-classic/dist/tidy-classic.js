@@ -6575,12 +6575,21 @@ function protectQuadronePlutoniumMove(sheet, items, options2) {
   options2.behavior = "copy";
   ui.notifications.info("TIDY5E.QuadronePlutoniumMoveAsCopy", { localize: true });
 }
+function readOptionalSetting(namespace, key2) {
+  if (!game.settings?.settings?.has(`${namespace}.${key2}`)) return void 0;
+  try {
+    return game.settings.get(namespace, key2);
+  } catch (error2) {
+    console.warn(`female_edition | Classic could not read ${namespace}.${key2}`, error2);
+    return void 0;
+  }
+}
 function registerClassicQuickInsert(api) {
   if (!game.modules.get("quick-insert")?.active || game.modules.has("tidy5e-sheet") || game.modules.get("tidy5e-sheet-kgar")?.api) return;
   api.config.actorItem.registerSectionCommands([{
     tooltip: "Quick Insert",
     iconClass: "fas fa-search",
-    enabled: ({ actor }) => actor.isOwner && ["character", "npc", "vehicle"].includes(actor.type) && Boolean(globalThis.QuickInsert?.systemIntegration?.Dnd5eSheetContext) && game.settings.get("quick-insert", "filtersSheetsEnabled"),
+    enabled: ({ actor }) => actor.isOwner && ["character", "npc", "vehicle"].includes(actor.type) && typeof globalThis.QuickInsert?.systemIntegration?.Dnd5eSheetContext === "function" && typeof globalThis.QuickInsert.open === "function" && readOptionalSetting("quick-insert", "filtersSheetsEnabled") === true,
     execute: openClassicQuickInsert
   }]);
 }
@@ -6589,7 +6598,7 @@ function openClassicQuickInsert({ actor, event: event2, section }) {
   const Context = quickInsert?.systemIntegration?.Dnd5eSheetContext;
   const anchor = event2.currentTarget;
   const sheet = foundry.applications.instances.get(anchor.closest(".application")?.id);
-  if (!Context || !sheet?.isEditable || sheet.document !== actor) return;
+  if (typeof Context !== "function" || typeof quickInsert.open !== "function" || !sheet?.isEditable || sheet.document !== actor) return;
   const { type: type2, system } = quickInsertSection(section, actor).dataset ?? {};
   const customTypes = section.custom?.creationItemTypes;
   const types = customTypes?.length ? customTypes : type2 ? [type2] : void 0;
@@ -16569,15 +16578,18 @@ class CustomContentManager {
   static async prepareContentForRender(context, registeredContent) {
     let enabledContent = getEnabledContent(context, registeredContent);
     let customContent = [];
-    for (let content of enabledContent) {
-      let c = {
-        content: await mapRenderableContent(context, content),
-        position: content.injectParams?.position,
-        selector: content.injectParams?.selector,
-        onContentReady: content.onContentReady,
-        onRender: content.onRender
-      };
-      customContent.push(c);
+    for (const content of enabledContent) {
+      try {
+        customContent.push({
+          content: await mapRenderableContent(context, content),
+          position: content.injectParams?.position,
+          selector: content.injectParams?.selector,
+          onContentReady: content.onContentReady,
+          onRender: content.onRender
+        });
+      } catch (e) {
+        error("Failed to prepare custom sheet content", false, { error: e, content });
+      }
     }
     return customContent;
   }
@@ -17209,9 +17221,15 @@ class ItemSummaryRuntime {
     ItemSummaryRuntime._itemSummaryCommands.push(...commands);
   }
   static getItemSummaryCommands(item) {
-    return [...ItemSummaryRuntime._itemSummaryCommands].filter(
-      (c) => item && (c.enabled?.({ item }) ?? true)
-    );
+    if (!item) return [];
+    return [...ItemSummaryRuntime._itemSummaryCommands].filter((command) => {
+      try {
+        return command.enabled?.({ item }) ?? true;
+      } catch (e) {
+        error("Failed to check item summary command", false, { error: e, command });
+        return false;
+      }
+    });
   }
 }
 var root_1$4p = /* @__PURE__ */ from_html(`<i></i>`);
@@ -17285,12 +17303,8 @@ function isCatHiddenActivity(activity) {
 }
 function catHidesActivities() {
   const key2 = game.user?.isGM ? "hideAutomationRowsGM" : "hideAutomationRowsPlayers";
-  const registry = game.settings.settings;
-  if (registry.has(`cat.${key2}`)) {
-    const rows = game.settings.get("cat", key2);
-    return Array.isArray(rows) && rows.includes("activities");
-  }
-  return registry.has("cat.hideActivitiesOnActorSheet") && game.settings.get("cat", "hideActivitiesOnActorSheet") === true;
+  const rows = readOptionalSetting("cat", key2);
+  return Array.isArray(rows) ? rows.includes("activities") : readOptionalSetting("cat", "hideActivitiesOnActorSheet") === true;
 }
 function hideCatActivityOnActor(activity) {
   return isCatHiddenActivity(activity) && catHidesActivities();
@@ -17304,8 +17318,8 @@ function catFilteredActivities(item, row) {
   if (!hideCat && !(midi && activities.some((a) => a.midiProperties?.automationOnly))) return void 0;
   if (row && "activities" in row) {
     const entries = row.activities;
-    if (!entries) return [];
-    if (!playDocuments.has(entries)) playDocuments.set(entries, entries.map((entry) => entry.activity));
+    if (!Array.isArray(entries)) return [];
+    if (!playDocuments.has(entries)) playDocuments.set(entries, entries.map((entry) => entry?.activity).filter(Boolean));
     return playDocuments.get(entries);
   }
   const riders = item.flags?.dnd5e?.riders?.activity;
@@ -17358,32 +17372,37 @@ function updateCatKitStatus(document2, element2) {
   const item = document2.documentName === "Item";
   if (!item && !(document2.documentName === "Actor" && document2.type === "character")) return;
   const button = element2.querySelector(item ? ".window-header .cat-medkit-item" : ".window-header .cat-medkit-actor");
-  const cat = globalThis.cat;
-  const codes = cat?.lib?.constants?.automationStatus;
-  const colors = cat?.lib?.constants?.MEDKIT_STATUSES;
-  if (!button || !codes || !colors || !cat.utils?.automationUtils?.getAutomationStatus) return;
-  const code = cat.utils.automationUtils.getAutomationStatus(document2);
+  if (!button) return;
   let status;
-  switch (code) {
-    case codes.UNAVAILABLE:
-      if (!item || (cat.utils.documentUtils.getSource(document2) ?? "none") !== "none") status = colors.UNKNOWN;
-      break;
-    case codes.AVAILABLE:
-      status = colors.AVAILABLE;
-      break;
-    case codes.OUTDATED:
-      status = colors.OUTDATED;
-      break;
-    case codes.UP_TO_DATE:
-      status = colors.UP_TO_DATE;
-      break;
-    case codes.CONFIGURABLE:
-    case codes.GENERIC:
-      status = colors.CONFIGURABLE;
-      break;
+  try {
+    status = catKitStatus(document2, item);
+  } catch (error2) {
+    console.warn("female_edition | Classic could not read CAT automation status", error2);
   }
   if (status) button.dataset.medkitStatus = status;
   else delete button.dataset.medkitStatus;
+}
+function catKitStatus(document2, item) {
+  const cat = globalThis.cat;
+  const codes = cat?.lib?.constants?.automationStatus;
+  const colors = cat?.lib?.constants?.MEDKIT_STATUSES;
+  if (!codes || !colors || typeof cat.utils?.automationUtils?.getAutomationStatus !== "function") return;
+  const code = cat.utils.automationUtils.getAutomationStatus(document2);
+  if (code == null) return;
+  switch (code) {
+    case codes.UNAVAILABLE:
+      if (!item || (cat.utils.documentUtils?.getSource?.(document2) ?? "none") !== "none") return colors.UNKNOWN;
+      return;
+    case codes.AVAILABLE:
+      return colors.AVAILABLE;
+    case codes.OUTDATED:
+      return colors.OUTDATED;
+    case codes.UP_TO_DATE:
+      return colors.UP_TO_DATE;
+    case codes.CONFIGURABLE:
+    case codes.GENERIC:
+      return colors.CONFIGURABLE;
+  }
 }
 var root_1$4o = /* @__PURE__ */ from_html(`<i class="fa-solid fa-shield-cat cat-activity-badge svelte-stzz25" role="img" data-tooltip="CAT.MEDKIT.Activity.Hidden.Badge"></i>`);
 function CatHiddenActivityBadge($$anchor, $$props) {
@@ -17855,6 +17874,9 @@ class Activities {
     };
     if (!skipPlayHook) {
       TidyHooks.tidy5eSheetsGetActivitiesForPlay(item, visibleActivities);
+      const list = visibleActivities.activities;
+      if (!Array.isArray(list)) return void 0;
+      if (list.some((a) => !a?.id)) return list.filter((a) => a?.id);
     }
     return visibleActivities.activities;
   }
@@ -17867,7 +17889,7 @@ class Activities {
     day: "DND5E.TimeDayAbbr"
   };
   static getActivityItemContext(activity) {
-    const toHit = parseInt(activity.labels.modifier);
+    const toHit = parseInt(activity.labels?.modifier);
     const activationAbbr = Activities.activationMap[activity.activation?.type || ""];
     const hasRecharge = activity.uses?.max && activity.uses.recovery?.[0]?.period === "recharge";
     const isOnCooldown = hasRecharge && activity.uses.value < 1;
@@ -17882,7 +17904,7 @@ class Activities {
       )}` : localizedActivationTypeLabel(
         activity.activation?.type,
         typeof activity.activation?.value === "number" ? activity.activation.value : void 0
-      ) ?? activity.labels.activation,
+      ) ?? activity.labels?.activation,
       save: activity.save ? {
         ability: activity.save.ability?.size ? activity.save.ability.size === 1 ? CONFIG.DND5E.abilities[activity.save.ability.first()]?.abbreviation : game.i18n.localize("DND5E.AbbreviationDC") : null
       } : null,
@@ -18720,7 +18742,7 @@ function ItemSummary($$anchor, $$props) {
   let linked = /* @__PURE__ */ user_derived(() => $$props.item?.system?.linkedActivity?.item);
   const localize = FoundryAdapter.localize;
   let activities = /* @__PURE__ */ user_derived(() => {
-    return $$props.item ? Activities.getVisibleActivities($$props.item, $$props.item.system.activities).map(Activities.getActivityItemContext) : [];
+    return $$props.item ? Activities.getVisibleActivities($$props.item, $$props.item.system.activities)?.map(Activities.getActivityItemContext) ?? [] : [];
   });
   let identified = /* @__PURE__ */ user_derived(() => $$props.item.system.identified !== false);
   let isGm = /* @__PURE__ */ user_derived(() => FoundryAdapter.userIsGm());
@@ -42165,7 +42187,24 @@ class ConfigApi {
 class HeaderControlsRuntime {
   static _headerControls = [];
   static registerHeaderControls(controls) {
-    this._headerControls.push(...controls);
+    for (const control of controls) {
+      const { visible } = control;
+      if (typeof visible !== "function") {
+        this._headerControls.push(control);
+        continue;
+      }
+      this._headerControls.push({
+        ...control,
+        visible() {
+          try {
+            return visible.call(this);
+          } catch (e) {
+            error("Failed to check custom sheet header control", false, { error: e, control });
+            return false;
+          }
+        }
+      });
+    }
   }
   static getHeaderControls(params) {
     return this._headerControls.filter(
@@ -121288,6 +121327,12 @@ const DRAKKENHEIM_CORE_CONSTANTS = {
     VERSION: "drakkenheimVersion"
   }
 };
+function contaminationTabVersion(moduleId) {
+  const keys = DRAKKENHEIM_CORE_CONSTANTS;
+  if (readOptionalSetting(moduleId, keys.SETTING_DISABLE_TAB) !== false) return;
+  const version2 = readOptionalSetting(moduleId, keys.SETTING_VERSION);
+  if (typeof version2 === "string" && version2) return version2;
+}
 var root_2$1 = /* @__PURE__ */ from_html(`<button type="button"><span class="level-icon"><i class="fa-solid fa-meteor"></i> <span class="level-number"> </span></span> <!></button>`);
 var root$3 = /* @__PURE__ */ from_html(`<div class="tab-content"><div class="contamination-actions flexrow"><button type="button" class="button button-icon-only button-secondary"><i class="fa-solid fa-dice-d20"></i> </button> <button type="button" class="button button-icon-only button-secondary"><i class="fa-solid fa-bacteria"></i> </button> <button type="button" class="button button-icon-only button-secondary"><i class="fa-solid fa-syringe"></i> </button></div> <div class="contamination-title title-underlined"><h3 class="font-title-small flexrow"><i class="fa-solid fa-meteor flexshrink"></i> <span class="flex1"> </span></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <p class="description"><!></p> <div class="contamination-title title-underlined"><h3 class="font-title-small flexrow"><i class="fa-solid fa-radiation flexshrink"></i> <span class="flex1"> </span></h3> <fe-tidy-classic-gold-underline></fe-tidy-classic-gold-underline></div> <div class="contamination-levels flexcol"><button type="button"><span class="level-icon"><i class="fa-solid fa-heart"></i></span> </button> <!></div></div>`, 2);
 function DrakkenheimCoreContaminationTab($$anchor, $$props) {
@@ -121432,12 +121477,8 @@ class DrakkenheimCoreModuleIntegration {
     return DRAKKENHEIM_CORE_CONSTANTS.MODULE_ID;
   }
   init(api) {
-    if (FoundryAdapter.getGameSetting(
-      DRAKKENHEIM_CORE_CONSTANTS.MODULE_ID,
-      DRAKKENHEIM_CORE_CONSTANTS.SETTING_DISABLE_TAB
-    )) {
-      return;
-    }
+    const version2 = contaminationTabVersion(this.moduleId);
+    if (!version2) return;
     import("./DrakkenheimContaminationTabClassic-l0sNRNKZ.js");
     const contaminationTab = new api.models.SvelteTab({
       title: () => FoundryAdapter.localize("DRAKKENHEIM.CONTAMINATION.tab"),
@@ -121445,13 +121486,7 @@ class DrakkenheimCoreModuleIntegration {
       component: DrakkenheimCoreContaminationTab,
       getContext(context) {
         context ??= /* @__PURE__ */ new Map();
-        context.set(
-          DRAKKENHEIM_CORE_CONSTANTS.SVELTE_CONTEXT.VERSION,
-          FoundryAdapter.getGameSetting(
-            DRAKKENHEIM_CORE_CONSTANTS.MODULE_ID,
-            DRAKKENHEIM_CORE_CONSTANTS.SETTING_VERSION
-          )
-        );
+        context.set(DRAKKENHEIM_CORE_CONSTANTS.SVELTE_CONTEXT.VERSION, version2);
         return context;
       },
       iconClass: "fa-solid fa-meteor"
@@ -122394,12 +122429,8 @@ class SebastianCrowesGuideToDrakkenheimModuleIntegration {
     return DRAKKENHEIM_CORE_CONSTANTS.SEBASTIAN_CROWE_MODULE_ID;
   }
   init(api) {
-    if (FoundryAdapter.getGameSetting(
-      DRAKKENHEIM_CORE_CONSTANTS.SEBASTIAN_CROWE_MODULE_ID,
-      DRAKKENHEIM_CORE_CONSTANTS.SETTING_DISABLE_TAB
-    )) {
-      return;
-    }
+    const version2 = contaminationTabVersion(this.moduleId);
+    if (!version2) return;
     import("./DrakkenheimContaminationTabClassic-l0sNRNKZ.js");
     const contaminationTab = new api.models.SvelteTab({
       title: () => FoundryAdapter.localize("DRAKKENHEIM.CONTAMINATION.tab"),
@@ -122407,13 +122438,7 @@ class SebastianCrowesGuideToDrakkenheimModuleIntegration {
       component: DrakkenheimCoreContaminationTab,
       getContext(context) {
         context ??= /* @__PURE__ */ new Map();
-        context.set(
-          DRAKKENHEIM_CORE_CONSTANTS.SVELTE_CONTEXT.VERSION,
-          FoundryAdapter.getGameSetting(
-            DRAKKENHEIM_CORE_CONSTANTS.SEBASTIAN_CROWE_MODULE_ID,
-            DRAKKENHEIM_CORE_CONSTANTS.SETTING_VERSION
-          )
-        );
+        context.set(DRAKKENHEIM_CORE_CONSTANTS.SVELTE_CONTEXT.VERSION, version2);
         return context;
       },
       iconClass: "fa-solid fa-meteor"
@@ -122429,12 +122454,8 @@ class MonstersOfDrakkenheimModuleIntegration {
     return DRAKKENHEIM_CORE_CONSTANTS.MONSTERS_OF_DRAKKENHEIM_MODULE_ID;
   }
   init(api) {
-    if (FoundryAdapter.getGameSetting(
-      DRAKKENHEIM_CORE_CONSTANTS.MONSTERS_OF_DRAKKENHEIM_MODULE_ID,
-      DRAKKENHEIM_CORE_CONSTANTS.SETTING_DISABLE_TAB
-    )) {
-      return;
-    }
+    const version2 = contaminationTabVersion(this.moduleId);
+    if (!version2) return;
     import("./DrakkenheimContaminationTabClassic-l0sNRNKZ.js");
     const contaminationTab = new api.models.SvelteTab({
       title: () => FoundryAdapter.localize("DRAKKENHEIM.CONTAMINATION.tab"),
@@ -122442,13 +122463,7 @@ class MonstersOfDrakkenheimModuleIntegration {
       component: DrakkenheimCoreContaminationTab,
       getContext(context) {
         context ??= /* @__PURE__ */ new Map();
-        context.set(
-          DRAKKENHEIM_CORE_CONSTANTS.SVELTE_CONTEXT.VERSION,
-          FoundryAdapter.getGameSetting(
-            DRAKKENHEIM_CORE_CONSTANTS.MONSTERS_OF_DRAKKENHEIM_MODULE_ID,
-            DRAKKENHEIM_CORE_CONSTANTS.SETTING_VERSION
-          )
-        );
+        context.set(DRAKKENHEIM_CORE_CONSTANTS.SVELTE_CONTEXT.VERSION, version2);
         return context;
       },
       iconClass: "fa-solid fa-meteor"

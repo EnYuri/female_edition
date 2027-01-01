@@ -1,3 +1,5 @@
+import { readOptionalSetting } from './optional-settings.js';
+
 /** CAT flags may outlive the module in a world's stored documents. */
 export function isCatHiddenActivity(activity) {
   return Boolean(activity?.flags?.cat?.hidden && game.modules.get('cat')?.active);
@@ -7,13 +9,9 @@ export function isCatHiddenActivity(activity) {
 // Foundry throws on unregistered settings, even when the module is active.
 function catHidesActivities() {
   const key = game.user?.isGM ? 'hideAutomationRowsGM' : 'hideAutomationRowsPlayers';
-  const registry = game.settings.settings;
-  if (registry.has(`cat.${key}`)) {
-    const rows = game.settings.get('cat', key);
-    return Array.isArray(rows) && rows.includes('activities');
-  }
-  return registry.has('cat.hideActivitiesOnActorSheet') &&
-    game.settings.get('cat', 'hideActivitiesOnActorSheet') === true;
+  const rows = readOptionalSetting('cat', key);
+  return Array.isArray(rows) ? rows.includes('activities') :
+    readOptionalSetting('cat', 'hideActivitiesOnActorSheet') === true;
 }
 
 export function hideCatActivityOnActor(activity) {
@@ -33,8 +31,8 @@ export function catFilteredActivities(item, row) {
 
   if (row && 'activities' in row) {
     const entries = row.activities;
-    if (!entries) return [];
-    if (!playDocuments.has(entries)) playDocuments.set(entries, entries.map(entry => entry.activity));
+    if (!Array.isArray(entries)) return [];
+    if (!playDocuments.has(entries)) playDocuments.set(entries, entries.map(entry => entry?.activity).filter(Boolean));
     return playDocuments.get(entries);
   }
 
@@ -106,22 +104,33 @@ export function updateCatKitStatus(document, element) {
   const item = document.documentName === 'Item';
   if (!item && !(document.documentName === 'Actor' && document.type === 'character')) return;
   const button = element.querySelector(item ? '.window-header .cat-medkit-item' : '.window-header .cat-medkit-actor');
-  const cat = globalThis.cat;
-  const codes = cat?.lib?.constants?.automationStatus;
-  const colors = cat?.lib?.constants?.MEDKIT_STATUSES;
-  if (!button || !codes || !colors || !cat.utils?.automationUtils?.getAutomationStatus) return;
-  const code = cat.utils.automationUtils.getAutomationStatus(document);
+  if (!button) return;
   let status;
-  switch (code) {
-    case codes.UNAVAILABLE:
-      if (!item || (cat.utils.documentUtils.getSource(document) ?? 'none') !== 'none') status = colors.UNKNOWN;
-      break;
-    case codes.AVAILABLE: status = colors.AVAILABLE; break;
-    case codes.OUTDATED: status = colors.OUTDATED; break;
-    case codes.UP_TO_DATE: status = colors.UP_TO_DATE; break;
-    case codes.CONFIGURABLE:
-    case codes.GENERIC: status = colors.CONFIGURABLE; break;
+  try {
+    status = catKitStatus(document, item);
+  } catch (error) {
+    // The optional badge runs inside _updateFrame, before the sheet opens.
+    console.warn('female_edition | Classic could not read CAT automation status', error);
   }
   if (status) button.dataset.medkitStatus = status;
   else delete button.dataset.medkitStatus;
+}
+
+function catKitStatus(document, item) {
+  const cat = globalThis.cat;
+  const codes = cat?.lib?.constants?.automationStatus;
+  const colors = cat?.lib?.constants?.MEDKIT_STATUSES;
+  if (!codes || !colors || typeof cat.utils?.automationUtils?.getAutomationStatus !== 'function') return;
+  const code = cat.utils.automationUtils.getAutomationStatus(document);
+  if (code == null) return;
+  switch (code) {
+    case codes.UNAVAILABLE:
+      if (!item || (cat.utils.documentUtils?.getSource?.(document) ?? 'none') !== 'none') return colors.UNKNOWN;
+      return;
+    case codes.AVAILABLE: return colors.AVAILABLE;
+    case codes.OUTDATED: return colors.OUTDATED;
+    case codes.UP_TO_DATE: return colors.UP_TO_DATE;
+    case codes.CONFIGURABLE:
+    case codes.GENERIC: return colors.CONFIGURABLE;
+  }
 }

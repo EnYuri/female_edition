@@ -300,7 +300,13 @@ function feCtCatAllowsInitiative(c) {
   // exists, the same button can ask CAT to sync a still-unrolled follower.
   const cat = globalThis.cat;
   if (c.actor && game.modules?.get("cat")?.active && cat?.lib?.constants?.summons) {
-    const summon = cat.utils?.summonUtils?.getSummonData?.(c.actor);
+    let summon;
+    try {
+      summon = cat.utils?.summonUtils?.getSummonData?.(c.actor);
+    } catch {
+      // A failed lookup for one actor must not prevent the entire strip rendering.
+      return true;
+    }
     if (summon?.initiative === "follows") {
       const owner = summon.owner;
       return !!owner && (c.parent ?? c.combat)?.getCombatantsByActor?.(owner)?.[0]?.initiative != null;

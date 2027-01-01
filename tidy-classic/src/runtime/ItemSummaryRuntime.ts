@@ -2,6 +2,7 @@ import type { ItemSummaryCommand } from 'src/api/api.types';
 import { CONSTANTS } from 'src/constants';
 import type { RegisteredItemSummaryCommand } from './types';
 import type { Item5e } from 'src/types/item.types';
+import { error } from 'src/utils/logging';
 
 export class ItemSummaryRuntime {
   private static _itemSummaryCommands: RegisteredItemSummaryCommand[] = [
@@ -26,8 +27,14 @@ export class ItemSummaryRuntime {
   }
 
   static getItemSummaryCommands(item: Item5e): RegisteredItemSummaryCommand[] {
-    return [...ItemSummaryRuntime._itemSummaryCommands].filter(
-      (c) => item && (c.enabled?.({ item }) ?? true)
-    );
+    if (!item) return [];
+    return [...ItemSummaryRuntime._itemSummaryCommands].filter((command) => {
+      try {
+        return command.enabled?.({ item }) ?? true;
+      } catch (e) {
+        error('Failed to check item summary command', false, { error: e, command });
+        return false;
+      }
+    });
   }
 }

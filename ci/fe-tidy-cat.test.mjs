@@ -47,15 +47,17 @@ test('CAT 1.0.2 uses the current role for saves, summaries and shortcuts without
 });
 
 test('active CAT without a known visibility setting never calls ClientSettings.get', () => {
+  let reads = 0;
   globalThis.game = {
     user: { isGM: false },
     modules: new Map([['cat', { active: true }]]),
-    settings: { settings: new Map(), get: () => assert.fail('unregistered setting') },
+    settings: { settings: new Map(), get: () => { reads++; } },
   };
   const hidden = { flags: { cat: { hidden: true } } };
   const item = { system: { activities: { contents: [hidden] } } };
   assert.equal(catFilteredActivities(item), undefined);
   assert.equal(hideActivityShortcut(hidden), false);
+  assert.equal(reads, 0);
 });
 
 test('actor rows use the visible save, attack and distinct damage labels, including when all activities are hidden', () => {
@@ -150,6 +152,10 @@ test('CAT summaries reuse the post-hook row and follow replacements without rech
   assert.deepEqual(catFilteredActivities(item, row), []);
   row.activities = undefined;
   assert.equal(firstActorActivity(item, row), undefined);
+  row.activities = {};
+  assert.deepEqual(catFilteredActivities(item, row), []);
+  row.activities = [null, {}, { activity: visible }];
+  assert.deepEqual(catFilteredActivities(item, row), [visible]);
   hide = false;
   const next = { activities: [{ activity: hidden }, { activity: visible }] };
   assert.deepEqual(catFilteredActivities(item, next), [hidden, visible]);
@@ -245,6 +251,26 @@ test('CAT visibility follows the setting without removing stored activities', ()
   cat.active = false;
   assert.equal(isCatHiddenActivity(activity), false);
   assert.equal(hideCatActivityOnActor(activity), false);
+});
+
+test('a missing or broken CatKit API only clears the badge on the Classic sheet', t => {
+  globalThis.game = { modules: new Map([['cat', { active: true }]]) };
+  const automationUtils = { getAutomationStatus: () => -2 };
+  globalThis.cat = {
+    utils: { automationUtils },
+    lib: { constants: { automationStatus: { UNAVAILABLE: -2 }, MEDKIT_STATUSES: {} } },
+  };
+  const button = { dataset: { medkitStatus: 'available' } };
+  const element = { classList: { contains: () => true }, querySelector: () => button };
+  const warn = t.mock.method(console, 'warn', () => {});
+  updateCatKitStatus({ documentName: 'Item' }, element);
+  assert.equal(button.dataset.medkitStatus, undefined);
+  assert.equal(warn.mock.callCount(), 0);
+  button.dataset.medkitStatus = 'available';
+  automationUtils.getAutomationStatus = () => { throw Error('CAT unavailable'); };
+  updateCatKitStatus({ documentName: 'Actor', type: 'character' }, element);
+  assert.equal(button.dataset.medkitStatus, undefined);
+  assert.equal(warn.mock.callCount(), 1);
 });
 
 test('CatKit uses CAT status codes on the intended Classic headers and clears stale color', () => {

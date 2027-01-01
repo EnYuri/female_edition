@@ -76,7 +76,7 @@ export class Activities {
     item: Item5e,
     activities: Activity5e[],
     skipPlayHook: boolean = false
-  ): Activity5e[] {
+  ): Activity5e[] | undefined {
     // To allow the array to be completely swapped during hook calls, contain within an object.
     const visibleActivities = {
       activities:
@@ -89,6 +89,11 @@ export class Activities {
 
     if (!skipPlayHook) {
       TidyHooks.tidy5eSheetsGetActivitiesForPlay(item, visibleActivities);
+      // A listener may clear or replace the list. Never restore filtered-out
+      // activities from the original collection when the replacement is invalid.
+      const list = visibleActivities.activities;
+      if (!Array.isArray(list)) return undefined;
+      if (list.some(a => !a?.id)) return list.filter(a => a?.id);
     }
 
     return visibleActivities.activities;
@@ -105,7 +110,7 @@ export class Activities {
 
   static getActivityItemContext(activity: Activity5e): ActivityItemContext {
     // To Hit
-    const toHit = parseInt(activity.labels.modifier);
+    const toHit = parseInt(activity.labels?.modifier);
 
     // Activation
     const activationAbbr =
@@ -131,7 +136,7 @@ export class Activities {
             typeof activity.activation?.value === 'number'
               ? activity.activation.value
               : undefined
-          ) ?? activity.labels.activation),
+          ) ?? activity.labels?.activation),
       save: activity.save
         ? {
             ability: activity.save.ability?.size

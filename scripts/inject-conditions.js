@@ -148,7 +148,7 @@ function feMovementKey(type) {
 // Stored item effects keep their original changes even after a condition
 // definition changes. Translate only our obsolete keys at application time.
 function feInstallLegacyConditionKeys(condition) {
-  if (!game.modules.get("midi-qol")?.active || !globalThis.libWrapper?.register) return;
+  if (!game.modules.get("midi-qol")?.active || typeof globalThis.libWrapper?.register !== "function") return;
   const aliases = new Map();
   for (const { key } of condition.changes) {
     const oldKey = key.replace(".movement.speeds.", ".movement.")
@@ -160,6 +160,7 @@ function feInstallLegacyConditionKeys(condition) {
   // Midi requires libWrapper. v14 applies a copied change via a static method,
   // v13 calls apply on the individual ActiveEffect.
   const modern = typeof CONFIG.ActiveEffect?.documentClass?.applyChange === "function";
+  if (!modern && typeof CONFIG.ActiveEffect?.documentClass?.prototype?.apply !== "function") return;
   const method = modern ? "applyChange" : "prototype.apply";
   globalThis.libWrapper.register("female_edition", `CONFIG.ActiveEffect.documentClass.${method}`,
     function (wrapped, actor, change, ...args) {
@@ -179,7 +180,7 @@ function feInstallLegacyConditionKeys(condition) {
 Hooks.on("dae.modifyBaseValues", (_actorType, baseValues) => {
   if (game.system.id !== "dnd5e") return;
   const path = "system.attributes.movement.speeds";
-  const speeds = baseValues[path]?.[0]?.initialKeys;
+  const speeds = baseValues?.[path]?.[0]?.initialKeys;
   if (!Array.isArray(speeds)) return;
 
   for (const [index, speed] of speeds.entries()) {
@@ -260,7 +261,11 @@ Hooks.once("init", () => {
   if (Array.isArray(noMovement)) {
     if (!noMovement.includes(FE_COND_MATING_ID)) noMovement.push(FE_COND_MATING_ID);
   } else noMovement?.add?.(FE_COND_MATING_ID);
-  feInstallLegacyConditionKeys(condition);
+  try {
+    feInstallLegacyConditionKeys(condition);
+  } catch (error) {
+    console.warn("female_edition | Could not install legacy condition key compatibility", error);
+  }
   // dnd5e deep-clones the definition after init. Retain only that copy so
   // later replacements by other modules never receive our label updates.
   Hooks.once("ready", () => {

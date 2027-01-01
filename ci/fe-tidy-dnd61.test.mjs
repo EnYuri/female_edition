@@ -208,6 +208,26 @@ test('a late activity hook only affects newly prepared rows, even if an older ro
   assert.equal(next.activities, undefined);
 });
 
+test('a broken play filter cannot restore hidden activities or abort a row or summary', () => {
+  const hooks = { events: { 'tidy5e-sheet.getActivitiesForPlay': [{}] } };
+  const Activities = loadActivities(hooks, {
+    tidy5eSheetsGetActivitiesForPlay(item, data) { data.activities = item.replacement; },
+  });
+  Activities.getActivityItemContext = a => a.id;
+  const summary = bundle.match(/^function ItemSummary\([\s\S]*?^\}/m)[0];
+  const render = Function('Activities', '$$props',
+    summary.match(/return \$\$props\.item \? Activities\.getVisibleActivities[^;]+;/)[0]);
+  const item = { getFlag() {}, system: { activities: [{ id: 'secret', isHidden: true }] } };
+  for (const replacement of [null, {}, [null, {}, { id: 'spell' }]]) {
+    item.replacement = replacement;
+    const row = {};
+    Activities.prepareItemContext(row, item);
+    const expected = Array.isArray(replacement) ? ['spell'] : [];
+    assert.deepEqual(row.activities ?? [], expected);
+    assert.deepEqual(render(Activities, { item }), expected);
+  }
+});
+
 test('reading a frozen Classic row can still resolve its activities', () => {
   const Activities = loadActivities({ events: {} });
   let reads = 0;
