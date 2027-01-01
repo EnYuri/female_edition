@@ -12691,7 +12691,9 @@ function SvelteApplicationMixin(BaseApplication) {
       this.#trackApplicationWindowDrag(element2);
       if (this.document?.documentName === "Actor" && element2.classList.contains("classic")) {
         const watched = /* @__PURE__ */ new Set();
-        if (game.modules.get("cat")?.active) watched.add("cat.hideActivitiesOnActorSheet");
+        if (game.modules.get("cat")?.active && game.settings.settings.has("cat.hideActivitiesOnActorSheet")) {
+          watched.add("cat.hideActivitiesOnActorSheet");
+        }
         if (["character", "group"].includes(this.document.type) && CONFIG.Item.dataModels.renown) {
           watched.add("dnd5e.renownScore");
         }
@@ -17281,15 +17283,24 @@ class Enrichers {
 function isCatHiddenActivity(activity) {
   return Boolean(activity?.flags?.cat?.hidden && game.modules.get("cat")?.active);
 }
+function catHidesActivities() {
+  const key2 = game.user?.isGM ? "hideAutomationRowsGM" : "hideAutomationRowsPlayers";
+  const registry = game.settings.settings;
+  if (registry.has(`cat.${key2}`)) {
+    const rows = game.settings.get("cat", key2);
+    return Array.isArray(rows) && rows.includes("activities");
+  }
+  return registry.has("cat.hideActivitiesOnActorSheet") && game.settings.get("cat", "hideActivitiesOnActorSheet") === true;
+}
 function hideCatActivityOnActor(activity) {
-  return isCatHiddenActivity(activity) && game.settings.get("cat", "hideActivitiesOnActorSheet");
+  return isCatHiddenActivity(activity) && catHidesActivities();
 }
 const playDocuments = /* @__PURE__ */ new WeakMap();
 function catFilteredActivities(item, row) {
   const activities = item?.system?.activities?.contents;
   if (!activities?.length || !game.modules.get("cat")?.active) return void 0;
   const midi = game.modules.get("midi-qol")?.active;
-  const hideCat = activities.some((a) => a.flags?.cat?.hidden) && game.settings.get("cat", "hideActivitiesOnActorSheet");
+  const hideCat = activities.some((a) => a.flags?.cat?.hidden) && catHidesActivities();
   if (!hideCat && !(midi && activities.some((a) => a.midiProperties?.automationOnly))) return void 0;
   if (row && "activities" in row) {
     const entries = row.activities;

@@ -151,7 +151,10 @@ export function SvelteApplicationMixin<
 
       if (this.document?.documentName === 'Actor' && element.classList.contains('classic')) {
         const watched = new Set<string>();
-        if (game.modules.get('cat')?.active) watched.add('cat.hideActivitiesOnActorSheet');
+        // CAT 1.0.2+ re-renders Actor and Item sheets in its role settings' onChange.
+        if (game.modules.get('cat')?.active && game.settings.settings.has('cat.hideActivitiesOnActorSheet')) {
+          watched.add('cat.hideActivitiesOnActorSheet');
+        }
         if (['character', 'group'].includes(this.document.type) && CONFIG.Item.dataModels.renown) {
           watched.add('dnd5e.renownScore');
         }

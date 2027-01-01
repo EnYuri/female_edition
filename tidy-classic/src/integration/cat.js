@@ -3,8 +3,21 @@ export function isCatHiddenActivity(activity) {
   return Boolean(activity?.flags?.cat?.hidden && game.modules.get('cat')?.active);
 }
 
+// CAT 1.0.2 replaced the shared toggle with a list of row types per role.
+// Foundry throws on unregistered settings, even when the module is active.
+function catHidesActivities() {
+  const key = game.user?.isGM ? 'hideAutomationRowsGM' : 'hideAutomationRowsPlayers';
+  const registry = game.settings.settings;
+  if (registry.has(`cat.${key}`)) {
+    const rows = game.settings.get('cat', key);
+    return Array.isArray(rows) && rows.includes('activities');
+  }
+  return registry.has('cat.hideActivitiesOnActorSheet') &&
+    game.settings.get('cat', 'hideActivitiesOnActorSheet') === true;
+}
+
 export function hideCatActivityOnActor(activity) {
-  return isCatHiddenActivity(activity) && game.settings.get('cat', 'hideActivitiesOnActorSheet');
+  return isCatHiddenActivity(activity) && catHidesActivities();
 }
 
 // The row owns a fresh array each render. Reuse the play hooks' result, including
@@ -15,8 +28,7 @@ export function catFilteredActivities(item, row) {
   const activities = item?.system?.activities?.contents;
   if (!activities?.length || !game.modules.get('cat')?.active) return undefined;
   const midi = game.modules.get('midi-qol')?.active;
-  const hideCat = activities.some(a => a.flags?.cat?.hidden) &&
-    game.settings.get('cat', 'hideActivitiesOnActorSheet');
+  const hideCat = activities.some(a => a.flags?.cat?.hidden) && catHidesActivities();
   if (!hideCat && !(midi && activities.some(a => a.midiProperties?.automationOnly))) return undefined;
 
   if (row && 'activities' in row) {

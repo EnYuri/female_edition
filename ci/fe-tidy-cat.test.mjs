@@ -1,15 +1,67 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { hideActivityShortcut } from '../tidy-classic/src/integration/activity-shortcuts.js';
 import {
   actorActionDisplaySource, actorActivityLabels, actorActivityOfType, catFilteredActivities,
   firstActorActivity, hideCatActivityOnActor, isCatHiddenActivity, updateCatKitStatus,
 } from '../tidy-classic/src/integration/cat.js';
 
+function legacyCatSettings(get) {
+  return { settings: new Map([['cat.hideActivitiesOnActorSheet', {}]]), get };
+}
+
+test('CAT 1.0.2 uses the current role for saves, summaries and shortcuts without reading the removed toggle', () => {
+  const settings = new Map([
+    ['cat.hideAutomationRowsPlayers', ['activities', 'effects']],
+    ['cat.hideAutomationRowsGM', []],
+  ]);
+  globalThis.game = {
+    user: { isGM: false },
+    modules: new Map([['cat', { active: true }]]),
+    settings: { settings, get(namespace, key) {
+      const id = namespace + '.' + key;
+      assert.ok(settings.has(id), `Unregistered setting: ${id}`);
+      return settings.get(id);
+    } },
+  };
+  const hidden = { type: 'save', flags: { cat: { hidden: true } }, labels: { save: 'DC 18' } };
+  const visible = { type: 'save', labels: { save: 'DC 12' } };
+  const contents = [hidden, visible];
+  const item = { system: { activities: { contents, getByType: () => contents } }, labels: hidden.labels };
+  const row = { activities: [{ activity: visible }] };
+  assert.equal(actorActivityOfType(item, 'save', row), visible);
+  assert.equal(actorActivityLabels(item, row).save, 'DC 12');
+  assert.equal(firstActorActivity(item), visible);
+  assert.equal(hideActivityShortcut(hidden), true);
+
+  game.user.isGM = true;
+  assert.equal(actorActivityOfType(item, 'save'), hidden);
+  assert.equal(hideActivityShortcut(hidden), false);
+  settings.set('cat.hideAutomationRowsGM', ['activities']);
+  assert.equal(hideActivityShortcut(hidden), true);
+  game.user.isGM = false;
+  settings.set('cat.hideAutomationRowsPlayers', ['effects']);
+  assert.equal(hideActivityShortcut(hidden), false);
+  assert.equal(firstActorActivity(item), hidden);
+});
+
+test('active CAT without a known visibility setting never calls ClientSettings.get', () => {
+  globalThis.game = {
+    user: { isGM: false },
+    modules: new Map([['cat', { active: true }]]),
+    settings: { settings: new Map(), get: () => assert.fail('unregistered setting') },
+  };
+  const hidden = { flags: { cat: { hidden: true } } };
+  const item = { system: { activities: { contents: [hidden] } } };
+  assert.equal(catFilteredActivities(item), undefined);
+  assert.equal(hideActivityShortcut(hidden), false);
+});
+
 test('actor rows use the visible save, attack and distinct damage labels, including when all activities are hidden', () => {
   let hide = true;
   const cat = { active: true };
-  globalThis.game = { modules: new Map([['cat', cat]]), settings: { get: () => hide } };
+  globalThis.game = { modules: new Map([['cat', cat]]), settings: legacyCatSettings(() => hide) };
   const flags = { cat: { hidden: true } };
   const cold = { formula: '3d10', label: '3d10 Cold' };
   const fire = { formula: '1d6', label: '1d6 Fire' };
@@ -45,7 +97,7 @@ test('actor rows use the visible save, attack and distinct damage labels, includ
 });
 
 test('a spell with only hidden activities keeps its casting details but no hidden combat data', () => {
-  globalThis.game = { modules: new Map([['cat', { active: true }]]), settings: { get: () => true } };
+  globalThis.game = { modules: new Map([['cat', { active: true }]]), settings: legacyCatSettings(() => true) };
   const hidden = { type: 'save', flags: { cat: { hidden: true } }, activation: { type: 'reaction' } };
   const details = {
     activation: 'Action', range: '60 ft', target: '1 creature', duration: '1 minute',
@@ -80,7 +132,7 @@ test('a spell with only hidden activities keeps its casting details but no hidde
 test('CAT summaries reuse the post-hook row and follow replacements without rechecking visibility', () => {
   let hide = true;
   const modules = new Map([['cat', { active: true }], ['midi-qol', { active: true }]]);
-  globalThis.game = { modules, settings: { get: () => hide } };
+  globalThis.game = { modules, settings: legacyCatSettings(() => hide) };
   const hidden = { type: 'save', flags: { cat: { hidden: true } } };
   const auto = { type: 'save', midiProperties: { automationOnly: true }, labels: { save: 'DC 21' } };
   let checks = 0;
@@ -135,7 +187,7 @@ test('Classic character and action tabs pass the same prepared row to grouping a
 test('standalone CAT cards exclude active Midi automation, unavailable activities and riders', () => {
   const midi = { active: true };
   globalThis.game = {
-    modules: new Map([['cat', { active: true }], ['midi-qol', midi]]), settings: { get: () => true },
+    modules: new Map([['cat', { active: true }], ['midi-qol', midi]]), settings: legacyCatSettings(() => true),
   };
   const hidden = { flags: { cat: { hidden: true } } };
   const auto = { midiProperties: { automationOnly: true } };
@@ -163,7 +215,7 @@ test('Classic item menus check the live activity, and pin counts follow the acto
 test('Classic action grouping skips leading hidden CAT activities without changing item order', () => {
   let hide = true;
   const cat = { active: true };
-  globalThis.game = { modules: new Map([['cat', cat]]), settings: { get: () => hide } };
+  globalThis.game = { modules: new Map([['cat', cat]]), settings: legacyCatSettings(() => hide) };
   const reaction = { flags: { cat: { hidden: true } }, activation: { type: 'reaction' } };
   const action = { activation: { type: 'action' } };
   const activities = { contents: Object.freeze([reaction, reaction, action]) };
@@ -182,10 +234,10 @@ test('CAT visibility follows the setting without removing stored activities', ()
   const activity = Object.freeze({ flags: { cat: { hidden: true } } });
   const cat = { active: true };
   let hide = false;
-  globalThis.game = { modules: new Map([['cat', cat]]), settings: { get(namespace, key) {
+  globalThis.game = { modules: new Map([['cat', cat]]), settings: legacyCatSettings((namespace, key) => {
     assert.equal(namespace + '.' + key, 'cat.hideActivitiesOnActorSheet');
     return hide;
-  } } };
+  }) };
   assert.equal(isCatHiddenActivity(activity), true);
   for (hide of [false, true, false]) assert.equal(hideCatActivityOnActor(activity), hide);
   hide = true;
