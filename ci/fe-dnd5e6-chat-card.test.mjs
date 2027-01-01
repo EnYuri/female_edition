@@ -5,6 +5,7 @@ import {
   feHasRestorableMidiDamageTypes,
   feRestoreMidiDamageTypeIcons,
   feRestoreMidiItemDescription,
+  feRestoreMidiItemDescriptionSync,
 } from "../scripts/fe-midi-damage-types.js";
 
 /**
@@ -1018,6 +1019,15 @@ test("Midi masking survives deferred chat and archive icon restoration", () => {
     const root = { querySelectorAll: () => [{ querySelector: s => s === ".dice-total" ? total : null }] };
     assert.equal(feHasRestorableMidiDamageTypes(message), false);
     assert.equal(feRestoreMidiDamageTypeIcons(message, root), 0);
+    const midi = game.modules.get("midi-qol");
+    const api = midi.api;
+    for (const unavailable of [undefined, {}, { configSettings: () => ({}) },
+      { configSettings: () => { throw Error("settings unavailable"); } }]) {
+      midi.api = unavailable;
+      assert.equal(feHasRestorableMidiDamageTypes(message), false);
+      assert.equal(feRestoreMidiDamageTypeIcons(message, root), 0);
+    }
+    midi.api = api;
     settings.gmDamageDisplay = "totalOnly";
     for (const mask of [{ isContentVisible: false }, { visible: false }, { blind: true },
       { flags: { "midi-qol": { obscureRoll: true } } }]) {
@@ -1296,6 +1306,56 @@ test("empty dnd5e 6 midi activity descriptions fall back to the parent item", as
     globalThis.game = oldGame;
     globalThis.fromUuidSync = oldFromUuidSync;
     globalThis.foundry = oldFoundry;
+  }
+});
+
+test("Midi description cache respects current settings, ownership, content and message visibility", async () => {
+  const before = { game: globalThis.game, foundry: globalThis.foundry, fromUuidSync: globalThis.fromUuidSync };
+  const item = { type: "weapon", isOwner: true, system: { description: { value: "first" } } };
+  const settings = { showItemDetails: "all", itemTypeList: ["weapon"] };
+  const api = { configSettings: () => settings };
+  const midi = { active: true, api };
+  const message = { flags: { "midi-qol": { activityUuid: "Actor.b.Item.j.Activity.y" } } };
+  const wrapper = { querySelector: () => null, dataset: {} };
+  const root = { querySelector: () => wrapper };
+  const sync = () => feRestoreMidiItemDescriptionSync(message, root);
+  const restore = () => feRestoreMidiItemDescription(message, root);
+  globalThis.game = { user: { isGM: false }, modules: new Map([["midi-qol", midi]]) };
+  globalThis.fromUuidSync = () => item;
+  const editor = { enrichHTML: async (text, { secrets }) => text + ":" + secrets };
+  globalThis.foundry = { applications: { ux: { TextEditor: { implementation: editor } } } };
+  try {
+    assert.equal(await restore(), 1);
+    assert.equal(wrapper.innerHTML, "first:true");
+    wrapper.innerHTML = "";
+    assert.equal(sync(), 1);
+    for (const [object, field, value] of [
+      [settings, "showItemDetails", "none"], [midi, "api", undefined], [midi, "active", false],
+      [message, "visible", false], [message, "isContentVisible", false], [message, "blind", true],
+    ]) {
+      const old = object[field];
+      object[field] = value;
+      wrapper.innerHTML = "";
+      assert.equal(sync(), 0, field);
+      assert.equal(await restore(), 0, field);
+      assert.equal(wrapper.innerHTML, "");
+      object[field] = old;
+    }
+    item.isOwner = false;
+    assert.equal(sync(), 0);
+    assert.equal(await restore(), 1);
+    assert.equal(wrapper.innerHTML, "first:false");
+    item.system.description.value = "second";
+    wrapper.innerHTML = "";
+    assert.equal(sync(), 0);
+    editor.enrichHTML = async () => {
+      settings.showItemDetails = "none";
+      return "withheld";
+    };
+    assert.equal(await restore(), 0);
+    assert.equal(wrapper.innerHTML, "");
+  } finally {
+    Object.assign(globalThis, before);
   }
 });
 

@@ -9,6 +9,7 @@ import { feRegisterSetting } from "./fe-settings-data.js";
 //  - Click to open image popout
 
 import { MODULE_ID, feSetting } from "./fe-chat-enhance.js";
+import { feChatInputCreateOptions } from "./fe-util.js";
 import { FE_CONFLICT_FEATURE, feIsConflictFeatureSuppressed } from "./fe-conflict-state.js";
 import {
   CI_MAX_UPLOAD_MB_KEY,
@@ -703,6 +704,29 @@ async function ciSendPending(root = document) {
       const doc = foundry.prosemirror.dom.parseString(note);
       note = doc.textBetween(0, doc.content.size, "\n", node => node.type.name === "hard_break" ? "\n" : "");
     }
+    // The attachment tray consumes Enter before ChatLog sees it. Resolve only
+    // explicit whisper commands through core, including permissions and /reply,
+    // before uploading. Never send a failed command as a public caption.
+    const chatData = {};
+    const text = note.trimStart();
+    const privateCommand = /^\/(?:w(?:hisper)?|gm|players|reply)(?:\s|$)/i.test(text);
+    const createOptions = privateCommand ? {} : feChatInputCreateOptions();
+    if (privateCommand) {
+      const chat = ui.chat;
+      // A bare /gm or /reply with an image has no caption. Core's patterns
+      // still require a space after the command.
+      const [command, match, handler] = chat?.constructor?.parse?.(text + " ") ?? [];
+      if (!["whisper", "gm", "players", "reply"].includes(command) || typeof handler !== "function") {
+        ui.notifications?.warn?.(feLocalize("FE.ChatImages.whisperUnavailable"));
+        return false;
+      }
+      const result = await handler.call(chat, command, match, chatData, createOptions);
+      if (result === false || !Array.isArray(chatData.whisper) || !chatData.whisper.length) {
+        ui.notifications?.warn?.(feLocalize("FE.ChatImages.whisperUnavailable"));
+        return false;
+      }
+      note = String(chatData.content ?? "").replace(/<br>/g, "\n").trimEnd();
+    }
     const resolved = [];
     for (const item of [...pending]) {
       const src = await ciResolvePendingSource(item);
@@ -714,13 +738,15 @@ async function ciSendPending(root = document) {
       return false;
     }
 
-    await ChatMessage.create({
+    const created = await ChatMessage.create({
+      ...chatData,
       content: ciBuildMessageHtml(resolved, note),
       // v14 uses `style`, v13 uses `type` (same OOC value). Set the right field.
       ...(CONST?.CHAT_MESSAGE_STYLES ? { style: ciGetMessageStyleOOC() } : { type: ciGetMessageStyleOOC() }),
       // v13+: author replaces the deprecated user field. Keep user as fallback for v12.
       author: game.user?.id,
-    });
+    }, createOptions);
+    if (!created) return false;
 
     if (textarea) textarea.value = "";
     ciClearPending(root);

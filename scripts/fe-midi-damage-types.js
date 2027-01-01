@@ -17,14 +17,27 @@ function feMidiDamageConfig(type) {
     ?? null;
 }
 
+function feMidiSettings() {
+  const midi = game.modules?.get("midi-qol");
+  if (midi?.active === false || typeof midi?.api?.configSettings !== "function") return null;
+  return midi.api.configSettings();
+}
+
+function feMidiContentVisible(message) {
+  if (message?.isContentVisible === false || message?.visible === false) return false;
+  return !message?.blind || !!game.user?.isGM;
+}
+
 // A roll may still be present on the document after Midi masks its HTML
 // for this viewer. Respect the same boundary on the deferred and export passes.
 function feMidiDamageVisible(message) {
-  if (message?.isContentVisible === false || message?.visible === false) return false;
+  if (!feMidiContentVisible(message)) return false;
   if (game.user?.isGM) return true;
-  if (message?.blind || message?.flags?.["midi-qol"]?.obscureRoll) return false;
+  if (message?.flags?.["midi-qol"]?.obscureRoll) return false;
   if (!message?.author?.isGM) return true;
-  return game.modules?.get("midi-qol")?.api?.configSettings?.()?.gmDamageDisplay !== "hidden";
+  // A missing setting on an active or removed version cannot grant visibility.
+  const display = feMidiSettings()?.gmDamageDisplay;
+  return display === "full" || display === "totalOnly";
 }
 
 export function feHasRestorableMidiDamageTypes(message) {
@@ -135,7 +148,7 @@ export function feRestoreMidiDamageTypeIcons(message, root) {
 
 function feMidiItemDetailsAllowed(item) {
   try {
-    const settings = game?.modules?.get?.("midi-qol")?.api?.configSettings?.();
+    const settings = feMidiSettings();
     if (!settings) return false;
     const mode = settings.showItemDetails;
     if ((mode !== "all") && !((mode === "pc") && item?.actor?.hasPlayerOwner)) return false;
@@ -154,7 +167,7 @@ function feMidiItemDetailsAllowed(item) {
  */
 function feFindMidiDescriptionTarget(message, root) {
   try {
-    if (!root?.querySelector) return null;
+    if (!root?.querySelector || !feMidiContentVisible(message)) return null;
     const wrapper = root.querySelector(
       ".midi-chat-card .card-header.description.collapsible"
       + " > .details.collapsible-content.card-content > .wrapper",
@@ -168,7 +181,12 @@ function feFindMidiDescriptionTarget(message, root) {
       ?? card?.dataset?.itemUuid
       ?? "";
     if (!itemUuid) return null;
-    return { wrapper, itemUuid };
+    const item = globalThis.fromUuidSync?.(itemUuid);
+    if (!item || !feMidiItemDetailsAllowed(item)) return null;
+    const source = item.system?.description?.value;
+    if (typeof source !== "string" || !source.trim()) return null;
+    const secrets = item.isOwner ?? game?.user?.isGM;
+    return { wrapper, itemUuid, item, source, secrets };
   } catch {
     return null;
   }
@@ -189,24 +207,23 @@ function feFillMidiDescription(wrapper, html) {
 // AFTER the card is on screen — the card grows under the reader. Core rebuilds
 // the whole <li> on every message update (#rerenderMessage → replaceWith), and a
 // midi-qol workflow updates its card ~8 times per roll, so without a cache that
-// growth replayed once per re-render and read as a blinking card. The enriched
-// string depends only on the item, so memoize it and let every later render fill
-// the wrapper SYNCHRONOUSLY, before the element is inserted.
+// growth replayed once per re-render and read as a blinking card. Reuse HTML
+// synchronously only while the source and the viewer's access still match.
 const FE_MIDI_DESC_CACHE_MAX = 64;
 const feMidiDescriptionCache = new Map();
 
-function feMidiDescriptionCacheGet(uuid) {
-  if (!feMidiDescriptionCache.has(uuid)) return null;
+function feMidiDescriptionCacheGet({ itemUuid, source, secrets }) {
+  const entry = feMidiDescriptionCache.get(itemUuid);
+  if (!entry || entry.source !== source || entry.secrets !== secrets) return null;
   // Re-insert to keep the eviction order least-recently-used.
-  const html = feMidiDescriptionCache.get(uuid);
-  feMidiDescriptionCache.delete(uuid);
-  feMidiDescriptionCache.set(uuid, html);
-  return html;
+  feMidiDescriptionCache.delete(itemUuid);
+  feMidiDescriptionCache.set(itemUuid, entry);
+  return entry.html;
 }
 
-function feMidiDescriptionCacheSet(uuid, html) {
-  feMidiDescriptionCache.delete(uuid);
-  feMidiDescriptionCache.set(uuid, html);
+function feMidiDescriptionCacheSet({ itemUuid, source, secrets }, html) {
+  feMidiDescriptionCache.delete(itemUuid);
+  feMidiDescriptionCache.set(itemUuid, { source, secrets, html });
   while (feMidiDescriptionCache.size > FE_MIDI_DESC_CACHE_MAX) {
     const oldest = feMidiDescriptionCache.keys().next().value;
     if (oldest === undefined) break;
@@ -223,7 +240,7 @@ export function feRestoreMidiItemDescriptionSync(message, root) {
   try {
     const target = feFindMidiDescriptionTarget(message, root);
     if (!target) return 0;
-    const cached = feMidiDescriptionCacheGet(target.itemUuid);
+    const cached = feMidiDescriptionCacheGet(target);
     if (cached === null) return 0;
     return feFillMidiDescription(target.wrapper, cached);
   } catch {
@@ -238,27 +255,22 @@ export function feRestoreMidiItemDescriptionSync(message, root) {
  */
 export async function feRestoreMidiItemDescription(message, root) {
   try {
-    const sync = feRestoreMidiItemDescriptionSync(message, root);
-    if (sync) return sync;
-
     const target = feFindMidiDescriptionTarget(message, root);
     if (!target) return 0;
-    const { wrapper, itemUuid } = target;
-
-    const item = globalThis.fromUuidSync?.(itemUuid);
-    if (!item || !feMidiItemDetailsAllowed(item)) return 0;
-    const source = item.system?.description?.value;
-    if (typeof source !== "string" || !source.trim()) return 0;
+    const { wrapper, itemUuid, item, source, secrets } = target;
+    const cached = feMidiDescriptionCacheGet(target);
+    if (cached !== null) return feFillMidiDescription(wrapper, cached);
 
     const enriched = await foundry.applications.ux.TextEditor.implementation.enrichHTML(source, {
       rollData: item.getRollData?.() ?? {},
-      secrets: item.isOwner ?? game?.user?.isGM,
+      secrets,
     });
-    feMidiDescriptionCacheSet(itemUuid, enriched);
-    // A later renderer may have populated or replaced the wrapper while enrichHTML
-    // awaited document links. Never overwrite real message content.
+    // Links resolve asynchronously. The card, settings or viewer may have changed.
     if (!wrapper.isConnected && root.isConnected) return 0;
-    if (wrapper.querySelector("*") || wrapper.textContent?.trim()) return 0;
+    const current = feFindMidiDescriptionTarget(message, root);
+    if (!current || current.wrapper !== wrapper || current.itemUuid !== itemUuid
+      || current.source !== source || current.secrets !== secrets) return 0;
+    feMidiDescriptionCacheSet(target, enriched);
     return feFillMidiDescription(wrapper, enriched);
   } catch {
     return 0;

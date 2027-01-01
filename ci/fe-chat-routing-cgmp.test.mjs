@@ -89,7 +89,7 @@ function cgmpHarness({ enabled = true, narratorTools = false, bareHooks = false,
     "_fnOrderChatCommandsWithCgmp();",
   ].join("\n"), context);
   return {
-    Hooks, handled, cat: context.cat,
+    Hooks, handled, cat: context.cat, ChatMessage: context.ChatMessage,
     enable() {
       context._fnEnabled = true;
       vm.runInContext("_fnOrderChatCommandsWithCgmp()", context);
@@ -140,6 +140,18 @@ test("CGMP can still protect hidden-token whispers if the CAT API fails", () => 
   const message = { speaker: { actor: "automated" }, style: 0 };
   h.Hooks.call("preCreateChatMessage", message);
   assert.deepEqual(message.whisper, ["gm"]);
+});
+
+test("an unavailable speaker actor does not bypass CGMP or cause a second pre-create call", () => {
+  let calls = 0;
+  const h = cgmpHarness({ resolve(message) { calls++; message.whisper = ["gm"]; } });
+  for (const lookup of [undefined, () => { throw Error("Token unavailable"); }]) {
+    h.ChatMessage.getSpeakerActor = lookup;
+    const message = { speaker: { actor: "automated" }, style: 0 };
+    h.Hooks.call("preCreateChatMessage", message);
+    assert.deepEqual(message.whisper, ["gm"]);
+  }
+  assert.equal(calls, 2);
 });
 
 test("when our narrator yields to narrator-tools, CGMP does not eat its /desc", () => {

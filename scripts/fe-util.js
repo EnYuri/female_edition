@@ -41,6 +41,26 @@ function feEnsureStyleTag(id, cssText, doc = document) {
   return el;
 }
 
+// Direct sends bypass ChatLog.processMessage. Snapshot its mode at submit time,
+// before any upload, and let core apply recipient and blind rules at creation.
+function feChatInputCreateOptions() {
+  if (game.release?.generation !== 14) return {};
+  const messageMode = game.settings.get("core", "messageMode");
+  // Keep the explicit IC alias / OOC image style for ordinary public speech.
+  if (messageMode === "ic" || messageMode === "public") return {};
+  if (!messageMode || !Object.hasOwn(CONFIG.ChatMessage.modes, messageMode)) {
+    throw new Error("female_edition | Cannot determine the selected chat visibility");
+  }
+  return { messageMode };
+}
+
+// Old messages retain foreign flags after a module is disabled. Foundry throws
+// on getFlag for an inactive scope, even on ordinary messages with no such flag.
+function feHasNarratorFlags(flags) {
+  const own = flags?.[MODULE_ID];
+  return !!(own?.isNarrator || own?.narratorType || flags?.["narrator-tools"]);
+}
+
 function feNormalizeChatMessageId(id) {
   if (!id) return null;
   const s = String(id);
@@ -807,6 +827,8 @@ export {
   feExtractHTMLElement,
   feCreateElementFromHTML,
   feEnsureStyleTag,
+  feChatInputCreateOptions,
+  feHasNarratorFlags,
   feNormalizeChatMessageId,
   feGetMessageIdFromElement,
   feCreateChatMessageOrderContext,

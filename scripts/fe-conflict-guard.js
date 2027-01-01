@@ -280,6 +280,15 @@ const FE_CG_CONFLICTS = [
     get detail() { return feLocalize("FE.ConflictGuard.detail10"); },
   },
   {
+    // Chat Media 14 handles paste/drop even when its upload button is hidden.
+    // It also handles audio/video, while our sender supports GM proxy uploads.
+    id: "chat-media",
+    get feature() { return feLocalize("FE.ConflictGuard.feature10"); },
+    mode: "warn",
+    own: { features: [FE_CONFLICT_FEATURE.CHAT_IMAGES], settings: ["chatImagesEnabled"] },
+    get detail() { return feLocalize("FE.ConflictGuard.chatMediaOverlap"); },
+  },
+  {
     id: "emanim-music",
     get feature() { return feLocalize("FE.ConflictGuard.feature11"); },
     mode: "yield",
@@ -871,7 +880,9 @@ Hooks.once("ready", () => {
         length: 1, list: `「${cgmpWarnings[0].title}」 (${features})`,
       }), { permanent: true });
     }
-    const duplicates = warnConflicts.filter(h => h.id !== FE_CG_GM_SPEAKER.id);
+    const chatMedia = warnConflicts.find(h => h.id === "chat-media");
+    if (chatMedia) ui.notifications?.warn(chatMedia.detail);
+    const duplicates = warnConflicts.filter(h => h.id !== FE_CG_GM_SPEAKER.id && h !== chatMedia);
     if (duplicates.length) {
       const list = duplicates.map((h) => `「${h.title}」`).join(", ");
       ui.notifications?.warn(

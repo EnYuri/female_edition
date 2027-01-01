@@ -6,7 +6,7 @@ import {
 } from "./fe-constants.js";
 import {
   feExtractHTMLElement, feNormalizeChatMessageId,
-  feGetMessageFromElementOrCollection,
+  feGetMessageFromElementOrCollection, feHasNarratorFlags,
   feGetRoundMarkerFlagValue, feLooksLikeRoundMarkerFlavor,
   feIsSystemCombatNoticeContent, FE_SYSTEM_COMBAT_NOTICE_SELECTOR,
 } from "./fe-util.js";
@@ -257,11 +257,7 @@ const feMessageRenderStateOverrides = new Map();
 function feComputeMessageRenderState(message, data = {}, userId = null) {
   try {
     const flags = data?.flags ?? message?.flags ?? {};
-    const narrator = !!(
-      flags?.["narrator-tools"] ||
-      flags?.[MODULE_ID]?.isNarrator ||
-      message?.flags?.["narrator-tools"]?.type
-    );
+    const narrator = feHasNarratorFlags(flags) || (flags !== message?.flags && feHasNarratorFlags(message?.flags));
     const roundFlag = feGetRoundMarkerFlagValue(flags) ?? feGetRoundMarkerFlagValue(message);
     const content = String(data?.content ?? message?.content ?? "");
     const isRoundMarker = !!(
@@ -386,10 +382,7 @@ function feIsNarratorToolsMessage(message, messageEl) {
     // fe-narrator.js stamps. Needed for messages created before the versioned
     // renderState flag existed (imported/old-world logs): without it they were
     // misclassified as ordinary system messages and picked up the GM-color tint.
-    if (message?.getFlag?.(MODULE_ID, "isNarrator") || message?.flags?.[MODULE_ID]?.isNarrator) return true;
-    if (message?.getFlag?.(MODULE_ID, "narratorType") || message?.flags?.[MODULE_ID]?.narratorType) return true;
-    if (message?.flags?.["narrator-tools"]) return true;
-    return false;
+    return feHasNarratorFlags(message?.flags);
   } catch {
     return false;
   }

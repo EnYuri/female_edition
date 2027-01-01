@@ -273,6 +273,30 @@ test("CGMP settings registered after guard setup produce one accurate notice per
   }
 });
 
+test("Chat Media overlap warns only the GM and preserves both image handlers", t => {
+  const previous = game.modules;
+  const notices = [];
+  t.mock.method(console, "warn", () => {});
+  t.mock.method(ui.notifications, "warn", text => notices.push(text));
+  t.after(() => { game.user.isGM = true; game.modules = previous; resetSettings(); G.feCgPrepareRuntimePolicy(); });
+  resetSettings();
+  game.modules = new Map([["chat-media", { active: true, title: "Chat Media" }]]);
+  setSetting("chat-media", "uploadButton", false);
+  for (const [enabled, gm, mode, expected] of [
+    [true, true, "auto", 1], [true, true, "yield", 1], [true, true, "warn", 1],
+    [true, false, "auto", 0], [true, true, "off", 0], [false, true, "auto", 0],
+  ]) {
+    game.user.isGM = gm;
+    notices.length = 0;
+    setSetting("female_edition", "ceConflictGuardMode", mode);
+    setSetting("female_edition", "chatImagesEnabled", enabled);
+    lifecycle.setup();
+    lifecycle.ready();
+    assert.equal(C.feIsConflictFeatureSuppressed(C.FE_CONFLICT_FEATURE.CHAT_IMAGES), false);
+    assert.deepEqual(notices, expected ? [translations["FE.ConflictGuard.chatMediaOverlap"]] : []);
+  }
+});
+
 test("FE_CG_CONFLICTS: every neutralize spec is version-pinned", () => {
   for (const c of G.FE_CG_CONFLICTS) {
     if (c.neutralize) {

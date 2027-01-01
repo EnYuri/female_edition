@@ -1,7 +1,7 @@
 import { feLocalize } from "./fe-i18n.js";
 import { FE_TEX_RE } from "./fe-constants.js";
 import {
-  feGetMessageFromElementOrCollection, feGetRoundMarkerFlagValue, feLooksLikeRoundMarkerFlavor,
+  feGetMessageFromElementOrCollection, feHasNarratorFlags, feGetRoundMarkerFlagValue, feLooksLikeRoundMarkerFlavor,
   feIsSystemCombatNoticeContent, FE_SYSTEM_COMBAT_NOTICE_SELECTOR,
 } from "./fe-util.js";
 
@@ -86,18 +86,15 @@ function feSanitizePseudoInWindow(win, el, pseudo, varName) {
 function feIsNarratorMessageElementInWindow(win, msgEl) {
   try {
     if (!win || !msgEl || !(msgEl instanceof win.Element)) return false;
-    if (msgEl.classList?.contains?.("narrator-chat")) return true;
-
-    const rawId =
-      msgEl.dataset?.messageId ||
-      msgEl.dataset?.documentId ||
-      msgEl.getAttribute?.("data-message-id") ||
-      msgEl.getAttribute?.("data-document-id");
-    const msgId = rawId ? String(rawId).split(".").pop() : null;
-    if (!msgId) return false;
-
-    const msg = feGetMessageFromElementOrCollection(msgEl) || game.messages?.get?.(msgId);
-    return !!msg?.getFlag?.("narrator-tools", "type") || !!msg?.flags?.["narrator-tools"];
+    if (msgEl.classList?.contains?.("narrator-chat") || msgEl.classList?.contains?.("fe-narrator-chat")) return true;
+    let msg = feGetMessageFromElementOrCollection(msgEl);
+    if (!msg) {
+      // Imported logs can use a fully qualified document id.
+      const rawId = msgEl.dataset?.messageId || msgEl.dataset?.documentId
+        || msgEl.getAttribute?.("data-message-id") || msgEl.getAttribute?.("data-document-id");
+      if (rawId) msg = game.messages?.get?.(String(rawId).split(".").pop());
+    }
+    return feHasNarratorFlags(msg?.flags);
   } catch {
     return false;
   }

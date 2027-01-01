@@ -33,7 +33,7 @@ import { feRegisterTemplates, feRenderTemplate } from "./fe-template.js";
 import { feMarkdownToHTML } from "./fe-markdown.js";
 import { FE_CONFLICT_FEATURE, feIsConflictFeatureSuppressed } from "./fe-conflict-state.js";
 import { feCgMode } from "./fe-conflict-guard.js";
-import { feIsCatNpcAutomation } from "./fe-util.js";
+import { feChatInputCreateOptions, feIsCatNpcAutomation } from "./fe-util.js";
 
 const _FN_MODULE   = "female_edition";
 const _FN_MD_ENABLED_KEY = "ceMarkdownEnabled";  // shared markdown toggle (fe-chat-enhance)
@@ -413,6 +413,21 @@ const FENarrator = {
 
 // ── Hooks ─────────────────────────────────────────────────────────────────────
 
+async function _fnSendAlias(content) {
+  try {
+    await ChatMessage.create({
+      ..._fnMsgStyle("IC"),
+      content,
+      speaker: { scene: null, actor: null, token: null, alias: _fn.character },
+      // Preserve the alias through theatre and CGMP, with normal text merging.
+      flags: { [_FN_MODULE]: { plainAlias: true } },
+    }, feChatInputCreateOptions());
+  } catch (err) {
+    console.error("female_edition | Could not send alias message", err);
+    ui.notifications?.error(feLocalize("FE.Narrator.AliasFailed"));
+  }
+}
+
 // Slash-command parsing. Returning false swallows the raw message. The narrator
 // message is then created programmatically with the isNarrator flag, which makes
 // fe-theatre.js bail (no stage hijack) and fe-render-state.js skip merge.
@@ -484,16 +499,8 @@ function _fnOnChatMessage(_log, message, chatData) {
       } catch { return false; }
     })();
     if (!stageActive) {
-      // /as is a PLAIN message with a custom alias — NOT a styled narrator line.
-      // No isNarrator flag, so it merges normally like any other alias's messages.
-      ChatMessage.create({
-        ..._fnMsgStyle("IC"),
-        content,
-        speaker: { scene: null, actor: null, token: null, alias: _fn.character },
-        // plainAlias: theatre bails (don't overwrite the alias), but render-state
-        // doesn't know this key → message merges normally like any alias's lines.
-        flags: { [_FN_MODULE]: { plainAlias: true } },
-      });
+      // Cancel core synchronously even if visibility lookup or creation fails.
+      void _fnSendAlias(content);
       return false;
     }
   }
@@ -522,8 +529,15 @@ function _fnProtectCgmpSpeakers() {
     // CGMP's assigned-character modes also rewrite roll-less NPC cards. Let
     // it set hidden-token whispers, then restore only the card's identity.
     // Leave chat commands to CGMP, including hidden-token IC protection.
-    if (message.speaker?.actor && !message.rolls?.length && game.modules.get("cat")?.active
-      && feIsCatNpcAutomation(ChatMessage.getSpeakerActor(message.speaker), message.style)) {
+    let preserveCard = false;
+    if (message.speaker?.actor && !message.rolls?.length && game.modules.get("cat")?.active) {
+      try {
+        preserveCard = feIsCatNpcAutomation(ChatMessage.getSpeakerActor?.(message.speaker), message.style);
+      } catch {
+        // An unavailable synthetic actor must not prevent CGMP's whisper policy.
+      }
+    }
+    if (preserveCard) {
       const speaker = { ...message.speaker };
       const style = message.style;
       const result = original(message, ...args);

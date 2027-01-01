@@ -14,6 +14,7 @@ import {
   feFireChatUiUpdated,
 } from "./fe-chat-enhance.js";
 import { FE_CONFLICT_FEATURE, feIsConflictFeatureSuppressed } from "./fe-conflict-state.js";
+import { feHasNarratorFlags } from "./fe-util.js";
 import {
   cpMaybeApplyHQResample,
   cpMayWriteScreenPortraitSource,
@@ -418,20 +419,7 @@ function cpIsNarratorToolsMessage(message, messageEl) {
   try {
     if (messageEl?.classList?.contains?.("narrator-chat")) return true;
     if (messageEl?.classList?.contains?.("fe-narrator-chat")) return true;
-  } catch {}
-
-  // female_edition native narrator (fe-narrator.js) — canonical flag, more robust
-  // than the alias fallback below.
-  try {
-    if (message?.getFlag?.("female_edition", "isNarrator")) return true;
-  } catch {}
-
-  try {
-    if (message?.getFlag?.("narrator-tools", "type")) return true;
-  } catch {}
-
-  try {
-    if (message?.flags?.["narrator-tools"]) return true;
+    if (feHasNarratorFlags(message?.flags)) return true;
   } catch {}
 
   // Fallback: if the speaker alias is literally "Narrator" / "내레이터".
